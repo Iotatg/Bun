@@ -747,7 +747,8 @@ def test_usage_and_version_announce_the_wave():
     assert "bun raksha" in help_result.stdout
     version = cli("version", "--short")
     assert version.returncode == 0
-    assert version.stdout.strip() == "0.9.0"
+    with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as handle:
+        assert version.stdout.strip() == handle.read().strip()
 
 
 # ---------------------------------------------------------------------------

@@ -7,9 +7,25 @@ corpus. Some surface forms are familiar from other languages; they are
 recorded with attribution in `docs/reference/bun-identity.md`, and they are
 not the definition of the language.
 
-This repository contains the v0.1 implementation, written in Python: a
+This repository contains the 0.10 implementation, written in Python: a
 bytecode compiler and stack VM execute programs by default, with the
-tree-walking interpreter retained as the differential oracle.
+tree-walking interpreter retained as the differential oracle, and a
+native backend that turns a program into one binary.
+
+## Nirman — one binary (0.10.0)
+
+`bun build` compiles a program into a single native executable that needs
+no Bun, no Python and no source file at run time:
+
+```bash
+python3 -m bun build app.bun -o app
+./app
+```
+
+A 300-line program is about 95 KB and starts in 2 ms. On the workload
+benchmark the native path is 54x the virtual machine and 2.4x CPython.
+What it guarantees, and the four things it does not, are written down in
+[`docs/reference/production.md`](docs/reference/production.md).
 
 ## The language is its own
 
@@ -526,6 +542,7 @@ bun doc [<symbol>] [--json]     show the documentation
 bun test --doc [<symbol>]       run the documentation examples
 bun check [--json] <file.bun>   type check a file without running it
 bun compile [--profile] <file>  show the bytecode, or profile the run
+bun build <file.bun> [-o out]   compile a program into one native binary
 bun                             start the interactive REPL
 bun -h | --help                 show this help
 ```

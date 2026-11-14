@@ -2406,6 +2406,34 @@ static BunValue bun_invert(BunValue value) {
 /* The indexing and the slicing                                        */
 /* ------------------------------------------------------------------ */
 
+/* A string is stored as UTF-8 bytes, but a program counts characters:
+ * `len("नमस्ते")` is 6, not 18. These two helpers are the only place
+ * that knows the difference, so every string operation agrees with the
+ * virtual machine. */
+
+static size_t bun_utf8_count(const char *data, size_t bytes) {
+    size_t count = 0;
+    for (size_t index = 0; index < bytes; index++) {
+        if (((unsigned char)data[index] & 0xC0) != 0x80) {
+            count++;
+        }
+    }
+    return count;
+}
+
+static size_t bun_utf8_byte_at(const char *data, size_t bytes, int64_t character) {
+    size_t at = 0;
+    int64_t seen = 0;
+    while (at < bytes && seen < character) {
+        at++;
+        while (at < bytes && ((unsigned char)data[at] & 0xC0) == 0x80) {
+            at++;
+        }
+        seen++;
+    }
+    return at;
+}
+
 static BunValue bun_index(BunValue object, BunValue index) {
     if (object.tag == BUN_LIST) {
         if (index.tag != BUN_INT) {
@@ -2422,10 +2450,13 @@ static BunValue bun_index(BunValue object, BunValue index) {
             bun_throw("index must be an integer");
         }
         BunObj *text = object.as.obj;
-        if (index.as.i < 0 || (size_t)index.as.i >= text->len) {
+        int64_t characters = (int64_t)bun_utf8_count(text->data, text->len);
+        if (index.as.i < 0 || index.as.i >= characters) {
             bun_throw("index %lld out of range", (long long)index.as.i);
         }
-        return bun_str_new(text->data + index.as.i, 1);
+        size_t from = bun_utf8_byte_at(text->data, text->len, index.as.i);
+        size_t to = bun_utf8_byte_at(text->data, text->len, index.as.i + 1);
+        return bun_str_new(text->data + from, to - from);
     }
     if (object.tag == BUN_DICT) {
         return bun_dict_get(object.as.obj, index);
@@ -2529,29 +2560,39 @@ static BunValue bun_slice(BunValue object, BunValue start, BunValue stop,
     }
     bun_check_slice_bounds(start, stop, step);
     size_t length = object.as.obj->len;
-    if (object.tag == BUN_LIST) {
+    if (object.tag == BUN_STR) {
+        length = bun_utf8_count(object.as.obj->data, object.as.obj->len);
+    } else {
         length = object.as.obj->count;
     }
     int64_t first, last, stride;
     bun_slice_indices(length, start, stop, step, &first, &last, &stride);
-    BunValue result = object.tag == BUN_STR ? bun_str_new("", 0) : bun_list_new();
+    if (object.tag == BUN_STR) {
+        const char *data = object.as.obj->data;
+        size_t bytes = object.as.obj->len;
+        if (stride == 1) {
+            size_t from = bun_utf8_byte_at(data, bytes, first);
+            size_t to = bun_utf8_byte_at(data, bytes, last);
+            return bun_str_new(data + from, to - from);
+        }
+        BunValue result = bun_str_new("", 0);
+        int64_t at = first;
+        while ((stride > 0 && at < last) || (stride < 0 && at > last)) {
+            size_t from = bun_utf8_byte_at(data, bytes, at);
+            size_t to = bun_utf8_byte_at(data, bytes, at + 1);
+            result = bun_str_concat(result, bun_str_new(data + from, to - from));
+            at += stride;
+        }
+        return result;
+    }
+    BunValue result = bun_list_new();
     if (stride > 0) {
         for (int64_t at = first; at < last; at += stride) {
-            if (object.tag == BUN_STR) {
-                result = bun_str_concat(
-                    result, bun_str_new(object.as.obj->data + at, 1));
-            } else {
-                bun_list_push(result.as.obj, object.as.obj->items[at]);
-            }
+            bun_list_push(result.as.obj, object.as.obj->items[at]);
         }
     } else {
         for (int64_t at = first; at > last; at += stride) {
-            if (object.tag == BUN_STR) {
-                result = bun_str_concat(
-                    result, bun_str_new(object.as.obj->data + at, 1));
-            } else {
-                bun_list_push(result.as.obj, object.as.obj->items[at]);
-            }
+            bun_list_push(result.as.obj, object.as.obj->items[at]);
         }
     }
     return result;
@@ -3239,7 +3280,8 @@ static BunValue bun_builtin_len(BunValue *args, int count) {
         bun_throw("len() expects 1 argument");
     }
     if (args[0].tag == BUN_STR) {
-        return bun_int_value((int64_t)args[0].as.obj->len);
+        return bun_int_value((int64_t)bun_utf8_count(args[0].as.obj->data,
+                                                     args[0].as.obj->len));
     }
     if (args[0].tag == BUN_LIST) {
         return bun_int_value((int64_t)args[0].as.obj->count);
@@ -3749,7 +3791,7 @@ static BunValue bun_builtin_ord(BunValue *args, int count) {
         bun_throw("ord() expects a string");
     }
     BunObj *text = args[0].as.obj;
-    if (text->len != 1) {
+    if (bun_utf8_count(text->data, text->len) != 1) {
         bun_throw("ord() expects a single character string");
     }
     unsigned char first = (unsigned char)text->data[0];
@@ -3857,7 +3899,8 @@ static BunValue bun_method_call(BunValue receiver, const char *method,
             }
             if (strcmp(method, "len") == 0) {
                 bun_arity(method, count, 0);
-                return bun_int_value((int64_t)text->len);
+                return bun_int_value((int64_t)bun_utf8_count(text->data,
+                                                             text->len));
             }
             break;
         case 'u':
@@ -5061,9 +5104,180 @@ static void bun_scope_exit(BunPending *pending) {
 
 static BunValue bun_module_code(BunEnv *globals);
 
+/* ---------------------------------------------------------------- */
+/* the string builtins, as functions of the same methods             */
+/* ---------------------------------------------------------------- */
+
+static BunValue bun_builtin_index_of(BunValue *args, int count) {
+    bun_arity("index_of", count, 2);
+    return bun_method_call(args[0], "index_of", &args[1], 1);
+}
+
+static BunValue bun_builtin_starts_with(BunValue *args, int count) {
+    bun_arity("starts_with", count, 2);
+    return bun_method_call(args[0], "starts_with", &args[1], 1);
+}
+
+static BunValue bun_builtin_ends_with(BunValue *args, int count) {
+    bun_arity("ends_with", count, 2);
+    return bun_method_call(args[0], "ends_with", &args[1], 1);
+}
+
+static BunValue bun_builtin_trim(BunValue *args, int count) {
+    bun_arity("trim", count, 1);
+    return bun_method_call(args[0], "trim", args + 1, 0);
+}
+
+static BunValue bun_builtin_lower(BunValue *args, int count) {
+    bun_arity("lower", count, 1);
+    return bun_method_call(args[0], "lower", args + 1, 0);
+}
+
+static BunValue bun_builtin_upper(BunValue *args, int count) {
+    bun_arity("upper", count, 1);
+    return bun_method_call(args[0], "upper", args + 1, 0);
+}
+
+static BunValue bun_builtin_replace(BunValue *args, int count) {
+    bun_arity("replace", count, 3);
+    return bun_method_call(args[0], "replace", &args[1], 2);
+}
+
+static BunValue bun_builtin_split(BunValue *args, int count) {
+    if (count != 2) {
+        bun_throw("split() expects 2 arguments in the C backend");
+    }
+    return bun_method_call(args[0], "split", &args[1], 1);
+}
+
+static BunValue bun_builtin_substring(BunValue *args, int count) {
+    if (count != 2 && count != 3) {
+        bun_throw("substring() expects 2 or 3 arguments");
+    }
+    bun_check_str("substring", args[0]);
+    bun_check_int("substring", args[1]);
+    if (count == 3) {
+        bun_check_int("substring", args[2]);
+        return bun_slice(args[0], args[1], args[2], bun_null_value());
+    }
+    return bun_slice(args[0], args[1], bun_null_value(), bun_null_value());
+}
+
+static BunValue bun_builtin_join(BunValue *args, int count) {
+    bun_arity("join", count, 2);
+    if (args[0].tag != BUN_LIST) {
+        bun_throw("join() expects a list");
+    }
+    bun_check_str("join", args[1]);
+    BunObj *list = args[0].as.obj;
+    BunObj *separator = args[1].as.obj;
+    size_t total = 0;
+    for (size_t index = 0; index < list->count; index++) {
+        total += strlen(bun_stringify(list->items[index]));
+        if (index > 0) {
+            total += separator->len;
+        }
+    }
+    char *data = (char *)bun_alloc(total + 1);
+    size_t at = 0;
+    for (size_t index = 0; index < list->count; index++) {
+        if (index > 0) {
+            memcpy(data + at, separator->data, separator->len);
+            at += separator->len;
+        }
+        const char *piece = bun_stringify(list->items[index]);
+        size_t len = strlen(piece);
+        memcpy(data + at, piece, len);
+        at += len;
+    }
+    data[at] = '\0';
+    return bun_str_from_c(data);
+}
+
+/* ---------------------------------------------------------------- */
+/* exit, input and args: what a command-line program needs           */
+/* ---------------------------------------------------------------- */
+
+static int bun_program_argc = 0;
+static char **bun_program_argv = NULL;
+
+static BunValue bun_builtin_exit(BunValue *args, int count) {
+    int status = 0;
+    if (count > 1) {
+        bun_throw("exit() expects at most one argument");
+    }
+    if (count == 1) {
+        if (args[0].tag != BUN_INT) {
+            bun_throw("exit() expects an int status");
+        }
+        status = (int)args[0].as.i;
+    }
+    fflush(stdout);
+    fflush(stderr);
+    exit(status);
+    return bun_null_value();
+}
+
+static BunValue bun_builtin_input(BunValue *args, int count) {
+    if (count > 1) {
+        bun_throw("input() expects an optional prompt");
+    }
+    if (count == 1) {
+        fputs(bun_stringify(args[0]), stdout);
+        fflush(stdout);
+    }
+    size_t capacity = 64;
+    size_t len = 0;
+    char *buffer = (char *)malloc(capacity);
+    if (buffer == NULL) {
+        bun_throw("input() is out of memory");
+    }
+    int ch = EOF;
+    int any = 0;
+    while ((ch = fgetc(stdin)) != EOF) {
+        any = 1;
+        if (ch == '\n') {
+            break;
+        }
+        if (len + 1 >= capacity) {
+            capacity *= 2;
+            char *bigger = (char *)realloc(buffer, capacity);
+            if (bigger == NULL) {
+                free(buffer);
+                bun_throw("input() is out of memory");
+            }
+            buffer = bigger;
+        }
+        buffer[len++] = (char)ch;
+    }
+    if (!any && ch == EOF) {
+        free(buffer);
+        bun_throw("input() reached the end of the input");
+    }
+    if (len > 0 && buffer[len - 1] == '\r') {
+        len--;
+    }
+    buffer[len] = '\0';
+    BunValue result = bun_str_from_c(buffer);
+    free(buffer);
+    return result;
+}
+
+static BunValue bun_builtin_args(BunValue *args, int count) {
+    (void)args;
+    if (count != 0) {
+        bun_throw("args() expects no arguments");
+    }
+    BunValue result = bun_list_new();
+    for (int index = 1; index < bun_program_argc; index++) {
+        bun_list_push(result.as.obj, bun_str_from_c(bun_program_argv[index]));
+    }
+    return result;
+}
+
 int main(int argc, char **argv) {
-    (void)argc;
-    (void)argv;
+    bun_program_argc = argc;
+    bun_program_argv = argv;
     BunEnv *globals = bun_env_new(NULL);
     bun_globals_env = globals;
     bun_define_builtin(globals, "print", bun_builtin_print);
@@ -5108,6 +5322,19 @@ int main(int argc, char **argv) {
     bun_define_builtin(globals, "cancel", bun_builtin_cancel);
     bun_define_builtin(globals, "task_cancelled", bun_builtin_task_cancelled);
     bun_define_builtin(globals, "sleep", bun_builtin_sleep);
+    bun_define_builtin(globals, "exit", bun_builtin_exit);
+    bun_define_builtin(globals, "input", bun_builtin_input);
+    bun_define_builtin(globals, "args", bun_builtin_args);
+    bun_define_builtin(globals, "index_of", bun_builtin_index_of);
+    bun_define_builtin(globals, "starts_with", bun_builtin_starts_with);
+    bun_define_builtin(globals, "ends_with", bun_builtin_ends_with);
+    bun_define_builtin(globals, "trim", bun_builtin_trim);
+    bun_define_builtin(globals, "lower", bun_builtin_lower);
+    bun_define_builtin(globals, "upper", bun_builtin_upper);
+    bun_define_builtin(globals, "replace", bun_builtin_replace);
+    bun_define_builtin(globals, "split", bun_builtin_split);
+    bun_define_builtin(globals, "substring", bun_builtin_substring);
+    bun_define_builtin(globals, "join", bun_builtin_join);
     bun_arena_init_thread();
     BunValue result = bun_module_code(globals);
     (void)result;

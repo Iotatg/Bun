@@ -4,6 +4,50 @@ All notable changes to the Bun language are recorded here.  The version
 number is the one `bun version` prints; a release is only made after the
 full test suite passes and the maturity probe has written a real receipt.
 
+## 0.10.0 — 2026-11-14
+
+The build wave.  It adds **`bun build`**: a program becomes one native
+binary that needs no Bun, no Python and no source file at run time.  The
+question it answers is the one every earlier wave postponed — *can this
+leave my laptop?*  **No keyword was added**: the language is still 37
+keywords and 118 packs.
+
+- **One file.**  `bun build app.bun -o app` compiles through the C
+  backend, hands the C to the system compiler at `-O3`, and copies the
+  result to the path you asked for.  A 300-line program is 95 KB, starts
+  in about 2 ms, and runs after its source is deleted.
+- **The runtime grew the three builtins a command-line program cannot do
+  without**: `exit(status)`, `input(prompt)` and `args()`.  Before this
+  release a native binary could compute but not behave like a program.
+- **The string builtins exist natively.**  `index_of`, `starts_with`,
+  `ends_with`, `trim`, `lower`, `upper`, `replace`, `split`, `substring`
+  and `join` were methods or VM-only; they are functions of the native
+  runtime now, with the same answers as the machine.
+- **The native backend counts characters, not bytes.**  A string is
+  stored as UTF-8 and `len`, indexing and slicing walk codepoints, so
+  `len("नमस्ते")` is 6 and `t[0]` is `न` on both paths.  For a language
+  whose keywords are written in 118 scripts this was not a detail.
+- **The virtual machine got 18% faster on calls**: frames carry slots
+  instead of a dictionary, the instruction pointer is stored when a frame
+  is left rather than after every instruction, and a function whose
+  parameters are all positional binds its arguments without building a
+  plan.  `fib(27)` went from 2.88 s to 2.35 s.  That is progress, not
+  parity; the native path is how a deployment stops caring.
+- **A benchmark that says what it measures.**  `tools/bench_workloads.py`
+  runs five workloads (recursion, a loop, calls, strings, a dictionary)
+  through the three engines and CPython.  On the release machine the
+  native path totals 91 ms against 4950 ms for the VM and 213 ms for
+  CPython — 54x and 2.4x.
+- **A verifier for the deployment path.**  `tools/verify_production.py`
+  builds real binaries, deletes the source, and asks the binary to take
+  arguments, read a line, keep an exit status, and agree with the machine
+  on UTF-8: 23/23.
+
+The four things this release does **not** solve — a public package
+registry, a debugger and an LSP, OS threads, and the speed of the VM —
+are written down in `docs/reference/production.md` instead of being left
+for the first user to discover.
+
 ## 0.9.0 — 2026-11-14
 
 The resilience wave.  It adds **Palan** (पालन, "nurture"): a virtual clock,

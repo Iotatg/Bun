@@ -96,8 +96,9 @@ def main():
           result.stdout.strip())
     version_files = ["VERSION", "pyproject.toml",
                      os.path.join("bun", "__init__.py")]
-    check("VERSION / pyproject / __init__ all say 0.9.0",
-          all("0.9.0" in source_of(p) for p in version_files))
+    current = open("VERSION", encoding="utf-8").read().strip()
+    check("VERSION / pyproject / __init__ all name the current version",
+          all(current in source_of(p) for p in version_files), current)
 
     # -- 2. The ledger is eight and eight -----------------------------------
     out = run(["-"], stdin=HEADER + (

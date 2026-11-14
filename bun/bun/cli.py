@@ -24,6 +24,7 @@ Usage:
   bun --no-check <file.bun>       run without type checking
   bun --engine tree|vm|register|c|wasm|jit|antar <file.bun> choose the execution
                                   engine (default: vm)
+  bun build <file.bun> [-o out] [--release]  compile to one native binary
   bun --engine register --tier <file.bun> run with the superinstructions
   bun antar <file.bun> [--json|--dot|--verify|--stats]  show the control-flow graph
   bun raksha <file.bun> [--json|--dot|--verify|--stats|--explain]  static safety analysis
@@ -177,6 +178,106 @@ def run_file(path, check=True, engine="vm", front_end="python",
     except BunError as error:
         print(format_error(error, source, path), file=sys.stderr)
         return 1
+
+
+def cmd_build(argv):
+    """`bun build <file.bun> [-o out] [--release]` — one native binary.
+
+    The program is compiled by the C backend into a single executable
+    that needs no Bun, no Python and no source file at run time. This is
+    the deployment path: the build pays for the C compiler once, and the
+    binary starts in milliseconds afterwards.
+    """
+    import shutil
+    import tempfile
+    from .cbackend import (CBackendError, build_binary, check_builtins)
+    from .regcompile import registerize
+    from .regverify import verify_program
+
+    source_path = None
+    output = None
+    release = False
+    check = True
+    index = 0
+    while index < len(argv):
+        item = argv[index]
+        if item in ("-o", "--output"):
+            if index + 1 >= len(argv):
+                print("error: %s expects a path" % item, file=sys.stderr)
+                return 2
+            output = argv[index + 1]
+            index += 2
+            continue
+        if item == "--release":
+            release = True
+            index += 1
+            continue
+        if item == "--no-check":
+            check = False
+            index += 1
+            continue
+        if item in ("-h", "--help"):
+            print("usage: bun build <file.bun> [-o out] [--release]")
+            return 0
+        if item.startswith("-"):
+            print("error: unknown option '%s'" % item, file=sys.stderr)
+            return 2
+        if source_path is not None:
+            print("error: build takes one source file", file=sys.stderr)
+            return 2
+        source_path = item
+        index += 1
+    if source_path is None:
+        print("error: build expects a file", file=sys.stderr)
+        return 2
+    try:
+        with open(source_path, "r") as handle:
+            source = handle.read()
+    except OSError as error:
+        print("error: cannot open file '%s': %s" % (source_path, error),
+              file=sys.stderr)
+        return 1
+    if output is None:
+        stem = os.path.basename(source_path)
+        if stem.endswith(".bun"):
+            stem = stem[:-4]
+        output = stem
+    try:
+        tokens = Lexer(source).tokenize()
+        program = Parser(tokens).parse()
+        base_dir = os.path.dirname(os.path.abspath(source_path))
+        if check:
+            Checker().check(program, base_dir=base_dir)
+        check_builtins(program)
+        code = Compiler(source_path, source).compile_program(program)
+        code = registerize(code)
+        verify_program(code)
+        directory = tempfile.mkdtemp(prefix="bun-build-")
+        binary, _ = build_binary(code, source_path, workdir=directory,
+                                 cache=False, source=source)
+        target = os.path.abspath(output)
+        parent = os.path.dirname(target)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        shutil.copy2(binary, target)
+        os.chmod(target, 0o755)
+        shutil.rmtree(directory, ignore_errors=True)
+        if release:
+            strip = shutil.which("strip")
+            if strip is not None:
+                with contextlib.suppress(OSError):
+                    import subprocess
+                    subprocess.run([strip, target], check=False)
+    except BunError as error:
+        print(format_error(error, source, source_path), file=sys.stderr)
+        return 1
+    except CBackendError as error:
+        print("error: %s" % error, file=sys.stderr)
+        return 1
+    size = os.path.getsize(target)
+    print("built %s (%.1f KB) from %s" % (output, size / 1024.0, source_path))
+    print("run it with: %s" % output)
+    return 0
 
 
 def cmd_langs(args):
@@ -755,6 +856,8 @@ def main(argv=None):
         return cmd_check(args[1:])
     if args[0] == "compile":
         return cmd_compile(args[1:])
+    if args[0] == "build":
+        return cmd_build(args[1:])
     if args[0] == "test":
         return cmd_test(args[1:])
     return run_file(args[0], check=check, engine=engine, front_end=front_end,

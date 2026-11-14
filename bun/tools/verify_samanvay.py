@@ -128,8 +128,9 @@ def main():
           result.stdout.strip())
     version_files = ["VERSION", "pyproject.toml",
                      os.path.join("bun", "__init__.py")]
+    current = open("VERSION", encoding="utf-8").read().strip()
     check("VERSION / pyproject / __init__ all name the current version",
-          all("0.9.0" in source_of(p) for p in version_files))
+          all(current in source_of(p) for p in version_files), current)
     check("changelog documents 0.8.0", "## 0.8.0" in source_of("CHANGELOG.md"))
     for rel in (EXAMPLE, HINDI, RACE, LIB, DOCS,
                 os.path.join("bun", "samanvay.py"),

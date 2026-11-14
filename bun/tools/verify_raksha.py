@@ -73,8 +73,9 @@ def main():
           tuple(int(p) for p in result.stdout.strip().split(".")) >= (0, 7, 0),
           result.stdout.strip())
     version_files = ["VERSION", "pyproject.toml", os.path.join("bun", "__init__.py")]
+    current = open("VERSION", encoding="utf-8").read().strip()
     check("VERSION / pyproject / __init__ all name the current version",
-          all("0.9.0" in source_of(p) for p in version_files))
+          all(current in source_of(p) for p in version_files), current)
     check("changelog documents 0.7.0",
           "## 0.7.0" in source_of("CHANGELOG.md"))
 

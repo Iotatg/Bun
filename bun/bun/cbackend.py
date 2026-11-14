@@ -84,7 +84,9 @@ SUPPORTED_BUILTINS = frozenset([
     "Ok", "Err", "is_ok", "is_err",
     "some", "none", "is_some", "is_none",
     "spawn", "task_join", "task_done", "cancel", "task_cancelled",
-    "sleep",
+    "sleep", "exit", "input", "args",
+    "index_of", "starts_with", "ends_with", "trim", "lower",
+    "upper", "replace", "split", "substring", "join",
 ])
 
 # The builtins of the language.  The list is checked against the runtime

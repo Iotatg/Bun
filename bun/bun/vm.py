@@ -96,6 +96,15 @@ _DONE = object()
 
 
 class Frame:
+    # A frame is created for every call, so it is a plain object with
+    # slots: no per-frame __dict__, and the twelve attributes below are
+    # the only ones any handler may touch.
+    __slots__ = (
+        "code", "filename", "source", "ip", "env", "base_dir", "stack",
+        "handlers", "pending_error", "with_stack", "scopes", "caller",
+        "iterators", "depth", "generator", "root_frame",
+    )
+
     def __init__(self, code, env, base_dir, caller=None):
         self.code = code["code"]
         self.filename = code.get("filename")
@@ -112,13 +121,13 @@ class Frame:
         self.iterators = []
         self.depth = 1 if caller is None else caller.depth + 1
         self.generator = None
+        # The root is fixed when the frame is made, so `root()` does not
+        # walk the caller chain again on every return.
+        self.root_frame = self if caller is None else caller.root_frame
 
     def root(self):
         """The frame that started the execution."""
-        frame = self
-        while frame.caller is not None:
-            frame = frame.caller
-        return frame
+        return self.root_frame
 
 
 class VM:
@@ -220,7 +229,6 @@ class VM:
             op = ins[0]
             arg = ins[1]
             ip += 1
-            frame.ip = ip
             if counts is not None:
                 counts[op] = counts.get(op, 0) + 1
 
@@ -381,6 +389,7 @@ class VM:
                     continue
 
                 handler = dispatch[op]
+                before = frame.ip
                 next_frame = handler(self, frame, arg, ins[2], ins[3])
             except _TopLevelReturn as signal:
                 raise signal.error
@@ -413,13 +422,20 @@ class VM:
             if next_frame is _DONE:
                 return frame.stack.pop() if frame.stack else None
             if next_frame is not None:
+                # The caller continues after the instruction that made
+                # the call; that position is only stored when the frame
+                # is actually left.
+                frame.ip = ip
                 frame = next_frame
                 code_list = frame.code
                 stack = frame.stack
                 ip = frame.ip
             else:
-                # A handler may have redirected the instruction pointer.
-                ip = frame.ip
+                # A handler may have redirected the instruction pointer;
+                # a handler that did not (a builtin call, say) leaves the
+                # local ip alone, which is the fast path.
+                if frame.ip != before:
+                    ip = frame.ip
 
     def _op_load_const(self, frame, arg, line, col):
         frame.stack.append(arg)
@@ -529,11 +545,45 @@ class VM:
         call borrows the receiver, so a mutation through `self` is seen
         by the caller.
         """
-        args = list(args)
+        if type(args) is not list:
+            args = list(args)
         for index in range(borrowed, len(args)):
-            args[index] = copy_value(args[index])
+            value = args[index]
+            if type(value) is BunStruct:
+                args[index] = copy_value(value)
         if isinstance(callee, BunFunction):
             call_env = Environment(callee.closure)
+            # A function whose parameters are all positional is the
+            # common case, and binding it needs no plan: the arguments
+            # go into the scope in order. The plan is worked out once
+            # and kept on the function.
+            fast = getattr(callee, "fast_params", None)
+            if fast is None:
+                specs = callee.param_specs or []
+                if specs and all(spec["param_kind"] == "positional"
+                                 for spec in specs):
+                    fast = [spec["name"] for spec in specs]
+                else:
+                    fast = False
+                callee.fast_params = fast
+            if fast is not False and not kwargs and len(args) == len(fast):
+                values = call_env.values
+                for name, value in zip(fast, args):
+                    values[name] = [value, True]
+                flag = getattr(callee, "generator_flag", None)
+                if flag is None:
+                    flag = bool(callee.body.get("is_generator"))
+                    callee.generator_flag = flag
+                if flag:
+                    generator = Generator(
+                        lambda gen: self._execute(callee.body, call_env,
+                                                  frame.base_dir, gen),
+                        callee.name or "anonymous")
+                    frame.stack.append(generator)
+                    return None
+                if frame.depth >= self.MAX_FRAMES:
+                    raise BunRuntimeError("stack overflow")
+                return Frame(callee.body, call_env, frame.base_dir, caller=frame)
             for spec, source, payload in ops.bind_arguments(
                     callee.name, callee.param_specs, args, kwargs):
                 if source == "default":
@@ -570,8 +620,10 @@ class VM:
             "%s is not callable" % stringify(callee))
 
     def _op_return(self, frame, arg, line, col):
-        value = copy_value(frame.stack.pop())
-        generator = frame.root().generator
+        value = frame.stack.pop()
+        if type(value) is BunStruct:
+            value = copy_value(value)
+        generator = frame.root_frame.generator
         if generator is not None:
             # The body of a generator is over, and it gives its last
             # value to the program.
