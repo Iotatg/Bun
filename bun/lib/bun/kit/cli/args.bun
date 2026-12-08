@@ -1,0 +1,42 @@
+// bun:kit/cli/args — parse a command line against a spec
+//
+// A spec maps option names to `flag`, `value` or a default. `parse` returns the options and the positional arguments; an unknown option is an error, not a guess.
+import "bun:kit/core/guard" as g
+
+export fn parse(argv, spec) {
+    var options = {}
+    var positional = []
+    for name in spec {
+        let kind = spec.get(name)
+        if kind == "flag" { options.set(name, false) } else { options.set(name, kind) }
+    }
+    var i = 0
+    while i < len(argv) {
+        let item = str(argv[i])
+        if item.starts_with("--") {
+            var name = item.slice(2, len(item))
+            var inline = ""
+            let eq = name.index_of("=")
+            if eq >= 0 { inline = name.slice(eq + 1, len(name)); name = name.slice(0, eq) }
+            if not spec.has(name) { g.fail("args", "unknown option: --" + name) }
+            if spec.get(name) == "flag" {
+                options.set(name, true)
+            } else if len(inline) > 0 {
+                options.set(name, inline)
+            } else {
+                if i + 1 >= len(argv) { g.fail("args", "option --" + name + " needs a value") }
+                i = i + 1
+                options.set(name, str(argv[i]))
+            }
+        } else {
+            positional.push(item)
+        }
+        i = i + 1
+    }
+    return {"options": options, "arguments": positional}
+}
+
+export fn flag(options, name) {
+    if options.has(name) and options.get(name) == true { return true }
+    return false
+}

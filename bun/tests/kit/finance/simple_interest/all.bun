@@ -1,0 +1,4 @@
+// tests/kit/finance/simple_interest/all.bun — imports every case for bun:kit/finance/simple_interest
+
+import "./of_test" as of_cases
+import "./total_test" as total_cases

@@ -1,0 +1,36 @@
+// bun:kit/currencies/uah — Ukrainian hryvnia (UAH)
+//
+// One currency: ISO code, English name, symbol and the number of
+// fraction digits. `format` rounds half up and keeps the trailing zeros, so
+// an amount reads the way a price does.
+import "bun:kit/core/guard" as g
+
+export let code = "UAH"
+export let name = "Ukrainian hryvnia"
+export let symbol = "₴"
+export let decimals = 2
+
+fn scale_of() {
+    var out = 1
+    var i = 0
+    while i < decimals { out = out * 10; i = i + 1 }
+    return out
+}
+
+export fn format(amount) {
+    g.need_number("currencies", "amount", amount)
+    let scale = scale_of()
+    var units = int(amount * scale + 0.5)
+    var sign = ""
+    if units < 0 { sign = "-"; units = 0 - units }
+    let whole = units / scale
+    let part = units % scale
+    if decimals == 0 { return sign + symbol + str(whole) }
+    var frac = str(part)
+    while len(frac) < decimals { frac = "0" + frac }
+    return sign + symbol + str(whole) + "." + frac
+}
+
+export fn describe() {
+    return code + " — " + name + " (" + symbol + ")"
+}

@@ -1,0 +1,14 @@
+// tests/kit/matrix/trace/is_square_test.bun — the is_square cases for bun:kit/matrix/trace
+
+import "bun:kit/test" as t
+import "bun:kit/matrix/trace" as m
+
+t.suite("matrix/trace / is_square")
+
+t.test("trace sees a square", fn() {
+    t.eq(m.is_square([[1, 2], [3, 4]]), true)
+})
+
+t.test("trace rejects a rectangle", fn() {
+    t.eq(m.is_square([[1, 2]]), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/chartreuse/is_dark_test.bun — the is_dark cases for bun:kit/colors/chartreuse
+
+import "bun:kit/test" as t
+import "bun:kit/colors/chartreuse" as m
+
+t.suite("colors/chartreuse / is_dark")
+
+t.test("chartreuse knows whether it is dark", fn() {
+    t.eq(m.is_dark(), false)
+})

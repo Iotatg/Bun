@@ -1,0 +1,18 @@
+// tests/kit/num/totient/of_test.bun — the of cases for bun:kit/num/totient
+
+import "bun:kit/test" as t
+import "bun:kit/num/totient" as m
+
+t.suite("num/totient / of")
+
+t.test("totient of 9", fn() {
+    t.eq(m.of(9), 6)
+})
+
+t.test("totient of a prime", fn() {
+    t.eq(m.of(7), 6)
+})
+
+t.test("totient of one", fn() {
+    t.eq(m.of(1), 1)
+})

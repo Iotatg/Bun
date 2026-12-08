@@ -1,0 +1,10 @@
+// tests/kit/text/shell_quote/join_all_test.bun — the join_all cases for bun:kit/text/shell_quote
+
+import "bun:kit/test" as t
+import "bun:kit/text/shell_quote" as m
+
+t.suite("text/shell_quote / join_all")
+
+t.test("shell_quote joins arguments", fn() {
+    t.eq(m.join_all(["a", "b c"]), "a 'b c'")
+})

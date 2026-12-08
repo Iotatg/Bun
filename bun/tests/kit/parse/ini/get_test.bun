@@ -1,0 +1,10 @@
+// tests/kit/parse/ini/get_test.bun — the get cases for bun:kit/parse/ini
+
+import "bun:kit/test" as t
+import "bun:kit/parse/ini" as m
+
+t.suite("parse/ini / get")
+
+t.test("ini reads a fallback", fn() {
+    t.eq(m.get(m.parse("a=1"), "", "b", "z"), "z")
+})

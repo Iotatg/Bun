@@ -1,0 +1,22 @@
+// tests/kit/validate/email/is_valid_test.bun — the is_valid cases for bun:kit/validate/email
+
+import "bun:kit/test" as t
+import "bun:kit/validate/email" as m
+
+t.suite("validate/email / is_valid")
+
+t.test("email accepts an address", fn() {
+    t.eq(m.is_valid("alice@example.com"), true)
+})
+
+t.test("email rejects a missing at", fn() {
+    t.eq(m.is_valid("alice.example.com"), false)
+})
+
+t.test("email rejects a bad label", fn() {
+    t.eq(m.is_valid("a@-x.com"), false)
+})
+
+t.test("email rejects a short tld", fn() {
+    t.eq(m.is_valid("a@b.c"), false)
+})

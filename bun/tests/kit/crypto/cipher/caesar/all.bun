@@ -1,0 +1,4 @@
+// tests/kit/crypto/cipher/caesar/all.bun — imports every case for bun:kit/crypto/cipher/caesar
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases

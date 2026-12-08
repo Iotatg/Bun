@@ -1,0 +1,10 @@
+// tests/kit/colors/forestgreen/luminance_test.bun — the luminance cases for bun:kit/colors/forestgreen
+
+import "bun:kit/test" as t
+import "bun:kit/colors/forestgreen" as m
+
+t.suite("colors/forestgreen / luminance")
+
+t.test("forestgreen has a luminance", fn() {
+    t.near(m.luminance(), 0.42782745098039215, 1e-6)
+})

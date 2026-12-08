@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/hebrew/contains_test.bun — the contains cases for bun:kit/unicode/blocks/hebrew
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/hebrew" as m
+
+t.suite("unicode/blocks/hebrew / contains")
+
+t.test("Hebrew contains its first point", fn() {
+    t.eq(m.contains(1424), true)
+})
+
+t.test("Hebrew contains its last point", fn() {
+    t.eq(m.contains(1535), true)
+})
+
+t.test("Hebrew rejects the point after", fn() {
+    t.eq(m.contains(1536), false)
+})

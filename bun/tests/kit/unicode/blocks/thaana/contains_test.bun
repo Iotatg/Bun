@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/thaana/contains_test.bun — the contains cases for bun:kit/unicode/blocks/thaana
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/thaana" as m
+
+t.suite("unicode/blocks/thaana / contains")
+
+t.test("Thaana contains its first point", fn() {
+    t.eq(m.contains(1920), true)
+})
+
+t.test("Thaana contains its last point", fn() {
+    t.eq(m.contains(1983), true)
+})
+
+t.test("Thaana rejects the point after", fn() {
+    t.eq(m.contains(1984), false)
+})

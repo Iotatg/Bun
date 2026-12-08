@@ -1,0 +1,10 @@
+// tests/kit/algo/string/z_algorithm/count_prefix_matches_test.bun — the count_prefix_matches cases for bun:kit/algo/string/z_algorithm
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/z_algorithm" as m
+
+t.suite("algo/string/z_algorithm / count_prefix_matches")
+
+t.test("z_array counts prefix matches", fn() {
+    t.eq(m.count_prefix_matches("aaaa"), 3)
+})

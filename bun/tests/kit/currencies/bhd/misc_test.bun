@@ -1,0 +1,14 @@
+// tests/kit/currencies/bhd/misc_test.bun — the misc cases for bun:kit/currencies/bhd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/bhd" as m
+
+t.suite("currencies/bhd / misc")
+
+t.test("BHD has its code", fn() {
+    t.eq(m.code, "BHD")
+})
+
+t.test("BHD knows its decimals", fn() {
+    t.eq(m.decimals, 3)
+})

@@ -1,0 +1,14 @@
+// tests/kit/currencies/pkr/misc_test.bun — the misc cases for bun:kit/currencies/pkr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/pkr" as m
+
+t.suite("currencies/pkr / misc")
+
+t.test("PKR has its code", fn() {
+    t.eq(m.code, "PKR")
+})
+
+t.test("PKR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

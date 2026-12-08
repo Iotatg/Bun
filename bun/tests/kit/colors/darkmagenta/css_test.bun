@@ -1,0 +1,10 @@
+// tests/kit/colors/darkmagenta/css_test.bun — the css cases for bun:kit/colors/darkmagenta
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkmagenta" as m
+
+t.suite("colors/darkmagenta / css")
+
+t.test("darkmagenta writes css", fn() {
+    t.eq(m.css(), "#8b008b")
+})

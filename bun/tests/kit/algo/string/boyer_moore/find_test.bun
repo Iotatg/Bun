@@ -1,0 +1,18 @@
+// tests/kit/algo/string/boyer_moore/find_test.bun — the find cases for bun:kit/algo/string/boyer_moore
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/boyer_moore" as m
+
+t.suite("algo/string/boyer_moore / find")
+
+t.test("boyer_moore finds a pattern", fn() {
+    t.eq(m.find("hello world", "world"), 6)
+})
+
+t.test("boyer_moore reports a miss", fn() {
+    t.eq(m.find("hello", "xyz"), -1)
+})
+
+t.test("boyer_moore finds a one-letter pattern", fn() {
+    t.eq(m.find("abc", "b"), 1)
+})

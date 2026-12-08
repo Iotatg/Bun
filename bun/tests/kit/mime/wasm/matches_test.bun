@@ -1,0 +1,14 @@
+// tests/kit/mime/wasm/matches_test.bun — the matches cases for bun:kit/mime/wasm
+
+import "bun:kit/test" as t
+import "bun:kit/mime/wasm" as m
+
+t.suite("mime/wasm / matches")
+
+t.test("wasm matches a path", fn() {
+    t.is_true(m.matches("file.wasm"))
+})
+
+t.test("wasm rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

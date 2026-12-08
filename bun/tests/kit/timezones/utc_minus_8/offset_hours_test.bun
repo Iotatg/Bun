@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_minus_8/offset_hours_test.bun — the offset_hours cases for bun:kit/timezones/utc_minus_8
+
+import "bun:kit/test" as t
+import "bun:kit/timezones/utc_minus_8" as m
+
+t.suite("timezones/utc_minus_8 / offset_hours")
+
+t.test("utc_minus_8 has hours", fn() {
+    t.near(m.offset_hours(), -8.0, 1e-9)
+})

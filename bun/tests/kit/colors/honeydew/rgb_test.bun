@@ -1,0 +1,10 @@
+// tests/kit/colors/honeydew/rgb_test.bun — the rgb cases for bun:kit/colors/honeydew
+
+import "bun:kit/test" as t
+import "bun:kit/colors/honeydew" as m
+
+t.suite("colors/honeydew / rgb")
+
+t.test("honeydew splits into rgb", fn() {
+    t.eq(m.rgb(), [240, 255, 240])
+})

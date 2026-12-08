@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/atmosphere/describe_test.bun — the describe cases for bun:kit/units/pressure/atmosphere
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/atmosphere" as m
+
+t.suite("units/pressure/atmosphere / describe")
+
+t.test("atmosphere describes a value", fn() {
+    t.eq(m.describe(3), "3 atm")
+})

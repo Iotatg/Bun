@@ -1,0 +1,3 @@
+// tests/kit/data/sparse_table/all.bun — imports every case for bun:kit/data/sparse_table
+
+import "./query_test" as query_cases

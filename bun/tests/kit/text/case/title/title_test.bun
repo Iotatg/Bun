@@ -1,0 +1,14 @@
+// tests/kit/text/case/title/title_test.bun — the title cases for bun:kit/text/case/title
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/title" as m
+
+t.suite("text/case/title / title")
+
+t.test("title capitalizes each word", fn() {
+    t.eq(m.title("hello world"), "Hello World")
+})
+
+t.test("title lowers the rest", fn() {
+    t.eq(m.title("HELLO WORLD"), "Hello World")
+})

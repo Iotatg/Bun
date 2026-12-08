@@ -1,0 +1,14 @@
+// tests/kit/codec/ascii85/decode_test.bun — the decode cases for bun:kit/codec/ascii85
+
+import "bun:kit/test" as t
+import "bun:kit/codec/ascii85" as m
+
+t.suite("codec/ascii85 / decode")
+
+t.test("ascii85 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello world")), "hello world")
+})
+
+t.test("ascii85 reads a zero run", fn() {
+    t.eq(len(m.decode("z")), 4)
+})

@@ -88,6 +88,31 @@ def test_an_item_can_be_removed(capsys):
     assert out == "1,3\n"
 
 
+def test_a_nested_place_can_be_removed(capsys):
+    """`del a[k][j]` names a place two brackets deep."""
+    out = run_everywhere(
+        "var grid = [[1, 2], [3, 4]]\n"
+        "del grid[0][1]\n"
+        "print(grid[0].join(\",\"))\n"
+        "print(len(grid))\n", capsys)
+    assert out == "1\n2\n"
+
+
+def test_a_nested_key_can_be_removed(capsys):
+    out = run_everywhere(
+        "var d = {\"rows\": {\"a\": 1, \"b\": 2}}\n"
+        "del d[\"rows\"][\"a\"]\n"
+        "print(len(d[\"rows\"]))\n", capsys)
+    assert out == "1\n"
+
+
+def test_a_nested_removal_still_checks_the_index(capsys):
+    message = run_error(
+        "var grid = [[1, 2]]\n"
+        "del grid[0][9]\n", capsys)
+    assert message == "list index 9 out of range"
+
+
 def test_a_removed_name_is_gone_from_the_scope_only(capsys):
     out = run_everywhere(
         "var x = 1\n"

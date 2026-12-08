@@ -1,0 +1,4 @@
+// tests/kit/text/ordinal/all.bun — imports every case for bun:kit/text/ordinal
+
+import "./text_test" as text_cases
+import "./word_test" as word_cases

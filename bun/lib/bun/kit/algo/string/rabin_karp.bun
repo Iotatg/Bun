@@ -1,0 +1,44 @@
+// bun:kit/algo/string/rabin_karp — Rabin-Karp rolling hash
+//
+// A window hash is updated by removing the leaving character and adding the
+// entering one, so each position costs one multiplication instead of a
+// comparison of the whole pattern.
+import "bun:kit/core/guard" as g
+
+fn code(ch) {
+    return ord(ch)
+}
+
+export fn find_all(text, pattern) {
+    let src = str(text)
+    let part = str(pattern)
+    var out = []
+    let n = len(part)
+    if n == 0 or n > len(src) { return out }
+    let base = 257
+    let mod = 2147483647
+    var power = 1
+    var i = 0
+    while i < n - 1 { power = (power * base) % mod; i = i + 1 }
+    var target = 0
+    var window = 0
+    i = 0
+    while i < n {
+        target = (target * base + code(part[i])) % mod
+        window = (window * base + code(src[i])) % mod
+        i = i + 1
+    }
+    var at = 0
+    while at <= len(src) - n {
+        if window == target {
+            if src.slice(at, at + n) == part { out.push(at) }
+        }
+        if at + n < len(src) {
+            window = (window - code(src[at]) * power) % mod
+            if window < 0 { window = window + mod }
+            window = (window * base + code(src[at + n])) % mod
+        }
+        at = at + 1
+    }
+    return out
+}

@@ -1,0 +1,10 @@
+// tests/kit/units/time/nanosecond/to_base_test.bun — the to_base cases for bun:kit/units/time/nanosecond
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/nanosecond" as m
+
+t.suite("units/time/nanosecond / to_base")
+
+t.test("nanosecond is 1e-09 in the base unit", fn() {
+    t.near(m.to_base(1), 1e-09, 1e-9)
+})

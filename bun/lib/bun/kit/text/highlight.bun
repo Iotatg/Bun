@@ -1,0 +1,22 @@
+// bun:kit/text/highlight — mark the occurrences of a needle
+//
+// Every non-overlapping occurrence is wrapped in the opening and closing markers; the scan does not re-examine what it wrote.
+import "bun:kit/core/guard" as g
+
+export fn text(source, needle, opening = "[", closing = "]") {
+    let src = str(source)
+    let part = str(needle)
+    if len(part) == 0 { return src }
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if i + len(part) <= len(src) and src.slice(i, i + len(part)) == part {
+            out = out + str(opening) + part + str(closing)
+            i = i + len(part)
+        } else {
+            out = out + src[i]
+            i = i + 1
+        }
+    }
+    return out
+}

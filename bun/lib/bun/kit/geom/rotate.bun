@@ -1,0 +1,34 @@
+// bun:kit/geom/rotate — rotate a point around the origin
+//
+// The rotation matrix, written out: x cos minus y sin, x sin plus y cos. The angle is in radians.
+import "bun:kit/core/guard" as g
+
+export fn point(x, y, radians) {
+    let c = cos(radians)
+    let s = sin(radians)
+    return [x * c - y * s, x * s + y * c]
+}
+
+fn cos(value) {
+    var term = 1.0
+    var sum = 1.0
+    var i = 1
+    while i < 14 {
+        term = 0.0 - term * value * value / float((2 * i - 1) * (2 * i))
+        sum = sum + term
+        i = i + 1
+    }
+    return sum
+}
+
+fn sin(value) {
+    var term = value
+    var sum = value
+    var i = 1
+    while i < 14 {
+        term = 0.0 - term * value * value / float((2 * i) * (2 * i + 1))
+        sum = sum + term
+        i = i + 1
+    }
+    return sum
+}

@@ -1,0 +1,18 @@
+// tests/kit/parse/ini/parse_test.bun — the parse cases for bun:kit/parse/ini
+
+import "bun:kit/test" as t
+import "bun:kit/parse/ini" as m
+
+t.suite("parse/ini / parse")
+
+t.test("ini parses a key", fn() {
+    t.eq(m.parse("a=1")["a"], "1")
+})
+
+t.test("ini parses a section", fn() {
+    t.eq(m.parse("[s]\na=1")["s"]["a"], "1")
+})
+
+t.test("ini ignores a comment", fn() {
+    t.eq(m.parse("# x\na=1").keys(), ["a"])
+})

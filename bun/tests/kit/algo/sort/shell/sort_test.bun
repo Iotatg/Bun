@@ -1,0 +1,26 @@
+// tests/kit/algo/sort/shell/sort_test.bun — the sort cases for bun:kit/algo/sort/shell
+
+import "bun:kit/test" as t
+import "bun:kit/algo/sort/shell" as m
+
+t.suite("algo/sort/shell / sort")
+
+t.test("shell sorts three values", fn() {
+    t.eq(m.sort([3, 1, 2]), [1, 2, 3])
+})
+
+t.test("shell sorts an empty list", fn() {
+    t.eq(m.sort([]), [])
+})
+
+t.test("shell keeps duplicates", fn() {
+    t.eq(m.sort([2, 1, 2, 1]), [1, 1, 2, 2])
+})
+
+t.test("shell leaves its input alone", fn() {
+    t.eq(m.sort([2, 1]), [1, 2])
+})
+
+t.test("shell sorts negative values", fn() {
+    t.eq(m.sort([0, -3, 5, -1]), [-3, -1, 0, 5])
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/greenyellow/css_test.bun — the css cases for bun:kit/colors/greenyellow
+
+import "bun:kit/test" as t
+import "bun:kit/colors/greenyellow" as m
+
+t.suite("colors/greenyellow / css")
+
+t.test("greenyellow writes css", fn() {
+    t.eq(m.css(), "#adff2f")
+})

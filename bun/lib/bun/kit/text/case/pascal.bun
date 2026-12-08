@@ -1,0 +1,18 @@
+// bun:kit/text/case/pascal — PascalCase from any spelling
+//
+// Every word starts with a capital, including the first, and the
+// separators disappear: `hello world` becomes `HelloWorld`. This is the
+// shape of a type name.
+import "bun:kit/text/words" as w
+
+export fn pascal(text) {
+    let parts = w.lower_words(text)
+    var out = ""
+    var i = 0
+    while i < len(parts) {
+        let part = parts[i]
+        out = out + part[0].upper() + part.slice(1, len(part))
+        i = i + 1
+    }
+    return out
+}

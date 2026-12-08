@@ -1,0 +1,10 @@
+// tests/kit/algo/string/anagram/signature_test.bun — the signature cases for bun:kit/algo/string/anagram
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/anagram" as m
+
+t.suite("algo/string/anagram / signature")
+
+t.test("anagram has a signature", fn() {
+    t.eq(m.signature("cba"), "abc")
+})

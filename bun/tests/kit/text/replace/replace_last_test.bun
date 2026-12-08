@@ -1,0 +1,10 @@
+// tests/kit/text/replace/replace_last_test.bun — the replace_last cases for bun:kit/text/replace
+
+import "bun:kit/test" as t
+import "bun:kit/text/replace" as m
+
+t.suite("text/replace / replace_last")
+
+t.test("replace_last changes the last", fn() {
+    t.eq(m.replace_last("a-a", "a", "b"), "a-b")
+})

@@ -1,0 +1,3 @@
+// tests/kit/text/case/dot/all.bun — imports every case for bun:kit/text/case/dot
+
+import "./dot_test" as dot_cases

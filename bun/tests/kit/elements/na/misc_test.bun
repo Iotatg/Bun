@@ -1,0 +1,22 @@
+// tests/kit/elements/na/misc_test.bun — the misc cases for bun:kit/elements/na
+
+import "bun:kit/test" as t
+import "bun:kit/elements/na" as m
+
+t.suite("elements/na / misc")
+
+t.test("Sodium has its atomic number", fn() {
+    t.eq(m.number, 11)
+})
+
+t.test("Sodium has its symbol", fn() {
+    t.eq(m.symbol, "Na")
+})
+
+t.test("Sodium has its atomic mass", fn() {
+    t.near(m.mass, 22.99, 1e-6)
+})
+
+t.test("Sodium knows its category", fn() {
+    t.eq(m.category, "alkali metal")
+})

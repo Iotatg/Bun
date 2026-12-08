@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/tibetan/size_test.bun — the size cases for bun:kit/unicode/blocks/tibetan
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/tibetan" as m
+
+t.suite("unicode/blocks/tibetan / size")
+
+t.test("Tibetan counts its points", fn() {
+    t.eq(m.size(), 256)
+})

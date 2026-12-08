@@ -1,0 +1,18 @@
+// tests/kit/finance/cagr/of_test.bun — the of cases for bun:kit/finance/cagr
+
+import "bun:kit/test" as t
+import "bun:kit/finance/cagr" as m
+
+t.suite("finance/cagr / of")
+
+t.test("cagr of a doubling in ten years", fn() {
+    t.near(m.of(100, 200, 10), 0.07177346253629313, 1e-9)
+})
+
+t.test("cagr of no growth", fn() {
+    t.near(m.of(100, 100, 5), 0.0, 1e-9)
+})
+
+t.test("cagr refuses zero years", fn() {
+    t.raises(fn() { m.of(100, 200, 0) })
+})

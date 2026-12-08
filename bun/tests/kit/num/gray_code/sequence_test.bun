@@ -1,0 +1,10 @@
+// tests/kit/num/gray_code/sequence_test.bun — the sequence cases for bun:kit/num/gray_code
+
+import "bun:kit/test" as t
+import "bun:kit/num/gray_code" as m
+
+t.suite("num/gray_code / sequence")
+
+t.test("gray_code lists a sequence", fn() {
+    t.eq(m.sequence(4), [0, 1, 3, 2])
+})

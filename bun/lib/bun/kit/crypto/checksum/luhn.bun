@@ -1,0 +1,54 @@
+// bun:kit/crypto/checksum/luhn — the Luhn check digit
+//
+// Double every second digit from the right, subtract nine when the double is over nine, and require a total divisible by ten.
+import "bun:kit/core/guard" as g
+
+
+fn digits_of(text) {
+    var out = []
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" { out.push(ord(ch) - 48) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn checksum(text) {
+    let digits = digits_of(text)
+    var total = 0
+    var double = true
+    var i = len(digits) - 1
+    while i >= 0 {
+        var value = digits[i]
+        if double {
+            value = value * 2
+            if value > 9 { value = value - 9 }
+        }
+        total = total + value
+        double = not double
+        i = i - 1
+    }
+    return (10 - (total % 10)) % 10
+}
+
+export fn valid(text) {
+    let digits = digits_of(text)
+    if len(digits) == 0 { return false }
+    var total = 0
+    var double = false
+    var i = len(digits) - 1
+    while i >= 0 {
+        var value = digits[i]
+        if double {
+            value = value * 2
+            if value > 9 { value = value - 9 }
+        }
+        total = total + value
+        double = not double
+        i = i - 1
+    }
+    return total % 10 == 0
+}

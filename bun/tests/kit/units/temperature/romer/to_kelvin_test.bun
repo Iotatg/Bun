@@ -1,0 +1,14 @@
+// tests/kit/units/temperature/romer/to_kelvin_test.bun — the to_kelvin cases for bun:kit/units/temperature/romer
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/romer" as m
+
+t.suite("units/temperature/romer / to_kelvin")
+
+t.test("romer converts its lower fixed point", fn() {
+    t.near(m.to_kelvin(7.5), 273.15, 1e-9)
+})
+
+t.test("romer converts its upper fixed point", fn() {
+    t.near(m.to_kelvin(60), 373.15, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/speed/knot_uk/to_base_test.bun — the to_base cases for bun:kit/units/speed/knot_uk
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/knot_uk" as m
+
+t.suite("units/speed/knot_uk / to_base")
+
+t.test("knot_uk is 0.5147733333333333 in the base unit", fn() {
+    t.near(m.to_base(1), 0.5147733333333333, 1e-9)
+})

@@ -1,0 +1,4 @@
+// tests/kit/num/digit_product/all.bun — imports every case for bun:kit/num/digit_product
+
+import "./persistence_test" as persistence_cases
+import "./product_of_test" as product_of_cases

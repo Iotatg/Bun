@@ -1,0 +1,60 @@
+// bun:kit/algo/string/lcs — longest common subsequence
+//
+// A table of prefix lengths: if the two characters agree the answer grows
+// by one from the diagonal, otherwise it is the better of the two neighbours.
+// `of` reads the subsequence back out of the table.
+import "bun:kit/core/guard" as g
+
+fn table(left, right) {
+    var rows = []
+    var i = 0
+    while i <= len(left) {
+        var row = []
+        var j = 0
+        while j <= len(right) { row.push(0); j = j + 1 }
+        rows.push(row)
+        i = i + 1
+    }
+    i = 1
+    while i <= len(left) {
+        var j = 1
+        while j <= len(right) {
+            if left[i - 1] == right[j - 1] {
+                rows[i][j] = rows[i - 1][j - 1] + 1
+            } else if rows[i - 1][j] < rows[i][j - 1] {
+                rows[i][j] = rows[i][j - 1]
+            } else {
+                rows[i][j] = rows[i - 1][j]
+            }
+            j = j + 1
+        }
+        i = i + 1
+    }
+    return rows
+}
+
+export fn length(left, right) {
+    let rows = table(str(left), str(right))
+    return rows[len(left)][len(right)]
+}
+
+export fn of(left, right) {
+    let a = str(left)
+    let b = str(right)
+    let rows = table(a, b)
+    var out = ""
+    var i = len(a)
+    var j = len(b)
+    while i > 0 and j > 0 {
+        if a[i - 1] == b[j - 1] {
+            out = a[i - 1] + out
+            i = i - 1
+            j = j - 1
+        } else if rows[i - 1][j] < rows[i][j - 1] {
+            j = j - 1
+        } else {
+            i = i - 1
+        }
+    }
+    return out
+}

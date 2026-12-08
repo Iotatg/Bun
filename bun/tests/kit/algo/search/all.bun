@@ -1,0 +1,13 @@
+// tests/kit/algo/search/all.bun — everything below this directory.
+
+import "./binary/all" as algo_search_binary_mod
+import "./binary_first/all" as algo_search_binary_first_mod
+import "./binary_last/all" as algo_search_binary_last_mod
+import "./count_sorted/all" as algo_search_count_sorted_mod
+import "./exponential/all" as algo_search_exponential_mod
+import "./fibonacci/all" as algo_search_fibonacci_mod
+import "./interpolation/all" as algo_search_interpolation_mod
+import "./jump/all" as algo_search_jump_mod
+import "./linear/all" as algo_search_linear_mod
+import "./sentinel/all" as algo_search_sentinel_mod
+import "./ternary/all" as algo_search_ternary_mod

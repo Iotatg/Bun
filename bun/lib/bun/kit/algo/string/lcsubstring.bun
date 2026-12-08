@@ -1,0 +1,59 @@
+// bun:kit/algo/string/lcsubstring — longest common substring
+//
+// The longest run that appears in both strings, not the longest subsequence:
+// the table is reset to zero whenever the characters disagree.
+import "bun:kit/core/guard" as g
+
+export fn length(left, right) {
+    let a = str(left)
+    let b = str(right)
+    var best = 0
+    var end = 0
+    var prev = []
+    var j = 0
+    while j <= len(b) { prev.push(0); j = j + 1 }
+    var i = 1
+    while i <= len(a) {
+        var row = [0]
+        j = 1
+        while j <= len(b) {
+            if a[i - 1] == b[j - 1] {
+                row.push(prev[j - 1] + 1)
+                if best < row[j] { best = row[j]; end = i }
+            } else {
+                row.push(0)
+            }
+            j = j + 1
+        }
+        prev = row
+        i = i + 1
+    }
+    return best
+}
+
+export fn of(left, right) {
+    let a = str(left)
+    let b = str(right)
+    var best = 0
+    var end = 0
+    var prev = []
+    var j = 0
+    while j <= len(b) { prev.push(0); j = j + 1 }
+    var i = 1
+    while i <= len(a) {
+        var row = [0]
+        j = 1
+        while j <= len(b) {
+            if a[i - 1] == b[j - 1] {
+                row.push(prev[j - 1] + 1)
+                if best < row[j] { best = row[j]; end = i }
+            } else {
+                row.push(0)
+            }
+            j = j + 1
+        }
+        prev = row
+        i = i + 1
+    }
+    return a.slice(end - best, end)
+}

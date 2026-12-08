@@ -1,0 +1,10 @@
+// tests/kit/text/search/contains_all_test.bun — the contains_all cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / contains_all")
+
+t.test("contains_all needs every needle", fn() {
+    t.eq(m.contains_all("abc", ["a", "c"]), true)
+})

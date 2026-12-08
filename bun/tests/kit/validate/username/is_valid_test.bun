@@ -1,0 +1,22 @@
+// tests/kit/validate/username/is_valid_test.bun — the is_valid cases for bun:kit/validate/username
+
+import "bun:kit/test" as t
+import "bun:kit/validate/username" as m
+
+t.suite("validate/username / is_valid")
+
+t.test("username accepts a handle", fn() {
+    t.eq(m.is_valid("ada_92"), true)
+})
+
+t.test("username rejects a leading hyphen", fn() {
+    t.eq(m.is_valid("-ada"), false)
+})
+
+t.test("username rejects a space", fn() {
+    t.eq(m.is_valid("ada lovelace"), false)
+})
+
+t.test("username rejects a short one", fn() {
+    t.eq(m.is_valid("ab"), false)
+})

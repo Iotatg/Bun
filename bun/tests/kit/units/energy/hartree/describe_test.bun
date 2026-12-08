@@ -1,0 +1,10 @@
+// tests/kit/units/energy/hartree/describe_test.bun — the describe cases for bun:kit/units/energy/hartree
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/hartree" as m
+
+t.suite("units/energy/hartree / describe")
+
+t.test("hartree describes a value", fn() {
+    t.eq(m.describe(3), "3 Eh")
+})

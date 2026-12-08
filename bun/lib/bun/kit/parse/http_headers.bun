@@ -1,0 +1,28 @@
+// bun:kit/parse/http_headers — header lines into a dictionary
+//
+// A header line is a name, a colon and a value; the name is case-insensitive and is stored lower-case. Repeated names are joined with a comma, as the standard says.
+import "bun:kit/core/guard" as g
+
+export fn parse(text) {
+    let lines = str(text).split("\n")
+    var out = {}
+    var i = 0
+    while i < len(lines) {
+        var line = lines[i]
+        if line.ends_with("\r") { line = line.slice(0, len(line) - 1) }
+        let colon = line.index_of(":")
+        if colon > 0 {
+            let name = line.slice(0, colon).trim().lower()
+            let value = line.slice(colon + 1, len(line)).trim()
+            if out.has(name) { out.set(name, out.get(name) + ", " + value) } else { out.set(name, value) }
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn get(headers, name, fallback = null) {
+    let key = str(name).lower()
+    if headers.has(key) { return headers.get(key) }
+    return fallback
+}

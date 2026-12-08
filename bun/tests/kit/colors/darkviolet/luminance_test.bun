@@ -1,0 +1,10 @@
+// tests/kit/colors/darkviolet/luminance_test.bun — the luminance cases for bun:kit/colors/darkviolet
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkviolet" as m
+
+t.suite("colors/darkviolet / luminance")
+
+t.test("darkviolet has a luminance", fn() {
+    t.near(m.luminance(), 0.18313333333333331, 1e-6)
+})

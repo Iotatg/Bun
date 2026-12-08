@@ -1,0 +1,6 @@
+// tests/kit/data/graph_adjacency/all.bun — imports every case for bun:kit/data/graph_adjacency
+
+import "./bfs_test" as bfs_cases
+import "./dfs_test" as dfs_cases
+import "./has_path_test" as has_path_cases
+import "./neighbors_test" as neighbors_cases

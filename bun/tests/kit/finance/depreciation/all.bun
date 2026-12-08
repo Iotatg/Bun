@@ -1,0 +1,5 @@
+// tests/kit/finance/depreciation/all.bun — imports every case for bun:kit/finance/depreciation
+
+import "./book_value_test" as book_value_cases
+import "./declining_test" as declining_cases
+import "./straight_line_test" as straight_line_cases

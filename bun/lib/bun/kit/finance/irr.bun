@@ -1,0 +1,18 @@
+// bun:kit/finance/irr — the internal rate of return
+//
+// The rate at which the net present value is zero, found by bisection between minus ninety-nine percent and one hundred percent.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/finance/npv" as npv
+
+export fn of(flows) {
+    var low = -0.99
+    var high = 1.0
+    var i = 0
+    while i < 200 {
+        let mid = (low + high) / 2.0
+        if npv.of(mid, flows) > 0.0 { low = mid } else { high = mid }
+        i = i + 1
+    }
+    return (low + high) / 2.0
+}

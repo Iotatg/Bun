@@ -1,0 +1,3 @@
+// tests/kit/algo/string/jaro_winkler/all.bun — imports every case for bun:kit/algo/string/jaro_winkler
+
+import "./similarity_test" as similarity_cases

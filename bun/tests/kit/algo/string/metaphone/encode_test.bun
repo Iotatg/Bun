@@ -1,0 +1,18 @@
+// tests/kit/algo/string/metaphone/encode_test.bun — the encode cases for bun:kit/algo/string/metaphone
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/metaphone" as m
+
+t.suite("algo/string/metaphone / encode")
+
+t.test("metaphone folds a name", fn() {
+    t.eq(m.encode("Smith"), "SM0")
+})
+
+t.test("metaphone handles a hard c", fn() {
+    t.eq(m.encode("Cat"), "KT")
+})
+
+t.test("metaphone drops a silent pair", fn() {
+    t.eq(m.encode("Knight"), "NT")
+})

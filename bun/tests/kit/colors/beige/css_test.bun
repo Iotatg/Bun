@@ -1,0 +1,10 @@
+// tests/kit/colors/beige/css_test.bun — the css cases for bun:kit/colors/beige
+
+import "bun:kit/test" as t
+import "bun:kit/colors/beige" as m
+
+t.suite("colors/beige / css")
+
+t.test("beige writes css", fn() {
+    t.eq(m.css(), "#f5f5dc")
+})

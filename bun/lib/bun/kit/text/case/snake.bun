@@ -1,0 +1,9 @@
+// bun:kit/text/case/snake — snake_case from any spelling
+//
+// Words in lower case, joined by one underscore. Digits stay with
+// the word they were written in.
+import "bun:kit/text/words" as w
+
+export fn snake(text) {
+    return join(w.lower_words(text), "_")
+}

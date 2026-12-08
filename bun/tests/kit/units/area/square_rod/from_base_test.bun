@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_rod/from_base_test.bun — the from_base cases for bun:kit/units/area/square_rod
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/square_rod" as m
+
+t.suite("units/area/square_rod / from_base")
+
+t.test("square_rod comes back from the base unit", fn() {
+    t.near(m.from_base(25.29285264), 1.0, 1e-9)
+})

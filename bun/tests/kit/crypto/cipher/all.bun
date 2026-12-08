@@ -1,0 +1,16 @@
+// tests/kit/crypto/cipher/all.bun — everything below this directory.
+
+import "./affine/all" as crypto_cipher_affine_mod
+import "./atbash/all" as crypto_cipher_atbash_mod
+import "./autokey/all" as crypto_cipher_autokey_mod
+import "./bacon/all" as crypto_cipher_bacon_mod
+import "./beaufort/all" as crypto_cipher_beaufort_mod
+import "./caesar/all" as crypto_cipher_caesar_mod
+import "./columnar/all" as crypto_cipher_columnar_mod
+import "./morse/all" as crypto_cipher_morse_mod
+import "./otp/all" as crypto_cipher_otp_mod
+import "./rail_fence/all" as crypto_cipher_rail_fence_mod
+import "./rot13/all" as crypto_cipher_rot13_mod
+import "./substitution/all" as crypto_cipher_substitution_mod
+import "./vigenere/all" as crypto_cipher_vigenere_mod
+import "./xor/all" as crypto_cipher_xor_mod

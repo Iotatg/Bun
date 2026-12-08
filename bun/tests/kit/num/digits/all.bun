@@ -1,0 +1,4 @@
+// tests/kit/num/digits/all.bun — imports every case for bun:kit/num/digits
+
+import "./digits_test" as digits_cases
+import "./from_digits_test" as from_digits_cases

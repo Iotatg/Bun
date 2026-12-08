@@ -1,0 +1,10 @@
+// tests/kit/geom/angle/to_radians_test.bun — the to_radians cases for bun:kit/geom/angle
+
+import "bun:kit/test" as t
+import "bun:kit/geom/angle" as m
+
+t.suite("geom/angle / to_radians")
+
+t.test("angle converts to radians", fn() {
+    t.near(m.to_radians(180), 3.141592653589793, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/burlywood/css_test.bun — the css cases for bun:kit/colors/burlywood
+
+import "bun:kit/test" as t
+import "bun:kit/colors/burlywood" as m
+
+t.suite("colors/burlywood / css")
+
+t.test("burlywood writes css", fn() {
+    t.eq(m.css(), "#deb887")
+})

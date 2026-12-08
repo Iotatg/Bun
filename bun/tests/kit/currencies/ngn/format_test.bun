@@ -1,0 +1,10 @@
+// tests/kit/currencies/ngn/format_test.bun — the format cases for bun:kit/currencies/ngn
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/ngn" as m
+
+t.suite("currencies/ngn / format")
+
+t.test("NGN formats an amount", fn() {
+    t.eq(m.format(1234.5), "₦1234.50")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/mass/long_ton/from_base_test.bun — the from_base cases for bun:kit/units/mass/long_ton
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/long_ton" as m
+
+t.suite("units/mass/long_ton / from_base")
+
+t.test("long_ton comes back from the base unit", fn() {
+    t.near(m.from_base(1016046.9088), 1.0, 1e-9)
+})

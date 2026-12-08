@@ -1,0 +1,10 @@
+// tests/kit/units/data/petabyte/to_base_test.bun — the to_base cases for bun:kit/units/data/petabyte
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/petabyte" as m
+
+t.suite("units/data/petabyte / to_base")
+
+t.test("petabyte is 1000000000000000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1000000000000000.0, 1e-9)
+})

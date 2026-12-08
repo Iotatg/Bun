@@ -1,0 +1,10 @@
+// tests/kit/colors/darkcyan/css_test.bun — the css cases for bun:kit/colors/darkcyan
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkcyan" as m
+
+t.suite("colors/darkcyan / css")
+
+t.test("darkcyan writes css", fn() {
+    t.eq(m.css(), "#008b8b")
+})

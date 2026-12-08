@@ -1,0 +1,10 @@
+// tests/kit/mime/zip/is_text_test.bun — the is_text cases for bun:kit/mime/zip
+
+import "bun:kit/test" as t
+import "bun:kit/mime/zip" as m
+
+t.suite("mime/zip / is_text")
+
+t.test("zip knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/mass/carat/from_base_test.bun — the from_base cases for bun:kit/units/mass/carat
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/carat" as m
+
+t.suite("units/mass/carat / from_base")
+
+t.test("carat comes back from the base unit", fn() {
+    t.near(m.from_base(0.2), 1.0, 1e-9)
+})

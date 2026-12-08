@@ -1,0 +1,22 @@
+// tests/kit/crypto/hash/js/hash_test.bun — the hash cases for bun:kit/crypto/hash/js
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/hash/js" as m
+
+t.suite("crypto/hash/js / hash")
+
+t.test("js hashes the empty string", fn() {
+    t.eq(type_of(m.hash("")), "int")
+})
+
+t.test("js is stable", fn() {
+    t.eq(m.hash("hello"), m.hash("hello"))
+})
+
+t.test("js separates two words", fn() {
+    t.is_true(m.hash("hello") != m.hash("world"))
+})
+
+t.test("js reads a longer string", fn() {
+    t.is_true(m.hash("the quick brown fox") != m.hash("the quick brown fix"))
+})

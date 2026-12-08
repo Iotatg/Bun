@@ -1,0 +1,10 @@
+// tests/kit/mime/mkv/is_text_test.bun — the is_text cases for bun:kit/mime/mkv
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mkv" as m
+
+t.suite("mime/mkv / is_text")
+
+t.test("mkv knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/inch_of_mercury/to_base_test.bun — the to_base cases for bun:kit/units/pressure/inch_of_mercury
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/inch_of_mercury" as m
+
+t.suite("units/pressure/inch_of_mercury / to_base")
+
+t.test("inch_of_mercury is 3386.389 in the base unit", fn() {
+    t.near(m.to_base(1), 3386.389, 1e-9)
+})

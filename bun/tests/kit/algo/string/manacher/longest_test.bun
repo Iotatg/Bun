@@ -1,0 +1,22 @@
+// tests/kit/algo/string/manacher/longest_test.bun — the longest cases for bun:kit/algo/string/manacher
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/manacher" as m
+
+t.suite("algo/string/manacher / longest")
+
+t.test("manacher finds an odd palindrome", fn() {
+    t.eq(m.longest("babad"), "bab")
+})
+
+t.test("manacher finds an even palindrome", fn() {
+    t.eq(m.longest("cbbd"), "bb")
+})
+
+t.test("manacher handles one letter", fn() {
+    t.eq(m.longest("a"), "a")
+})
+
+t.test("manacher handles empty text", fn() {
+    t.eq(m.longest(""), "")
+})

@@ -1,0 +1,188 @@
+import "bun:kit/test" as t
+import "bun:kit/args" as args
+import "bun:kit/env" as env
+import "bun:kit/inspect" as inspect
+import "bun:kit/hash" as hash
+import "bun:kit/semver" as semver
+import "bun:kit/toml" as toml
+import "bun:kit/shell" as shell
+import "bun:kit/which" as which
+import "bun:kit/time" as time
+import "bun:kit/fs" as fs
+
+t.suite("args")
+
+t.test("long flags take a value or are true", fn() {
+    let p = args.parse(["--port", "8080", "--verbose"], {"port": "int", "verbose": "bool"})
+    t.eq(p["flags"]["port"], 8080)
+    t.eq(p["flags"]["verbose"], true)
+})
+
+t.test("--name=value is one token", fn() {
+    let p = args.parse(["--name=x"], {"name": "string"})
+    t.eq(p["flags"]["name"], "x")
+})
+
+t.test("a repeated list flag collects every value", fn() {
+    let p = args.parse(["--tag", "a", "--tag", "b"], {"tag": "list"})
+    t.eq(p["flags"]["tag"], ["a", "b"])
+})
+
+t.test("short flags pack, and the last one may take a value", fn() {
+    let p = args.parse(["-vp", "80"], {"v": "bool", "p": "int"})
+    t.eq(p["flags"]["v"], true)
+    t.eq(p["flags"]["p"], 80)
+})
+
+t.test("-- ends the flags", fn() {
+    let p = args.parse(["a", "--", "--b"], {})
+    t.eq(p["positionals"], ["a", "--b"])
+})
+
+t.test("a wrong type is refused by name", fn() {
+    let message = t.raises(fn() { args.parse(["--port", "abc"], {"port": "int"}) })
+    t.contains(message, "expects an integer")
+})
+
+t.suite("env")
+
+t.test("a missing variable answers the fallback", fn() {
+    t.eq(env.get("KIT_DEFINITELY_MISSING", "d"), "d")
+    t.is_false(env.has("KIT_DEFINITELY_MISSING"))
+})
+
+t.test("a required variable that is missing is refused", fn() {
+    let message = t.raises(fn() { env.require("KIT_DEFINITELY_MISSING") })
+    t.contains(message, "is required")
+})
+
+t.test("a dotenv file is parsed, not applied", fn() {
+    let file = fs.temp_dir("dotenv") + "/.env"
+    fs.write_text(file, "A=1\n# comment\nexport B=\"two words\"\nC='x'\n")
+    let table = env.dotenv(file)
+    t.eq(table["A"], "1")
+    t.eq(table["B"], "two words")
+    t.eq(table["C"], "x")
+    t.eq(env.lookup(table, "A", "d"), "1")
+    t.eq(env.lookup(table, "Z", "d"), "d")
+})
+
+t.suite("inspect")
+
+t.test("show keeps the quotes a string needs", fn() {
+    t.eq(inspect.show({"a": "x", "b": [1, true, null]}), "{a: \"x\", b: [1, true, null]}")
+})
+
+t.test("a table aligns numbers to the right", fn() {
+    let text = inspect.table([{"name": "a", "n": 1}, {"name": "bb", "n": 22}], ["name", "n"])
+    t.eq(text, "name  n\n----  --\na      1\nbb    22")
+})
+
+t.test("hexdump shows the offset and the text", fn() {
+    t.eq(inspect.hexdump([72, 105, 10, 0], 4), "     0  48 69 0a 00  Hi..")
+})
+
+t.suite("hash")
+
+t.test("sha256 of abc is the known digest", fn() {
+    t.eq(hash.sha256_hex("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+})
+
+t.test("base64 round trips", fn() {
+    t.eq(hash.base64("abc"), "YWJj")
+    t.eq(hash.unbase64("YWJj"), "abc")
+})
+
+t.test("a short digest is a prefix", fn() {
+    t.eq(hash.short("abc", 8), hash.sha256_hex("abc").slice(0, 8))
+})
+
+t.test("same_secret compares without an early exit", fn() {
+    t.is_true(hash.same_secret("a", "a"))
+    t.is_false(hash.same_secret("a", "b"))
+})
+
+t.suite("semver")
+
+t.test("a version is split into its fields", fn() {
+    let v = semver.parse("1.2.3-beta+build.5")
+    t.eq(v["major"], 1)
+    t.eq(v["minor"], 2)
+    t.eq(v["patch"], 3)
+    t.eq(v["prerelease"], "beta")
+    t.eq(v["build"], "build.5")
+})
+
+t.test("compare orders versions", fn() {
+    t.eq(semver.compare("1.2.3", "1.3.0"), -1)
+    t.eq(semver.compare("2.0.0", "2.0.0"), 0)
+})
+
+t.test("a range is checked by the builtin", fn() {
+    t.is_true(semver.satisfies("1.2.3", "^1.0.0"))
+    t.is_false(semver.satisfies("2.0.0", "^1.0.0"))
+})
+
+t.test("a bump resets the parts below it", fn() {
+    t.eq(semver.bump_major("1.2.3"), "2.0.0")
+    t.eq(semver.bump_minor("1.2.3"), "1.3.0")
+    t.eq(semver.bump_patch("1.2.3"), "1.2.4")
+})
+
+t.test("a bad version is refused", fn() {
+    let message = t.raises(fn() { semver.parse("1.2") })
+    t.contains(message, "expected MAJOR.MINOR.PATCH")
+})
+
+t.suite("toml")
+
+t.test("a dotted path reaches into a table", fn() {
+    let doc = toml.parse("a = 1\n[b]\nc = \"x\"\n")
+    t.eq(toml.get(doc, "b.c", ""), "x")
+    t.eq(toml.get(doc, "b.z", "d"), "d")
+    t.eq(toml.get_int(doc, "a", 0), 1)
+})
+
+t.test("a required key that is missing is refused", fn() {
+    let message = t.raises(fn() { toml.require(toml.parse("a = 1\n"), "b") })
+    t.contains(message, "is required")
+})
+
+t.suite("shell")
+
+t.test("a command answers its status and output", fn() {
+    let r = shell.run(["echo", "hi"])
+    t.is_true(r["ok"])
+    t.eq(r["stdout"], "hi\n")
+})
+
+t.test("a failure is not an exception unless capture is used", fn() {
+    t.is_false(shell.run(["false"])["ok"])
+    let message = t.raises(fn() { shell.capture(["false"]) })
+    t.contains(message, "the command failed")
+})
+
+t.test("quote protects an argument with a space", fn() {
+    t.eq(shell.quote(["echo", "a b"]), "echo 'a b'")
+})
+
+t.suite("which")
+
+t.test("a command on PATH is found", fn() {
+    t.is_true(which.exists("sh"))
+    t.eq(which.find("definitely-not-a-command"), "")
+})
+
+t.suite("time")
+
+t.test("a duration is a sentence", fn() {
+    t.eq(time.duration(12), "12 ms")
+    t.eq(time.duration(1500), "1.5 s")
+    t.eq(time.duration(65000), "1m 5s")
+})
+
+t.test("a stopwatch measures a sleep", fn() {
+    let w = time.stopwatch()
+    time.sleep_ms(5)
+    t.is_true(time.elapsed_ms(w) >= 4)
+})

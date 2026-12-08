@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_minus_5/misc_test.bun — the misc cases for bun:kit/timezones/utc_minus_5
+
+import "bun:kit/test" as t
+import "bun:kit/timezones/utc_minus_5" as m
+
+t.suite("timezones/utc_minus_5 / misc")
+
+t.test("utc_minus_5 has its offset", fn() {
+    t.eq(m.offset_minutes, -300)
+})

@@ -1,0 +1,112 @@
+// bun:kit/data/avl — a self-balancing search tree
+//
+// A binary search tree that keeps the height difference of every node
+// within one by rotating after each insertion. The rotations are the four
+// cases: left-left, right-right, left-right and right-left.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "avl", "root": null}
+}
+
+fn check(t) {
+    if type_of(t) != "dict" or t["kind"] != "avl" { g.fail("avl", "expected an avl tree") }
+    return t
+}
+
+fn node(key) {
+    return {"key": key, "left": null, "right": null, "height": 1}
+}
+
+fn height_at(n) {
+    if n == null { return 0 }
+    return n["height"]
+}
+
+fn fix(n) {
+    let left = height_at(n["left"])
+    let right = height_at(n["right"])
+    if right < left { n["height"] = left + 1 } else { n["height"] = right + 1 }
+    return n
+}
+
+fn rotate_right(n) {
+    let pivot = n["left"]
+    n["left"] = pivot["right"]
+    pivot["right"] = n
+    fix(n)
+    fix(pivot)
+    return pivot
+}
+
+fn rotate_left(n) {
+    let pivot = n["right"]
+    n["right"] = pivot["left"]
+    pivot["left"] = n
+    fix(n)
+    fix(pivot)
+    return pivot
+}
+
+fn balance(n) {
+    fix(n)
+    let gap = height_at(n["left"]) - height_at(n["right"])
+    if gap > 1 {
+        if height_at(n["left"]["left"]) < height_at(n["left"]["right"]) {
+            n["left"] = rotate_left(n["left"])
+        }
+        return rotate_right(n)
+    }
+    if gap < -1 {
+        if height_at(n["right"]["right"]) < height_at(n["right"]["left"]) {
+            n["right"] = rotate_right(n["right"])
+        }
+        return rotate_left(n)
+    }
+    return n
+}
+
+fn insert_at(current, key) {
+    if current == null { return node(key) }
+    if key < current["key"] {
+        current["left"] = insert_at(current["left"], key)
+    } else if current["key"] < key {
+        current["right"] = insert_at(current["right"], key)
+    } else {
+        return current
+    }
+    return balance(current)
+}
+
+export fn insert(t, key) {
+    let state = check(t)
+    state["root"] = insert_at(state["root"], key)
+    return state
+}
+
+fn walk(current, out) {
+    if current == null { return out }
+    walk(current["left"], out)
+    out.push(current["key"])
+    walk(current["right"], out)
+    return out
+}
+
+export fn in_order(t) {
+    return walk(check(t)["root"], [])
+}
+
+export fn height(t) {
+    return height_at(check(t)["root"])
+}
+
+fn find_at(current, key) {
+    if current == null { return false }
+    if key == current["key"] { return true }
+    if key < current["key"] { return find_at(current["left"], key) }
+    return find_at(current["right"], key)
+}
+
+export fn contains(t, key) {
+    return find_at(check(t)["root"], key)
+}

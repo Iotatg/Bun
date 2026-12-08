@@ -1,0 +1,90 @@
+// bun:kit/shell — run a command and read what it said.
+//
+// `exec` answers a dictionary with `status`, `stdout` and `stderr`; this
+// module gives that answer a name and the four verbs a program uses:
+// `run` (the dictionary), `capture` (stdout when it succeeded, a refusal
+// when it did not), `lines` (stdout split into lines), and `ok` (a
+// boolean, for a check whose failure is expected).
+//
+// Nothing here goes through a shell unless the caller asks for `sh`:
+// `run(["rm", path])` passes two arguments and no metacharacters, which
+// is the difference between a command and an injection.
+
+import "bun:kit/strings" as strings
+
+fn normalize(argv, result) {
+    let status = result["status"]
+    return {
+        "ok": status == 0,
+        "status": status,
+        "stdout": result["stdout"],
+        "stderr": result["stderr"],
+        "command": join(argv, " "),
+    }
+}
+
+export fn run(argv, timeout = null) {
+    var limit = timeout
+    if limit == null { limit = 0 }
+    if limit > 0 {
+        return normalize(argv, exec(argv, limit))
+    }
+    return normalize(argv, exec(argv))
+}
+
+export fn sh(command, timeout = null) {
+    return run(["sh", "-c", str(command)], timeout)
+}
+
+export fn capture(argv, timeout = null) {
+    let result = run(argv, timeout)
+    if not result["ok"] {
+        throw {"kind": "shell", "msg": "the command failed (" + str(result["status"]) + "): " + result["command"] + "\n" + str(result["stderr"]).trim()}
+    }
+    return result["stdout"]
+}
+
+export fn capture_sh(command, timeout = null) {
+    let result = sh(command, timeout)
+    if not result["ok"] {
+        throw {"kind": "shell", "msg": "the command failed (" + str(result["status"]) + "): " + str(command) + "\n" + str(result["stderr"]).trim()}
+    }
+    return result["stdout"]
+}
+
+export fn lines(command, timeout = null) {
+    return strings.lines(capture_sh(command, timeout))
+}
+
+export fn ok(argv, timeout = null) {
+    return run(argv, timeout)["ok"]
+}
+
+export fn ok_sh(command, timeout = null) {
+    return sh(command, timeout)["ok"]
+}
+
+// A command line that can be pasted into a shell: each argument quoted
+// only when it needs it.
+export fn quote(argv) {
+    let out = []
+    var i = 0
+    while i < len(argv) {
+        let piece = str(argv[i])
+        var safe = len(piece) > 0
+        var j = 0
+        while j < len(piece) {
+            let ch = piece[j]
+            let plain = (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-" or ch == "." or ch == "/" or ch == ":" or ch == "@"
+            if not plain { safe = false }
+            j = j + 1
+        }
+        if safe {
+            out.push(piece)
+        } else {
+            out.push("'" + piece.replace("'", "'\\''") + "'")
+        }
+        i = i + 1
+    }
+    return join(out, " ")
+}

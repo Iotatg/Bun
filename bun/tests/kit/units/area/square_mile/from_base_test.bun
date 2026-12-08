@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_mile/from_base_test.bun — the from_base cases for bun:kit/units/area/square_mile
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/square_mile" as m
+
+t.suite("units/area/square_mile / from_base")
+
+t.test("square_mile comes back from the base unit", fn() {
+    t.near(m.from_base(2589988.110336), 1.0, 1e-9)
+})

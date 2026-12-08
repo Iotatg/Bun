@@ -1,0 +1,10 @@
+// tests/kit/units/energy/rydberg/describe_test.bun — the describe cases for bun:kit/units/energy/rydberg
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/rydberg" as m
+
+t.suite("units/energy/rydberg / describe")
+
+t.test("rydberg describes a value", fn() {
+    t.eq(m.describe(3), "3 Ry")
+})

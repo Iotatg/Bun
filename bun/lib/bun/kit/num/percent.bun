@@ -1,0 +1,21 @@
+// bun:kit/num/percent — parts of a hundred
+//
+// `of` is a percentage of a value, `change` is the signed change between two values, and `points` is a difference of percentages.
+import "bun:kit/core/guard" as g
+
+export fn of(value, percent) {
+    return value * percent / 100.0
+}
+
+export fn change(before, after) {
+    if before == 0 { g.fail("percent", "the starting value must not be zero") }
+    return float(after - before) / float(before) * 100.0
+}
+
+export fn points(before, after) {
+    return after - before
+}
+
+export fn apply(value, percent) {
+    return value + value * percent / 100.0
+}

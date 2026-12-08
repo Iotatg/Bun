@@ -1,0 +1,10 @@
+// tests/kit/units/temperature/kelvin/from_kelvin_test.bun — the from_kelvin cases for bun:kit/units/temperature/kelvin
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/kelvin" as m
+
+t.suite("units/temperature/kelvin / from_kelvin")
+
+t.test("kelvin returns from kelvin", fn() {
+    t.near(m.from_kelvin(0), 0, 1e-9)
+})

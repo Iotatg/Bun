@@ -1,0 +1,10 @@
+// tests/kit/colors/darkred/css_test.bun — the css cases for bun:kit/colors/darkred
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkred" as m
+
+t.suite("colors/darkred / css")
+
+t.test("darkred writes css", fn() {
+    t.eq(m.css(), "#8b0000")
+})

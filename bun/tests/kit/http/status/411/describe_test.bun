@@ -1,0 +1,10 @@
+// tests/kit/http/status/411/describe_test.bun — the describe cases for bun:kit/http/status/411
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/411" as m
+
+t.suite("http/status/411 / describe")
+
+t.test("411 describes itself", fn() {
+    t.is_true(m.describe().starts_with("411 "))
+})

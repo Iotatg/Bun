@@ -1,0 +1,14 @@
+// tests/kit/http/status/428/misc_test.bun — the misc cases for bun:kit/http/status/428
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/428" as m
+
+t.suite("http/status/428 / misc")
+
+t.test("428 carries its reason", fn() {
+    t.eq(m.reason, "Precondition Required")
+})
+
+t.test("428 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

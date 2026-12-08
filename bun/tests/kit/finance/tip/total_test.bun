@@ -1,0 +1,10 @@
+// tests/kit/finance/tip/total_test.bun — the total cases for bun:kit/finance/tip
+
+import "bun:kit/test" as t
+import "bun:kit/finance/tip" as m
+
+t.suite("finance/tip / total")
+
+t.test("tip computes a total", fn() {
+    t.near(m.total(100, 15), 115.0, 1e-9)
+})

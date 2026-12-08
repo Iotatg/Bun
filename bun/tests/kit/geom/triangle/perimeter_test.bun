@@ -1,0 +1,10 @@
+// tests/kit/geom/triangle/perimeter_test.bun — the perimeter cases for bun:kit/geom/triangle
+
+import "bun:kit/test" as t
+import "bun:kit/geom/triangle" as m
+
+t.suite("geom/triangle / perimeter")
+
+t.test("triangle measures perimeter", fn() {
+    t.eq(m.perimeter(3, 4, 5), 12)
+})

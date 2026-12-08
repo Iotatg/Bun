@@ -1,0 +1,19 @@
+// bun:kit/units/temperature/delisle — temperature in delisle (°De)
+//
+// A temperature scale is an affine map, not a factor: the module
+// therefore exposes `to_kelvin` and `from_kelvin` instead of the factor pair
+// the other unit modules share.
+import "bun:kit/core/guard" as g
+
+export let symbol = "°De"
+export let base_unit = "kelvin"
+
+export fn to_kelvin(value) {
+    g.need_number("units", "value", value)
+    return 373.15 - value * 2.0 / 3.0
+}
+
+export fn from_kelvin(value) {
+    g.need_number("units", "value", value)
+    return (373.15 - value) * 1.5
+}

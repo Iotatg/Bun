@@ -1,0 +1,3 @@
+// tests/kit/crypto/checksum/iban/all.bun — imports every case for bun:kit/crypto/checksum/iban
+
+import "./valid_test" as valid_cases

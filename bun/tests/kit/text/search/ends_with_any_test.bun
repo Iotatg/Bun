@@ -1,0 +1,10 @@
+// tests/kit/text/search/ends_with_any_test.bun — the ends_with_any cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / ends_with_any")
+
+t.test("ends_with_any", fn() {
+    t.eq(m.ends_with_any("abc", ["x", "bc"]), true)
+})

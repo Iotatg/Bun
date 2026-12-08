@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/thai/contains_test.bun — the contains cases for bun:kit/unicode/blocks/thai
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/thai" as m
+
+t.suite("unicode/blocks/thai / contains")
+
+t.test("Thai contains its first point", fn() {
+    t.eq(m.contains(3584), true)
+})
+
+t.test("Thai contains its last point", fn() {
+    t.eq(m.contains(3711), true)
+})
+
+t.test("Thai rejects the point after", fn() {
+    t.eq(m.contains(3712), false)
+})

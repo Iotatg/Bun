@@ -1,0 +1,105 @@
+// bun:kit/text/search — where a piece of text is, and how often
+//
+// Every index is a character index, zero-based, and `-1` means "not
+// there" — the same answer `index_of` gives. `find_all` returns every
+// start position, overlapping matches included.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+export fn index_of(text, needle) {
+    return str(text).index_of(str(needle))
+}
+
+export fn last_index_of(text, needle) {
+    let src = str(text)
+    let part = str(needle)
+    if len(part) == 0 { return len(src) }
+    var at = -1
+    var i = 0
+    while i + len(part) <= len(src) {
+        if src.slice(i, i + len(part)) == part { at = i }
+        i = i + 1
+    }
+    return at
+}
+
+export fn count_occurrences(text, needle) {
+    let src = str(text)
+    let part = str(needle)
+    if len(part) == 0 { return 0 }
+    var total = 0
+    var i = 0
+    while i + len(part) <= len(src) {
+        if src.slice(i, i + len(part)) == part {
+            total = total + 1
+            i = i + len(part)
+        } else {
+            i = i + 1
+        }
+    }
+    return total
+}
+
+export fn find_all(text, needle) {
+    let src = str(text)
+    let part = str(needle)
+    var out = []
+    if len(part) == 0 { return out }
+    var i = 0
+    while i + len(part) <= len(src) {
+        if src.slice(i, i + len(part)) == part { out.push(i) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn contains_all(text, needles) {
+    let src = str(text)
+    var i = 0
+    while i < len(needles) {
+        if not src.contains(str(needles[i])) { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn contains_any(text, needles) {
+    let src = str(text)
+    var i = 0
+    while i < len(needles) {
+        if src.contains(str(needles[i])) { return true }
+        i = i + 1
+    }
+    return false
+}
+
+export fn starts_with_any(text, prefixes) {
+    let src = str(text)
+    var i = 0
+    while i < len(prefixes) {
+        if src.starts_with(str(prefixes[i])) { return true }
+        i = i + 1
+    }
+    return false
+}
+
+export fn ends_with_any(text, suffixes) {
+    let src = str(text)
+    var i = 0
+    while i < len(suffixes) {
+        if src.ends_with(str(suffixes[i])) { return true }
+        i = i + 1
+    }
+    return false
+}
+
+export fn word_count(text) {
+    return len(w.words(text))
+}
+
+export fn line_count(text) {
+    let src = str(text)
+    if len(src) == 0 { return 0 }
+    return len(src.split("\n"))
+}

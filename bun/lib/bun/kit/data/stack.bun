@@ -1,0 +1,44 @@
+// bun:kit/data/stack — a last-in, first-out list
+//
+// A stack is a list with the verbs of a stack and nothing else: `push`,
+// `pop`, `peek`, `len`, `empty`. `pop` on an empty stack returns `none()`
+// instead of failing, so a caller can drain one in a loop.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "stack", "items": []}
+}
+
+fn check(s) {
+    if type_of(s) != "dict" or s["kind"] != "stack" { g.fail("stack", "expected a stack") }
+    return s
+}
+
+export fn push(s, value) {
+    check(s)["items"].push(value)
+    return s
+}
+
+export fn pop(s) {
+    let items = check(s)["items"]
+    if len(items) == 0 { return none() }
+    return some(items.pop())
+}
+
+export fn peek(s) {
+    let items = check(s)["items"]
+    if len(items) == 0 { return none() }
+    return some(items[len(items) - 1])
+}
+
+export fn len_of(s) {
+    return len(check(s)["items"])
+}
+
+export fn empty(s) {
+    return len_of(s) == 0
+}
+
+export fn to_list(s) {
+    return check(s)["items"].slice(0, len(check(s)["items"]))
+}

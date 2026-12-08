@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/bar/to_base_test.bun — the to_base cases for bun:kit/units/pressure/bar
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/bar" as m
+
+t.suite("units/pressure/bar / to_base")
+
+t.test("bar is 100000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 100000.0, 1e-9)
+})

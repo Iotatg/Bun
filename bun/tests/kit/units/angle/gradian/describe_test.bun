@@ -1,0 +1,10 @@
+// tests/kit/units/angle/gradian/describe_test.bun — the describe cases for bun:kit/units/angle/gradian
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/gradian" as m
+
+t.suite("units/angle/gradian / describe")
+
+t.test("gradian describes a value", fn() {
+    t.eq(m.describe(3), "3 grad")
+})

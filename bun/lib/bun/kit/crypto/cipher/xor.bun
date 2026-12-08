@@ -1,0 +1,22 @@
+// bun:kit/crypto/cipher/xor — XOR with a repeating key
+//
+// Each character is XORed with the next byte of the key; the operation is its own inverse, so decode is encode.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text, key) {
+    let src = str(text)
+    let secret = str(key)
+    if len(secret) == 0 { g.fail("xor", "the key must not be empty") }
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        out = out + chr(ord(src[i]) ^ ord(secret[i % len(secret)]))
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text, key) {
+    return encode(text, key)
+}

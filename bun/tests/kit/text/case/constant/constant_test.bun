@@ -1,0 +1,14 @@
+// tests/kit/text/case/constant/constant_test.bun — the constant cases for bun:kit/text/case/constant
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/constant" as m
+
+t.suite("text/case/constant / constant")
+
+t.test("constant upper-cases and joins", fn() {
+    t.eq(m.constant("hello world"), "HELLO_WORLD")
+})
+
+t.test("constant of camel", fn() {
+    t.eq(m.constant("maxRetries"), "MAX_RETRIES")
+})

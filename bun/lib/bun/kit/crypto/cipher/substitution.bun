@@ -1,0 +1,70 @@
+// bun:kit/crypto/cipher/substitution — a keyword substitution alphabet
+//
+// A keyword fills the start of the cipher alphabet, the remaining letters follow in order, and the mapping is applied letter by letter.
+import "bun:kit/core/guard" as g
+
+
+fn alphabet_for(key) {
+    let word = str(key).lower()
+    var out = ""
+    var seen = {}
+    var i = 0
+    while i < len(word) {
+        let ch = word[i]
+        if ch >= "a" and ch <= "z" and not seen.has(ch) {
+            seen.set(ch, true)
+            out = out + ch
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 26 {
+        let ch = chr(ord("a") + i)
+        if not seen.has(ch) {
+            seen.set(ch, true)
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn encode(text, key) {
+    let src = str(text)
+    let map = alphabet_for(key)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        let lower = ch.lower()
+        if lower >= "a" and lower <= "z" {
+            let at = ord(lower) - ord("a")
+            let next = map[at]
+            if ch != lower { out = out + next.upper() } else { out = out + next }
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text, key) {
+    let src = str(text)
+    let map = alphabet_for(key)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        let lower = ch.lower()
+        if lower >= "a" and lower <= "z" {
+            let at = map.index_of(lower)
+            let next = chr(ord("a") + at)
+            if ch != lower { out = out + next.upper() } else { out = out + next }
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}

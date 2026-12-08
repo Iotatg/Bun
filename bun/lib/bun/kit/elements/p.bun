@@ -1,0 +1,25 @@
+// bun:kit/elements/p — Phosphorus (P), element 15
+//
+// One chemical element: symbol, atomic number, standard atomic
+// weight and category. `moles` turns grams into moles, which is the one
+// calculation every chemistry exercise starts with.
+import "bun:kit/core/guard" as g
+
+export let symbol = "P"
+export let name = "Phosphorus"
+export let number = 15
+export let mass = 30.974
+export let category = "nonmetal"
+
+export fn is_metal() {
+    return category.contains("metal") and category != "metalloid"
+}
+
+export fn moles(grams) {
+    g.need_number("elements", "grams", grams)
+    return grams / mass
+}
+
+export fn describe() {
+    return str(number) + " " + name + " (" + symbol + "), " + str(mass) + " g/mol"
+}

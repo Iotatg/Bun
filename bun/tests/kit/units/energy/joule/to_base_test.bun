@@ -1,0 +1,10 @@
+// tests/kit/units/energy/joule/to_base_test.bun — the to_base cases for bun:kit/units/energy/joule
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/joule" as m
+
+t.suite("units/energy/joule / to_base")
+
+t.test("joule is 1.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1.0, 1e-9)
+})

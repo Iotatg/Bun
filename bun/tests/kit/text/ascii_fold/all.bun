@@ -1,0 +1,4 @@
+// tests/kit/text/ascii_fold/all.bun — imports every case for bun:kit/text/ascii_fold
+
+import "./fold_test" as fold_cases
+import "./is_ascii_test" as is_ascii_cases

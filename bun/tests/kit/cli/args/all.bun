@@ -1,0 +1,3 @@
+// tests/kit/cli/args/all.bun — imports every case for bun:kit/cli/args
+
+import "./parse_test" as parse_cases

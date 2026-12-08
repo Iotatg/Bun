@@ -1,0 +1,10 @@
+// tests/kit/num/collatz/peak_test.bun — the peak cases for bun:kit/num/collatz
+
+import "bun:kit/test" as t
+import "bun:kit/num/collatz" as m
+
+t.suite("num/collatz / peak")
+
+t.test("collatz finds its peak", fn() {
+    t.eq(m.peak(6), 16)
+})

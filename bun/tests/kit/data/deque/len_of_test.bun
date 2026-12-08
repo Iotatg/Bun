@@ -1,0 +1,10 @@
+// tests/kit/data/deque/len_of_test.bun — the len_of cases for bun:kit/data/deque
+
+import "bun:kit/test" as t
+import "bun:kit/data/deque" as m
+
+t.suite("data/deque / len_of")
+
+t.test("deque counts both ends", fn() {
+    t.eq(m.len_of(m.push_front(m.push_back(m.new(), 1), 0)), 2)
+})

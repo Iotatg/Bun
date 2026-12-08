@@ -1,0 +1,10 @@
+// tests/kit/currencies/krw/format_test.bun — the format cases for bun:kit/currencies/krw
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/krw" as m
+
+t.suite("currencies/krw / format")
+
+t.test("KRW formats an amount", fn() {
+    t.eq(m.format(1234.5), "₩1235")
+})

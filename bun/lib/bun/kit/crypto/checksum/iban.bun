@@ -1,0 +1,40 @@
+// bun:kit/crypto/checksum/iban — the IBAN mod-97 check
+//
+// Move the first four characters to the end, turn letters into two-digit numbers, and require a remainder of one.
+import "bun:kit/core/guard" as g
+
+
+fn digits_of(text) {
+    let src = str(text).upper().replace(" ", "")
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" {
+            out = out + ch
+        } else if ch >= "A" and ch <= "Z" {
+            let value = ord(ch) - 55
+            out = out + str(value)
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn mod97(text) {
+    let digits = digits_of(text)
+    var value = 0
+    var i = 0
+    while i < len(digits) {
+        value = (value * 10 + (ord(digits[i]) - 48)) % 97
+        i = i + 1
+    }
+    return value
+}
+
+export fn valid(text) {
+    let src = str(text).upper().replace(" ", "")
+    if len(src) < 5 { return false }
+    let moved = src.slice(4, len(src)) + src.slice(0, 4)
+    return mod97(moved) == 1
+}

@@ -1,0 +1,10 @@
+// tests/kit/languages/ig/is_rtl_test.bun — the is_rtl cases for bun:kit/languages/ig
+
+import "bun:kit/test" as t
+import "bun:kit/languages/ig" as m
+
+t.suite("languages/ig / is_rtl")
+
+t.test("Igbo has a direction", fn() {
+    t.eq(m.is_rtl(), false)
+})

@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/devanagari/contains_test.bun — the contains cases for bun:kit/unicode/blocks/devanagari
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/devanagari" as m
+
+t.suite("unicode/blocks/devanagari / contains")
+
+t.test("Devanagari contains its first point", fn() {
+    t.eq(m.contains(2304), true)
+})
+
+t.test("Devanagari contains its last point", fn() {
+    t.eq(m.contains(2431), true)
+})
+
+t.test("Devanagari rejects the point after", fn() {
+    t.eq(m.contains(2432), false)
+})

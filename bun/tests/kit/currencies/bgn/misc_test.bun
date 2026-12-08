@@ -1,0 +1,14 @@
+// tests/kit/currencies/bgn/misc_test.bun — the misc cases for bun:kit/currencies/bgn
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/bgn" as m
+
+t.suite("currencies/bgn / misc")
+
+t.test("BGN has its code", fn() {
+    t.eq(m.code, "BGN")
+})
+
+t.test("BGN knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/mass/quintal/describe_test.bun — the describe cases for bun:kit/units/mass/quintal
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/quintal" as m
+
+t.suite("units/mass/quintal / describe")
+
+t.test("quintal describes a value", fn() {
+    t.eq(m.describe(3), "3 q")
+})

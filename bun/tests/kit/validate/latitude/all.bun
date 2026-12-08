@@ -1,0 +1,4 @@
+// tests/kit/validate/latitude/all.bun — imports every case for bun:kit/validate/latitude
+
+import "./hemisphere_test" as hemisphere_cases
+import "./is_valid_test" as is_valid_cases

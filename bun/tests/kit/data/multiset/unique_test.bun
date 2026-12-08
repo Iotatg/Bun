@@ -1,0 +1,10 @@
+// tests/kit/data/multiset/unique_test.bun — the unique cases for bun:kit/data/multiset
+
+import "bun:kit/test" as t
+import "bun:kit/data/multiset" as m
+
+t.suite("data/multiset / unique")
+
+t.test("multiset lists unique values", fn() {
+    t.eq(m.unique(m.add(m.add(m.new(), 1), 1)), [1])
+})

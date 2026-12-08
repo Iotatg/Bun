@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgoldenrod/rgb_test.bun — the rgb cases for bun:kit/colors/darkgoldenrod
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkgoldenrod" as m
+
+t.suite("colors/darkgoldenrod / rgb")
+
+t.test("darkgoldenrod splits into rgb", fn() {
+    t.eq(m.rgb(), [184, 134, 11])
+})

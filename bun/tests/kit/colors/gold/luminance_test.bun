@@ -1,0 +1,10 @@
+// tests/kit/colors/gold/luminance_test.bun — the luminance cases for bun:kit/colors/gold
+
+import "bun:kit/test" as t
+import "bun:kit/colors/gold" as m
+
+t.suite("colors/gold / luminance")
+
+t.test("gold has a luminance", fn() {
+    t.near(m.luminance(), 0.8156117647058824, 1e-6)
+})

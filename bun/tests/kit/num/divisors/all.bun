@@ -1,0 +1,5 @@
+// tests/kit/num/divisors/all.bun — imports every case for bun:kit/num/divisors
+
+import "./count_of_test" as count_of_cases
+import "./of_test" as of_cases
+import "./sum_of_test" as sum_of_cases

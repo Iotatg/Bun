@@ -1,0 +1,5 @@
+// tests/kit/data/lru_cache/all.bun — imports every case for bun:kit/data/lru_cache
+
+import "./get_test" as get_cases
+import "./keys_test" as keys_cases
+import "./len_of_test" as len_of_cases

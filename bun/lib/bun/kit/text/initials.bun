@@ -1,0 +1,22 @@
+// bun:kit/text/initials — the first letter of every word
+//
+// Upper-cased and joined; `of_name` takes at most `limit` letters, which is what an avatar shows.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+import "bun:kit/text/words" as w
+
+export fn of(source) {
+    let parts = w.words(source)
+    var out = ""
+    var i = 0
+    while i < len(parts) { out = out + parts[i][0].upper(); i = i + 1 }
+    return out
+}
+
+export fn of_name(source, limit) {
+    let all = of(source)
+    if len(all) <= limit { return all }
+    return all.slice(0, limit)
+}

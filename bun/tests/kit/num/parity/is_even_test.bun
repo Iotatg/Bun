@@ -1,0 +1,10 @@
+// tests/kit/num/parity/is_even_test.bun — the is_even cases for bun:kit/num/parity
+
+import "bun:kit/test" as t
+import "bun:kit/num/parity" as m
+
+t.suite("num/parity / is_even")
+
+t.test("parity sees an even number", fn() {
+    t.eq(m.is_even(4), true)
+})

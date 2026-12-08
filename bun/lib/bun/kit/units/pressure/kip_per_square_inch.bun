@@ -1,0 +1,29 @@
+// bun:kit/units/pressure/kip_per_square_inch — the kip per square inch (ksi)
+//
+// One kip per square inch, counted in pascals. The factor is the size of this unit in the
+// category's base unit (pascal), so a conversion is one multiplication and the
+// module holds no table of its own.
+import "bun:kit/core/guard" as g
+
+export let symbol = "ksi"
+export let factor = 6894757.293168
+export let base_unit = "pascal"
+
+export fn to_base(value) {
+    g.need_number("units", "value", value)
+    return value * factor
+}
+
+export fn from_base(value) {
+    g.need_number("units", "value", value)
+    return value / factor
+}
+
+export fn convert(value, target_factor) {
+    g.need_number("units", "target_factor", target_factor)
+    return to_base(value) / target_factor
+}
+
+export fn describe(value) {
+    return str(value) + " " + symbol
+}

@@ -1,0 +1,57 @@
+// bun:kit/data/union_find — disjoint sets with path compression
+//
+// Every set has a representative; `find` walks to it and compresses the
+// path, `union` joins two sets by size. `connected` is the question the
+// structure exists to answer in almost constant time.
+import "bun:kit/core/guard" as g
+
+export fn new(size) {
+    g.need_int("union_find", "size", size)
+    var parent = []
+    var weight = []
+    var i = 0
+    while i < size { parent.push(i); weight.push(1); i = i + 1 }
+    return {"kind": "uf", "parent": parent, "weight": weight, "count": size}
+}
+
+fn check(u) {
+    if type_of(u) != "dict" or u["kind"] != "uf" { g.fail("union_find", "expected a union-find") }
+    return u
+}
+
+export fn find(u, value) {
+    let state = check(u)
+    var root = value
+    while state["parent"][root] != root { root = state["parent"][root] }
+    var at = value
+    while state["parent"][at] != root {
+        let next = state["parent"][at]
+        state["parent"][at] = root
+        at = next
+    }
+    return root
+}
+
+export fn union(u, left, right) {
+    let state = check(u)
+    let a = find(state, left)
+    let b = find(state, right)
+    if a == b { return state }
+    if state["weight"][a] < state["weight"][b] {
+        state["parent"][a] = b
+        state["weight"][b] = state["weight"][b] + state["weight"][a]
+    } else {
+        state["parent"][b] = a
+        state["weight"][a] = state["weight"][a] + state["weight"][b]
+    }
+    state["count"] = state["count"] - 1
+    return state
+}
+
+export fn connected(u, left, right) {
+    return find(u, left) == find(u, right)
+}
+
+export fn count(u) {
+    return check(u)["count"]
+}

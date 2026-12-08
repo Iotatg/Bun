@@ -1,0 +1,10 @@
+// tests/kit/text/table/widths_test.bun — the widths cases for bun:kit/text/table
+
+import "bun:kit/test" as t
+import "bun:kit/text/table" as m
+
+t.suite("text/table / widths")
+
+t.test("table measures a column", fn() {
+    t.eq(m.widths([["a", "bbb"], ["cc", "d"]]), [2, 3])
+})

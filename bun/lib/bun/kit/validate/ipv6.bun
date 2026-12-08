@@ -1,0 +1,40 @@
+// bun:kit/validate/ipv6 — eight groups of hex, with one ::
+//
+// Each group is one to four hex digits; `::` may appear once and stands for the missing groups.
+import "bun:kit/core/guard" as g
+
+fn group_ok(part) {
+    if len(part) == 0 or len(part) > 4 { return false }
+    var i = 0
+    while i < len(part) {
+        let ch = part[i].lower()
+        let ok = (ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")
+        if not ok { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn is_valid(value) {
+    let src = str(value).trim()
+    if len(src) == 0 { return false }
+    let double = src.index_of("::")
+    if double >= 0 and src.slice(double + 2, len(src)).contains("::") { return false }
+    var head = src
+    var tail = ""
+    if double >= 0 {
+        head = src.slice(0, double)
+        tail = src.slice(double + 2, len(src))
+    }
+    var left = []
+    if len(head) > 0 { left = head.split(":") }
+    var right = []
+    if len(tail) > 0 { right = tail.split(":") }
+    var i = 0
+    while i < len(left) { if not group_ok(left[i]) { return false }; i = i + 1 }
+    i = 0
+    while i < len(right) { if not group_ok(right[i]) { return false }; i = i + 1 }
+    let total = len(left) + len(right)
+    if double >= 0 { return total <= 7 }
+    return total == 8
+}

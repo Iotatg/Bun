@@ -1,0 +1,10 @@
+// tests/kit/codec/base62/encode_test.bun — the encode cases for bun:kit/codec/base62
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base62" as m
+
+t.suite("codec/base62 / encode")
+
+t.test("base62 encodes", fn() {
+    t.eq(m.encode("hi"), "6x7")
+})

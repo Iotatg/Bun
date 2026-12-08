@@ -1,0 +1,40 @@
+// bun:kit/algo/sort/patience — patience sort
+//
+// Deal values onto piles, then repeatedly take the smallest pile top.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    var piles = []
+    var i = 0
+    while i < len(values) {
+        let value = values[i]
+        var placed = false
+        var p = 0
+        while p < len(piles) and not placed {
+            let pile = piles[p]
+            if value < pile[len(pile) - 1] {
+                pile.push(value)
+                placed = true
+            }
+            p = p + 1
+        }
+        if not placed { piles.push([value]) }
+        i = i + 1
+    }
+    var out = []
+    while len(out) < len(values) {
+        var best = -1
+        var p = 0
+        while p < len(piles) {
+            let pile = piles[p]
+            if len(pile) > 0 {
+                if best < 0 or pile[len(pile) - 1] < piles[best][len(piles[best]) - 1] { best = p }
+            }
+            p = p + 1
+        }
+        let pile = piles[best]
+        out.push(pile.pop())
+    }
+    return out
+}

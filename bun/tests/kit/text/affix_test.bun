@@ -1,0 +1,38 @@
+// tests/kit/text/affix_test.bun — the cases for bun:kit/text/affix
+
+import "bun:kit/test" as t
+import "bun:kit/text/affix" as m
+
+t.suite("text/affix")
+
+t.test("ensure_prefix adds once", fn() {
+    t.eq(m.ensure_prefix("b", "a"), "ab")
+})
+
+t.test("ensure_prefix is idempotent", fn() {
+    t.eq(m.ensure_prefix("ab", "a"), "ab")
+})
+
+t.test("ensure_suffix adds once", fn() {
+    t.eq(m.ensure_suffix("a", "b"), "ab")
+})
+
+t.test("strip_prefix removes it", fn() {
+    t.eq(m.strip_prefix("ab", "a"), "b")
+})
+
+t.test("strip_prefix leaves a miss alone", fn() {
+    t.eq(m.strip_prefix("ab", "x"), "ab")
+})
+
+t.test("strip_suffix removes it", fn() {
+    t.eq(m.strip_suffix("ab", "b"), "a")
+})
+
+t.test("wrap adds both ends", fn() {
+    t.eq(m.wrap("x", "[", "]"), "[x]")
+})
+
+t.test("unwrap takes both ends", fn() {
+    t.eq(m.unwrap("[x]", "[", "]"), "x")
+})

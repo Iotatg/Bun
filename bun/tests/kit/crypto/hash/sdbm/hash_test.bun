@@ -1,0 +1,22 @@
+// tests/kit/crypto/hash/sdbm/hash_test.bun — the hash cases for bun:kit/crypto/hash/sdbm
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/hash/sdbm" as m
+
+t.suite("crypto/hash/sdbm / hash")
+
+t.test("sdbm hashes the empty string", fn() {
+    t.eq(type_of(m.hash("")), "int")
+})
+
+t.test("sdbm is stable", fn() {
+    t.eq(m.hash("hello"), m.hash("hello"))
+})
+
+t.test("sdbm separates two words", fn() {
+    t.is_true(m.hash("hello") != m.hash("world"))
+})
+
+t.test("sdbm reads a longer string", fn() {
+    t.is_true(m.hash("the quick brown fox") != m.hash("the quick brown fix"))
+})

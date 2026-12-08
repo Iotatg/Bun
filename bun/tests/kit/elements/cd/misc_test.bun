@@ -1,0 +1,22 @@
+// tests/kit/elements/cd/misc_test.bun — the misc cases for bun:kit/elements/cd
+
+import "bun:kit/test" as t
+import "bun:kit/elements/cd" as m
+
+t.suite("elements/cd / misc")
+
+t.test("Cadmium has its atomic number", fn() {
+    t.eq(m.number, 48)
+})
+
+t.test("Cadmium has its symbol", fn() {
+    t.eq(m.symbol, "Cd")
+})
+
+t.test("Cadmium has its atomic mass", fn() {
+    t.near(m.mass, 112.41, 1e-6)
+})
+
+t.test("Cadmium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

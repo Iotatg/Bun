@@ -1,0 +1,22 @@
+// tests/kit/text/comma_format/of_test.bun — the of cases for bun:kit/text/comma_format
+
+import "bun:kit/test" as t
+import "bun:kit/text/comma_format" as m
+
+t.suite("text/comma_format / of")
+
+t.test("comma_format groups thousands", fn() {
+    t.eq(m.of(1234567), "1,234,567")
+})
+
+t.test("comma_format keeps a decimal", fn() {
+    t.eq(m.of(1234.5), "1,234.5")
+})
+
+t.test("comma_format keeps a sign", fn() {
+    t.eq(m.of(-1234), "-1,234")
+})
+
+t.test("comma_format takes a separator", fn() {
+    t.eq(m.of(1234, " "), "1 234")
+})

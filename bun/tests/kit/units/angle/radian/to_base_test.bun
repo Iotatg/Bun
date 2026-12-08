@@ -1,0 +1,10 @@
+// tests/kit/units/angle/radian/to_base_test.bun — the to_base cases for bun:kit/units/angle/radian
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/radian" as m
+
+t.suite("units/angle/radian / to_base")
+
+t.test("radian is 1.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1.0, 1e-9)
+})

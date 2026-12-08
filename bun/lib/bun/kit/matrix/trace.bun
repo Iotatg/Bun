@@ -1,0 +1,23 @@
+// bun:kit/matrix/trace — the sum of the diagonal
+//
+// Defined for a square matrix; `is_square` is the check a caller makes before asking.
+import "bun:kit/core/guard" as g
+
+export fn of(matrix) {
+    var total = 0
+    var i = 0
+    while i < len(matrix) {
+        total = total + matrix[i][i]
+        i = i + 1
+    }
+    return total
+}
+
+export fn is_square(matrix) {
+    var i = 0
+    while i < len(matrix) {
+        if len(matrix[i]) != len(matrix) { return false }
+        i = i + 1
+    }
+    return true
+}

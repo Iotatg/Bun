@@ -1,0 +1,14 @@
+// tests/kit/mime/xml/matches_test.bun — the matches cases for bun:kit/mime/xml
+
+import "bun:kit/test" as t
+import "bun:kit/mime/xml" as m
+
+t.suite("mime/xml / matches")
+
+t.test("xml matches a path", fn() {
+    t.is_true(m.matches("file.xml"))
+})
+
+t.test("xml rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

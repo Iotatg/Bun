@@ -1,0 +1,10 @@
+// tests/kit/units/energy/quad/to_base_test.bun — the to_base cases for bun:kit/units/energy/quad
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/quad" as m
+
+t.suite("units/energy/quad / to_base")
+
+t.test("quad is 1.05505585262e+18 in the base unit", fn() {
+    t.near(m.to_base(1), 1.05505585262e+18, 1e-9)
+})

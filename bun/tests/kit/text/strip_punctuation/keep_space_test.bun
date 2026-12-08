@@ -1,0 +1,10 @@
+// tests/kit/text/strip_punctuation/keep_space_test.bun — the keep_space cases for bun:kit/text/strip_punctuation
+
+import "bun:kit/test" as t
+import "bun:kit/text/strip_punctuation" as m
+
+t.suite("text/strip_punctuation / keep_space")
+
+t.test("strip_punctuation collapses gaps", fn() {
+    t.eq(m.keep_space("a,  b"), "a b")
+})

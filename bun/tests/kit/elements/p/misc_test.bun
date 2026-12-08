@@ -1,0 +1,22 @@
+// tests/kit/elements/p/misc_test.bun — the misc cases for bun:kit/elements/p
+
+import "bun:kit/test" as t
+import "bun:kit/elements/p" as m
+
+t.suite("elements/p / misc")
+
+t.test("Phosphorus has its atomic number", fn() {
+    t.eq(m.number, 15)
+})
+
+t.test("Phosphorus has its symbol", fn() {
+    t.eq(m.symbol, "P")
+})
+
+t.test("Phosphorus has its atomic mass", fn() {
+    t.near(m.mass, 30.974, 1e-6)
+})
+
+t.test("Phosphorus knows its category", fn() {
+    t.eq(m.category, "nonmetal")
+})

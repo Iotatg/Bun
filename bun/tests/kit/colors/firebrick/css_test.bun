@@ -1,0 +1,10 @@
+// tests/kit/colors/firebrick/css_test.bun — the css cases for bun:kit/colors/firebrick
+
+import "bun:kit/test" as t
+import "bun:kit/colors/firebrick" as m
+
+t.suite("colors/firebrick / css")
+
+t.test("firebrick writes css", fn() {
+    t.eq(m.css(), "#b22222")
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/css_test.bun — the css cases for bun:kit/colors/aqua
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aqua" as m
+
+t.suite("colors/aqua / css")
+
+t.test("aqua writes css", fn() {
+    t.eq(m.css(), "#00ffff")
+})

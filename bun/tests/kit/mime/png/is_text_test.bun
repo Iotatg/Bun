@@ -1,0 +1,10 @@
+// tests/kit/mime/png/is_text_test.bun — the is_text cases for bun:kit/mime/png
+
+import "bun:kit/test" as t
+import "bun:kit/mime/png" as m
+
+t.suite("mime/png / is_text")
+
+t.test("png knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

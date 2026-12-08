@@ -1,0 +1,10 @@
+// tests/kit/text/search/last_index_of_test.bun — the last_index_of cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / last_index_of")
+
+t.test("last_index_of finds the last", fn() {
+    t.eq(m.last_index_of("banana", "na"), 4)
+})

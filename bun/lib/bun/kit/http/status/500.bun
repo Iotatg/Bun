@@ -1,0 +1,25 @@
+// bun:kit/http/status/500 — HTTP 500 Internal Server Error
+//
+// One HTTP status: the code, the reason phrase, the class (the first
+// digit) and the three questions a handler asks about it.
+import "bun:kit/core/guard" as g
+
+export let code = 500
+export let reason = "Internal Server Error"
+export let klass = 5
+
+export fn is_success() {
+    return code >= 200 and code < 300
+}
+
+export fn is_redirect() {
+    return code >= 300 and code < 400
+}
+
+export fn is_error() {
+    return code >= 400
+}
+
+export fn describe() {
+    return str(code) + " " + reason
+}

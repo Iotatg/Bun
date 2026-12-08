@@ -1,0 +1,10 @@
+// tests/kit/countries/cz/phone_prefix_test.bun — the phone_prefix cases for bun:kit/countries/cz
+
+import "bun:kit/test" as t
+import "bun:kit/countries/cz" as m
+
+t.suite("countries/cz / phone_prefix")
+
+t.test("Czechia builds a phone prefix", fn() {
+    t.eq(m.phone_prefix(), "+420")
+})

@@ -1,0 +1,9 @@
+// tests/kit/units/pressure/run.bun — run this directory.
+
+import "bun:kit/test" as t
+import "./all" as cases
+
+var filter = null
+let argv = args()
+if len(argv) > 0 { filter = argv[0] }
+exit(t.run(filter))

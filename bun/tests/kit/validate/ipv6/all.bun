@@ -1,0 +1,3 @@
+// tests/kit/validate/ipv6/all.bun — imports every case for bun:kit/validate/ipv6
+
+import "./is_valid_test" as is_valid_cases

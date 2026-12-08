@@ -1,0 +1,98 @@
+// bun:kit/text/similarity — how alike two strings are, three ways
+//
+// Dice and Jaccard compare character bigrams as sets; cosine compares the same counts as vectors. Each answers a slightly different question.
+import "bun:kit/core/guard" as g
+
+fn bigrams(source) {
+    let src = str(source).lower()
+    var out = []
+    var i = 0
+    while i + 2 <= len(src) {
+        out.push(src.slice(i, i + 2))
+        i = i + 1
+    }
+    return out
+}
+
+export fn dice(left, right) {
+    let a = bigrams(left)
+    let b = bigrams(right)
+    if len(a) == 0 and len(b) == 0 { return 1.0 }
+    var hits = 0
+    var used = []
+    var i = 0
+    while i < len(b) { used.push(false); i = i + 1 }
+    i = 0
+    while i < len(a) {
+        var j = 0
+        while j < len(b) {
+            if not used[j] and a[i] == b[j] {
+                used[j] = true
+                hits = hits + 1
+                j = len(b)
+            } else {
+                j = j + 1
+            }
+        }
+        i = i + 1
+    }
+    return 2.0 * hits / (len(a) + len(b))
+}
+
+export fn jaccard(left, right) {
+    let a = bigrams(left)
+    let b = bigrams(right)
+    var union = []
+    var i = 0
+    while i < len(a) { if not union.contains(a[i]) { union.push(a[i]) }; i = i + 1 }
+    i = 0
+    while i < len(b) { if not union.contains(b[i]) { union.push(b[i]) }; i = i + 1 }
+    if len(union) == 0 { return 1.0 }
+    var both = 0
+    i = 0
+    while i < len(union) {
+        if a.contains(union[i]) and b.contains(union[i]) { both = both + 1 }
+        i = i + 1
+    }
+    return float(both) / len(union)
+}
+
+export fn cosine(left, right) {
+    let a = bigrams(left)
+    let b = bigrams(right)
+    var words = []
+    var i = 0
+    while i < len(a) { if not words.contains(a[i]) { words.push(a[i]) }; i = i + 1 }
+    i = 0
+    while i < len(b) { if not words.contains(b[i]) { words.push(b[i]) }; i = i + 1 }
+    var dot = 0.0
+    var na = 0.0
+    var nb = 0.0
+    i = 0
+    while i < len(words) {
+        let word = words[i]
+        var ca = 0
+        var cb = 0
+        var k = 0
+        while k < len(a) { if a[k] == word { ca = ca + 1 }; k = k + 1 }
+        k = 0
+        while k < len(b) { if b[k] == word { cb = cb + 1 }; k = k + 1 }
+        dot = dot + ca * cb
+        na = na + ca * ca
+        nb = nb + cb * cb
+        i = i + 1
+    }
+    if na == 0.0 or nb == 0.0 { return 0.0 }
+    return dot / (sqrt(na) * sqrt(nb))
+}
+
+fn sqrt(value) {
+    if value <= 0.0 { return 0.0 }
+    var guess = value
+    var i = 0
+    while i < 40 {
+        guess = (guess + value / guess) / 2.0
+        i = i + 1
+    }
+    return guess
+}

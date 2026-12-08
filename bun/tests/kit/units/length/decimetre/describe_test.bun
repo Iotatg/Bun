@@ -1,0 +1,10 @@
+// tests/kit/units/length/decimetre/describe_test.bun — the describe cases for bun:kit/units/length/decimetre
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/decimetre" as m
+
+t.suite("units/length/decimetre / describe")
+
+t.test("decimetre describes a value", fn() {
+    t.eq(m.describe(3), "3 dm")
+})

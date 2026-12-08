@@ -1,0 +1,25 @@
+// bun:kit/http/status/405 — HTTP 405 Method Not Allowed
+//
+// One HTTP status: the code, the reason phrase, the class (the first
+// digit) and the three questions a handler asks about it.
+import "bun:kit/core/guard" as g
+
+export let code = 405
+export let reason = "Method Not Allowed"
+export let klass = 4
+
+export fn is_success() {
+    return code >= 200 and code < 300
+}
+
+export fn is_redirect() {
+    return code >= 300 and code < 400
+}
+
+export fn is_error() {
+    return code >= 400
+}
+
+export fn describe() {
+    return str(code) + " " + reason
+}

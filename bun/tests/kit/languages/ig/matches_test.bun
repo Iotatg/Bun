@@ -1,0 +1,10 @@
+// tests/kit/languages/ig/matches_test.bun — the matches cases for bun:kit/languages/ig
+
+import "bun:kit/test" as t
+import "bun:kit/languages/ig" as m
+
+t.suite("languages/ig / matches")
+
+t.test("Igbo matches its code", fn() {
+    t.is_true(m.matches("IG"))
+})

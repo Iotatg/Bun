@@ -1,0 +1,40 @@
+// bun:kit/algo/sort/bitonic — bitonic sort
+//
+// A comparison network: build a bitonic sequence, then merge it.
+import "bun:kit/core/guard" as g
+
+
+fn merge(items, low, count, up) {
+    if count <= 1 { return items }
+    let half = int(count / 2)
+    var i = low
+    while i < low + half {
+        let partner = i + half
+        if (items[i] < items[partner]) != up {
+            let tmp = items[i]
+            items[i] = items[partner]
+            items[partner] = tmp
+        }
+        i = i + 1
+    }
+    merge(items, low, half, up)
+    merge(items, low + half, half, up)
+    return items
+}
+
+fn build(items, low, count, up) {
+    if count <= 1 { return items }
+    let half = int(count / 2)
+    build(items, low, half, true)
+    build(items, low + half, half, false)
+    return merge(items, low, count, up)
+}
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    var size = 1
+    while size < len(out) { size = size * 2 }
+    while len(out) < size { out.push(999999999) }
+    build(out, 0, len(out), true)
+    return out.slice(0, len(values))
+}

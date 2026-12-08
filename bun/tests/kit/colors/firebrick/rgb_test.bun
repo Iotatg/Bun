@@ -1,0 +1,10 @@
+// tests/kit/colors/firebrick/rgb_test.bun — the rgb cases for bun:kit/colors/firebrick
+
+import "bun:kit/test" as t
+import "bun:kit/colors/firebrick" as m
+
+t.suite("colors/firebrick / rgb")
+
+t.test("firebrick splits into rgb", fn() {
+    t.eq(m.rgb(), [178, 34, 34])
+})

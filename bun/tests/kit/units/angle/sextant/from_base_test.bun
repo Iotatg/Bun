@@ -1,0 +1,10 @@
+// tests/kit/units/angle/sextant/from_base_test.bun — the from_base cases for bun:kit/units/angle/sextant
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/sextant" as m
+
+t.suite("units/angle/sextant / from_base")
+
+t.test("sextant comes back from the base unit", fn() {
+    t.near(m.from_base(1.0471975511965976), 1.0, 1e-9)
+})

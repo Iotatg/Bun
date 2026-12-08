@@ -1,0 +1,31 @@
+// bun:kit/algo/sort/tree — tree sort
+//
+// Insert into a binary search tree, then read it in order.
+import "bun:kit/core/guard" as g
+
+
+fn insert(node, value) {
+    if node["value"] == null {
+        node["value"] = value
+        node["left"] = {"value": null, "left": null, "right": null}
+        node["right"] = {"value": null, "left": null, "right": null}
+        return node
+    }
+    if value < node["value"] { insert(node["left"], value) } else { insert(node["right"], value) }
+    return node
+}
+
+fn walk(node, out) {
+    if node["value"] == null { return out }
+    walk(node["left"], out)
+    out.push(node["value"])
+    walk(node["right"], out)
+    return out
+}
+
+export fn sort(values) {
+    var root = {"value": null, "left": null, "right": null}
+    var i = 0
+    while i < len(values) { insert(root, values[i]); i = i + 1 }
+    return walk(root, [])
+}

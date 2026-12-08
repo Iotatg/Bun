@@ -1,0 +1,10 @@
+// tests/kit/units/energy/foot_pound/to_base_test.bun — the to_base cases for bun:kit/units/energy/foot_pound
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/foot_pound" as m
+
+t.suite("units/energy/foot_pound / to_base")
+
+t.test("foot_pound is 1.3558179483314003 in the base unit", fn() {
+    t.near(m.to_base(1), 1.3558179483314003, 1e-9)
+})

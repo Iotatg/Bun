@@ -1,0 +1,5 @@
+// tests/kit/validate/uuid/all.bun — imports every case for bun:kit/validate/uuid
+
+import "./is_valid_test" as is_valid_cases
+import "./variant_test" as variant_cases
+import "./version_test" as version_cases

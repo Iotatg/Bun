@@ -1,0 +1,10 @@
+// tests/kit/units/volume/cubic_metre/from_base_test.bun — the from_base cases for bun:kit/units/volume/cubic_metre
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/cubic_metre" as m
+
+t.suite("units/volume/cubic_metre / from_base")
+
+t.test("cubic_metre comes back from the base unit", fn() {
+    t.near(m.from_base(1000.0), 1.0, 1e-9)
+})

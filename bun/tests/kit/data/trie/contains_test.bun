@@ -1,0 +1,14 @@
+// tests/kit/data/trie/contains_test.bun — the contains cases for bun:kit/data/trie
+
+import "bun:kit/test" as t
+import "bun:kit/data/trie" as m
+
+t.suite("data/trie / contains")
+
+t.test("trie contains an inserted word", fn() {
+    t.eq(m.contains(m.insert(m.new(), "cat"), "cat"), true)
+})
+
+t.test("trie rejects a prefix as a word", fn() {
+    t.eq(m.contains(m.insert(m.new(), "cat"), "ca"), false)
+})

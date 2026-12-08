@@ -1,0 +1,10 @@
+// tests/kit/num/ratio/inverse_lerp_test.bun — the inverse_lerp cases for bun:kit/num/ratio
+
+import "bun:kit/test" as t
+import "bun:kit/num/ratio" as m
+
+t.suite("num/ratio / inverse_lerp")
+
+t.test("ratio finds a position", fn() {
+    t.near(m.inverse_lerp(0, 10, 2.5), 0.25, 1e-9)
+})

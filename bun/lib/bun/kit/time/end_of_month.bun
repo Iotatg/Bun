@@ -1,0 +1,10 @@
+// bun:kit/time/end_of_month — the last day of a month
+//
+// The month length is the answer; `of` returns the whole date, which is what a report period wants.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/time/days_in_month" as dim
+
+export fn of(year, month) {
+    return [year, month, dim.of(year, month)]
+}

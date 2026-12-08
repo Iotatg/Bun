@@ -1,0 +1,14 @@
+// tests/kit/num/rounding/to_test.bun — the to cases for bun:kit/num/rounding
+
+import "bun:kit/test" as t
+import "bun:kit/num/rounding" as m
+
+t.suite("num/rounding / to")
+
+t.test("rounding rounds to a step", fn() {
+    t.near(m.to(17, 5), 15.0, 1e-9)
+})
+
+t.test("rounding refuses a zero step", fn() {
+    t.raises(fn() { m.to(1, 0) })
+})

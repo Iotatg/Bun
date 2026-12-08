@@ -1,0 +1,10 @@
+// tests/kit/text/leet/decode_test.bun — the decode cases for bun:kit/text/leet
+
+import "bun:kit/test" as t
+import "bun:kit/text/leet" as m
+
+t.suite("text/leet / decode")
+
+t.test("leet decodes a word", fn() {
+    t.eq(m.decode("3l173"), "elite")
+})

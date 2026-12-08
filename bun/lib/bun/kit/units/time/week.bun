@@ -1,0 +1,29 @@
+// bun:kit/units/time/week — the week (wk)
+//
+// One week, counted in seconds. The factor is the size of this unit in the
+// category's base unit (second), so a conversion is one multiplication and the
+// module holds no table of its own.
+import "bun:kit/core/guard" as g
+
+export let symbol = "wk"
+export let factor = 604800.0
+export let base_unit = "second"
+
+export fn to_base(value) {
+    g.need_number("units", "value", value)
+    return value * factor
+}
+
+export fn from_base(value) {
+    g.need_number("units", "value", value)
+    return value / factor
+}
+
+export fn convert(value, target_factor) {
+    g.need_number("units", "target_factor", target_factor)
+    return to_base(value) / target_factor
+}
+
+export fn describe(value) {
+    return str(value) + " " + symbol
+}

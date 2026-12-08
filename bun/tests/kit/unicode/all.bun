@@ -1,0 +1,3 @@
+// tests/kit/unicode/all.bun — everything below this directory.
+
+import "./blocks/all" as unicode_blocks_tree

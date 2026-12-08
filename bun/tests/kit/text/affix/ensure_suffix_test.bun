@@ -1,0 +1,10 @@
+// tests/kit/text/affix/ensure_suffix_test.bun — the ensure_suffix cases for bun:kit/text/affix
+
+import "bun:kit/test" as t
+import "bun:kit/text/affix" as m
+
+t.suite("text/affix / ensure_suffix")
+
+t.test("ensure_suffix adds once", fn() {
+    t.eq(m.ensure_suffix("a", "b"), "ab")
+})

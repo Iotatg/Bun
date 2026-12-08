@@ -1,0 +1,3 @@
+// tests/kit/geom/rotate/all.bun — imports every case for bun:kit/geom/rotate
+
+import "./point_test" as point_cases

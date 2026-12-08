@@ -1,0 +1,14 @@
+// tests/kit/currencies/bdt/misc_test.bun — the misc cases for bun:kit/currencies/bdt
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/bdt" as m
+
+t.suite("currencies/bdt / misc")
+
+t.test("BDT has its code", fn() {
+    t.eq(m.code, "BDT")
+})
+
+t.test("BDT knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

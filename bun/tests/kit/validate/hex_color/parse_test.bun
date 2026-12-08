@@ -1,0 +1,10 @@
+// tests/kit/validate/hex_color/parse_test.bun — the parse cases for bun:kit/validate/hex_color
+
+import "bun:kit/test" as t
+import "bun:kit/validate/hex_color" as m
+
+t.suite("validate/hex_color / parse")
+
+t.test("hex_color parses channels", fn() {
+    t.eq(m.parse("#ff8000"), [255, 128, 0])
+})

@@ -1,0 +1,14 @@
+// tests/kit/currencies/uah/misc_test.bun — the misc cases for bun:kit/currencies/uah
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/uah" as m
+
+t.suite("currencies/uah / misc")
+
+t.test("UAH has its code", fn() {
+    t.eq(m.code, "UAH")
+})
+
+t.test("UAH knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

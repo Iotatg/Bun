@@ -1,0 +1,14 @@
+// tests/kit/num/percent/change_test.bun — the change cases for bun:kit/num/percent
+
+import "bun:kit/test" as t
+import "bun:kit/num/percent" as m
+
+t.suite("num/percent / change")
+
+t.test("percent measures a change", fn() {
+    t.near(m.change(50, 75), 50.0, 1e-9)
+})
+
+t.test("percent refuses a zero base", fn() {
+    t.raises(fn() { m.change(0, 1) })
+})

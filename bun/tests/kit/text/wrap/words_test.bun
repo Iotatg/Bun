@@ -1,0 +1,10 @@
+// tests/kit/text/wrap/words_test.bun — the words cases for bun:kit/text/wrap
+
+import "bun:kit/test" as t
+import "bun:kit/text/wrap" as m
+
+t.suite("text/wrap / words")
+
+t.test("wrap packs words", fn() {
+    t.eq(m.words("one two three", 7), "one two\nthree")
+})

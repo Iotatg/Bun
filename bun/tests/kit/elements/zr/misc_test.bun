@@ -1,0 +1,22 @@
+// tests/kit/elements/zr/misc_test.bun — the misc cases for bun:kit/elements/zr
+
+import "bun:kit/test" as t
+import "bun:kit/elements/zr" as m
+
+t.suite("elements/zr / misc")
+
+t.test("Zirconium has its atomic number", fn() {
+    t.eq(m.number, 40)
+})
+
+t.test("Zirconium has its symbol", fn() {
+    t.eq(m.symbol, "Zr")
+})
+
+t.test("Zirconium has its atomic mass", fn() {
+    t.near(m.mass, 91.224, 1e-6)
+})
+
+t.test("Zirconium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

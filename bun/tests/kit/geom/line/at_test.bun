@@ -1,0 +1,10 @@
+// tests/kit/geom/line/at_test.bun — the at cases for bun:kit/geom/line
+
+import "bun:kit/test" as t
+import "bun:kit/geom/line" as m
+
+t.suite("geom/line / at")
+
+t.test("line evaluates a point", fn() {
+    t.near(m.at(0, 1, 1, 3, 2), 5.0, 1e-9)
+})

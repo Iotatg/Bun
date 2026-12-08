@@ -1,0 +1,18 @@
+// tests/kit/time/easter/gregorian_test.bun — the gregorian cases for bun:kit/time/easter
+
+import "bun:kit/test" as t
+import "bun:kit/time/easter" as m
+
+t.suite("time/easter / gregorian")
+
+t.test("easter 2024", fn() {
+    t.eq(m.gregorian(2024), [2024, 3, 31])
+})
+
+t.test("easter 2025", fn() {
+    t.eq(m.gregorian(2025), [2025, 4, 20])
+})
+
+t.test("easter 2023", fn() {
+    t.eq(m.gregorian(2023), [2023, 4, 9])
+})

@@ -1,0 +1,5 @@
+// tests/kit/num/combinatorics/all.bun — imports every case for bun:kit/num/combinatorics
+
+import "./binomial_test" as binomial_cases
+import "./factorial_test" as factorial_cases
+import "./permutations_test" as permutations_cases

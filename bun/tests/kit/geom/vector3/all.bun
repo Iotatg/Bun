@@ -1,0 +1,5 @@
+// tests/kit/geom/vector3/all.bun — imports every case for bun:kit/geom/vector3
+
+import "./cross_test" as cross_cases
+import "./dot_test" as dot_cases
+import "./length_test" as length_cases

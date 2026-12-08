@@ -1,0 +1,14 @@
+// tests/kit/http/status/415/misc_test.bun — the misc cases for bun:kit/http/status/415
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/415" as m
+
+t.suite("http/status/415 / misc")
+
+t.test("415 carries its reason", fn() {
+    t.eq(m.reason, "Unsupported Media Type")
+})
+
+t.test("415 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

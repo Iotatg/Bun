@@ -1,0 +1,22 @@
+// tests/kit/elements/nb/misc_test.bun — the misc cases for bun:kit/elements/nb
+
+import "bun:kit/test" as t
+import "bun:kit/elements/nb" as m
+
+t.suite("elements/nb / misc")
+
+t.test("Niobium has its atomic number", fn() {
+    t.eq(m.number, 41)
+})
+
+t.test("Niobium has its symbol", fn() {
+    t.eq(m.symbol, "Nb")
+})
+
+t.test("Niobium has its atomic mass", fn() {
+    t.near(m.mass, 92.906, 1e-6)
+})
+
+t.test("Niobium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

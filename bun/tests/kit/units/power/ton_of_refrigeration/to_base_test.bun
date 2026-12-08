@@ -1,0 +1,10 @@
+// tests/kit/units/power/ton_of_refrigeration/to_base_test.bun — the to_base cases for bun:kit/units/power/ton_of_refrigeration
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/ton_of_refrigeration" as m
+
+t.suite("units/power/ton_of_refrigeration / to_base")
+
+t.test("ton_of_refrigeration is 3516.8528420667 in the base unit", fn() {
+    t.near(m.to_base(1), 3516.8528420667, 1e-9)
+})

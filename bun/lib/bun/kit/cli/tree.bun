@@ -1,0 +1,28 @@
+// bun:kit/cli/tree — a directory-like tree from nested dictionaries
+//
+// Keys are printed in order, children indented with the last-child marker chosen so the drawing stays a tree.
+import "bun:kit/core/guard" as g
+
+fn walk(value, prefix, out) {
+    if type_of(value) == "dict" {
+        let keys = value.keys()
+        keys.sort()
+        var i = 0
+        while i < len(keys) {
+            let key = keys[i]
+            let last = i == len(keys) - 1
+            var mark = "├── "
+            if last { mark = "└── " }
+            out.push(prefix + mark + str(key))
+            var next = prefix + "│   "
+            if last { next = prefix + "    " }
+            walk(value.get(key), next, out)
+            i = i + 1
+        }
+    }
+    return out
+}
+
+export fn render(value) {
+    return join(walk(value, "", []), "\n")
+}

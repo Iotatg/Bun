@@ -1,0 +1,186 @@
+// bun:kit/path — POSIX paths, as text.
+//
+// Bun runs on more than one system, but a path is a string and this module
+// treats it as one: `/` separates, `.` is the current directory, `..` is
+// the parent. There is no call into the host here, so the answers are the
+// same on every machine and can be tested on any of them.
+//
+// Windows drive letters and backslashes are deliberately out of scope: a
+// path with a backslash is a name with a backslash in it, which is what
+// POSIX says it is.
+//
+// `join_paths` rather than `join`: `join` is the builtin that joins a list
+// with a separator, and a module should not shadow a name the caller
+// already has.
+
+fn last_index_of(text, needle) {
+    let source = str(text)
+    if len(needle) == 0 { return len(source) }
+    var at = -1
+    var i = 0
+    while i + len(needle) <= len(source) {
+        if source.slice(i, i + len(needle)) == needle { at = i }
+        i = i + 1
+    }
+    return at
+}
+
+export fn is_absolute(path) {
+    let text = str(path)
+    return len(text) > 0 and text[0] == "/"
+}
+
+// Collapse `//`, `.` and `..`; keep a leading `/`; drop a trailing `/`.
+export fn normalize(path) {
+    let text = str(path)
+    if len(text) == 0 { return "." }
+    let absolute = text[0] == "/"
+    let raw = text.split("/")
+    let stack = []
+    var i = 0
+    while i < len(raw) {
+        let piece = raw[i]
+        if len(piece) == 0 or piece == "." {
+            // nothing to add
+        } else if piece == ".." {
+            if len(stack) > 0 and stack[len(stack) - 1] != ".." {
+                stack.pop()
+            } else if not absolute {
+                stack.push("..")
+            }
+        } else {
+            stack.push(piece)
+        }
+        i = i + 1
+    }
+    let body = join(stack, "/")
+    if absolute { return "/" + body }
+    if len(body) == 0 { return "." }
+    return body
+}
+
+export fn join_paths(a, b) {
+    let left = str(a)
+    let right = str(b)
+    if len(left) == 0 { return normalize(right) }
+    if len(right) == 0 { return normalize(left) }
+    if is_absolute(right) { return normalize(right) }
+    return normalize(left + "/" + right)
+}
+
+// Join a list of pieces, ignoring empty ones.
+export fn join_all(parts) {
+    var out = ""
+    var i = 0
+    while i < len(parts) {
+        let piece = str(parts[i])
+        if len(piece) > 0 {
+            if len(out) == 0 {
+                out = piece
+            } else {
+                out = out + "/" + piece
+            }
+        }
+        i = i + 1
+    }
+    if len(out) == 0 { return "." }
+    return normalize(out)
+}
+
+export fn basename(path) {
+    let clean = normalize(path)
+    if clean == "/" { return "/" }
+    if clean == "." { return "." }
+    let at = last_index_of(clean, "/")
+    if at < 0 { return clean }
+    return clean.slice(at + 1, len(clean))
+}
+
+export fn dirname(path) {
+    let clean = normalize(path)
+    if clean == "/" { return "/" }
+    if clean == "." { return "." }
+    let at = last_index_of(clean, "/")
+    if at < 0 { return "." }
+    if at == 0 { return "/" }
+    return clean.slice(0, at)
+}
+
+// The extension, dot included; "" when the last segment has none.
+export fn extname(path) {
+    let name = basename(path)
+    let at = last_index_of(name, ".")
+    if at <= 0 { return "" }
+    return name.slice(at, len(name))
+}
+
+export fn stem(path) {
+    let name = basename(path)
+    let at = last_index_of(name, ".")
+    if at <= 0 { return name }
+    return name.slice(0, at)
+}
+
+export fn with_extension(path, extension) {
+    let base = dirname(path)
+    let name = stem(path)
+    var ext = str(extension)
+    if len(ext) > 0 and not ext.starts_with(".") { ext = "." + ext }
+    if base == "." { return name + ext }
+    if base == "/" { return "/" + name + ext }
+    return base + "/" + name + ext
+}
+
+// Split a path into its segments; the root is not a segment.
+export fn segments(path) {
+    let clean = normalize(path)
+    if clean == "." or clean == "/" { return [] }
+    var body = clean
+    if clean.starts_with("/") { body = clean.slice(1, len(clean)) }
+    return body.split("/")
+}
+
+export fn resolve(base, path) {
+    if is_absolute(path) { return normalize(path) }
+    return join_paths(base, path)
+}
+
+// The path from `from` to `to`, both made absolute first.
+export fn relative(start, to) {
+    let a = segments(resolve("/", start))
+    let b = segments(resolve("/", to))
+    var common = 0
+    while common < len(a) and common < len(b) and a[common] == b[common] {
+        common = common + 1
+    }
+    let out = []
+    var i = common
+    while i < len(a) {
+        out.push("..")
+        i = i + 1
+    }
+    i = common
+    while i < len(b) {
+        out.push(b[i])
+        i = i + 1
+    }
+    if len(out) == 0 { return "." }
+    return join_all(out)
+}
+
+// True when `path` is `root` itself or lies below it.
+export fn is_inside(path, root) {
+    let a = normalize(path)
+    let b = normalize(root)
+    if a == b { return true }
+    if b == "/" { return a.starts_with("/") }
+    return a.starts_with(b + "/")
+}
+
+// A path safe to use as one file name: no separator, no `..`.
+export fn sanitize(name) {
+    let text = str(name).replace("/", "_").replace("\\", "_")
+    if text == "." or text == ".." { return "_" }
+    if len(text) == 0 { return "_" }
+    return text
+}

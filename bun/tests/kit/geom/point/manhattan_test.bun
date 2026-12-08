@@ -1,0 +1,10 @@
+// tests/kit/geom/point/manhattan_test.bun — the manhattan cases for bun:kit/geom/point
+
+import "bun:kit/test" as t
+import "bun:kit/geom/point" as m
+
+t.suite("geom/point / manhattan")
+
+t.test("point measures manhattan", fn() {
+    t.eq(m.manhattan(0, 0, 3, 4), 7)
+})

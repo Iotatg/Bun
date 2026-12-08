@@ -1,0 +1,10 @@
+// tests/kit/mime/tar/is_text_test.bun — the is_text cases for bun:kit/mime/tar
+
+import "bun:kit/test" as t
+import "bun:kit/mime/tar" as m
+
+t.suite("mime/tar / is_text")
+
+t.test("tar knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

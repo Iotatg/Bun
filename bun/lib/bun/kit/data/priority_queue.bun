@@ -1,0 +1,77 @@
+// bun:kit/data/priority_queue — a min-heap with push and pop
+//
+// A binary min-heap in a list: `push` sifts up, `pop` takes the root and
+// sifts the last value down. The smallest value is always at index zero.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "pq", "items": []}
+}
+
+fn check(q) {
+    if type_of(q) != "dict" or q["kind"] != "pq" { g.fail("priority_queue", "expected a priority queue") }
+    return q
+}
+
+fn sift_up(items, at) {
+    var i = at
+    while i > 0 {
+        let parent = int((i - 1) / 2)
+        if items[i] < items[parent] {
+            let tmp = items[i]
+            items[i] = items[parent]
+            items[parent] = tmp
+            i = parent
+        } else {
+            return items
+        }
+    }
+    return items
+}
+
+fn sift_down(items, at) {
+    var i = at
+    while i * 2 + 1 < len(items) {
+        var child = i * 2 + 1
+        if child + 1 < len(items) and items[child + 1] < items[child] { child = child + 1 }
+        if items[child] < items[i] {
+            let tmp = items[i]
+            items[i] = items[child]
+            items[child] = tmp
+            i = child
+        } else {
+            return items
+        }
+    }
+    return items
+}
+
+export fn push(q, value) {
+    let state = check(q)
+    state["items"].push(value)
+    sift_up(state["items"], len(state["items"]) - 1)
+    return state
+}
+
+export fn pop(q) {
+    let state = check(q)
+    let items = state["items"]
+    if len(items) == 0 { return none() }
+    let top = items[0]
+    let last = items.pop()
+    if len(items) > 0 {
+        items[0] = last
+        sift_down(items, 0)
+    }
+    return some(top)
+}
+
+export fn peek(q) {
+    let items = check(q)["items"]
+    if len(items) == 0 { return none() }
+    return some(items[0])
+}
+
+export fn len_of(q) {
+    return len(check(q)["items"])
+}

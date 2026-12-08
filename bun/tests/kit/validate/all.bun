@@ -1,0 +1,22 @@
+// tests/kit/validate/all.bun — everything below this directory.
+
+import "./credit_card/all" as validate_credit_card_mod
+import "./cron/all" as validate_cron_mod
+import "./email/all" as validate_email_mod
+import "./file_extension/all" as validate_file_extension_mod
+import "./hex_color/all" as validate_hex_color_mod
+import "./ipv4/all" as validate_ipv4_mod
+import "./ipv4_cidr/all" as validate_ipv4_cidr_mod
+import "./ipv6/all" as validate_ipv6_mod
+import "./json/all" as validate_json_mod
+import "./latitude/all" as validate_latitude_mod
+import "./longitude/all" as validate_longitude_mod
+import "./mac_address/all" as validate_mac_address_mod
+import "./mime_type/all" as validate_mime_type_mod
+import "./password_strength/all" as validate_password_strength_mod
+import "./port/all" as validate_port_mod
+import "./semver/all" as validate_semver_mod
+import "./slug/all" as validate_slug_mod
+import "./url/all" as validate_url_mod
+import "./username/all" as validate_username_mod
+import "./uuid/all" as validate_uuid_mod

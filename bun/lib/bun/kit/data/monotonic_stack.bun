@@ -1,0 +1,55 @@
+// bun:kit/data/monotonic_stack — the next greater value for every position
+//
+// A stack of indices whose values only decrease. When a larger value
+// arrives it pops every index that was waiting for it, so each index is
+// pushed and popped once and the whole pass is O(n).
+import "bun:kit/core/guard" as g
+
+export fn next_greater(values) {
+    var out = []
+    var i = 0
+    while i < len(values) { out.push(-1); i = i + 1 }
+    var stack = []
+    i = 0
+    while i < len(values) {
+        while len(stack) > 0 and values[stack[len(stack) - 1]] < values[i] {
+            out[stack.pop()] = i
+        }
+        stack.push(i)
+        i = i + 1
+    }
+    return out
+}
+
+export fn previous_greater(values) {
+    var out = []
+    var i = 0
+    while i < len(values) { out.push(-1); i = i + 1 }
+    var stack = []
+    i = 0
+    while i < len(values) {
+        while len(stack) > 0 and values[stack[len(stack) - 1]] <= values[i] {
+            stack.pop()
+        }
+        if len(stack) > 0 { out[i] = stack[len(stack) - 1] }
+        stack.push(i)
+        i = i + 1
+    }
+    return out
+}
+
+export fn next_smaller(values) {
+    var out = []
+    var i = 0
+    while i < len(values) { out.push(-1); i = i + 1 }
+    var stack = []
+    i = 0
+    while i < len(values) {
+        while len(stack) > 0 and values[i] < values[stack[len(stack) - 1]] {
+            out[stack.pop()] = i
+        }
+        stack.push(i)
+        i = i + 1
+    }
+    return out
+}

@@ -1,0 +1,14 @@
+// tests/kit/mime/m4a/matches_test.bun — the matches cases for bun:kit/mime/m4a
+
+import "bun:kit/test" as t
+import "bun:kit/mime/m4a" as m
+
+t.suite("mime/m4a / matches")
+
+t.test("m4a matches a path", fn() {
+    t.is_true(m.matches("file.m4a"))
+})
+
+t.test("m4a rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

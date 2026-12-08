@@ -1,0 +1,32 @@
+// bun:kit/text/vowels — count and find the vowels
+//
+// The five Latin vowels, in either case; `count` is what a syllable estimate and a readability score both start from.
+import "bun:kit/core/guard" as g
+
+fn is_vowel(ch) {
+    let lower = ch.lower()
+    return lower == "a" or lower == "e" or lower == "i" or lower == "o" or lower == "u"
+}
+
+export fn count(source) {
+    let src = str(source)
+    var total = 0
+    var i = 0
+    while i < len(src) {
+        if is_vowel(src[i]) { total = total + 1 }
+        i = i + 1
+    }
+    return total
+}
+
+export fn consonants(source) {
+    let src = str(source)
+    var total = 0
+    var i = 0
+    while i < len(src) {
+        let ch = src[i].lower()
+        if ch >= "a" and ch <= "z" and not is_vowel(ch) { total = total + 1 }
+        i = i + 1
+    }
+    return total
+}

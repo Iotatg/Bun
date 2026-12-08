@@ -1,0 +1,14 @@
+// tests/kit/time/business_days/add_test.bun — the add cases for bun:kit/time/business_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/business_days" as m
+
+t.suite("time/business_days / add")
+
+t.test("business_days adds a week", fn() {
+    t.eq(m.add(2024, 1, 1, 5), [2024, 1, 8])
+})
+
+t.test("business_days goes backwards", fn() {
+    t.eq(m.add(2024, 1, 8, -5), [2024, 1, 1])
+})

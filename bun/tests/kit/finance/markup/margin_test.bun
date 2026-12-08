@@ -1,0 +1,10 @@
+// tests/kit/finance/markup/margin_test.bun — the margin cases for bun:kit/finance/markup
+
+import "bun:kit/test" as t
+import "bun:kit/finance/markup" as m
+
+t.suite("finance/markup / margin")
+
+t.test("markup computes a margin", fn() {
+    t.near(m.margin(125, 100), 0.2, 1e-9)
+})

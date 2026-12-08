@@ -1,0 +1,45 @@
+// bun:kit/time/weekday — the day of the week
+//
+// ISO numbering: Monday is one and Sunday is seven. The epoch, 1970-01-01, was a Thursday.
+import "bun:kit/core/guard" as g
+
+fn days_from_civil(year, month, day) {
+    var y = year
+    if month <= 2 { y = y - 1 }
+    let era = int(y / 400)
+    let yoe = y - era * 400
+    var mp = month - 3
+    if month <= 2 { mp = month + 9 }
+    let doy = int((153 * mp + 2) / 5) + day - 1
+    let doe = yoe * 365 + int(yoe / 4) - int(yoe / 100) + doy
+    return era * 146097 + doe - 719468
+}
+
+fn civil_from_days(days) {
+    var z = days + 719468
+    let era = int(z / 146097)
+    let doe = z - era * 146097
+    let yoe = int((doe - int(doe / 1460) + int(doe / 36524) - int(doe / 146096)) / 365)
+    var y = yoe + era * 400
+    let doy = doe - (365 * yoe + int(yoe / 4) - int(yoe / 100))
+    let mp = int((5 * doy + 2) / 153)
+    let d = doy - int((153 * mp + 2) / 5) + 1
+    var m = mp + 3
+    if mp >= 10 { m = mp - 9; y = y + 1 }
+    return [y, m, d]
+}
+
+export fn iso(year, month, day) {
+    let days = days_from_civil(year, month, day)
+    return (days + 3) % 7 + 1
+}
+
+export fn name_of(year, month, day) {
+    let names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    return names[iso(year, month, day) - 1]
+}
+
+export fn is_weekend(year, month, day) {
+    let at = iso(year, month, day)
+    return at == 6 or at == 7
+}

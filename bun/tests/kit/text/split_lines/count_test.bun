@@ -1,0 +1,10 @@
+// tests/kit/text/split_lines/count_test.bun — the count cases for bun:kit/text/split_lines
+
+import "bun:kit/test" as t
+import "bun:kit/text/split_lines" as m
+
+t.suite("text/split_lines / count")
+
+t.test("split_lines counts", fn() {
+    t.eq(m.count("a\nb"), 2)
+})

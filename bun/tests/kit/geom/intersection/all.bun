@@ -1,0 +1,3 @@
+// tests/kit/geom/intersection/all.bun — imports every case for bun:kit/geom/intersection
+
+import "./lines_test" as lines_cases

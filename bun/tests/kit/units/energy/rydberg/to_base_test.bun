@@ -1,0 +1,10 @@
+// tests/kit/units/energy/rydberg/to_base_test.bun — the to_base cases for bun:kit/units/energy/rydberg
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/rydberg" as m
+
+t.suite("units/energy/rydberg / to_base")
+
+t.test("rydberg is 2.1798723611035e-18 in the base unit", fn() {
+    t.near(m.to_base(1), 2.1798723611035e-18, 1e-9)
+})

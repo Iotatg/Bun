@@ -1,0 +1,6 @@
+// tests/kit/data/stack/all.bun — imports every case for bun:kit/data/stack
+
+import "./empty_test" as empty_cases
+import "./len_of_test" as len_of_cases
+import "./peek_test" as peek_cases
+import "./pop_test" as pop_cases

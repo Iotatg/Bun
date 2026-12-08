@@ -1,0 +1,10 @@
+// tests/kit/mime/doc/misc_test.bun — the misc cases for bun:kit/mime/doc
+
+import "bun:kit/test" as t
+import "bun:kit/mime/doc" as m
+
+t.suite("mime/doc / misc")
+
+t.test("doc carries its type", fn() {
+    t.eq(m.type, "application/msword")
+})

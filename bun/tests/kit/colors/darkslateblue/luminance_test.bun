@@ -1,0 +1,10 @@
+// tests/kit/colors/darkslateblue/luminance_test.bun — the luminance cases for bun:kit/colors/darkslateblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkslateblue" as m
+
+t.suite("colors/darkslateblue / luminance")
+
+t.test("darkslateblue has a luminance", fn() {
+    t.near(m.luminance(), 0.2704713725490196, 1e-6)
+})

@@ -1,0 +1,3 @@
+// tests/kit/geom/point_in_polygon/all.bun — imports every case for bun:kit/geom/point_in_polygon
+
+import "./contains_test" as contains_cases

@@ -1,0 +1,18 @@
+// bun:kit/crypto/checksum/fletcher16 — Fletcher-16
+//
+// Two sums modulo 255, the second over the first.
+import "bun:kit/core/guard" as g
+
+
+export fn checksum(text) {
+    let src = str(text)
+    var a = 0
+    var b = 0
+    var i = 0
+    while i < len(src) {
+        a = (a + ord(src[i])) % 255
+        b = (b + a) % 255
+        i = i + 1
+    }
+    return (b << 8) | a
+}

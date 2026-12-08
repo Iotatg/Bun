@@ -1,0 +1,5 @@
+// tests/kit/num/integer_roots/all.bun — imports every case for bun:kit/num/integer_roots
+
+import "./cbrt_test" as cbrt_cases
+import "./is_square_test" as is_square_cases
+import "./sqrt_test" as sqrt_cases

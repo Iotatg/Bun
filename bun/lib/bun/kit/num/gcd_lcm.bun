@@ -1,0 +1,38 @@
+// bun:kit/num/gcd_lcm — the greatest common divisor and the least common multiple
+//
+// Both walk Euclid's algorithm, and `of_all` folds a list. `lcm` divides before it multiplies so a large pair does not overflow sooner than it must.
+import "bun:kit/core/guard" as g
+
+export fn gcd_of(left, right) {
+    var a = left
+    var b = right
+    if a < 0 { a = 0 - a }
+    if b < 0 { b = 0 - b }
+    while b != 0 {
+        let next = a % b
+        a = b
+        b = next
+    }
+    return a
+}
+
+export fn lcm_of(left, right) {
+    if left == 0 or right == 0 { return 0 }
+    return int((left / gcd_of(left, right)) * right)
+}
+
+export fn gcd_all(values) {
+    if len(values) == 0 { return 0 }
+    var out = values[0]
+    var i = 1
+    while i < len(values) { out = gcd_of(out, values[i]); i = i + 1 }
+    return out
+}
+
+export fn lcm_all(values) {
+    if len(values) == 0 { return 0 }
+    var out = values[0]
+    var i = 1
+    while i < len(values) { out = lcm_of(out, values[i]); i = i + 1 }
+    return out
+}

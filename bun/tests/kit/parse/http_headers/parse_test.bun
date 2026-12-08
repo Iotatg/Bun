@@ -1,0 +1,14 @@
+// tests/kit/parse/http_headers/parse_test.bun — the parse cases for bun:kit/parse/http_headers
+
+import "bun:kit/test" as t
+import "bun:kit/parse/http_headers" as m
+
+t.suite("parse/http_headers / parse")
+
+t.test("http_headers parses one", fn() {
+    t.eq(m.parse("Content-Type: text/html")["content-type"], "text/html")
+})
+
+t.test("http_headers joins repeats", fn() {
+    t.eq(m.parse("A: 1\nA: 2")["a"], "1, 2")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/length/chain/to_base_test.bun — the to_base cases for bun:kit/units/length/chain
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/chain" as m
+
+t.suite("units/length/chain / to_base")
+
+t.test("chain is 20.1168 in the base unit", fn() {
+    t.near(m.to_base(1), 20.1168, 1e-9)
+})

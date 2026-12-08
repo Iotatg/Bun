@@ -1,0 +1,10 @@
+// tests/kit/units/energy/therm/to_base_test.bun — the to_base cases for bun:kit/units/energy/therm
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/therm" as m
+
+t.suite("units/energy/therm / to_base")
+
+t.test("therm is 105505585.262 in the base unit", fn() {
+    t.near(m.to_base(1), 105505585.262, 1e-9)
+})

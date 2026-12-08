@@ -1,0 +1,5 @@
+// tests/kit/currencies/huf/all.bun — imports every case for bun:kit/currencies/huf
+
+import "./describe_test" as describe_cases
+import "./format_test" as format_cases
+import "./misc_test" as misc_cases

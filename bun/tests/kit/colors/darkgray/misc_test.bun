@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgray/misc_test.bun — the misc cases for bun:kit/colors/darkgray
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkgray" as m
+
+t.suite("colors/darkgray / misc")
+
+t.test("darkgray keeps its hex", fn() {
+    t.eq(m.hex, "A9A9A9")
+})

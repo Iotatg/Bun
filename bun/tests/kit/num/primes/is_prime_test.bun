@@ -1,0 +1,14 @@
+// tests/kit/num/primes/is_prime_test.bun — the is_prime cases for bun:kit/num/primes
+
+import "bun:kit/test" as t
+import "bun:kit/num/primes" as m
+
+t.suite("num/primes / is_prime")
+
+t.test("primes accepts 97", fn() {
+    t.eq(m.is_prime(97), true)
+})
+
+t.test("primes rejects 91", fn() {
+    t.eq(m.is_prime(91), false)
+})

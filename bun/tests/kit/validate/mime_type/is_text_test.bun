@@ -1,0 +1,14 @@
+// tests/kit/validate/mime_type/is_text_test.bun — the is_text cases for bun:kit/validate/mime_type
+
+import "bun:kit/test" as t
+import "bun:kit/validate/mime_type" as m
+
+t.suite("validate/mime_type / is_text")
+
+t.test("mime_type sees text", fn() {
+    t.eq(m.is_text("text/html"), true)
+})
+
+t.test("mime_type sees binary", fn() {
+    t.eq(m.is_text("image/png"), false)
+})

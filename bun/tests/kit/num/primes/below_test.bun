@@ -1,0 +1,10 @@
+// tests/kit/num/primes/below_test.bun — the below cases for bun:kit/num/primes
+
+import "bun:kit/test" as t
+import "bun:kit/num/primes" as m
+
+t.suite("num/primes / below")
+
+t.test("primes lists below ten", fn() {
+    t.eq(m.below(10), [2, 3, 5, 7])
+})

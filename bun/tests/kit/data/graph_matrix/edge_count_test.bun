@@ -1,0 +1,10 @@
+// tests/kit/data/graph_matrix/edge_count_test.bun — the edge_count cases for bun:kit/data/graph_matrix
+
+import "bun:kit/test" as t
+import "bun:kit/data/graph_matrix" as m
+
+t.suite("data/graph_matrix / edge_count")
+
+t.test("matrix graph counts edges", fn() {
+    t.eq(m.edge_count(m.add_edge(m.new(3), 0, 1)), 1)
+})

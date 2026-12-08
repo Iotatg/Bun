@@ -1,0 +1,21 @@
+// bun:kit/crypto/hash/elf — ELF hash
+//
+// Shift left by four, add the byte, and fold the top nibble back in when it overflows.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = 0
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = (value << 4) + ord(src[i])
+        let high = value & 0xF0000000
+        if high != 0 {
+            value = value ^ (high >> 24)
+            value = value & (0xFFFFFFFF ^ high)
+        }
+        i = i + 1
+    }
+    return value & 0xFFFFFFFF
+}

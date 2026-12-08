@@ -1,0 +1,14 @@
+// bun:kit/finance/loan_payment — the level payment of a loan
+//
+// The annuity formula: principal times the rate over one minus the rate's negative power. A zero rate is the principal divided by the periods.
+import "bun:kit/core/guard" as g
+
+export fn monthly(principal, rate, periods) {
+    if periods <= 0 { g.fail("loan_payment", "periods must be positive") }
+    if rate == 0.0 { return float(principal) / float(periods) }
+    return float(principal) * rate / (1.0 - (1.0 + rate) ** (0 - periods))
+}
+
+export fn total_interest(principal, rate, periods) {
+    return monthly(principal, rate, periods) * periods - principal
+}

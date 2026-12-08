@@ -1,0 +1,14 @@
+// tests/kit/http/status/201/misc_test.bun — the misc cases for bun:kit/http/status/201
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/201" as m
+
+t.suite("http/status/201 / misc")
+
+t.test("201 carries its reason", fn() {
+    t.eq(m.reason, "Created")
+})
+
+t.test("201 is in class 2", fn() {
+    t.eq(m.klass, 2)
+})

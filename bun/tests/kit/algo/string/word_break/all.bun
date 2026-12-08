@@ -1,0 +1,3 @@
+// tests/kit/algo/string/word_break/all.bun — imports every case for bun:kit/algo/string/word_break
+
+import "./can_break_test" as can_break_cases

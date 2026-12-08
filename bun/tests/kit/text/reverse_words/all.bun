@@ -1,0 +1,4 @@
+// tests/kit/text/reverse_words/all.bun — imports every case for bun:kit/text/reverse_words
+
+import "./lines_test" as lines_cases
+import "./of_test" as of_cases

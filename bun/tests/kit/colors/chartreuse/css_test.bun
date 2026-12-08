@@ -1,0 +1,10 @@
+// tests/kit/colors/chartreuse/css_test.bun — the css cases for bun:kit/colors/chartreuse
+
+import "bun:kit/test" as t
+import "bun:kit/colors/chartreuse" as m
+
+t.suite("colors/chartreuse / css")
+
+t.test("chartreuse writes css", fn() {
+    t.eq(m.css(), "#7fff00")
+})

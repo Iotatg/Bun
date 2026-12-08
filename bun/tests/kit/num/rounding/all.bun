@@ -1,0 +1,5 @@
+// tests/kit/num/rounding/all.bun — imports every case for bun:kit/num/rounding
+
+import "./ceil_to_test" as ceil_to_cases
+import "./floor_to_test" as floor_to_cases
+import "./to_test" as to_cases

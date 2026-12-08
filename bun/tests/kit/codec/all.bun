@@ -1,0 +1,15 @@
+// tests/kit/codec/all.bun — everything below this directory.
+
+import "./ascii85/all" as codec_ascii85_mod
+import "./base16/all" as codec_base16_mod
+import "./base32/all" as codec_base32_mod
+import "./base32hex/all" as codec_base32hex_mod
+import "./base58/all" as codec_base58_mod
+import "./base62/all" as codec_base62_mod
+import "./base64/all" as codec_base64_mod
+import "./base64url/all" as codec_base64url_mod
+import "./html_entities/all" as codec_html_entities_mod
+import "./quoted_printable/all" as codec_quoted_printable_mod
+import "./url/all" as codec_url_mod
+import "./utf8/all" as codec_utf8_mod
+import "./uuencode/all" as codec_uuencode_mod

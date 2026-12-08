@@ -1,0 +1,24 @@
+// bun:kit/num/armstrong — narcissistic numbers
+//
+// A number is an Armstrong number when the sum of its digits, each raised to the number of digits, is the number itself.
+import "bun:kit/core/guard" as g
+
+export fn is_armstrong(value) {
+    g.need_int("armstrong", "value", value)
+    if value < 0 { return false }
+    let digits = []
+    var v = value
+    if v == 0 { digits.push(0) }
+    while v > 0 { digits.push(v % 10); v = int(v / 10) }
+    let power = len(digits)
+    var total = 0
+    var i = 0
+    while i < len(digits) {
+        var term = 1
+        var k = 0
+        while k < power { term = term * digits[i]; k = k + 1 }
+        total = total + term
+        i = i + 1
+    }
+    return total == value
+}

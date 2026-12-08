@@ -1,0 +1,14 @@
+// tests/kit/num/combinatorics/factorial_test.bun — the factorial cases for bun:kit/num/combinatorics
+
+import "bun:kit/test" as t
+import "bun:kit/num/combinatorics" as m
+
+t.suite("num/combinatorics / factorial")
+
+t.test("combinatorics computes a factorial", fn() {
+    t.eq(m.factorial(5), 120)
+})
+
+t.test("combinatorics refuses a negative factorial", fn() {
+    t.raises(fn() { m.factorial(-1) })
+})

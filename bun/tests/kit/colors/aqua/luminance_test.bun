@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/luminance_test.bun — the luminance cases for bun:kit/colors/aqua
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aqua" as m
+
+t.suite("colors/aqua / luminance")
+
+t.test("aqua has a luminance", fn() {
+    t.near(m.luminance(), 0.7873999999999999, 1e-6)
+})

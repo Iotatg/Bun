@@ -1,0 +1,22 @@
+// tests/kit/elements/h/misc_test.bun — the misc cases for bun:kit/elements/h
+
+import "bun:kit/test" as t
+import "bun:kit/elements/h" as m
+
+t.suite("elements/h / misc")
+
+t.test("Hydrogen has its atomic number", fn() {
+    t.eq(m.number, 1)
+})
+
+t.test("Hydrogen has its symbol", fn() {
+    t.eq(m.symbol, "H")
+})
+
+t.test("Hydrogen has its atomic mass", fn() {
+    t.near(m.mass, 1.008, 1e-6)
+})
+
+t.test("Hydrogen knows its category", fn() {
+    t.eq(m.category, "nonmetal")
+})

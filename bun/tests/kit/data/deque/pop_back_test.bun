@@ -1,0 +1,10 @@
+// tests/kit/data/deque/pop_back_test.bun — the pop_back cases for bun:kit/data/deque
+
+import "bun:kit/test" as t
+import "bun:kit/data/deque" as m
+
+t.suite("data/deque / pop_back")
+
+t.test("deque pops at the back", fn() {
+    t.eq(m.pop_back(m.push_back(m.new(), 2)), {"some": 2})
+})

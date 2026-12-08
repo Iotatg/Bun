@@ -1,0 +1,4 @@
+// tests/kit/units/temperature/celsius/all.bun — imports every case for bun:kit/units/temperature/celsius
+
+import "./from_kelvin_test" as from_kelvin_cases
+import "./to_kelvin_test" as to_kelvin_cases

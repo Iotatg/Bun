@@ -1,0 +1,10 @@
+// tests/kit/geom/vector3/cross_test.bun — the cross cases for bun:kit/geom/vector3
+
+import "bun:kit/test" as t
+import "bun:kit/geom/vector3" as m
+
+t.suite("geom/vector3 / cross")
+
+t.test("vector3 crosses", fn() {
+    t.eq(m.cross([1, 0, 0], [0, 1, 0]), [0, 0, 1])
+})

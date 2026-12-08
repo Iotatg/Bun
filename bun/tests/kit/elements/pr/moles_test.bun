@@ -1,0 +1,10 @@
+// tests/kit/elements/pr/moles_test.bun — the moles cases for bun:kit/elements/pr
+
+import "bun:kit/test" as t
+import "bun:kit/elements/pr" as m
+
+t.suite("elements/pr / moles")
+
+t.test("Praseodymium counts moles", fn() {
+    t.near(m.moles(140.91), 1.0, 1e-9)
+})

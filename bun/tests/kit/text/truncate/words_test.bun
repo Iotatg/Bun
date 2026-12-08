@@ -1,0 +1,10 @@
+// tests/kit/text/truncate/words_test.bun — the words cases for bun:kit/text/truncate
+
+import "bun:kit/test" as t
+import "bun:kit/text/truncate" as m
+
+t.suite("text/truncate / words")
+
+t.test("truncate cuts at a word", fn() {
+    t.eq(m.words("one two three", 8), "one...")
+})

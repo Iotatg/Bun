@@ -1,0 +1,21 @@
+// bun:kit/geom/line — a line through two points
+//
+// Slope and intercept for a non-vertical line; `at` evaluates it, and a vertical line is reported by its x instead of pretending to have a slope.
+import "bun:kit/core/guard" as g
+
+export fn slope(x1, y1, x2, y2) {
+    if x2 == x1 { g.fail("line", "a vertical line has no slope") }
+    return float(y2 - y1) / float(x2 - x1)
+}
+
+export fn intercept(x1, y1, x2, y2) {
+    return y1 - slope(x1, y1, x2, y2) * x1
+}
+
+export fn at(x1, y1, x2, y2, x) {
+    return slope(x1, y1, x2, y2) * x + intercept(x1, y1, x2, y2)
+}
+
+export fn is_vertical(x1, x2) {
+    return x1 == x2
+}

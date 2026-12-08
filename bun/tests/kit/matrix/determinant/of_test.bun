@@ -1,0 +1,18 @@
+// tests/kit/matrix/determinant/of_test.bun — the of cases for bun:kit/matrix/determinant
+
+import "bun:kit/test" as t
+import "bun:kit/matrix/determinant" as m
+
+t.suite("matrix/determinant / of")
+
+t.test("determinant of a two by two", fn() {
+    t.eq(m.of([[1, 2], [3, 4]]), -2)
+})
+
+t.test("determinant of a three by three", fn() {
+    t.eq(m.of([[6, 1, 1], [4, -2, 5], [2, 8, 7]]), -306)
+})
+
+t.test("determinant of the identity", fn() {
+    t.eq(m.of([[1, 0], [0, 1]]), 1)
+})

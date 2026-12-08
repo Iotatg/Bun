@@ -1,0 +1,4 @@
+// tests/kit/text/vowels/all.bun — imports every case for bun:kit/text/vowels
+
+import "./consonants_test" as consonants_cases
+import "./count_test" as count_cases

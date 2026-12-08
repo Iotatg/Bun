@@ -1,0 +1,3 @@
+// tests/kit/parse/json_pointer/all.bun — imports every case for bun:kit/parse/json_pointer
+
+import "./resolve_test" as resolve_cases

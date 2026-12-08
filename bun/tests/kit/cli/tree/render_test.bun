@@ -1,0 +1,18 @@
+// tests/kit/cli/tree/render_test.bun — the render cases for bun:kit/cli/tree
+
+import "bun:kit/test" as t
+import "bun:kit/cli/tree" as m
+
+t.suite("cli/tree / render")
+
+t.test("tree renders one key", fn() {
+    t.eq(m.render({"a": 1}), "└── a")
+})
+
+t.test("tree renders two keys", fn() {
+    t.is_true(m.render({"a": 1, "b": 2}).contains("├── a"))
+})
+
+t.test("tree nests a child", fn() {
+    t.is_true(m.render({"a": {"b": 1}}).contains("    └── b"))
+})

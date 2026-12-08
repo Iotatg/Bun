@@ -1,0 +1,27 @@
+// bun:kit/countries/se — Sweden (SE)
+//
+// The country as data: both ISO codes, the capital, the currency,
+// the calling code and the top-level domain. `matches` accepts either code
+// and is case-insensitive.
+import "bun:kit/core/guard" as g
+
+export let code = "SE"
+export let code3 = "SWE"
+export let name = "Sweden"
+export let capital = "Stockholm"
+export let currency = "SEK"
+export let calling_code = "46"
+export let tld = ".se"
+
+export fn matches(value) {
+    let text = str(value).upper()
+    return text == code or text == code3
+}
+
+export fn describe() {
+    return name + " (" + code + "), capital " + capital + ", currency " + currency
+}
+
+export fn phone_prefix() {
+    return "+" + calling_code
+}

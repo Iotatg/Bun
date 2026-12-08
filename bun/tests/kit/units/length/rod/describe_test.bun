@@ -1,0 +1,10 @@
+// tests/kit/units/length/rod/describe_test.bun — the describe cases for bun:kit/units/length/rod
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/rod" as m
+
+t.suite("units/length/rod / describe")
+
+t.test("rod describes a value", fn() {
+    t.eq(m.describe(3), "3 rd")
+})

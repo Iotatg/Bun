@@ -1,0 +1,33 @@
+// bun:kit/crypto/cipher/otp — a one-time pad over a byte alphabet
+//
+// Each plaintext byte is shifted by the pad byte modulo 256; with a pad as long as the message and never reused, the cipher is unbreakable.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text, pad) {
+    let src = str(text)
+    let key = str(pad)
+    if len(key) < len(src) { g.fail("otp", "the pad must be at least as long as the text") }
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        out = out + chr((ord(src[i]) + ord(key[i])) % 256)
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text, pad) {
+    let src = str(text)
+    let key = str(pad)
+    if len(key) < len(src) { g.fail("otp", "the pad must be at least as long as the text") }
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        var value = (ord(src[i]) - ord(key[i])) % 256
+        if value < 0 { value = value + 256 }
+        out = out + chr(value)
+        i = i + 1
+    }
+    return out
+}

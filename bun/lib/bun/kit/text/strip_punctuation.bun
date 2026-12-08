@@ -1,0 +1,35 @@
+// bun:kit/text/strip_punctuation — remove the marks between words
+//
+// A punctuation character is anything that is not a letter, a digit or whitespace; `keep_space` collapses the gaps it leaves.
+import "bun:kit/core/guard" as g
+
+export fn text(source) {
+    let src = str(source)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        let keep = (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == " " or ch == "\t" or ch == "\n"
+        if keep { out = out + ch }
+        i = i + 1
+    }
+    return out
+}
+
+export fn keep_space(source) {
+    let raw = text(source)
+    var out = ""
+    var pending = false
+    var i = 0
+    while i < len(raw) {
+        if raw[i] == " " or raw[i] == "\t" or raw[i] == "\n" {
+            pending = true
+        } else {
+            if pending and len(out) > 0 { out = out + " " }
+            out = out + raw[i]
+            pending = false
+        }
+        i = i + 1
+    }
+    return out
+}

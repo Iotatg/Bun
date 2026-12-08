@@ -1,0 +1,9 @@
+// bun:kit/text/case/upper — upper case without a locale
+//
+// A thin name for `upper`, kept so a converter chain reads the same
+// in every direction.
+import "bun:kit/text/words" as w
+
+export fn upper(text) {
+    return str(text).upper()
+}

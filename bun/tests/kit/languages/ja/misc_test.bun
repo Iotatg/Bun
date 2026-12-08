@@ -1,0 +1,14 @@
+// tests/kit/languages/ja/misc_test.bun — the misc cases for bun:kit/languages/ja
+
+import "bun:kit/test" as t
+import "bun:kit/languages/ja" as m
+
+t.suite("languages/ja / misc")
+
+t.test("Japanese has its code", fn() {
+    t.eq(m.code, "ja")
+})
+
+t.test("Japanese knows its native name", fn() {
+    t.eq(m.native_name, "日本語")
+})

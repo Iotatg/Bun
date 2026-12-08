@@ -1,0 +1,10 @@
+// tests/kit/units/speed/foot_per_second/to_base_test.bun — the to_base cases for bun:kit/units/speed/foot_per_second
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/foot_per_second" as m
+
+t.suite("units/speed/foot_per_second / to_base")
+
+t.test("foot_per_second is 0.3048 in the base unit", fn() {
+    t.near(m.to_base(1), 0.3048, 1e-9)
+})

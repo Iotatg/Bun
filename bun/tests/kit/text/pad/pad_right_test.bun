@@ -1,0 +1,10 @@
+// tests/kit/text/pad/pad_right_test.bun — the pad_right cases for bun:kit/text/pad
+
+import "bun:kit/test" as t
+import "bun:kit/text/pad" as m
+
+t.suite("text/pad / pad_right")
+
+t.test("pad_right fills the right", fn() {
+    t.eq(m.pad_right("ab", 4, "."), "ab..")
+})

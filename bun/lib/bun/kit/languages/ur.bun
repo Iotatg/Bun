@@ -1,0 +1,23 @@
+// bun:kit/languages/ur — Urdu (ur)
+//
+// One language: its ISO 639-1 code, its English name, the name its
+// speakers use, and whether it is written right to left.
+import "bun:kit/core/guard" as g
+
+export let code = "ur"
+export let name = "Urdu"
+export let native_name = "اردو"
+export let right_to_left = true
+
+export fn matches(value) {
+    let text = str(value).lower()
+    return text == code or text == name.lower()
+}
+
+export fn is_rtl() {
+    return right_to_left
+}
+
+export fn describe() {
+    return name + " (" + code + ") — " + native_name
+}

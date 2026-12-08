@@ -1,0 +1,10 @@
+// tests/kit/colors/indianred/luminance_test.bun — the luminance cases for bun:kit/colors/indianred
+
+import "bun:kit/test" as t
+import "bun:kit/colors/indianred" as m
+
+t.suite("colors/indianred / luminance")
+
+t.test("indianred has a luminance", fn() {
+    t.near(m.luminance(), 0.4549952941176471, 1e-6)
+})

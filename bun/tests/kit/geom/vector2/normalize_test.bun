@@ -1,0 +1,10 @@
+// tests/kit/geom/vector2/normalize_test.bun — the normalize cases for bun:kit/geom/vector2
+
+import "bun:kit/test" as t
+import "bun:kit/geom/vector2" as m
+
+t.suite("geom/vector2 / normalize")
+
+t.test("vector2 normalizes", fn() {
+    t.near(m.normalize([3, 4])[0], 0.6, 1e-9)
+})

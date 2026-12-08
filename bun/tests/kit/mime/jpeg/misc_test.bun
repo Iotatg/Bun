@@ -1,0 +1,10 @@
+// tests/kit/mime/jpeg/misc_test.bun — the misc cases for bun:kit/mime/jpeg
+
+import "bun:kit/test" as t
+import "bun:kit/mime/jpeg" as m
+
+t.suite("mime/jpeg / misc")
+
+t.test("jpeg carries its type", fn() {
+    t.eq(m.type, "image/jpeg")
+})

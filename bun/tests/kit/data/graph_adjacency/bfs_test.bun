@@ -1,0 +1,10 @@
+// tests/kit/data/graph_adjacency/bfs_test.bun — the bfs cases for bun:kit/data/graph_adjacency
+
+import "bun:kit/test" as t
+import "bun:kit/data/graph_adjacency" as m
+
+t.suite("data/graph_adjacency / bfs")
+
+t.test("graph walks breadth first", fn() {
+    t.eq(m.bfs(m.add_edge(m.add_edge(m.new(), 1, 2), 2, 3), 1), [1, 2, 3])
+})

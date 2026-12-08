@@ -1,0 +1,14 @@
+// tests/kit/codec/base32/decode_test.bun — the decode cases for bun:kit/codec/base32
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base32" as m
+
+t.suite("codec/base32 / decode")
+
+t.test("base32 decodes", fn() {
+    t.eq(m.decode("NBUQ===="), "hi")
+})
+
+t.test("base32 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

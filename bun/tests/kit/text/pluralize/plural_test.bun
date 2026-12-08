@@ -1,0 +1,26 @@
+// tests/kit/text/pluralize/plural_test.bun — the plural cases for bun:kit/text/pluralize
+
+import "bun:kit/test" as t
+import "bun:kit/text/pluralize" as m
+
+t.suite("text/pluralize / plural")
+
+t.test("pluralize adds an s", fn() {
+    t.eq(m.plural("cat"), "cats")
+})
+
+t.test("pluralize adds es after a sibilant", fn() {
+    t.eq(m.plural("box"), "boxes")
+})
+
+t.test("pluralize changes y to ies", fn() {
+    t.eq(m.plural("city"), "cities")
+})
+
+t.test("pluralize knows an irregular", fn() {
+    t.eq(m.plural("child"), "children")
+})
+
+t.test("pluralize keeps one", fn() {
+    t.eq(m.plural("cat", 1), "cat")
+})

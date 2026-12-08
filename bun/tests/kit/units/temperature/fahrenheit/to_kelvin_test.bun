@@ -1,0 +1,14 @@
+// tests/kit/units/temperature/fahrenheit/to_kelvin_test.bun — the to_kelvin cases for bun:kit/units/temperature/fahrenheit
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/fahrenheit" as m
+
+t.suite("units/temperature/fahrenheit / to_kelvin")
+
+t.test("fahrenheit converts its lower fixed point", fn() {
+    t.near(m.to_kelvin(32), 273.15, 1e-9)
+})
+
+t.test("fahrenheit converts its upper fixed point", fn() {
+    t.near(m.to_kelvin(212), 373.15, 1e-9)
+})

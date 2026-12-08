@@ -1,0 +1,22 @@
+// tests/kit/elements/cu/misc_test.bun — the misc cases for bun:kit/elements/cu
+
+import "bun:kit/test" as t
+import "bun:kit/elements/cu" as m
+
+t.suite("elements/cu / misc")
+
+t.test("Copper has its atomic number", fn() {
+    t.eq(m.number, 29)
+})
+
+t.test("Copper has its symbol", fn() {
+    t.eq(m.symbol, "Cu")
+})
+
+t.test("Copper has its atomic mass", fn() {
+    t.near(m.mass, 63.546, 1e-6)
+})
+
+t.test("Copper knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

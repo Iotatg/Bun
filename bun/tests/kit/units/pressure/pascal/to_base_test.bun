@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/pascal/to_base_test.bun — the to_base cases for bun:kit/units/pressure/pascal
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/pascal" as m
+
+t.suite("units/pressure/pascal / to_base")
+
+t.test("pascal is 1.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1.0, 1e-9)
+})

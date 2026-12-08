@@ -1,0 +1,18 @@
+// tests/kit/time/season/of_test.bun — the of cases for bun:kit/time/season
+
+import "bun:kit/test" as t
+import "bun:kit/time/season" as m
+
+t.suite("time/season / of")
+
+t.test("season of January", fn() {
+    t.eq(m.of(1), "winter")
+})
+
+t.test("season of July", fn() {
+    t.eq(m.of(7), "summer")
+})
+
+t.test("season of October", fn() {
+    t.eq(m.of(10), "autumn")
+})

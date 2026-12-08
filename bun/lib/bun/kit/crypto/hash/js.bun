@@ -1,0 +1,16 @@
+// bun:kit/crypto/hash/js — JS hash
+//
+// Start at 1315423911 and mix the byte with shifted copies of the running value.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = 1315423911
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = value ^ (((value << 5) + ord(src[i]) + (value >> 2)) & 0xFFFFFFFF)
+        i = i + 1
+    }
+    return value & 0xFFFFFFFF
+}

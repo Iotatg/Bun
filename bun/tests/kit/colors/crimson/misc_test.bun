@@ -1,0 +1,10 @@
+// tests/kit/colors/crimson/misc_test.bun — the misc cases for bun:kit/colors/crimson
+
+import "bun:kit/test" as t
+import "bun:kit/colors/crimson" as m
+
+t.suite("colors/crimson / misc")
+
+t.test("crimson keeps its hex", fn() {
+    t.eq(m.hex, "DC143C")
+})

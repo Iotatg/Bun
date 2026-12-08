@@ -1,0 +1,10 @@
+// tests/kit/validate/slug/make_test.bun — the make cases for bun:kit/validate/slug
+
+import "bun:kit/test" as t
+import "bun:kit/validate/slug" as m
+
+t.suite("validate/slug / make")
+
+t.test("slug makes one", fn() {
+    t.eq(m.make("Hello, World!"), "hello-world")
+})

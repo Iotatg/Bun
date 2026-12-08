@@ -1,0 +1,22 @@
+// tests/kit/elements/mo/misc_test.bun — the misc cases for bun:kit/elements/mo
+
+import "bun:kit/test" as t
+import "bun:kit/elements/mo" as m
+
+t.suite("elements/mo / misc")
+
+t.test("Molybdenum has its atomic number", fn() {
+    t.eq(m.number, 42)
+})
+
+t.test("Molybdenum has its symbol", fn() {
+    t.eq(m.symbol, "Mo")
+})
+
+t.test("Molybdenum has its atomic mass", fn() {
+    t.near(m.mass, 95.95, 1e-6)
+})
+
+t.test("Molybdenum knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

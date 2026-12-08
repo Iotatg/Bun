@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/tamil/size_test.bun — the size cases for bun:kit/unicode/blocks/tamil
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/tamil" as m
+
+t.suite("unicode/blocks/tamil / size")
+
+t.test("Tamil counts its points", fn() {
+    t.eq(m.size(), 128)
+})

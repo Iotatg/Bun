@@ -642,7 +642,10 @@ class Parser:
         kw = self._advance()
         name = self._expect(TokenType.IDENT, "expected a name after 'del'")
         target = ast.Identifier(name.value, name.line, name.col)
-        if self._check(TokenType.LBRACKET):
+        # `del a[k]` and `del a[k][j]` both name a place: each bracket
+        # wraps the target so far, and the compiler, the tree walker and
+        # the VM already delete a place of any depth.
+        while self._check(TokenType.LBRACKET):
             self._advance()
             index = self._subscript()
             self._expect(TokenType.RBRACKET, "expected ']' after index")

@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/damm/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/damm
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/damm" as m
+
+t.suite("crypto/checksum/damm / checksum")
+
+t.test("damm computes a check digit", fn() {
+    t.eq(m.checksum("572"), 4)
+})

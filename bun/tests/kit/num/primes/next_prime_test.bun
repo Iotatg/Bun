@@ -1,0 +1,10 @@
+// tests/kit/num/primes/next_prime_test.bun — the next_prime cases for bun:kit/num/primes
+
+import "bun:kit/test" as t
+import "bun:kit/num/primes" as m
+
+t.suite("num/primes / next_prime")
+
+t.test("primes finds the next", fn() {
+    t.eq(m.next_prime(10), 11)
+})

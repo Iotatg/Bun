@@ -1,0 +1,10 @@
+// tests/kit/currencies/kwd/format_test.bun — the format cases for bun:kit/currencies/kwd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/kwd" as m
+
+t.suite("currencies/kwd / format")
+
+t.test("KWD formats an amount", fn() {
+    t.eq(m.format(1.2345), "د.ك1.235")
+})

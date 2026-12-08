@@ -1,0 +1,21 @@
+// bun:kit/crypto/hash/jenkins — Jenkins one-at-a-time
+//
+// Add, shift, XOR in three rounds: a hash built to avalanche small changes.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = 0
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = (value + ord(src[i])) & 0xFFFFFFFF
+        value = (value + (value << 10)) & 0xFFFFFFFF
+        value = value ^ (value >> 6)
+        i = i + 1
+    }
+    value = (value + (value << 3)) & 0xFFFFFFFF
+    value = value ^ (value >> 11)
+    value = (value + (value << 15)) & 0xFFFFFFFF
+    return value
+}

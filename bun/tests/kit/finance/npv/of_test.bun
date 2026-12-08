@@ -1,0 +1,18 @@
+// tests/kit/finance/npv/of_test.bun — the of cases for bun:kit/finance/npv
+
+import "bun:kit/test" as t
+import "bun:kit/finance/npv" as m
+
+t.suite("finance/npv / of")
+
+t.test("npv of one flow", fn() {
+    t.near(m.of(0.1, [100]), 100.0, 1e-9)
+})
+
+t.test("npv discounts the second", fn() {
+    t.near(m.of(0.1, [0, 110]), 100.0, 1e-6)
+})
+
+t.test("npv of nothing", fn() {
+    t.near(m.of(0.1, []), 0.0, 1e-9)
+})

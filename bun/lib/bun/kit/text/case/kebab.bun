@@ -1,0 +1,9 @@
+// bun:kit/text/case/kebab — kebab-case from any spelling
+//
+// Words in lower case, joined by one hyphen. The shape a URL slug
+// wants before it is escaped.
+import "bun:kit/text/words" as w
+
+export fn kebab(text) {
+    return join(w.lower_words(text), "-")
+}

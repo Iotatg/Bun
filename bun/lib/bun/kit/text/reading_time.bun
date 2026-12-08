@@ -1,0 +1,20 @@
+// bun:kit/text/reading_time — minutes to read a text
+//
+// Two hundred words a minute is the usual planning number; the answer is rounded up, because a partial minute is still a minute.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+import "bun:kit/text/words" as w
+
+export fn minutes(source) {
+    let count = len(w.words(source))
+    if count == 0 { return 0 }
+    return int((count + 199) / 200)
+}
+
+export fn seconds(source, per_minute = 200) {
+    let count = len(w.words(source))
+    if per_minute < 1 { g.fail("reading_time", "the rate must be positive") }
+    return int(count * 60 / per_minute)
+}

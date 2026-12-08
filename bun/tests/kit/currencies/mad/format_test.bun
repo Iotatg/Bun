@@ -1,0 +1,10 @@
+// tests/kit/currencies/mad/format_test.bun — the format cases for bun:kit/currencies/mad
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/mad" as m
+
+t.suite("currencies/mad / format")
+
+t.test("MAD formats an amount", fn() {
+    t.eq(m.format(1234.5), "د.م.1234.50")
+})

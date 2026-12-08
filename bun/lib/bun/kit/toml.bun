@@ -1,0 +1,70 @@
+// bun:kit/toml — a configuration file, read and reached into.
+//
+// `toml_parse` turns the text into dictionaries and lists; this module
+// adds the two things a program does next: load the file (and say which
+// file failed), and read a dotted path (`server.port`) with a default or
+// a refusal.
+//
+// There is no writer, because the language does not have one and a
+// half-correct TOML writer is worse than none: it would quietly lose the
+// comments and the ordering that make the format worth using.
+
+
+export fn parse(text) {
+    try {
+        return toml_parse(str(text))
+    } catch e {
+        throw {"kind": "toml", "msg": "cannot parse the TOML: " + str(e)}
+    }
+}
+
+export fn load(file) {
+    try {
+        return parse(read_file(str(file)))
+    } catch e {
+        throw {"kind": "toml", "msg": "cannot load '" + str(file) + "': " + str(e)}
+    }
+}
+
+// The value at a dotted path, or the fallback when any step is missing.
+export fn get(document, dotted, fallback) {
+    var at = document
+    let parts = str(dotted).split(".")
+    var i = 0
+    while i < len(parts) {
+        if at == null or type_of(at) != "dict" or not at.has(parts[i]) {
+            return fallback
+        }
+        at = at[parts[i]]
+        i = i + 1
+    }
+    return at
+}
+
+export fn require(document, dotted) {
+    let value = get(document, dotted, null)
+    if value == null {
+        throw {"kind": "toml", "msg": "the key '" + str(dotted) + "' is required and is missing"}
+    }
+    return value
+}
+
+export fn get_int(document, dotted, fallback) {
+    let value = get(document, dotted, null)
+    if value == null { return fallback }
+    if type_of(value) == "int" { return value }
+    throw {"kind": "toml", "msg": "the key '" + str(dotted) + "' must be an integer"}
+}
+
+export fn get_string(document, dotted, fallback) {
+    let value = get(document, dotted, null)
+    if value == null { return fallback }
+    return str(value)
+}
+
+export fn get_bool(document, dotted, fallback) {
+    let value = get(document, dotted, null)
+    if value == null { return fallback }
+    if type_of(value) == "bool" { return value }
+    throw {"kind": "toml", "msg": "the key '" + str(dotted) + "' must be true or false"}
+}

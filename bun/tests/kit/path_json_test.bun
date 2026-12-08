@@ -1,0 +1,110 @@
+import "bun:kit/test" as t
+import "bun:kit/path" as p
+import "bun:kit/json" as j
+
+t.suite("path")
+
+t.test("normalize collapses dots and slashes", fn() {
+    t.eq(p.normalize("a//b/./c/../d"), "a/b/d")
+    t.eq(p.normalize("/a/../../b"), "/b")
+    t.eq(p.normalize(""), ".")
+    t.eq(p.normalize("/"), "/")
+})
+
+t.test("join_paths respects an absolute right side", fn() {
+    t.eq(p.join_paths("a", "b/c"), "a/b/c")
+    t.eq(p.join_paths("/a", "/b"), "/b")
+    t.eq(p.join_all(["a", "", "b"]), "a/b")
+})
+
+t.test("basename and dirname split the last separator", fn() {
+    t.eq(p.basename("/a/b.txt"), "b.txt")
+    t.eq(p.dirname("/a/b.txt"), "/a")
+    t.eq(p.dirname("b.txt"), ".")
+    t.eq(p.basename("/"), "/")
+})
+
+t.test("the extension is the last dot of the last segment", fn() {
+    t.eq(p.extname("a.tar.gz"), ".gz")
+    t.eq(p.extname("Makefile"), "")
+    t.eq(p.stem("a.tar.gz"), "a.tar")
+    t.eq(p.with_extension("a/b.txt", "md"), "a/b.md")
+})
+
+t.test("segments drops the root", fn() {
+    t.eq(p.segments("/a/b"), ["a", "b"])
+    t.eq(p.segments("/"), [])
+})
+
+t.test("relative walks up and then down", fn() {
+    t.eq(p.relative("/a/b", "/a/c/d"), "../c/d")
+    t.eq(p.relative("/a/b", "/a/b"), ".")
+})
+
+t.test("is_inside is not fooled by a prefix", fn() {
+    t.is_true(p.is_inside("/a/b/c", "/a/b"))
+    t.is_false(p.is_inside("/a/bc", "/a/b"))
+})
+
+t.test("sanitize removes the separators", fn() {
+    t.eq(p.sanitize("../x/y"), ".._x_y")
+    t.eq(p.sanitize(".."), "_")
+})
+
+t.suite("json")
+
+t.test("a document reads back as the same value", fn() {
+    let text = "{\"a\": [1, 2.5, true, null, \"x\"], \"b\": {\"c\": \"d\"}}"
+    t.eq(j.decode(text), {"a": [1, 2.5, true, null, "x"], "b": {"c": "d"}})
+})
+
+t.test("encode then decode is the identity", fn() {
+    let value = {"n": 1, "xs": [1, 2, 3], "s": "a\nb", "ok": true, "none": null}
+    t.eq(j.decode(j.encode(value)), value)
+})
+
+t.test("a string escape survives the round trip", fn() {
+    t.eq(j.decode("\"\\u00e9\\n\\t\\\\\""), "é\n\t\\")
+})
+
+t.test("a surrogate pair becomes one character", fn() {
+    t.eq(j.decode("\"\\ud83d\\ude00\""), "😀")
+})
+
+t.test("an integer stays an integer and an exponent is a float", fn() {
+    t.eq(type_of(j.decode("1")), "int")
+    t.eq(type_of(j.decode("1e3")), "float")
+    t.eq(j.decode("1e3"), 1000.0)
+})
+
+t.test("pretty printing indents by the width asked for", fn() {
+    t.eq(j.encode_pretty({"a": [1]}, 2), "{\n  \"a\": [\n    1\n  ]\n}")
+})
+
+t.test("sorted encoding has a fixed order", fn() {
+    t.eq(j.encode_sorted({"b": 1, "a": 2}), "{\"a\":2,\"b\":1}")
+})
+
+t.test("a trailing comma is refused with a position", fn() {
+    let message = t.raises(fn() { j.decode("{\"a\": 1,}") })
+    t.contains(message, "object key")
+})
+
+t.test("trailing content is refused", fn() {
+    let message = t.raises(fn() { j.decode("[1] x") })
+    t.contains(message, "trailing")
+})
+
+t.test("a control character must be escaped", fn() {
+    let message = t.raises(fn() { j.decode("\"a\nb\"") })
+    t.contains(message, "control")
+})
+
+t.test("decode_or answers the fallback", fn() {
+    t.eq(j.decode_or("not json", {"fallback": true}), {"fallback": true})
+})
+
+t.test("a value with no JSON shape is refused", fn() {
+    let message = t.raises(fn() { j.encode({"f": fn() { return 1 }}) })
+    t.contains(message, "cannot write")
+})

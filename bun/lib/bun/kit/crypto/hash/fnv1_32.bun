@@ -1,0 +1,17 @@
+// bun:kit/crypto/hash/fnv1_32 — FNV-1, 32 bits
+//
+// Multiply first, then XOR the byte in; the older of the two FNV orders.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = 2166136261
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = (value * 16777619) & 0xFFFFFFFF
+        value = value ^ ord(src[i])
+        i = i + 1
+    }
+    return value
+}

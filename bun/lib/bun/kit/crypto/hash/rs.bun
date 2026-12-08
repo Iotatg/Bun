@@ -1,0 +1,29 @@
+// bun:kit/crypto/hash/rs — RS hash
+//
+// Two multipliers, 63689 and 378551: the first changes every round, the second stays.
+import "bun:kit/core/guard" as g
+
+
+fn mul32(left, right) {
+    let a_low = left & 0xFFFF
+    let a_high = left >> 16
+    let b_low = right & 0xFFFF
+    let b_high = right >> 16
+    let low = a_low * b_low
+    let mid = (a_low * b_high + a_high * b_low) & 0xFFFF
+    return (low + (mid << 16)) & 0xFFFFFFFF
+}
+
+export fn hash(text) {
+    var value = 0
+    var a = 63689
+    let b = 378551
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = (mul32(value, a) + ord(src[i])) & 0xFFFFFFFF
+        a = mul32(a, b)
+        i = i + 1
+    }
+    return value
+}

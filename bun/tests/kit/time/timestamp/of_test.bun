@@ -1,0 +1,14 @@
+// tests/kit/time/timestamp/of_test.bun — the of cases for bun:kit/time/timestamp
+
+import "bun:kit/test" as t
+import "bun:kit/time/timestamp" as m
+
+t.suite("time/timestamp / of")
+
+t.test("timestamp of the epoch", fn() {
+    t.eq(m.of(1970, 1, 1), 0)
+})
+
+t.test("timestamp of a known date", fn() {
+    t.eq(m.of(2000, 1, 1), 946684800)
+})

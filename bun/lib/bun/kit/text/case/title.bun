@@ -1,0 +1,18 @@
+// bun:kit/text/case/title — Title Case from any spelling
+//
+// Every word starts with a capital, the rest is lower case, and the
+// words are joined by one space. Small connector words are capitalized too:
+// this is a title, not a headline style guide.
+import "bun:kit/text/words" as w
+
+export fn title(text) {
+    let parts = w.lower_words(text)
+    var out = []
+    var i = 0
+    while i < len(parts) {
+        let part = parts[i]
+        out.push(part[0].upper() + part.slice(1, len(part)))
+        i = i + 1
+    }
+    return join(out, " ")
+}

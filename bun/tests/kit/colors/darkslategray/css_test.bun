@@ -1,0 +1,10 @@
+// tests/kit/colors/darkslategray/css_test.bun — the css cases for bun:kit/colors/darkslategray
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkslategray" as m
+
+t.suite("colors/darkslategray / css")
+
+t.test("darkslategray writes css", fn() {
+    t.eq(m.css(), "#2f4f4f")
+})

@@ -1,0 +1,4 @@
+// tests/kit/num/digit_sum/all.bun — imports every case for bun:kit/num/digit_sum
+
+import "./root_test" as root_cases
+import "./sum_of_test" as sum_of_cases

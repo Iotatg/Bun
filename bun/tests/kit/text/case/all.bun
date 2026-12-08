@@ -1,0 +1,18 @@
+// tests/kit/text/case/all.bun — everything below this directory.
+
+import "./alternating/all" as text_case_alternating_mod
+import "./camel/all" as text_case_camel_mod
+import "./capital/all" as text_case_capital_mod
+import "./constant/all" as text_case_constant_mod
+import "./dot/all" as text_case_dot_mod
+import "./humanize/all" as text_case_humanize_mod
+import "./inverse/all" as text_case_inverse_mod
+import "./kebab/all" as text_case_kebab_mod
+import "./lower/all" as text_case_lower_mod
+import "./pascal/all" as text_case_pascal_mod
+import "./path/all" as text_case_path_mod
+import "./sentence/all" as text_case_sentence_mod
+import "./snake/all" as text_case_snake_mod
+import "./title/all" as text_case_title_mod
+import "./train/all" as text_case_train_mod
+import "./upper/all" as text_case_upper_mod

@@ -1,0 +1,10 @@
+// tests/kit/num/bits/reverse_test.bun — the reverse cases for bun:kit/num/bits
+
+import "bun:kit/test" as t
+import "bun:kit/num/bits" as m
+
+t.suite("num/bits / reverse")
+
+t.test("bits reverses a byte", fn() {
+    t.eq(m.reverse(1, 8), 128)
+})

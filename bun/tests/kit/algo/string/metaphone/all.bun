@@ -1,0 +1,3 @@
+// tests/kit/algo/string/metaphone/all.bun — imports every case for bun:kit/algo/string/metaphone
+
+import "./encode_test" as encode_cases

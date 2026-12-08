@@ -1,0 +1,3 @@
+// tests/kit/time/easter/all.bun — imports every case for bun:kit/time/easter
+
+import "./gregorian_test" as gregorian_cases

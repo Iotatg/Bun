@@ -1,0 +1,10 @@
+// tests/kit/geom/rect/area_test.bun — the area cases for bun:kit/geom/rect
+
+import "bun:kit/test" as t
+import "bun:kit/geom/rect" as m
+
+t.suite("geom/rect / area")
+
+t.test("rect measures area", fn() {
+    t.eq(m.area(3, 4), 12)
+})

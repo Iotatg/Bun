@@ -1,0 +1,23 @@
+// bun:kit/cli/progress — a bar for a fraction done
+//
+// A width, a fraction and two end characters; the filled part is rounded down so a bar never claims more than was done.
+import "bun:kit/core/guard" as g
+
+export fn bar(fraction, width = 20, filled = "#", empty = "-") {
+    var value = fraction
+    if value < 0.0 { value = 0.0 }
+    if value > 1.0 { value = 1.0 }
+    let count = int(value * width)
+    var out = ""
+    var i = 0
+    while i < width {
+        if i < count { out = out + str(filled) } else { out = out + str(empty) }
+        i = i + 1
+    }
+    return out + " " + str(int(value * 100.0)) + "%"
+}
+
+export fn line(done, total, width = 20) {
+    if total == 0 { return bar(0.0, width) }
+    return bar(float(done) / float(total), width)
+}

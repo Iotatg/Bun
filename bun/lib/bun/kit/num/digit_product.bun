@@ -1,0 +1,27 @@
+// bun:kit/num/digit_product — the product of the decimal digits
+//
+// A zero digit makes the product zero, which is the case a multiplicative persistence loop stops on.
+import "bun:kit/core/guard" as g
+
+export fn product_of(value) {
+    g.need_int("digit_product", "value", value)
+    var v = value
+    if v < 0 { v = 0 - v }
+    if v == 0 { return 0 }
+    var total = 1
+    while v > 0 {
+        total = total * (v % 10)
+        v = int(v / 10)
+    }
+    return total
+}
+
+export fn persistence(value) {
+    var v = value
+    var steps = 0
+    while v > 9 {
+        v = product_of(v)
+        steps = steps + 1
+    }
+    return steps
+}

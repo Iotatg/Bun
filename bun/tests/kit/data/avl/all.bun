@@ -1,0 +1,5 @@
+// tests/kit/data/avl/all.bun — imports every case for bun:kit/data/avl
+
+import "./contains_test" as contains_cases
+import "./height_test" as height_cases
+import "./in_order_test" as in_order_cases

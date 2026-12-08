@@ -1,0 +1,10 @@
+// tests/kit/colors/cadetblue/rgb_test.bun — the rgb cases for bun:kit/colors/cadetblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/cadetblue" as m
+
+t.suite("colors/cadetblue / rgb")
+
+t.test("cadetblue splits into rgb", fn() {
+    t.eq(m.rgb(), [95, 158, 160])
+})

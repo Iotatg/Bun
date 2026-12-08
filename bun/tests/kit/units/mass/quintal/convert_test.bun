@@ -1,0 +1,10 @@
+// tests/kit/units/mass/quintal/convert_test.bun — the convert cases for bun:kit/units/mass/quintal
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/quintal" as m
+
+t.suite("units/mass/quintal / convert")
+
+t.test("quintal converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

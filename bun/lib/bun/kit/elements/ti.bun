@@ -1,0 +1,25 @@
+// bun:kit/elements/ti — Titanium (Ti), element 22
+//
+// One chemical element: symbol, atomic number, standard atomic
+// weight and category. `moles` turns grams into moles, which is the one
+// calculation every chemistry exercise starts with.
+import "bun:kit/core/guard" as g
+
+export let symbol = "Ti"
+export let name = "Titanium"
+export let number = 22
+export let mass = 47.867
+export let category = "transition metal"
+
+export fn is_metal() {
+    return category.contains("metal") and category != "metalloid"
+}
+
+export fn moles(grams) {
+    g.need_number("elements", "grams", grams)
+    return grams / mass
+}
+
+export fn describe() {
+    return str(number) + " " + name + " (" + symbol + "), " + str(mass) + " g/mol"
+}

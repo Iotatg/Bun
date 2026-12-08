@@ -1,0 +1,10 @@
+// tests/kit/colors/darkmagenta/misc_test.bun — the misc cases for bun:kit/colors/darkmagenta
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkmagenta" as m
+
+t.suite("colors/darkmagenta / misc")
+
+t.test("darkmagenta keeps its hex", fn() {
+    t.eq(m.hex, "8B008B")
+})

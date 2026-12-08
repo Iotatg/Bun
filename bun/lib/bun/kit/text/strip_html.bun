@@ -1,0 +1,22 @@
+// bun:kit/text/strip_html — remove tags and decode the five entities
+//
+// A tag runs from `<` to `>`; everything else is text. The entities are decoded after the tags are gone, so `&lt;` stays a character.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/codec/html_entities" as html
+
+export fn text(source) {
+    let src = str(source)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if src[i] == "<" {
+            while i < len(src) and src[i] != ">" { i = i + 1 }
+            i = i + 1
+        } else {
+            out = out + src[i]
+            i = i + 1
+        }
+    }
+    return html.decode(out)
+}

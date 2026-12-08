@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/morse/encode_test.bun — the encode cases for bun:kit/crypto/cipher/morse
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/morse" as m
+
+t.suite("crypto/cipher/morse / encode")
+
+t.test("morse encodes SOS", fn() {
+    t.eq(m.encode("sos"), "... --- ...")
+})
+
+t.test("morse separates words", fn() {
+    t.eq(m.encode("a b"), ".- / -...")
+})

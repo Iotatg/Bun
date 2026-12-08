@@ -412,6 +412,8 @@ class VM:
                 target.ip = catch_ip
                 if kind == "finally":
                     target.pending_error = error
+                elif error.value is not None:
+                    target.stack.append(error.value)
                 else:
                     target.stack.append(error.msg)
                 frame = target
@@ -790,7 +792,12 @@ class VM:
 
     def _op_pending_error(self, frame, arg, line, col):
         error = frame.pending_error
-        frame.stack.append(error.msg if error is not None else None)
+        if error is None:
+            frame.stack.append(None)
+        elif error.value is not None:
+            frame.stack.append(error.value)
+        else:
+            frame.stack.append(error.msg)
 
     def _op_clear_error(self, frame, arg, line, col):
         frame.pending_error = None
@@ -800,7 +807,8 @@ class VM:
         if arg:
             cause = stringify(frame.stack.pop())
         value = frame.stack.pop()
-        raise BunRuntimeError(stringify(value), line, col, cause=cause)
+        raise BunRuntimeError(stringify(value), line, col, cause=cause,
+                              value=value)
 
     def _op_assert(self, frame, arg, line, col):
         if arg:

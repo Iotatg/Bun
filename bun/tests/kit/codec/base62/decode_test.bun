@@ -1,0 +1,10 @@
+// tests/kit/codec/base62/decode_test.bun — the decode cases for bun:kit/codec/base62
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base62" as m
+
+t.suite("codec/base62 / decode")
+
+t.test("base62 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

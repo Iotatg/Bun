@@ -1,0 +1,3 @@
+// tests/kit/algo/search/ternary/all.bun — imports every case for bun:kit/algo/search/ternary
+
+import "./find_test" as find_cases

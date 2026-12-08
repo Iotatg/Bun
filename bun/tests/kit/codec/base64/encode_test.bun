@@ -1,0 +1,14 @@
+// tests/kit/codec/base64/encode_test.bun — the encode cases for bun:kit/codec/base64
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base64" as m
+
+t.suite("codec/base64 / encode")
+
+t.test("base64 encodes", fn() {
+    t.eq(m.encode("hi"), "aGk=")
+})
+
+t.test("base64 pads one byte", fn() {
+    t.eq(m.encode("a"), "YQ==")
+})

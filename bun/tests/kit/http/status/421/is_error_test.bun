@@ -1,0 +1,10 @@
+// tests/kit/http/status/421/is_error_test.bun — the is_error cases for bun:kit/http/status/421
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/421" as m
+
+t.suite("http/status/421 / is_error")
+
+t.test("421 knows errors", fn() {
+    t.eq(m.is_error(), true)
+})

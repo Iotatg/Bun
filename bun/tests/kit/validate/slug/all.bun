@@ -1,0 +1,4 @@
+// tests/kit/validate/slug/all.bun — imports every case for bun:kit/validate/slug
+
+import "./is_valid_test" as is_valid_cases
+import "./make_test" as make_cases

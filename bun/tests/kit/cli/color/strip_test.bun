@@ -1,0 +1,10 @@
+// tests/kit/cli/color/strip_test.bun — the strip cases for bun:kit/cli/color
+
+import "bun:kit/test" as t
+import "bun:kit/cli/color" as m
+
+t.suite("cli/color / strip")
+
+t.test("color strips its own paint", fn() {
+    t.eq(m.strip(m.paint("x", "red")), "x")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_kilometre/describe_test.bun — the describe cases for bun:kit/units/area/square_kilometre
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/square_kilometre" as m
+
+t.suite("units/area/square_kilometre / describe")
+
+t.test("square_kilometre describes a value", fn() {
+    t.eq(m.describe(3), "3 km2")
+})

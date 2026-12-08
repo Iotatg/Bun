@@ -1,0 +1,14 @@
+// tests/kit/text/similarity/dice_test.bun — the dice cases for bun:kit/text/similarity
+
+import "bun:kit/test" as t
+import "bun:kit/text/similarity" as m
+
+t.suite("text/similarity / dice")
+
+t.test("similarity of equal strings is one", fn() {
+    t.near(m.dice("abc", "abc"), 1.0, 1e-9)
+})
+
+t.test("similarity of strangers is low", fn() {
+    t.is_true(m.dice("abc", "xyz") < 0.2)
+})

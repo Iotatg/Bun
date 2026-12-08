@@ -1,0 +1,10 @@
+// tests/kit/text/trim/trim_lines_test.bun — the trim_lines cases for bun:kit/text/trim
+
+import "bun:kit/test" as t
+import "bun:kit/text/trim" as m
+
+t.suite("text/trim / trim_lines")
+
+t.test("trim_lines cleans each line", fn() {
+    t.eq(m.trim_lines("a  \nb  "), "a\nb")
+})

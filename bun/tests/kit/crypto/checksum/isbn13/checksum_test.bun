@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/isbn13/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/isbn13
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/isbn13" as m
+
+t.suite("crypto/checksum/isbn13 / checksum")
+
+t.test("isbn13 computes a check digit", fn() {
+    t.eq(m.checksum("978030640615"), 7)
+})

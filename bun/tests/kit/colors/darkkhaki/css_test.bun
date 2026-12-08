@@ -1,0 +1,10 @@
+// tests/kit/colors/darkkhaki/css_test.bun — the css cases for bun:kit/colors/darkkhaki
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkkhaki" as m
+
+t.suite("colors/darkkhaki / css")
+
+t.test("darkkhaki writes css", fn() {
+    t.eq(m.css(), "#bdb76b")
+})

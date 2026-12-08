@@ -1,0 +1,10 @@
+// tests/kit/currencies/czk/format_test.bun — the format cases for bun:kit/currencies/czk
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/czk" as m
+
+t.suite("currencies/czk / format")
+
+t.test("CZK formats an amount", fn() {
+    t.eq(m.format(1234.5), "Kč1234.50")
+})

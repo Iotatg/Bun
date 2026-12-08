@@ -1,0 +1,10 @@
+// tests/kit/colors/cornflowerblue/luminance_test.bun — the luminance cases for bun:kit/colors/cornflowerblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/cornflowerblue" as m
+
+t.suite("colors/cornflowerblue / luminance")
+
+t.test("cornflowerblue has a luminance", fn() {
+    t.near(m.luminance(), 0.5683772549019607, 1e-6)
+})

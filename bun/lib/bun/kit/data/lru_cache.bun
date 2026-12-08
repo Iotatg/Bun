@@ -1,0 +1,56 @@
+// bun:kit/data/lru_cache — a bounded cache that evicts the least recently used
+//
+// A dictionary of keys to values plus a list that records the order of use.
+// `get` moves the key to the young end; `put` evicts from the old end when the
+// cache is over capacity.
+import "bun:kit/core/guard" as g
+
+export fn new(capacity) {
+    g.need_int("lru", "capacity", capacity)
+    if capacity < 1 { g.fail("lru", "capacity must be positive") }
+    return {"kind": "lru", "capacity": capacity, "values": {}, "order": []}
+}
+
+fn check(c) {
+    if type_of(c) != "dict" or c["kind"] != "lru" { g.fail("lru", "expected an lru cache") }
+    return c
+}
+
+fn touch(state, key) {
+    var out = []
+    var i = 0
+    while i < len(state["order"]) {
+        if state["order"][i] != key { out.push(state["order"][i]) }
+        i = i + 1
+    }
+    out.push(key)
+    state["order"] = out
+    return state
+}
+
+export fn get(c, key) {
+    let state = check(c)
+    if not state["values"].has(key) { return none() }
+    touch(state, key)
+    return some(state["values"].get(key))
+}
+
+export fn put(c, key, value) {
+    let state = check(c)
+    state["values"].set(key, value)
+    touch(state, key)
+    while len(state["order"]) > state["capacity"] {
+        let oldest = state["order"][0]
+        state["values"].remove(oldest)
+        state["order"] = state["order"].slice(1, len(state["order"]))
+    }
+    return state
+}
+
+export fn len_of(c) {
+    return len(check(c)["order"])
+}
+
+export fn keys(c) {
+    return check(c)["order"].slice(0, len(check(c)["order"]))
+}

@@ -1,0 +1,14 @@
+// tests/kit/text/truncate/text_test.bun — the text cases for bun:kit/text/truncate
+
+import "bun:kit/test" as t
+import "bun:kit/text/truncate" as m
+
+t.suite("text/truncate / text")
+
+t.test("truncate cuts and marks", fn() {
+    t.eq(m.text("abcdef", 4), "a...")
+})
+
+t.test("truncate leaves short text alone", fn() {
+    t.eq(m.text("abc", 5), "abc")
+})

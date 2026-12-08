@@ -1,0 +1,10 @@
+// tests/kit/mime/bin/misc_test.bun — the misc cases for bun:kit/mime/bin
+
+import "bun:kit/test" as t
+import "bun:kit/mime/bin" as m
+
+t.suite("mime/bin / misc")
+
+t.test("bin carries its type", fn() {
+    t.eq(m.type, "application/octet-stream")
+})

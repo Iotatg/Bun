@@ -1,0 +1,5 @@
+// tests/kit/validate/json/all.bun — imports every case for bun:kit/validate/json
+
+import "./is_valid_test" as is_valid_cases
+import "./parse_test" as parse_cases
+import "./type_of_value_test" as type_of_value_cases

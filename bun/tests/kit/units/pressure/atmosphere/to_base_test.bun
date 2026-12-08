@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/atmosphere/to_base_test.bun — the to_base cases for bun:kit/units/pressure/atmosphere
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/atmosphere" as m
+
+t.suite("units/pressure/atmosphere / to_base")
+
+t.test("atmosphere is 101325.0 in the base unit", fn() {
+    t.near(m.to_base(1), 101325.0, 1e-9)
+})

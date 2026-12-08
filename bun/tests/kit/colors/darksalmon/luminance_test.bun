@@ -1,0 +1,10 @@
+// tests/kit/colors/darksalmon/luminance_test.bun — the luminance cases for bun:kit/colors/darksalmon
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darksalmon" as m
+
+t.suite("colors/darksalmon / luminance")
+
+t.test("darksalmon has a luminance", fn() {
+    t.near(m.luminance(), 0.6495066666666667, 1e-6)
+})

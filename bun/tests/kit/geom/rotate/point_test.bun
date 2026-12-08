@@ -1,0 +1,18 @@
+// tests/kit/geom/rotate/point_test.bun — the point cases for bun:kit/geom/rotate
+
+import "bun:kit/test" as t
+import "bun:kit/geom/rotate" as m
+
+t.suite("geom/rotate / point")
+
+t.test("rotate turns a quarter", fn() {
+    t.near(m.point(1, 0, 1.5707963267948966)[0], 0.0, 1e-6)
+})
+
+t.test("rotate turns a quarter up", fn() {
+    t.near(m.point(1, 0, 1.5707963267948966)[1], 1.0, 1e-6)
+})
+
+t.test("rotate keeps the origin", fn() {
+    t.eq(m.point(0, 0, 1.0), [0.0, 0.0])
+})

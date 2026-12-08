@@ -1,0 +1,10 @@
+// tests/kit/data/trie/starts_with_test.bun — the starts_with cases for bun:kit/data/trie
+
+import "bun:kit/test" as t
+import "bun:kit/data/trie" as m
+
+t.suite("data/trie / starts_with")
+
+t.test("trie knows a prefix", fn() {
+    t.eq(m.starts_with(m.insert(m.new(), "cat"), "ca"), true)
+})

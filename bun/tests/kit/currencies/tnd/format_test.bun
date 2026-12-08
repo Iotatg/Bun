@@ -1,0 +1,10 @@
+// tests/kit/currencies/tnd/format_test.bun — the format cases for bun:kit/currencies/tnd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/tnd" as m
+
+t.suite("currencies/tnd / format")
+
+t.test("TND formats an amount", fn() {
+    t.eq(m.format(1.2345), "د.ت1.235")
+})

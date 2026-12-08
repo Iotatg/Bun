@@ -1,0 +1,14 @@
+// tests/kit/num/modular/inverse_test.bun — the inverse cases for bun:kit/num/modular
+
+import "bun:kit/test" as t
+import "bun:kit/num/modular" as m
+
+t.suite("num/modular / inverse")
+
+t.test("modular inverse", fn() {
+    t.eq(m.inverse(3, 11), 4)
+})
+
+t.test("modular refuses a missing inverse", fn() {
+    t.raises(fn() { m.inverse(2, 4) })
+})

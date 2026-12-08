@@ -1,0 +1,10 @@
+// tests/kit/geom/rect/perimeter_test.bun — the perimeter cases for bun:kit/geom/rect
+
+import "bun:kit/test" as t
+import "bun:kit/geom/rect" as m
+
+t.suite("geom/rect / perimeter")
+
+t.test("rect measures perimeter", fn() {
+    t.eq(m.perimeter(3, 4), 14)
+})

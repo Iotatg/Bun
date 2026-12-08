@@ -1,0 +1,14 @@
+// tests/kit/finance/simple_interest/of_test.bun — the of cases for bun:kit/finance/simple_interest
+
+import "bun:kit/test" as t
+import "bun:kit/finance/simple_interest" as m
+
+t.suite("finance/simple_interest / of")
+
+t.test("simple_interest computes", fn() {
+    t.near(m.of(1000, 0.05, 3), 150.0, 1e-9)
+})
+
+t.test("simple_interest of zero time", fn() {
+    t.near(m.of(1000, 0.05, 0), 0.0, 1e-9)
+})

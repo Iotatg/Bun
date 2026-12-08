@@ -1,0 +1,4 @@
+// tests/kit/time/iso_week/all.bun — imports every case for bun:kit/time/iso_week
+
+import "./of_test" as of_cases
+import "./year_of_test" as year_of_cases

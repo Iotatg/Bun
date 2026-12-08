@@ -1,0 +1,45 @@
+// examples/kit_server.bun — a small HTTP service on the toolkit.
+//
+//   python3 -m bun examples/kit_server.bun [port]
+//
+//   GET  /health          {"ok": true, "uptime_ms": ...}
+//   GET  /user/:id        {"id": "7", "name": "user-7"}
+//   POST /echo            the JSON body, back
+//   GET  /assets/...      files under ./examples/public
+//
+// The middleware adds a request id to every answer and refuses a request
+// without a `content-type` on a POST, which is the smallest useful policy
+// rather than a framework.
+
+import "bun:web" as web
+import "bun:kit/server" as server
+import "bun:kit/args" as cli
+import "bun:kit/log" as log
+import "bun:kit/time" as time
+import "bun:kit/path" as path
+
+let parsed = cli.parse(args(), {"port": "int"})
+let port = cli.flag(parsed, "port", 8099)
+let started = time.now_ms()
+
+let app = server.app()
+server.use(app, fn(req) {
+    if req["method"] == "POST" and len(server.header(req, "content-type")) == 0 {
+        return server.bad_request("a POST needs a content-type")
+    }
+    return null
+})
+server.get(app, "/health", fn(req) {
+    return web.json({"ok": true, "uptime_ms": time.now_ms() - started})
+})
+server.get(app, "/user/:id", fn(req) {
+    let id = req["params"]["id"]
+    return web.json({"id": id, "name": "user-" + id})
+})
+server.post(app, "/echo", fn(req) {
+    return web.json(server.json_body(req))
+})
+server.static(app, "/assets", path.join_paths(path.dirname("examples/kit_server.bun"), "public"))
+
+log.info("listening", {"port": port})
+server.serve_forever(app, port, "127.0.0.1")

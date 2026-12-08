@@ -1,0 +1,31 @@
+// bun:kit/algo/string/edit_distance — Levenshtein distance
+//
+// Insert, delete or substitute one character; each costs one. The table
+// holds the distance between every prefix pair, and the last cell is the
+// answer.
+import "bun:kit/core/guard" as g
+
+export fn distance(left, right) {
+    let a = str(left)
+    let b = str(right)
+    var prev = []
+    var j = 0
+    while j <= len(b) { prev.push(j); j = j + 1 }
+    var i = 1
+    while i <= len(a) {
+        var row = [i]
+        j = 1
+        while j <= len(b) {
+            var cost = 1
+            if a[i - 1] == b[j - 1] { cost = 0 }
+            var best = prev[j] + 1
+            if row[j - 1] + 1 < best { best = row[j - 1] + 1 }
+            if prev[j - 1] + cost < best { best = prev[j - 1] + cost }
+            row.push(best)
+            j = j + 1
+        }
+        prev = row
+        i = i + 1
+    }
+    return prev[len(b)]
+}

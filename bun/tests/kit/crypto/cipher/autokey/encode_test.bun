@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/autokey/encode_test.bun — the encode cases for bun:kit/crypto/cipher/autokey
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/autokey" as m
+
+t.suite("crypto/cipher/autokey / encode")
+
+t.test("autokey encodes", fn() {
+    t.eq(m.encode("ATTACKATDAWN", "QUEENLY"), "QNXEPVYTWTWP")
+})

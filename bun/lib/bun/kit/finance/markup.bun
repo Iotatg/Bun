@@ -1,0 +1,18 @@
+// bun:kit/finance/markup — price from cost and markup
+//
+// Markup is on cost, margin is on price; the two numbers are different and the module keeps them apart.
+import "bun:kit/core/guard" as g
+
+export fn price(cost, markup) {
+    return float(cost) * (1.0 + markup)
+}
+
+export fn margin(price, cost) {
+    if price == 0.0 { g.fail("markup", "price must not be zero") }
+    return float(price - cost) / float(price)
+}
+
+export fn from_margin(cost, margin) {
+    if margin >= 1.0 { g.fail("markup", "margin must be below one") }
+    return float(cost) / (1.0 - margin)
+}

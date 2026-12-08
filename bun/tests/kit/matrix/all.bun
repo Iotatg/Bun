@@ -1,0 +1,8 @@
+// tests/kit/matrix/all.bun — everything below this directory.
+
+import "./determinant/all" as matrix_determinant_mod
+import "./identity/all" as matrix_identity_mod
+import "./inverse/all" as matrix_inverse_mod
+import "./multiply/all" as matrix_multiply_mod
+import "./trace/all" as matrix_trace_mod
+import "./transpose/all" as matrix_transpose_mod

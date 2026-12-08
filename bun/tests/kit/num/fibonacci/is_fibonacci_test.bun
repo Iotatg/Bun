@@ -1,0 +1,14 @@
+// tests/kit/num/fibonacci/is_fibonacci_test.bun — the is_fibonacci cases for bun:kit/num/fibonacci
+
+import "bun:kit/test" as t
+import "bun:kit/num/fibonacci" as m
+
+t.suite("num/fibonacci / is_fibonacci")
+
+t.test("fibonacci recognises 21", fn() {
+    t.eq(m.is_fibonacci(21), true)
+})
+
+t.test("fibonacci rejects 22", fn() {
+    t.eq(m.is_fibonacci(22), false)
+})

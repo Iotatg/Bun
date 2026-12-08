@@ -1,0 +1,10 @@
+// tests/kit/units/speed/speed_of_light/from_base_test.bun — the from_base cases for bun:kit/units/speed/speed_of_light
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/speed_of_light" as m
+
+t.suite("units/speed/speed_of_light / from_base")
+
+t.test("speed_of_light comes back from the base unit", fn() {
+    t.near(m.from_base(299792458.0), 1.0, 1e-9)
+})

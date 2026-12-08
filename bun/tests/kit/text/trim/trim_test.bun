@@ -1,0 +1,14 @@
+// tests/kit/text/trim/trim_test.bun — the trim cases for bun:kit/text/trim
+
+import "bun:kit/test" as t
+import "bun:kit/text/trim" as m
+
+t.suite("text/trim / trim")
+
+t.test("trim takes both ends", fn() {
+    t.eq(m.trim("  hi  "), "hi")
+})
+
+t.test("trim refuses a non-string", fn() {
+    t.raises(fn() { m.trim(1) })
+})

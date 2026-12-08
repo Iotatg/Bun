@@ -1,0 +1,5 @@
+// tests/kit/data/monotonic_stack/all.bun — imports every case for bun:kit/data/monotonic_stack
+
+import "./next_greater_test" as next_greater_cases
+import "./next_smaller_test" as next_smaller_cases
+import "./previous_greater_test" as previous_greater_cases

@@ -1,0 +1,10 @@
+// tests/kit/colors/gainsboro/misc_test.bun — the misc cases for bun:kit/colors/gainsboro
+
+import "bun:kit/test" as t
+import "bun:kit/colors/gainsboro" as m
+
+t.suite("colors/gainsboro / misc")
+
+t.test("gainsboro keeps its hex", fn() {
+    t.eq(m.hex, "DCDCDC")
+})

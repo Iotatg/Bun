@@ -25,6 +25,7 @@ Usage:
   bun --engine tree|vm|register|c|wasm|jit|antar <file.bun> choose the execution
                                   engine (default: vm)
   bun build <file.bun> [-o out] [--release]  compile to one native binary
+  bun kit [family|module|test|demo]          the toolkit: list, browse, test, demo
   bun --engine register --tier <file.bun> run with the superinstructions
   bun antar <file.bun> [--json|--dot|--verify|--stats]  show the control-flow graph
   bun raksha <file.bun> [--json|--dot|--verify|--stats|--explain]  static safety analysis
@@ -277,6 +278,198 @@ def cmd_build(argv):
     size = os.path.getsize(target)
     print("built %s (%.1f KB) from %s" % (output, size / 1024.0, source_path))
     print("run it with: %s" % output)
+    return 0
+
+
+def _kit_headline(text):
+    """The one sentence a module opens with, after the em dash."""
+    first = text.split("\n", 1)[0]
+    if "\u2014" not in first:
+        return ""
+    return first.split("\u2014", 1)[1].strip().rstrip(".")
+
+
+def _kit_measure(path):
+    """Exports, lines and headline of one module file."""
+    import re
+
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    exports = len(re.findall(r"^export fn ", text, re.M))
+    return exports, text.count("\n"), _kit_headline(text)
+
+
+def _kit_walk(directory):
+    """Every module below a family, as relative paths without `.bun`."""
+    found = []
+    for dirpath, _dirnames, filenames in os.walk(directory):
+        for name in filenames:
+            if name.endswith(".bun"):
+                full = os.path.join(dirpath, name)
+                found.append(os.path.relpath(full, directory)[:-4])
+    return sorted(found)
+
+
+def _kit_families(root):
+    """The families, read from the index module that declares them.
+
+    `lib/bun/kit.bun` is the one place the toolkit describes itself: a Bun
+    program can import it and a test can compare it with the files. The
+    command line reads the same table instead of keeping a second copy.
+    """
+    import re
+
+    path = os.path.join(root, "lib", "bun", "kit.bun")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    pattern = re.compile(
+        r'\{"name": "([a-z_0-9]+)", "summary": "([^"]*)", "modules": (\d+)\}')
+    return [(name, summary, int(count))
+            for name, summary, count in pattern.findall(text)]
+
+
+def _kit_table(rows, label):
+    width = max([len(row[0]) for row in rows] + [len(label)])
+    print("%-*s  %7s  %6s  %s" % (width, label, "exports", "lines", "what it is for"))
+    print("%s  %7s  %6s  %s" % ("-" * width, "-" * 7, "-" * 6, "-" * 20))
+    exports_total = 0
+    lines_total = 0
+    for name, exports, lines, summary in rows:
+        exports_total += exports
+        lines_total += lines
+        print("%-*s  %7d  %6d  %s" % (width, name, exports, lines, summary))
+    return exports_total, lines_total
+
+
+def cmd_kit(argv):
+    """`bun kit` — the toolkit that ships with the language.
+
+    With no argument it lists the toolkit in two tables: the eighteen
+    modules a program imports by hand, and the twenty-four families of the
+    reference layer below them. `bun kit <family>` lists one family's
+    modules, `bun kit <family>/<module>` and `bun kit <name>` show one
+    module's path and exports, `bun kit test [filter]` runs the suite on
+    the virtual machine, and `bun kit demo` runs the example program.
+    """
+    import subprocess
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    directory = os.path.join(root, "lib", "bun", "kit")
+    if not os.path.isdir(directory):
+        print("error: the toolkit directory is missing", file=sys.stderr)
+        return 1
+    names = sorted(name[:-4] for name in os.listdir(directory)
+                   if name.endswith(".bun"))
+    families = sorted(name for name in os.listdir(directory)
+                      if os.path.isdir(os.path.join(directory, name)))
+    if not argv or argv[0] in ("list", "ls"):
+        rows = []
+        for name in names:
+            path = os.path.join(directory, name + ".bun")
+            exports, lines, summary = _kit_measure(path)
+            rows.append((name, exports, lines, summary))
+        exports_total, lines_total = _kit_table(rows, "module")
+        print()
+        print("%d modules, %d exports, %d lines" % (len(rows), exports_total, lines_total))
+        print()
+        family_rows = []
+        family_modules = 0
+        family_exports = 0
+        family_lines = 0
+        for family, summary, _listed in _kit_families(root):
+            path = os.path.join(directory, family)
+            modules = _kit_walk(path)
+            exports = 0
+            lines = 0
+            for module in modules:
+                one_exports, one_lines, _headline = _kit_measure(
+                    os.path.join(path, module + ".bun"))
+                exports += one_exports
+                lines += one_lines
+            family_modules += len(modules)
+            family_exports += exports
+            family_lines += lines
+            family_rows.append((family, len(modules), exports, lines, summary))
+        width = max([len(row[0]) for row in family_rows] + [len("family")])
+        print("%-*s  %7s  %7s  %6s  %s"
+              % (width, "family", "modules", "exports", "lines", "what it is for"))
+        print("%s  %7s  %7s  %6s  %s"
+              % ("-" * width, "-" * 7, "-" * 7, "-" * 6, "-" * 20))
+        for family, modules, exports, lines, summary in family_rows:
+            print("%-*s  %7d  %7d  %6d  %s"
+                  % (width, family, modules, exports, lines, summary))
+        print()
+        print("%d families, %d modules, %d exports, %d lines"
+              % (len(family_rows), family_modules, family_exports, family_lines))
+        print()
+        print("the toolkit: %d modules. `bun kit <family>` lists one family,"
+              % (len(rows) + family_modules))
+        print("`bun kit <family>/<module>` shows one module.")
+        return 0
+    command = argv[0]
+    if command == "test":
+        target = os.path.join(root, "tests", "kit", "all.bun")
+        if not os.path.exists(target):
+            print("error: the toolkit test file is missing", file=sys.stderr)
+            return 1
+        return subprocess.call([sys.executable, "-m", "bun", target] + argv[1:],
+                               cwd=root)
+    if command == "demo":
+        target = os.path.join(root, "examples", "kit.bun")
+        if not os.path.exists(target):
+            print("error: the toolkit demo is missing", file=sys.stderr)
+            return 1
+        return subprocess.call([sys.executable, "-m", "bun", target], cwd=root)
+    if "/" in command:
+        head = command.split("/", 1)[0]
+        if head not in families:
+            print("error: no toolkit family '%s'" % head, file=sys.stderr)
+            print("families: " + ", ".join(families), file=sys.stderr)
+            return 2
+    elif command not in families:
+        path = os.path.join(directory, command + ".bun")
+        if not os.path.exists(path):
+            print("error: no toolkit module '%s'" % command, file=sys.stderr)
+            print("modules: " + ", ".join(names), file=sys.stderr)
+            print("families: " + ", ".join(families), file=sys.stderr)
+            return 2
+        return _kit_show(directory, command, path)
+    # a family, or one module inside a family
+    family_dir = os.path.join(directory, command.split("/", 1)[0])
+    if command in families:
+        modules = _kit_walk(family_dir)
+        rows = []
+        for module in modules:
+            exports, lines, summary = _kit_measure(
+                os.path.join(family_dir, module + ".bun"))
+            rows.append((command + "/" + module, exports, lines, summary))
+        _kit_table(rows, "module")
+        print()
+        print("%d modules in %s" % (len(rows), command))
+        return 0
+    path = os.path.join(directory, command + ".bun")
+    if not os.path.exists(path):
+        print("error: no toolkit module '%s'" % command, file=sys.stderr)
+        return 2
+    return _kit_show(directory, command, path)
+
+
+def _kit_show(directory, command, path):
+    """One module: where it is, what it says it is, what it exports."""
+    import re
+
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    exports = re.findall(r"^export fn ([a-z_0-9]+)", text, re.M)
+    print("bun:kit/" + command)
+    print(path)
+    print()
+    for line in text.split("\n")[:6]:
+        if line.startswith("//"):
+            print(line)
+    print()
+    print("%d exports:" % len(exports))
+    print("  " + ", ".join(exports))
     return 0
 
 
@@ -858,6 +1051,8 @@ def main(argv=None):
         return cmd_compile(args[1:])
     if args[0] == "build":
         return cmd_build(args[1:])
+    if args[0] == "kit":
+        return cmd_kit(args[1:])
     if args[0] == "test":
         return cmd_test(args[1:])
     return run_file(args[0], check=check, engine=engine, front_end=front_end,

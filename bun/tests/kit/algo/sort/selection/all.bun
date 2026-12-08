@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/selection/all.bun — imports every case for bun:kit/algo/sort/selection
+
+import "./sort_test" as sort_cases

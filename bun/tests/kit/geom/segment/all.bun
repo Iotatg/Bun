@@ -1,0 +1,5 @@
+// tests/kit/geom/segment/all.bun — imports every case for bun:kit/geom/segment
+
+import "./contains_test" as contains_cases
+import "./length_test" as length_cases
+import "./midpoint_test" as midpoint_cases

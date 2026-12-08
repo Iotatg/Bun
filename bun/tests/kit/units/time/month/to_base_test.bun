@@ -1,0 +1,10 @@
+// tests/kit/units/time/month/to_base_test.bun — the to_base cases for bun:kit/units/time/month
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/month" as m
+
+t.suite("units/time/month / to_base")
+
+t.test("month is 2629746.0 in the base unit", fn() {
+    t.near(m.to_base(1), 2629746.0, 1e-9)
+})

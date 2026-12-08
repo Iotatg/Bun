@@ -1,0 +1,4 @@
+// tests/kit/finance/compound/all.bun — imports every case for bun:kit/finance/compound
+
+import "./future_test" as future_cases
+import "./interest_test" as interest_cases

@@ -1,0 +1,4 @@
+// tests/kit/algo/string/kmp/all.bun — imports every case for bun:kit/algo/string/kmp
+
+import "./find_test" as find_cases
+import "./find_all_test" as find_all_cases

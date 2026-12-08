@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_rod/to_base_test.bun — the to_base cases for bun:kit/units/area/square_rod
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/square_rod" as m
+
+t.suite("units/area/square_rod / to_base")
+
+t.test("square_rod is 25.29285264 in the base unit", fn() {
+    t.near(m.to_base(1), 25.29285264, 1e-9)
+})

@@ -1,0 +1,65 @@
+// bun:kit/crypto/cipher/rail_fence — the rail fence cipher
+//
+// The text is written in a zigzag over a number of rails and read rail by rail; the shape is the key.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text, rails) {
+    let src = str(text)
+    if rails < 2 { return src }
+    var rows = []
+    var r = 0
+    while r < rails { rows.push(""); r = r + 1 }
+    var row = 0
+    var step = 1
+    var i = 0
+    while i < len(src) {
+        rows[row] = rows[row] + src[i]
+        if row == 0 { step = 1 }
+        if row == rails - 1 { step = -1 }
+        row = row + step
+        i = i + 1
+    }
+    return join(rows, "")
+}
+
+export fn decode(text, rails) {
+    let src = str(text)
+    if rails < 2 { return src }
+    var pattern = []
+    var row = 0
+    var step = 1
+    var i = 0
+    while i < len(src) {
+        pattern.push(row)
+        if row == 0 { step = 1 }
+        if row == rails - 1 { step = -1 }
+        row = row + step
+        i = i + 1
+    }
+    var counts = []
+    var r = 0
+    while r < rails { counts.push(0); r = r + 1 }
+    i = 0
+    while i < len(pattern) { counts[pattern[i]] = counts[pattern[i]] + 1; i = i + 1 }
+    var rows = []
+    var at = 0
+    r = 0
+    while r < rails {
+        rows.push(src.slice(at, at + counts[r]))
+        at = at + counts[r]
+        r = r + 1
+    }
+    var used = []
+    r = 0
+    while r < rails { used.push(0); r = r + 1 }
+    var out = ""
+    i = 0
+    while i < len(pattern) {
+        let which = pattern[i]
+        out = out + rows[which][used[which]]
+        used[which] = used[which] + 1
+        i = i + 1
+    }
+    return out
+}

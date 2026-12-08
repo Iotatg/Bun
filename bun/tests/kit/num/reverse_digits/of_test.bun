@@ -1,0 +1,18 @@
+// tests/kit/num/reverse_digits/of_test.bun — the of cases for bun:kit/num/reverse_digits
+
+import "bun:kit/test" as t
+import "bun:kit/num/reverse_digits" as m
+
+t.suite("num/reverse_digits / of")
+
+t.test("reverse_digits reverses", fn() {
+    t.eq(m.of(1234), 4321)
+})
+
+t.test("reverse_digits drops a zero", fn() {
+    t.eq(m.of(120), 21)
+})
+
+t.test("reverse_digits keeps a sign", fn() {
+    t.eq(m.of(-42), -24)
+})

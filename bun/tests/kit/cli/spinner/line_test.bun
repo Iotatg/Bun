@@ -1,0 +1,10 @@
+// tests/kit/cli/spinner/line_test.bun — the line cases for bun:kit/cli/spinner
+
+import "bun:kit/test" as t
+import "bun:kit/cli/spinner" as m
+
+t.suite("cli/spinner / line")
+
+t.test("spinner adds a label", fn() {
+    t.eq(m.line(0, "work"), "| work")
+})

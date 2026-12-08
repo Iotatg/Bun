@@ -1,0 +1,10 @@
+// tests/kit/http/status/403/describe_test.bun — the describe cases for bun:kit/http/status/403
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/403" as m
+
+t.suite("http/status/403 / describe")
+
+t.test("403 describes itself", fn() {
+    t.is_true(m.describe().starts_with("403 "))
+})

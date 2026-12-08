@@ -1,0 +1,10 @@
+// tests/kit/currencies/sek/describe_test.bun — the describe cases for bun:kit/currencies/sek
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/sek" as m
+
+t.suite("currencies/sek / describe")
+
+t.test("SEK describes itself", fn() {
+    t.is_true(m.describe().contains("SEK"))
+})

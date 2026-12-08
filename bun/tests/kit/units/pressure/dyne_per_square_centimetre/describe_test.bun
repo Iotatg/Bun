@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/dyne_per_square_centimetre/describe_test.bun — the describe cases for bun:kit/units/pressure/dyne_per_square_centimetre
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/dyne_per_square_centimetre" as m
+
+t.suite("units/pressure/dyne_per_square_centimetre / describe")
+
+t.test("dyne_per_square_centimetre describes a value", fn() {
+    t.eq(m.describe(3), "3 dyn/cm2")
+})

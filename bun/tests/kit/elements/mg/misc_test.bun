@@ -1,0 +1,22 @@
+// tests/kit/elements/mg/misc_test.bun — the misc cases for bun:kit/elements/mg
+
+import "bun:kit/test" as t
+import "bun:kit/elements/mg" as m
+
+t.suite("elements/mg / misc")
+
+t.test("Magnesium has its atomic number", fn() {
+    t.eq(m.number, 12)
+})
+
+t.test("Magnesium has its symbol", fn() {
+    t.eq(m.symbol, "Mg")
+})
+
+t.test("Magnesium has its atomic mass", fn() {
+    t.near(m.mass, 24.305, 1e-6)
+})
+
+t.test("Magnesium knows its category", fn() {
+    t.eq(m.category, "alkaline earth metal")
+})

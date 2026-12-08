@@ -1,0 +1,6 @@
+// tests/kit/languages/id/all.bun — imports every case for bun:kit/languages/id
+
+import "./describe_test" as describe_cases
+import "./is_rtl_test" as is_rtl_cases
+import "./matches_test" as matches_cases
+import "./misc_test" as misc_cases

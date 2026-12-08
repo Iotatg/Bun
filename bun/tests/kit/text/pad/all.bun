@@ -1,0 +1,6 @@
+// tests/kit/text/pad/all.bun — imports every case for bun:kit/text/pad
+
+import "./pad_center_test" as pad_center_cases
+import "./pad_left_test" as pad_left_cases
+import "./pad_right_test" as pad_right_cases
+import "./zero_pad_test" as zero_pad_cases

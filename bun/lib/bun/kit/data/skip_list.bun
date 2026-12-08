@@ -1,0 +1,88 @@
+// bun:kit/data/skip_list — a sorted list with express lanes
+//
+// Nodes carry a tower of forward pointers. The height of a new tower is
+// decided by hashing the key, so the structure is deterministic and a search
+// skips over whole runs instead of walking them.
+import "bun:kit/core/guard" as g
+
+fn level_for(key) {
+    var value = 0
+    var i = 0
+    let text = str(key)
+    while i < len(text) {
+        value = (value * 131 + ord(text[i])) % 1000003
+        i = i + 1
+    }
+    var level = 1
+    while level < 8 and value % 2 == 0 {
+        level = level + 1
+        value = int(value / 2)
+    }
+    return level
+}
+
+export fn new() {
+    return {"kind": "skip", "head": {"key": null, "next": [null]}, "level": 1, "size": 0}
+}
+
+fn check(s) {
+    if type_of(s) != "dict" or s["kind"] != "skip" { g.fail("skip_list", "expected a skip list") }
+    return s
+}
+
+export fn insert(s, key) {
+    let state = check(s)
+    let level = level_for(key)
+    var node = {"key": key, "next": []}
+    var i = 0
+    while i < level { node["next"].push(null); i = i + 1 }
+    var current = state["head"]
+    var top = state["level"] - 1
+    while top >= 0 {
+        while current["next"][top] != null and current["next"][top]["key"] < key {
+            current = current["next"][top]
+        }
+        if top < level {
+            node["next"][top] = current["next"][top]
+            current["next"][top] = node
+        }
+        top = top - 1
+    }
+    if level > state["level"] {
+        while state["level"] < level {
+            state["head"]["next"].push(node)
+            state["level"] = state["level"] + 1
+        }
+    }
+    state["size"] = state["size"] + 1
+    return state
+}
+
+export fn contains(s, key) {
+    let state = check(s)
+    var current = state["head"]
+    var top = state["level"] - 1
+    while top >= 0 {
+        while current["next"][top] != null and current["next"][top]["key"] < key {
+            current = current["next"][top]
+        }
+        top = top - 1
+    }
+    current = current["next"][0]
+    return current != null and current["key"] == key
+}
+
+export fn to_list(s) {
+    let state = check(s)
+    var out = []
+    var current = state["head"]["next"][0]
+    while current != null {
+        out.push(current["key"])
+        current = current["next"][0]
+    }
+    return out
+}
+
+export fn size_of(s) {
+    return check(s)["size"]
+}

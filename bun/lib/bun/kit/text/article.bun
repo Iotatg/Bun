@@ -1,0 +1,21 @@
+// bun:kit/text/article — a or an
+//
+// The choice is by sound, not spelling, so a small table of silent-h and vowel-letter exceptions sits in front of the vowel test.
+import "bun:kit/core/guard" as g
+
+let AN = ["hour", "honest", "heir", "honour", "honor", "umbrella"]
+let A = ["university", "user", "european", "one", "once", "uniform", "union", "unique", "unit", "united", "universal", "useful", "usual", "utility", "ukulele"]
+
+export fn of(word) {
+    let text = str(word).lower()
+    if len(text) == 0 { return "a" }
+    let first = text[0]
+    if AN.contains(text) { return "an" }
+    if A.contains(text) { return "a" }
+    if first == "a" or first == "e" or first == "i" or first == "o" or first == "u" { return "an" }
+    return "a"
+}
+
+export fn with_word(word) {
+    return of(word) + " " + str(word)
+}

@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/luhn/valid_test.bun — the valid cases for bun:kit/crypto/checksum/luhn
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/luhn" as m
+
+t.suite("crypto/checksum/luhn / valid")
+
+t.test("luhn accepts a valid number", fn() {
+    t.eq(m.valid("4539578763621486"), true)
+})
+
+t.test("luhn rejects a bad digit", fn() {
+    t.eq(m.valid("4539578763621487"), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/angle/mil/describe_test.bun — the describe cases for bun:kit/units/angle/mil
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/mil" as m
+
+t.suite("units/angle/mil / describe")
+
+t.test("mil describes a value", fn() {
+    t.eq(m.describe(3), "3 mil")
+})

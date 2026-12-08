@@ -1,0 +1,90 @@
+// bun:kit/codec/ascii85 — ASCII85
+//
+// Four bytes become five characters from `!` to `u`; a run of four zero bytes becomes a single `z`.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i + 3 < len(src) {
+        let block = ord(src[i]) * 16777216 + ord(src[i + 1]) * 65536 + ord(src[i + 2]) * 256 + ord(src[i + 3])
+        if block == 0 {
+            out = out + "z"
+        } else {
+            var digits = []
+            var k = 0
+            while k < 5 { digits.push(0); k = k + 1 }
+            var value = block
+            k = 4
+            while k >= 0 {
+                digits[k] = value % 85
+                value = int(value / 85)
+                k = k - 1
+            }
+            k = 0
+            while k < 5 { out = out + chr(33 + digits[k]); k = k + 1 }
+        }
+        i = i + 4
+    }
+    let left = len(src) - i
+    if left > 0 {
+        var block = 0
+        var k = 0
+        while k < 4 {
+            block = block * 256
+            if k < left { block = block + ord(src[i + k]) }
+            k = k + 1
+        }
+        var digits = []
+        k = 0
+        while k < 5 { digits.push(0); k = k + 1 }
+        var value = block
+        k = 4
+        while k >= 0 {
+            digits[k] = value % 85
+            value = int(value / 85)
+            k = k - 1
+        }
+        k = 0
+        while k < left + 1 { out = out + chr(33 + digits[k]); k = k + 1 }
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var out = ""
+    var digits = []
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch == "z" and len(digits) == 0 {
+            out = out + chr(0) + chr(0) + chr(0) + chr(0)
+            i = i + 1
+            continue
+        }
+        if ch >= "!" and ch <= "u" {
+            digits.push(ord(ch) - 33)
+            if len(digits) == 5 {
+                var block = 0
+                var k = 0
+                while k < 5 { block = block * 85 + digits[k]; k = k + 1 }
+                out = out + chr(int(block / 16777216) % 256) + chr(int(block / 65536) % 256) + chr(int(block / 256) % 256) + chr(block % 256)
+                digits = []
+            }
+        }
+        i = i + 1
+    }
+    if len(digits) > 1 {
+        let count = len(digits)
+        while len(digits) < 5 { digits.push(84) }
+        var block = 0
+        var k = 0
+        while k < 5 { block = block * 85 + digits[k]; k = k + 1 }
+        var full = chr(int(block / 16777216) % 256) + chr(int(block / 65536) % 256) + chr(int(block / 256) % 256) + chr(block % 256)
+        out = out + full.slice(0, count - 1)
+    }
+    return out
+}

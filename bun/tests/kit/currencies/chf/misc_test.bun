@@ -1,0 +1,14 @@
+// tests/kit/currencies/chf/misc_test.bun — the misc cases for bun:kit/currencies/chf
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/chf" as m
+
+t.suite("currencies/chf / misc")
+
+t.test("CHF has its code", fn() {
+    t.eq(m.code, "CHF")
+})
+
+t.test("CHF knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,22 @@
+// tests/kit/text/case/snake_test.bun — the cases for bun:kit/text/case/snake
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/snake" as m
+
+t.suite("text/case/snake")
+
+t.test("snake joins two words", fn() {
+    t.eq(m.snake("hello world"), "hello_world")
+})
+
+t.test("snake splits camel", fn() {
+    t.eq(m.snake("helloWorld"), "hello_world")
+})
+
+t.test("snake keeps digits", fn() {
+    t.eq(m.snake("v2 beta"), "v2_beta")
+})
+
+t.test("snake of empty text", fn() {
+    t.eq(m.snake(""), "")
+})

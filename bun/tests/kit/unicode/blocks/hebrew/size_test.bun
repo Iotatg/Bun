@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/hebrew/size_test.bun — the size cases for bun:kit/unicode/blocks/hebrew
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/hebrew" as m
+
+t.suite("unicode/blocks/hebrew / size")
+
+t.test("Hebrew counts its points", fn() {
+    t.eq(m.size(), 112)
+})

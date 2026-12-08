@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/luhn/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/luhn
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/luhn" as m
+
+t.suite("crypto/checksum/luhn / checksum")
+
+t.test("luhn computes a check digit", fn() {
+    t.eq(m.checksum("7992739871"), 3)
+})

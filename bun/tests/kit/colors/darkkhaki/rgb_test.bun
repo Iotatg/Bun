@@ -1,0 +1,10 @@
+// tests/kit/colors/darkkhaki/rgb_test.bun — the rgb cases for bun:kit/colors/darkkhaki
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkkhaki" as m
+
+t.suite("colors/darkkhaki / rgb")
+
+t.test("darkkhaki splits into rgb", fn() {
+    t.eq(m.rgb(), [189, 183, 107])
+})

@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_minus_8/apply_test.bun — the apply cases for bun:kit/timezones/utc_minus_8
+
+import "bun:kit/test" as t
+import "bun:kit/timezones/utc_minus_8" as m
+
+t.suite("timezones/utc_minus_8 / apply")
+
+t.test("utc_minus_8 applies its offset", fn() {
+    t.near(m.apply(0), -480, 1e-9)
+})

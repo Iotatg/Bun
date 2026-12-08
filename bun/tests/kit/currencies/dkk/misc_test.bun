@@ -1,0 +1,14 @@
+// tests/kit/currencies/dkk/misc_test.bun — the misc cases for bun:kit/currencies/dkk
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/dkk" as m
+
+t.suite("currencies/dkk / misc")
+
+t.test("DKK has its code", fn() {
+    t.eq(m.code, "DKK")
+})
+
+t.test("DKK knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

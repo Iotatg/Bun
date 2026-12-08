@@ -1,0 +1,14 @@
+// tests/kit/time/quarter/of_test.bun — the of cases for bun:kit/time/quarter
+
+import "bun:kit/test" as t
+import "bun:kit/time/quarter" as m
+
+t.suite("time/quarter / of")
+
+t.test("quarter of February", fn() {
+    t.eq(m.of(2), 1)
+})
+
+t.test("quarter of December", fn() {
+    t.eq(m.of(12), 4)
+})

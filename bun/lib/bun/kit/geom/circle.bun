@@ -1,0 +1,20 @@
+// bun:kit/geom/circle — area, circumference and containment
+//
+// Pi is written as a constant here, not taken from the host, so the answers are the same everywhere.
+import "bun:kit/core/guard" as g
+
+let PI = 3.141592653589793
+
+export fn area(radius) {
+    return PI * radius * radius
+}
+
+export fn circumference(radius) {
+    return 2.0 * PI * radius
+}
+
+export fn contains(cx, cy, radius, x, y) {
+    let dx = x - cx
+    let dy = y - cy
+    return dx * dx + dy * dy <= radius * radius
+}

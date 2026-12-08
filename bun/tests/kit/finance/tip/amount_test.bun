@@ -1,0 +1,10 @@
+// tests/kit/finance/tip/amount_test.bun — the amount cases for bun:kit/finance/tip
+
+import "bun:kit/test" as t
+import "bun:kit/finance/tip" as m
+
+t.suite("finance/tip / amount")
+
+t.test("tip computes an amount", fn() {
+    t.near(m.amount(100, 15), 15.0, 1e-9)
+})

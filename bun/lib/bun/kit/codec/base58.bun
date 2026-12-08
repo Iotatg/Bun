@@ -1,0 +1,39 @@
+// bun:kit/codec/base58 — base58 (Bitcoin alphabet)
+//
+// The alphabet omits the characters that look alike in print: 0, O, I and l.
+import "bun:kit/core/guard" as g
+
+
+let ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+export fn encode(text) {
+    let src = str(text)
+    var value = 0
+    var i = 0
+    while i < len(src) { value = value * 256 + ord(src[i]); i = i + 1 }
+    if value == 0 { return "1" }
+    var out = ""
+    while value > 0 {
+        out = ALPHABET[value % 58] + out
+        value = int(value / 58)
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var value = 0
+    var i = 0
+    while i < len(src) {
+        let at = ALPHABET.index_of(src[i])
+        if at < 0 { g.fail("base58", "not a base58 digit") }
+        value = value * 58 + at
+        i = i + 1
+    }
+    var out = ""
+    while value > 0 {
+        out = chr(value % 256) + out
+        value = int(value / 256)
+    }
+    return out
+}

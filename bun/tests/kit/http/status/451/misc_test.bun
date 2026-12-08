@@ -1,0 +1,14 @@
+// tests/kit/http/status/451/misc_test.bun — the misc cases for bun:kit/http/status/451
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/451" as m
+
+t.suite("http/status/451 / misc")
+
+t.test("451 carries its reason", fn() {
+    t.eq(m.reason, "Unavailable For Legal Reasons")
+})
+
+t.test("451 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

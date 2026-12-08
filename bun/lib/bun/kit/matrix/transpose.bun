@@ -1,0 +1,18 @@
+// bun:kit/matrix/transpose — swap rows and columns
+//
+// The element at row i, column j moves to row j, column i; a rectangular matrix keeps its values and changes shape.
+import "bun:kit/core/guard" as g
+
+export fn of(matrix) {
+    if len(matrix) == 0 { return [] }
+    var rows = []
+    var j = 0
+    while j < len(matrix[0]) {
+        var row = []
+        var i = 0
+        while i < len(matrix) { row.push(matrix[i][j]); i = i + 1 }
+        rows.push(row)
+        j = j + 1
+    }
+    return rows
+}

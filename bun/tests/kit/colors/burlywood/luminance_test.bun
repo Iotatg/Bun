@@ -1,0 +1,10 @@
+// tests/kit/colors/burlywood/luminance_test.bun — the luminance cases for bun:kit/colors/burlywood
+
+import "bun:kit/test" as t
+import "bun:kit/colors/burlywood" as m
+
+t.suite("colors/burlywood / luminance")
+
+t.test("burlywood has a luminance", fn() {
+    t.near(m.luminance(), 0.7393764705882353, 1e-6)
+})

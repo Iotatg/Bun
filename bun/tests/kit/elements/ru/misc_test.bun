@@ -1,0 +1,22 @@
+// tests/kit/elements/ru/misc_test.bun — the misc cases for bun:kit/elements/ru
+
+import "bun:kit/test" as t
+import "bun:kit/elements/ru" as m
+
+t.suite("elements/ru / misc")
+
+t.test("Ruthenium has its atomic number", fn() {
+    t.eq(m.number, 44)
+})
+
+t.test("Ruthenium has its symbol", fn() {
+    t.eq(m.symbol, "Ru")
+})
+
+t.test("Ruthenium has its atomic mass", fn() {
+    t.near(m.mass, 101.07, 1e-6)
+})
+
+t.test("Ruthenium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

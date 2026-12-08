@@ -1,0 +1,4 @@
+// tests/kit/text/bytes/all.bun — imports every case for bun:kit/text/bytes
+
+import "./binary_test" as binary_cases
+import "./decimal_test" as decimal_cases

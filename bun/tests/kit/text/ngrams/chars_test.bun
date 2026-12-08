@@ -1,0 +1,14 @@
+// tests/kit/text/ngrams/chars_test.bun — the chars cases for bun:kit/text/ngrams
+
+import "bun:kit/test" as t
+import "bun:kit/text/ngrams" as m
+
+t.suite("text/ngrams / chars")
+
+t.test("ngrams takes character runs", fn() {
+    t.eq(m.chars("abcd", 2), ["ab", "bc", "cd"])
+})
+
+t.test("ngrams of the wrong size is empty", fn() {
+    t.eq(m.chars("a", 2), [])
+})

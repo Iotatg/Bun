@@ -1,0 +1,37 @@
+// bun:kit/num/combinatorics — factorials, binomials and permutations
+//
+// All three are products written as loops, so a large answer stays exact instead of becoming a float.
+import "bun:kit/core/guard" as g
+
+export fn factorial(value) {
+    g.need_int("combinatorics", "value", value)
+    if value < 0 { g.fail("combinatorics", "value must not be negative") }
+    var out = 1
+    var i = 2
+    while i <= value { out = out * i; i = i + 1 }
+    return out
+}
+
+export fn binomial(n, k) {
+    if k < 0 or n < k { return 0 }
+    var out = 1
+    var i = 0
+    while i < k {
+        out = out * (n - i)
+        out = int(out / (i + 1))
+        i = i + 1
+    }
+    return out
+}
+
+export fn permutations(n, k) {
+    if k < 0 or n < k { return 0 }
+    var out = 1
+    var i = 0
+    while i < k { out = out * (n - i); i = i + 1 }
+    return out
+}
+
+export fn falling(n, k) {
+    return permutations(n, k)
+}

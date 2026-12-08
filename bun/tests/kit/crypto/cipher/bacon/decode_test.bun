@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/bacon/decode_test.bun — the decode cases for bun:kit/crypto/cipher/bacon
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/bacon" as m
+
+t.suite("crypto/cipher/bacon / decode")
+
+t.test("bacon decodes a letter", fn() {
+    t.eq(m.decode("aaaaa"), "a")
+})
+
+t.test("bacon round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

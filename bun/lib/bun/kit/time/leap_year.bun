@@ -1,0 +1,16 @@
+// bun:kit/time/leap_year — whether February has twenty-nine days
+//
+// A year is a leap year when it is divisible by four, except centuries, except multiples of four hundred. The Gregorian rule, exactly.
+import "bun:kit/core/guard" as g
+
+export fn is_leap(year) {
+    g.need_int("leap_year", "year", year)
+    if year % 4 != 0 { return false }
+    if year % 100 != 0 { return true }
+    return year % 400 == 0
+}
+
+export fn days_in_year(year) {
+    if is_leap(year) { return 366 }
+    return 365
+}

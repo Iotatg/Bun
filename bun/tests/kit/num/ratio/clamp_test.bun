@@ -1,0 +1,10 @@
+// tests/kit/num/ratio/clamp_test.bun — the clamp cases for bun:kit/num/ratio
+
+import "bun:kit/test" as t
+import "bun:kit/num/ratio" as m
+
+t.suite("num/ratio / clamp")
+
+t.test("ratio clamps a value", fn() {
+    t.eq(m.clamp(15, 0, 10), 10)
+})

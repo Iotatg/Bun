@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/gnome/all.bun — imports every case for bun:kit/algo/sort/gnome
+
+import "./sort_test" as sort_cases

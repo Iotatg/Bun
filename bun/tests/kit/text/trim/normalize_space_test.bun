@@ -1,0 +1,10 @@
+// tests/kit/text/trim/normalize_space_test.bun — the normalize_space cases for bun:kit/text/trim
+
+import "bun:kit/test" as t
+import "bun:kit/text/trim" as m
+
+t.suite("text/trim / normalize_space")
+
+t.test("normalize_space collapses runs", fn() {
+    t.eq(m.normalize_space(" a   b "), "a b")
+})

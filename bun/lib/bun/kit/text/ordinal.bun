@@ -1,0 +1,27 @@
+// bun:kit/text/ordinal — 1st, 2nd, 3rd, 4th
+//
+// The teens are all th, and the last digit decides the rest. `word` gives the English name of the ordinal.
+import "bun:kit/core/guard" as g
+
+let WORDS = ["zeroth", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"]
+
+export fn suffix(value) {
+    let n = value
+    if n < 0 { n = 0 - n }
+    let last_two = n % 100
+    if last_two >= 11 and last_two <= 13 { return "th" }
+    let last = n % 10
+    if last == 1 { return "st" }
+    if last == 2 { return "nd" }
+    if last == 3 { return "rd" }
+    return "th"
+}
+
+export fn text(value) {
+    return str(value) + suffix(value)
+}
+
+export fn word(value) {
+    if value >= 0 and value < len(WORDS) { return WORDS[value] }
+    return text(value)
+}

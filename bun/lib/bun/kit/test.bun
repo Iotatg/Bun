@@ -1,0 +1,171 @@
+// bun:kit/test — a test runner small enough to read in one sitting.
+//
+// A test file imports this module, calls `test` for each case, and the
+// runner file calls `run`. There is no discovery and no configuration:
+// the file that imports the cases is the list of cases, which is the one
+// thing a build system should not have to guess.
+//
+// The output is TAP-shaped, so a machine can read it and a person can
+// scan it:
+//
+//   ok 1 - a stack pops what it pushed
+//   not ok 2 - the queue keeps its order
+//     expected [1, 2], got [2, 1]
+//   1..2
+//
+// A case that throws is a failure with the message that was thrown. A
+// case that calls `skip` is reported as skipped and does not fail the run.
+
+import "bun:kit/inspect" as inspect
+
+var CASES = []
+var CURRENT = ""
+
+export fn suite(name) {
+    CURRENT = str(name)
+    return CURRENT
+}
+
+export fn test(name, body) {
+    CASES.push({"suite": CURRENT, "name": str(name), "body": body})
+    return len(CASES)
+}
+
+export fn skip(name, reason) {
+    CASES.push({"suite": CURRENT, "name": str(name), "body": null, "skip": str(reason)})
+    return len(CASES)
+}
+
+export fn count() {
+    return len(CASES)
+}
+
+export fn reset() {
+    CASES = []
+    CURRENT = ""
+    return 0
+}
+
+// ---------------------------------------------------------------------------
+// Assertions
+// ---------------------------------------------------------------------------
+
+fn label_of(label) {
+    if label == null or len(str(label)) == 0 { return "" }
+    return " (" + str(label) + ")"
+}
+
+export fn fail(message) {
+    throw str(message)
+}
+
+export fn eq(actual, expected, label = null) {
+    if not json_equal(actual, expected) {
+        throw "expected " + inspect.show(expected) + ", got " + inspect.show(actual) + label_of(label)
+    }
+    return true
+}
+
+export fn ne(actual, unexpected, label = null) {
+    if json_equal(actual, unexpected) {
+        throw "expected a value other than " + inspect.show(unexpected) + label_of(label)
+    }
+    return true
+}
+
+export fn is_true(value, label = null) {
+    if not value {
+        throw "expected true, got " + inspect.show(value) + label_of(label)
+    }
+    return true
+}
+
+export fn is_false(value, label = null) {
+    if value {
+        throw "expected false, got " + inspect.show(value) + label_of(label)
+    }
+    return true
+}
+
+export fn near(actual, expected, tolerance, label = null) {
+    var gap = actual - expected
+    if gap < 0.0 { gap = 0.0 - gap }
+    if gap > tolerance {
+        throw "expected " + str(expected) + " within " + str(tolerance) + ", got " + str(actual) + label_of(label)
+    }
+    return true
+}
+
+export fn contains(haystack, needle, label = null) {
+    let kind = type_of(haystack)
+    if kind == "string" {
+        if not str(haystack).contains(str(needle)) {
+            throw "expected " + inspect.show(haystack) + " to contain " + inspect.show(needle) + label_of(label)
+        }
+        return true
+    }
+    if kind == "dict" {
+        if not haystack.has(needle) {
+            throw "expected the dictionary to have the key " + inspect.show(needle) + label_of(label)
+        }
+        return true
+    }
+    if not haystack.contains(needle) {
+        throw "expected " + inspect.show(haystack) + " to contain " + inspect.show(needle) + label_of(label)
+    }
+    return true
+}
+
+// Run `body`; it must throw. The message is returned, so a test can check
+// that the refusal says the right thing.
+export fn raises(body, label = null) {
+    try {
+        body()
+    } catch e {
+        return str(e)
+    }
+    throw "expected the call to fail" + label_of(label)
+}
+
+// ---------------------------------------------------------------------------
+// The runner
+// ---------------------------------------------------------------------------
+
+export fn run(filter) {
+    var pattern = filter
+    if pattern == null { pattern = "" }
+    print("bun:kit test — " + str(len(CASES)) + " case(s)")
+    var passed = 0
+    var failed = 0
+    var skipped = 0
+    var index = 0
+    while index < len(CASES) {
+        let item = CASES[index]
+        let name = item["name"]
+        if len(str(pattern)) > 0 and not str(name).contains(str(pattern)) {
+            index = index + 1
+            continue
+        }
+        let number = index + 1
+        if item.has("skip") {
+            print("ok " + str(number) + " - " + name + " # SKIP " + str(item["skip"]))
+            skipped = skipped + 1
+            index = index + 1
+            continue
+        }
+        try {
+            item["body"]()
+            print("ok " + str(number) + " - " + name)
+            passed = passed + 1
+        } catch e {
+            print("not ok " + str(number) + " - " + name)
+            print("  " + str(e))
+            failed = failed + 1
+        }
+        index = index + 1
+    }
+    print("1.." + str(passed + failed + skipped))
+    print("# pass " + str(passed) + ", fail " + str(failed) + ", skip " + str(skipped))
+    if failed > 0 { return 1 }
+    return 0
+}

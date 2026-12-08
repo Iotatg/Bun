@@ -1,0 +1,5 @@
+// tests/kit/data/deque/all.bun — imports every case for bun:kit/data/deque
+
+import "./len_of_test" as len_of_cases
+import "./pop_back_test" as pop_back_cases
+import "./pop_front_test" as pop_front_cases

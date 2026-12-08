@@ -1,0 +1,3 @@
+// tests/kit/time/end_of_month/all.bun — imports every case for bun:kit/time/end_of_month
+
+import "./of_test" as of_cases

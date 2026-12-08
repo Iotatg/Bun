@@ -1,0 +1,16 @@
+// bun:kit/crypto/hash/djb2 — djb2
+//
+// Start at 5381 and add the byte to 33 times the running value. Bernstein's string hash.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = 5381
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = (value * 33 + ord(src[i])) & 0xFFFFFFFF
+        i = i + 1
+    }
+    return value
+}

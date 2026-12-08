@@ -1,0 +1,56 @@
+// bun:kit/codec/html_entities — HTML entities
+//
+// The five characters that must not appear raw in HTML, plus numeric escapes for everything else.
+import "bun:kit/core/guard" as g
+
+
+let TABLE = {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}
+let BACK = {"amp": "&", "lt": "<", "gt": ">", "quot": "\"", "#39": "'", "apos": "'", "nbsp": " "}
+
+export fn encode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if TABLE.has(ch) { out = out + TABLE.get(ch) } else { out = out + ch }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if src[i] == "&" {
+            var end = i + 1
+            while end < len(src) and src[end] != ";" and end - i < 10 { end = end + 1 }
+            if end < len(src) and src[end] == ";" {
+                let name = src.slice(i + 1, end)
+                if BACK.has(name) {
+                    out = out + BACK.get(name)
+                } else if name.starts_with("#") {
+                    let digits = name.slice(1, len(name))
+                    var value = 0
+                    if digits.starts_with("x") {
+                        var k = 1
+                        while k < len(digits) { value = value * 16 + "0123456789abcdef".index_of(digits[k].lower()); k = k + 1 }
+                    } else {
+                        var k = 0
+                        while k < len(digits) { value = value * 10 + (ord(digits[k]) - 48); k = k + 1 }
+                    }
+                    out = out + chr(value)
+                } else {
+                    out = out + src.slice(i, end + 1)
+                }
+                i = end + 1
+                continue
+            }
+        }
+        out = out + src[i]
+        i = i + 1
+    }
+    return out
+}

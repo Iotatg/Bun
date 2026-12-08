@@ -295,6 +295,8 @@ class RegisterVM:
                 target.ip = catch_ip
                 if kind == "finally":
                     target.pending_error = error
+                elif error.value is not None:
+                    target.push(stack_depth, error.value)
                 else:
                     target.push(stack_depth, error.msg)
                 frame = target
@@ -856,7 +858,7 @@ class RegisterVM:
         if b:
             cause = stringify(frame.slot(a + 1))
         value = frame.slot(a)
-        raise BunRuntimeError(stringify(value), 0, 0, cause=cause)
+        raise BunRuntimeError(stringify(value), 0, 0, cause=cause, value=value)
 
     def _op_assert(self, frame, a, b, c):
         if b:
@@ -900,7 +902,12 @@ class RegisterVM:
 
     def _op_pending_error(self, frame, a, b, c):
         error = frame.pending_error
-        frame.push(a, error.msg if error is not None else None)
+        if error is None:
+            frame.push(a, None)
+        elif error.value is not None:
+            frame.push(a, error.value)
+        else:
+            frame.push(a, error.msg)
 
     def _op_clear_error(self, frame, a, b, c):
         frame.pending_error = None

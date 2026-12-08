@@ -1,0 +1,14 @@
+// tests/kit/currencies/inr/misc_test.bun — the misc cases for bun:kit/currencies/inr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/inr" as m
+
+t.suite("currencies/inr / misc")
+
+t.test("INR has its code", fn() {
+    t.eq(m.code, "INR")
+})
+
+t.test("INR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

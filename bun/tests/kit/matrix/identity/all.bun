@@ -1,0 +1,4 @@
+// tests/kit/matrix/identity/all.bun — imports every case for bun:kit/matrix/identity
+
+import "./is_identity_test" as is_identity_cases
+import "./of_test" as of_cases

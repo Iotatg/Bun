@@ -1,0 +1,10 @@
+// tests/kit/colors/cornsilk/css_test.bun — the css cases for bun:kit/colors/cornsilk
+
+import "bun:kit/test" as t
+import "bun:kit/colors/cornsilk" as m
+
+t.suite("colors/cornsilk / css")
+
+t.test("cornsilk writes css", fn() {
+    t.eq(m.css(), "#fff8dc")
+})

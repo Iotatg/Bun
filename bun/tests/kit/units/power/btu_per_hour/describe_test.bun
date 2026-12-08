@@ -1,0 +1,10 @@
+// tests/kit/units/power/btu_per_hour/describe_test.bun — the describe cases for bun:kit/units/power/btu_per_hour
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/btu_per_hour" as m
+
+t.suite("units/power/btu_per_hour / describe")
+
+t.test("btu_per_hour describes a value", fn() {
+    t.eq(m.describe(3), "3 BTU/h")
+})

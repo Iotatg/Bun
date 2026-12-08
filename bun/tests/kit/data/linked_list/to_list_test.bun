@@ -1,0 +1,18 @@
+// tests/kit/data/linked_list/to_list_test.bun — the to_list cases for bun:kit/data/linked_list
+
+import "bun:kit/test" as t
+import "bun:kit/data/linked_list" as m
+
+t.suite("data/linked_list / to_list")
+
+t.test("linked list pushes at the front", fn() {
+    t.eq(m.to_list(m.push_front(m.push_front(m.new(), 1), 2)), [2, 1])
+})
+
+t.test("linked list pushes at the back", fn() {
+    t.eq(m.to_list(m.push_back(m.push_back(m.new(), 1), 2)), [1, 2])
+})
+
+t.test("linked list removes a value", fn() {
+    t.eq(m.to_list(m.remove(m.push_back(m.push_back(m.new(), 1), 2), 1)), [2])
+})

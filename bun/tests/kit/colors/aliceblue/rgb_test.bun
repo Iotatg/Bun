@@ -1,0 +1,10 @@
+// tests/kit/colors/aliceblue/rgb_test.bun — the rgb cases for bun:kit/colors/aliceblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aliceblue" as m
+
+t.suite("colors/aliceblue / rgb")
+
+t.test("aliceblue splits into rgb", fn() {
+    t.eq(m.rgb(), [240, 248, 255])
+})

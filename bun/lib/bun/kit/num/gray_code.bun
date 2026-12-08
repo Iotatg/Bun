@@ -1,0 +1,27 @@
+// bun:kit/num/gray_code — binary reflected Gray code
+//
+// The nth Gray code is n xor (n >> 1); decoding folds the bits back down. Consecutive codes differ in one bit.
+import "bun:kit/core/guard" as g
+
+export fn encode(value) {
+    g.need_int("gray_code", "value", value)
+    if value < 0 { g.fail("gray_code", "value must not be negative") }
+    return value ^ (value >> 1)
+}
+
+export fn decode(value) {
+    var out = value
+    var shift = 1
+    while (value >> shift) > 0 {
+        out = out ^ (value >> shift)
+        shift = shift + 1
+    }
+    return out
+}
+
+export fn sequence(count) {
+    var out = []
+    var i = 0
+    while i < count { out.push(encode(i)); i = i + 1 }
+    return out
+}

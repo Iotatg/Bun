@@ -1,0 +1,10 @@
+// tests/kit/units/power/volt_ampere/describe_test.bun — the describe cases for bun:kit/units/power/volt_ampere
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/volt_ampere" as m
+
+t.suite("units/power/volt_ampere / describe")
+
+t.test("volt_ampere describes a value", fn() {
+    t.eq(m.describe(3), "3 VA")
+})

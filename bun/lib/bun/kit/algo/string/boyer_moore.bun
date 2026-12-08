@@ -1,0 +1,36 @@
+// bun:kit/algo/string/boyer_moore — Boyer-Moore-Horspool search
+//
+// The pattern is compared from its end, and the bad-character table says how
+// far the window can jump when the character under it does not match. On
+// ordinary text the window moves more than one character most of the time.
+import "bun:kit/core/guard" as g
+
+fn bad_table(pattern) {
+    var out = {}
+    var i = 0
+    while i < len(pattern) - 1 {
+        out.set(pattern[i], len(pattern) - 1 - i)
+        i = i + 1
+    }
+    return out
+}
+
+export fn find(text, pattern) {
+    let src = str(text)
+    let part = str(pattern)
+    let n = len(part)
+    if n == 0 { return 0 }
+    if n > len(src) { return -1 }
+    let table = bad_table(part)
+    var at = 0
+    while at <= len(src) - n {
+        var j = n - 1
+        while j >= 0 and src[at + j] == part[j] { j = j - 1 }
+        if j < 0 { return at }
+        var shift = n
+        if table.has(src[at + n - 1]) { shift = table.get(src[at + n - 1]) }
+        if shift < 1 { shift = 1 }
+        at = at + shift
+    }
+    return -1
+}

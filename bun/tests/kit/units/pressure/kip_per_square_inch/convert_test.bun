@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/kip_per_square_inch/convert_test.bun — the convert cases for bun:kit/units/pressure/kip_per_square_inch
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/kip_per_square_inch" as m
+
+t.suite("units/pressure/kip_per_square_inch / convert")
+
+t.test("kip_per_square_inch converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

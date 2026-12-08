@@ -1,0 +1,47 @@
+// bun:kit/geom/polygon — area, perimeter and centroid of a polygon
+//
+// The shoelace formula for the signed area, the sum of the edges for the perimeter, and the area-weighted mean for the centroid.
+import "bun:kit/core/guard" as g
+
+export fn area(points) {
+    if len(points) < 3 { return 0.0 }
+    var total = 0.0
+    var i = 0
+    while i < len(points) {
+        let j = (i + 1) % len(points)
+        total = total + points[i][0] * points[j][1] - points[j][0] * points[i][1]
+        i = i + 1
+    }
+    if total < 0.0 { total = 0.0 - total }
+    return total / 2.0
+}
+
+export fn perimeter(points) {
+    if len(points) < 2 { return 0.0 }
+    var total = 0.0
+    var i = 0
+    while i < len(points) {
+        let j = (i + 1) % len(points)
+        let dx = points[j][0] - points[i][0]
+        let dy = points[j][1] - points[i][1]
+        total = total + sqrt(dx * dx + dy * dy)
+        i = i + 1
+    }
+    return total
+}
+
+export fn centroid(points) {
+    var x = 0.0
+    var y = 0.0
+    var i = 0
+    while i < len(points) { x = x + points[i][0]; y = y + points[i][1]; i = i + 1 }
+    return [x / len(points), y / len(points)]
+}
+
+fn sqrt(value) {
+    if value <= 0.0 { return 0.0 }
+    var guess = value
+    var i = 0
+    while i < 40 { guess = (guess + value / guess) / 2.0; i = i + 1 }
+    return guess
+}

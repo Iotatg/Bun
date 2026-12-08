@@ -1,0 +1,10 @@
+// tests/kit/geom/point/distance_test.bun — the distance cases for bun:kit/geom/point
+
+import "bun:kit/test" as t
+import "bun:kit/geom/point" as m
+
+t.suite("geom/point / distance")
+
+t.test("point measures a distance", fn() {
+    t.near(m.distance(0, 0, 3, 4), 5.0, 1e-9)
+})

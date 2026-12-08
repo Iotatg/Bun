@@ -1,0 +1,10 @@
+// tests/kit/units/angle/quadrant/to_base_test.bun — the to_base cases for bun:kit/units/angle/quadrant
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/quadrant" as m
+
+t.suite("units/angle/quadrant / to_base")
+
+t.test("quadrant is 1.5707963267948966 in the base unit", fn() {
+    t.near(m.to_base(1), 1.5707963267948966, 1e-9)
+})

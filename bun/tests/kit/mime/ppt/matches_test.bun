@@ -1,0 +1,14 @@
+// tests/kit/mime/ppt/matches_test.bun — the matches cases for bun:kit/mime/ppt
+
+import "bun:kit/test" as t
+import "bun:kit/mime/ppt" as m
+
+t.suite("mime/ppt / matches")
+
+t.test("ppt matches a path", fn() {
+    t.is_true(m.matches("file.ppt"))
+})
+
+t.test("ppt rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

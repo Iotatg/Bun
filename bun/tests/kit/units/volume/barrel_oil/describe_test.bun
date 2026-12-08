@@ -1,0 +1,10 @@
+// tests/kit/units/volume/barrel_oil/describe_test.bun — the describe cases for bun:kit/units/volume/barrel_oil
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/barrel_oil" as m
+
+t.suite("units/volume/barrel_oil / describe")
+
+t.test("barrel_oil describes a value", fn() {
+    t.eq(m.describe(3), "3 bbl")
+})

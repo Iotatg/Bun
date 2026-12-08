@@ -1,0 +1,37 @@
+// bun:kit/num/prime_factors — the prime factorisation
+//
+// Trial division from two, with the square-root bound; `factorise` returns pairs of prime and exponent.
+import "bun:kit/core/guard" as g
+
+export fn of(value) {
+    g.need_int("prime_factors", "value", value)
+    if value < 2 { return [] }
+    var out = []
+    var v = value
+    var at = 2
+    while at * at <= v {
+        while v % at == 0 {
+            out.push(at)
+            v = int(v / at)
+        }
+        at = at + 1
+    }
+    if v > 1 { out.push(v) }
+    return out
+}
+
+export fn factorise(value) {
+    let factors = of(value)
+    var out = []
+    var i = 0
+    while i < len(factors) {
+        let prime = factors[i]
+        var power = 0
+        while i < len(factors) and factors[i] == prime {
+            power = power + 1
+            i = i + 1
+        }
+        out.push([prime, power])
+    }
+    return out
+}

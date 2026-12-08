@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/bengali/contains_test.bun — the contains cases for bun:kit/unicode/blocks/bengali
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/bengali" as m
+
+t.suite("unicode/blocks/bengali / contains")
+
+t.test("Bengali contains its first point", fn() {
+    t.eq(m.contains(2432), true)
+})
+
+t.test("Bengali contains its last point", fn() {
+    t.eq(m.contains(2559), true)
+})
+
+t.test("Bengali rejects the point after", fn() {
+    t.eq(m.contains(2560), false)
+})

@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/crc16_ccitt/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/crc16_ccitt
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/crc16_ccitt" as m
+
+t.suite("crypto/checksum/crc16_ccitt / checksum")
+
+t.test("crc16_ccitt matches the check vector", fn() {
+    t.eq(m.checksum("123456789"), 7610)
+})
+
+t.test("crc16_ccitt hashes the empty string", fn() {
+    t.eq(m.checksum(""), 65535)
+})
+
+t.test("crc16_ccitt separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/pangram/missing_test.bun — the missing cases for bun:kit/text/pangram
+
+import "bun:kit/test" as t
+import "bun:kit/text/pangram" as m
+
+t.suite("text/pangram / missing")
+
+t.test("pangram names the missing letters", fn() {
+    t.eq(m.missing("abc"), "defghijklmnopqrstuvwxyz")
+})

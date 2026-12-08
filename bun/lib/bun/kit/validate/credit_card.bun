@@ -1,0 +1,17 @@
+// bun:kit/validate/credit_card — the Luhn check and a length
+//
+// Thirteen to nineteen digits that pass Luhn. The issuer is not guessed: a card number is not a brand.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/crypto/checksum/luhn" as luhn
+
+export fn is_valid(value) {
+    let src = str(value).replace(" ", "").replace("-", "")
+    if len(src) < 13 or len(src) > 19 { return false }
+    var i = 0
+    while i < len(src) {
+        if src[i] < "0" or src[i] > "9" { return false }
+        i = i + 1
+    }
+    return luhn.valid(src)
+}

@@ -1,0 +1,10 @@
+// tests/kit/num/ratio/lerp_test.bun — the lerp cases for bun:kit/num/ratio
+
+import "bun:kit/test" as t
+import "bun:kit/num/ratio" as m
+
+t.suite("num/ratio / lerp")
+
+t.test("ratio interpolates", fn() {
+    t.near(m.lerp(10, 20, 0.25), 12.5, 1e-9)
+})

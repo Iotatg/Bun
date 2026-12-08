@@ -1,0 +1,10 @@
+// tests/kit/mime/json/misc_test.bun — the misc cases for bun:kit/mime/json
+
+import "bun:kit/test" as t
+import "bun:kit/mime/json" as m
+
+t.suite("mime/json / misc")
+
+t.test("json carries its type", fn() {
+    t.eq(m.type, "application/json")
+})

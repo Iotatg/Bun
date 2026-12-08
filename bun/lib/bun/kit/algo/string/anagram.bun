@@ -1,0 +1,23 @@
+// bun:kit/algo/string/anagram — the same letters, rearranged
+//
+// Two strings are anagrams when their letters, lower-cased and sorted, are
+// equal. `signature` is that sorted form, which is also the key a dictionary
+// of anagrams uses.
+import "bun:kit/core/guard" as g
+
+export fn signature(text) {
+    let src = str(text).lower()
+    var letters = []
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "a" and ch <= "z" { letters.push(ch) }
+        i = i + 1
+    }
+    letters.sort()
+    return join(letters, "")
+}
+
+export fn is_anagram(left, right) {
+    return signature(left) == signature(right)
+}

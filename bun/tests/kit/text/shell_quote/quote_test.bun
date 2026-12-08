@@ -1,0 +1,18 @@
+// tests/kit/text/shell_quote/quote_test.bun — the quote cases for bun:kit/text/shell_quote
+
+import "bun:kit/test" as t
+import "bun:kit/text/shell_quote" as m
+
+t.suite("text/shell_quote / quote")
+
+t.test("shell_quote leaves a simple word", fn() {
+    t.eq(m.quote("abc"), "abc")
+})
+
+t.test("shell_quote wraps a space", fn() {
+    t.eq(m.quote("a b"), "'a b'")
+})
+
+t.test("shell_quote escapes a quote", fn() {
+    t.eq(m.quote("a'b"), "'a'\\''b'")
+})

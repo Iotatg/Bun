@@ -1,0 +1,10 @@
+// tests/kit/data/avl/in_order_test.bun — the in_order cases for bun:kit/data/avl
+
+import "bun:kit/test" as t
+import "bun:kit/data/avl" as m
+
+t.suite("data/avl / in_order")
+
+t.test("avl keeps sorted order", fn() {
+    t.eq(m.in_order(m.insert(m.insert(m.insert(m.new(), 2), 3), 1)), [1, 2, 3])
+})

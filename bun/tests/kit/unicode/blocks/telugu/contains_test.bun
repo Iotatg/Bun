@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/telugu/contains_test.bun — the contains cases for bun:kit/unicode/blocks/telugu
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/telugu" as m
+
+t.suite("unicode/blocks/telugu / contains")
+
+t.test("Telugu contains its first point", fn() {
+    t.eq(m.contains(3072), true)
+})
+
+t.test("Telugu contains its last point", fn() {
+    t.eq(m.contains(3199), true)
+})
+
+t.test("Telugu rejects the point after", fn() {
+    t.eq(m.contains(3200), false)
+})

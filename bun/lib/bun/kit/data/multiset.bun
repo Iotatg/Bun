@@ -1,0 +1,48 @@
+// bun:kit/data/multiset — a set that remembers how many
+//
+// Values may repeat. `add` raises a count, `remove` lowers it and deletes
+// the value at zero, and `unique` lists the distinct values.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "multiset", "counts": {}, "size": 0}
+}
+
+fn check(s) {
+    if type_of(s) != "dict" or s["kind"] != "multiset" { g.fail("multiset", "expected a multiset") }
+    return s
+}
+
+export fn add(s, value) {
+    let state = check(s)
+    if state["counts"].has(value) {
+        state["counts"].set(value, state["counts"].get(value) + 1)
+    } else {
+        state["counts"].set(value, 1)
+    }
+    state["size"] = state["size"] + 1
+    return state
+}
+
+export fn remove(s, value) {
+    let state = check(s)
+    if not state["counts"].has(value) { return state }
+    let left = state["counts"].get(value) - 1
+    if left <= 0 { state["counts"].remove(value) } else { state["counts"].set(value, left) }
+    state["size"] = state["size"] - 1
+    return state
+}
+
+export fn count_of(s, value) {
+    let state = check(s)
+    if not state["counts"].has(value) { return 0 }
+    return state["counts"].get(value)
+}
+
+export fn unique(s) {
+    return check(s)["counts"].keys()
+}
+
+export fn len_of(s) {
+    return check(s)["size"]
+}

@@ -1,0 +1,10 @@
+// tests/kit/data/deque/pop_front_test.bun — the pop_front cases for bun:kit/data/deque
+
+import "bun:kit/test" as t
+import "bun:kit/data/deque" as m
+
+t.suite("data/deque / pop_front")
+
+t.test("deque pushes at the front", fn() {
+    t.eq(m.pop_front(m.push_front(m.new(), 1)), {"some": 1})
+})

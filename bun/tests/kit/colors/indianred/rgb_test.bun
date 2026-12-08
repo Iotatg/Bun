@@ -1,0 +1,10 @@
+// tests/kit/colors/indianred/rgb_test.bun — the rgb cases for bun:kit/colors/indianred
+
+import "bun:kit/test" as t
+import "bun:kit/colors/indianred" as m
+
+t.suite("colors/indianred / rgb")
+
+t.test("indianred splits into rgb", fn() {
+    t.eq(m.rgb(), [205, 92, 92])
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/antiquewhite/luminance_test.bun — the luminance cases for bun:kit/colors/antiquewhite
+
+import "bun:kit/test" as t
+import "bun:kit/colors/antiquewhite" as m
+
+t.suite("colors/antiquewhite / luminance")
+
+t.test("antiquewhite has a luminance", fn() {
+    t.near(m.luminance(), 0.9284117647058823, 1e-6)
+})

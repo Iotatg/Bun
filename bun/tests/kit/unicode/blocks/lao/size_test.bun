@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/lao/size_test.bun — the size cases for bun:kit/unicode/blocks/lao
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/lao" as m
+
+t.suite("unicode/blocks/lao / size")
+
+t.test("Lao counts its points", fn() {
+    t.eq(m.size(), 128)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/length/angstrom/to_base_test.bun — the to_base cases for bun:kit/units/length/angstrom
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/angstrom" as m
+
+t.suite("units/length/angstrom / to_base")
+
+t.test("angstrom is 1e-10 in the base unit", fn() {
+    t.near(m.to_base(1), 1e-10, 1e-9)
+})

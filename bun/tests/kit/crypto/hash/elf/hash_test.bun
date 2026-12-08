@@ -1,0 +1,22 @@
+// tests/kit/crypto/hash/elf/hash_test.bun — the hash cases for bun:kit/crypto/hash/elf
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/hash/elf" as m
+
+t.suite("crypto/hash/elf / hash")
+
+t.test("elf hashes the empty string", fn() {
+    t.eq(type_of(m.hash("")), "int")
+})
+
+t.test("elf is stable", fn() {
+    t.eq(m.hash("hello"), m.hash("hello"))
+})
+
+t.test("elf separates two words", fn() {
+    t.is_true(m.hash("hello") != m.hash("world"))
+})
+
+t.test("elf reads a longer string", fn() {
+    t.is_true(m.hash("the quick brown fox") != m.hash("the quick brown fix"))
+})

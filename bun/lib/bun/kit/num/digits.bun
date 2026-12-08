@@ -1,0 +1,39 @@
+// bun:kit/num/digits — the decimal digits of a non-negative integer
+//
+// Digits are returned most significant first. A negative number is refused: the sign is not a digit.
+import "bun:kit/core/guard" as g
+
+export fn digits(value) {
+    g.need_int("digits", "value", value)
+    if value < 0 { g.fail("digits", "value must not be negative") }
+    if value == 0 { return [0] }
+    var out = []
+    var v = value
+    while v > 0 {
+        out.push(v % 10)
+        v = int(v / 10)
+    }
+    var flipped = []
+    var i = len(out) - 1
+    while i >= 0 {
+        flipped.push(out[i])
+        i = i - 1
+    }
+    return flipped
+}
+
+export fn from_digits(items) {
+    var value = 0
+    var i = 0
+    while i < len(items) {
+        let digit = items[i]
+        if digit < 0 or digit > 9 { g.fail("digits", "a digit must be 0..9") }
+        value = value * 10 + digit
+        i = i + 1
+    }
+    return value
+}
+
+export fn count_of(value) {
+    return len(digits(value))
+}

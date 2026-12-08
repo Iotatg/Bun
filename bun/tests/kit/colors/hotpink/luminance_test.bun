@@ -1,0 +1,10 @@
+// tests/kit/colors/hotpink/luminance_test.bun — the luminance cases for bun:kit/colors/hotpink
+
+import "bun:kit/test" as t
+import "bun:kit/colors/hotpink" as m
+
+t.suite("colors/hotpink / luminance")
+
+t.test("hotpink has a luminance", fn() {
+    t.near(m.luminance(), 0.5580588235294118, 1e-6)
+})

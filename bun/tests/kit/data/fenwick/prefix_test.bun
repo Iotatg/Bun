@@ -1,0 +1,18 @@
+// tests/kit/data/fenwick/prefix_test.bun — the prefix cases for bun:kit/data/fenwick
+
+import "bun:kit/test" as t
+import "bun:kit/data/fenwick" as m
+
+t.suite("data/fenwick / prefix")
+
+t.test("fenwick sums a prefix", fn() {
+    t.eq(m.prefix(m.from_list([1, 2, 3, 4]), 2), 3)
+})
+
+t.test("fenwick updates a point", fn() {
+    t.eq(m.prefix(m.add(m.from_list([1, 2]), 1, 10), 2), 13)
+})
+
+t.test("fenwick prefixes nothing", fn() {
+    t.eq(m.prefix(m.from_list([1, 2]), 0), 0)
+})

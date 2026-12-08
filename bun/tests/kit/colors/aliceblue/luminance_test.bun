@@ -1,0 +1,10 @@
+// tests/kit/colors/aliceblue/luminance_test.bun — the luminance cases for bun:kit/colors/aliceblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aliceblue" as m
+
+t.suite("colors/aliceblue / luminance")
+
+t.test("aliceblue has a luminance", fn() {
+    t.near(m.luminance(), 0.9678611764705882, 1e-6)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/fuchsia/rgb_test.bun — the rgb cases for bun:kit/colors/fuchsia
+
+import "bun:kit/test" as t
+import "bun:kit/colors/fuchsia" as m
+
+t.suite("colors/fuchsia / rgb")
+
+t.test("fuchsia splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 0, 255])
+})

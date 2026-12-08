@@ -1,0 +1,14 @@
+// tests/kit/mime/zip/matches_test.bun — the matches cases for bun:kit/mime/zip
+
+import "bun:kit/test" as t
+import "bun:kit/mime/zip" as m
+
+t.suite("mime/zip / matches")
+
+t.test("zip matches a path", fn() {
+    t.is_true(m.matches("file.zip"))
+})
+
+t.test("zip rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

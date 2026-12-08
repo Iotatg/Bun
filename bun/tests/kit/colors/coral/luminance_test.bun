@@ -1,0 +1,10 @@
+// tests/kit/colors/coral/luminance_test.bun — the luminance cases for bun:kit/colors/coral
+
+import "bun:kit/test" as t
+import "bun:kit/colors/coral" as m
+
+t.suite("colors/coral / luminance")
+
+t.test("coral has a luminance", fn() {
+    t.near(m.luminance(), 0.5914486274509804, 1e-6)
+})

@@ -1,0 +1,70 @@
+// bun:kit/data/linked_list — a list of nodes, not an array
+//
+// Each node holds a value and a pointer to the next node. `push_front` is
+// O(1), which is the operation an array is worst at; `to_list` walks the
+// chain and is how every test reads the result.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "linked", "head": null, "size": 0}
+}
+
+fn check(l) {
+    if type_of(l) != "dict" or l["kind"] != "linked" { g.fail("linked_list", "expected a linked list") }
+    return l
+}
+
+export fn push_front(l, value) {
+    let state = check(l)
+    state["head"] = {"value": value, "next": state["head"]}
+    state["size"] = state["size"] + 1
+    return state
+}
+
+export fn push_back(l, value) {
+    let state = check(l)
+    let node = {"value": value, "next": null}
+    if state["head"] == null {
+        state["head"] = node
+    } else {
+        var current = state["head"]
+        while current["next"] != null { current = current["next"] }
+        current["next"] = node
+    }
+    state["size"] = state["size"] + 1
+    return state
+}
+
+export fn remove(l, value) {
+    let state = check(l)
+    if state["head"] == null { return state }
+    if state["head"]["value"] == value {
+        state["head"] = state["head"]["next"]
+        state["size"] = state["size"] - 1
+        return state
+    }
+    var current = state["head"]
+    while current["next"] != null {
+        if current["next"]["value"] == value {
+            current["next"] = current["next"]["next"]
+            state["size"] = state["size"] - 1
+            return state
+        }
+        current = current["next"]
+    }
+    return state
+}
+
+export fn to_list(l) {
+    var out = []
+    var current = check(l)["head"]
+    while current != null {
+        out.push(current["value"])
+        current = current["next"]
+    }
+    return out
+}
+
+export fn len_of(l) {
+    return check(l)["size"]
+}

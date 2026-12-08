@@ -1,0 +1,10 @@
+// tests/kit/data/multiset/len_of_test.bun — the len_of cases for bun:kit/data/multiset
+
+import "bun:kit/test" as t
+import "bun:kit/data/multiset" as m
+
+t.suite("data/multiset / len_of")
+
+t.test("multiset counts its size", fn() {
+    t.eq(m.len_of(m.add(m.new(), 1)), 1)
+})

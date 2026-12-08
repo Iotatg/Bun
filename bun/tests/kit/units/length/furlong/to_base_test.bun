@@ -1,0 +1,10 @@
+// tests/kit/units/length/furlong/to_base_test.bun — the to_base cases for bun:kit/units/length/furlong
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/furlong" as m
+
+t.suite("units/length/furlong / to_base")
+
+t.test("furlong is 201.168 in the base unit", fn() {
+    t.near(m.to_base(1), 201.168, 1e-9)
+})

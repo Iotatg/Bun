@@ -1,0 +1,14 @@
+// tests/kit/currencies/nok/misc_test.bun — the misc cases for bun:kit/currencies/nok
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/nok" as m
+
+t.suite("currencies/nok / misc")
+
+t.test("NOK has its code", fn() {
+    t.eq(m.code, "NOK")
+})
+
+t.test("NOK knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

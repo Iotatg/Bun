@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/arabic/size_test.bun — the size cases for bun:kit/unicode/blocks/arabic
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/arabic" as m
+
+t.suite("unicode/blocks/arabic / size")
+
+t.test("Arabic counts its points", fn() {
+    t.eq(m.size(), 256)
+})

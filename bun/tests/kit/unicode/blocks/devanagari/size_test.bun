@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/devanagari/size_test.bun — the size cases for bun:kit/unicode/blocks/devanagari
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/devanagari" as m
+
+t.suite("unicode/blocks/devanagari / size")
+
+t.test("Devanagari counts its points", fn() {
+    t.eq(m.size(), 128)
+})

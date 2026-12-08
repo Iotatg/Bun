@@ -1,0 +1,5 @@
+// tests/kit/validate/url/all.bun — imports every case for bun:kit/validate/url
+
+import "./host_test" as host_cases
+import "./is_valid_test" as is_valid_cases
+import "./scheme_test" as scheme_cases

@@ -1,0 +1,10 @@
+// tests/kit/data/avl/height_test.bun — the height cases for bun:kit/data/avl
+
+import "bun:kit/test" as t
+import "bun:kit/data/avl" as m
+
+t.suite("data/avl / height")
+
+t.test("avl stays balanced", fn() {
+    t.eq(m.height(m.insert(m.insert(m.insert(m.new(), 3), 2), 1)), 2)
+})

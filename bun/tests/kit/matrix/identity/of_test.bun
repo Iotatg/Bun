@@ -1,0 +1,10 @@
+// tests/kit/matrix/identity/of_test.bun — the of cases for bun:kit/matrix/identity
+
+import "bun:kit/test" as t
+import "bun:kit/matrix/identity" as m
+
+t.suite("matrix/identity / of")
+
+t.test("identity builds a two by two", fn() {
+    t.eq(m.of(2), [[1, 0], [0, 1]])
+})

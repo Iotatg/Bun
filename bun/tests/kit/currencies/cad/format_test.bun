@@ -1,0 +1,10 @@
+// tests/kit/currencies/cad/format_test.bun — the format cases for bun:kit/currencies/cad
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/cad" as m
+
+t.suite("currencies/cad / format")
+
+t.test("CAD formats an amount", fn() {
+    t.eq(m.format(1234.5), "C$1234.50")
+})

@@ -1,0 +1,40 @@
+// bun:kit/colors/darkorchid — the colour darkorchid (9932CC)
+//
+// A named colour: its six-digit hex, its three channels, its CSS
+// spelling and its relative luminance. The luminance is the sRGB weighting
+// (0.2126 red, 0.7152 green, 0.0722 blue) scaled to 0..1.
+import "bun:kit/core/guard" as g
+
+export let name = "darkorchid"
+export let hex = "9932CC"
+
+export fn rgb() {
+    var out = []
+    var i = 0
+    while i < 6 {
+        out.push(hex_at(i) * 16 + hex_at(i + 1))
+        i = i + 2
+    }
+    return out
+}
+
+fn hex_at(at) {
+    let ch = hex[at]
+    if ch >= "0" and ch <= "9" { return ord(ch) - 48 }
+    if ch >= "a" and ch <= "f" { return ord(ch) - 87 }
+    if ch >= "A" and ch <= "F" { return ord(ch) - 55 }
+    g.fail("colors", "not a hex digit: " + ch)
+}
+
+export fn css() {
+    return "#" + hex.lower()
+}
+
+export fn luminance() {
+    let parts = rgb()
+    return (0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]) / 255.0
+}
+
+export fn is_dark() {
+    return luminance() < 0.5
+}

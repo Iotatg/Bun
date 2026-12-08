@@ -1,0 +1,10 @@
+// tests/kit/colors/gainsboro/luminance_test.bun — the luminance cases for bun:kit/colors/gainsboro
+
+import "bun:kit/test" as t
+import "bun:kit/colors/gainsboro" as m
+
+t.suite("colors/gainsboro / luminance")
+
+t.test("gainsboro has a luminance", fn() {
+    t.near(m.luminance(), 0.8627450980392157, 1e-6)
+})

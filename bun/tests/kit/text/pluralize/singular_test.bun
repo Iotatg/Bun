@@ -1,0 +1,10 @@
+// tests/kit/text/pluralize/singular_test.bun — the singular cases for bun:kit/text/pluralize
+
+import "bun:kit/test" as t
+import "bun:kit/text/pluralize" as m
+
+t.suite("text/pluralize / singular")
+
+t.test("pluralize undoes ies", fn() {
+    t.eq(m.singular("cities"), "city")
+})

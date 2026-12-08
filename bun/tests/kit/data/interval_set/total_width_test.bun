@@ -1,0 +1,10 @@
+// tests/kit/data/interval_set/total_width_test.bun — the total_width cases for bun:kit/data/interval_set
+
+import "bun:kit/test" as t
+import "bun:kit/data/interval_set" as m
+
+t.suite("data/interval_set / total_width")
+
+t.test("intervals sum their width", fn() {
+    t.eq(m.total_width(m.add(m.new(), 1, 4)), 3)
+})

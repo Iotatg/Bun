@@ -1,0 +1,10 @@
+// tests/kit/data/priority_queue/peek_test.bun — the peek cases for bun:kit/data/priority_queue
+
+import "bun:kit/test" as t
+import "bun:kit/data/priority_queue" as m
+
+t.suite("data/priority_queue / peek")
+
+t.test("priority queue peeks", fn() {
+    t.eq(m.peek(m.push(m.new(), 5)), {"some": 5})
+})

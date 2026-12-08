@@ -1,0 +1,14 @@
+// tests/kit/currencies/php/misc_test.bun — the misc cases for bun:kit/currencies/php
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/php" as m
+
+t.suite("currencies/php / misc")
+
+t.test("PHP has its code", fn() {
+    t.eq(m.code, "PHP")
+})
+
+t.test("PHP knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

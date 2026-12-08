@@ -1,0 +1,7 @@
+// tests/kit/num/bits/all.bun — imports every case for bun:kit/num/bits
+
+import "./count_test" as count_cases
+import "./gap_test" as gap_cases
+import "./is_power_of_two_test" as is_power_of_two_cases
+import "./next_power_of_two_test" as next_power_of_two_cases
+import "./reverse_test" as reverse_cases

@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/patience/all.bun — imports every case for bun:kit/algo/sort/patience
+
+import "./sort_test" as sort_cases

@@ -1,0 +1,5 @@
+// tests/kit/data/union_find/all.bun — imports every case for bun:kit/data/union_find
+
+import "./connected_test" as connected_cases
+import "./count_test" as count_cases
+import "./find_test" as find_cases

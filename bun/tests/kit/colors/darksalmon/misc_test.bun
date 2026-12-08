@@ -1,0 +1,10 @@
+// tests/kit/colors/darksalmon/misc_test.bun — the misc cases for bun:kit/colors/darksalmon
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darksalmon" as m
+
+t.suite("colors/darksalmon / misc")
+
+t.test("darksalmon keeps its hex", fn() {
+    t.eq(m.hex, "E9967A")
+})

@@ -1,0 +1,10 @@
+// tests/kit/codec/base32hex/encode_test.bun — the encode cases for bun:kit/codec/base32hex
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base32hex" as m
+
+t.suite("codec/base32hex / encode")
+
+t.test("base32hex encodes", fn() {
+    t.eq(m.encode("hi"), "D1KG====")
+})

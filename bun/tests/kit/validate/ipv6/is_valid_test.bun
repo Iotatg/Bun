@@ -1,0 +1,22 @@
+// tests/kit/validate/ipv6/is_valid_test.bun — the is_valid cases for bun:kit/validate/ipv6
+
+import "bun:kit/test" as t
+import "bun:kit/validate/ipv6" as m
+
+t.suite("validate/ipv6 / is_valid")
+
+t.test("ipv6 accepts a full address", fn() {
+    t.eq(m.is_valid("2001:0db8:85a3:0000:0000:8a2e:0370:7334"), true)
+})
+
+t.test("ipv6 accepts a compressed address", fn() {
+    t.eq(m.is_valid("2001:db8::1"), true)
+})
+
+t.test("ipv6 rejects two doubles", fn() {
+    t.eq(m.is_valid("1::2::3"), false)
+})
+
+t.test("ipv6 rejects a short group", fn() {
+    t.eq(m.is_valid("1:2:3:4:5:6:7"), false)
+})

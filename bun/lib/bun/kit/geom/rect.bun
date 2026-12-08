@@ -1,0 +1,20 @@
+// bun:kit/geom/rect — an axis-aligned rectangle
+//
+// Area, perimeter, containment and overlap. The edges are inclusive, which is the convention a grid wants.
+import "bun:kit/core/guard" as g
+
+export fn area(width, height) {
+    return width * height
+}
+
+export fn perimeter(width, height) {
+    return 2 * (width + height)
+}
+
+export fn contains(x, y, width, height, px, py) {
+    return px >= x and px <= x + width and py >= y and py <= y + height
+}
+
+export fn intersects(ax, ay, aw, ah, bx, by, bw, bh) {
+    return ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah
+}

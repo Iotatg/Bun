@@ -1,0 +1,14 @@
+// tests/kit/mime/aac/matches_test.bun — the matches cases for bun:kit/mime/aac
+
+import "bun:kit/test" as t
+import "bun:kit/mime/aac" as m
+
+t.suite("mime/aac / matches")
+
+t.test("aac matches a path", fn() {
+    t.is_true(m.matches("file.aac"))
+})
+
+t.test("aac rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

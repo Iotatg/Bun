@@ -1,0 +1,42 @@
+// bun:kit/parse/url — a URL split into its parts
+//
+// Scheme, authority, path, query and fragment. `parse` returns the parts and leaves the path undecoded, because a path segment may contain a slash.
+import "bun:kit/core/guard" as g
+
+export fn parse(value) {
+    let src = str(value).trim()
+    var scheme = ""
+    var rest = src
+    let mark = src.index_of("://")
+    if mark > 0 {
+        scheme = src.slice(0, mark).lower()
+        rest = src.slice(mark + 3, len(src))
+    }
+    var fragment = ""
+    let hash = rest.index_of("#")
+    if hash >= 0 {
+        fragment = rest.slice(hash + 1, len(rest))
+        rest = rest.slice(0, hash)
+    }
+    var query = ""
+    let question = rest.index_of("?")
+    if question >= 0 {
+        query = rest.slice(question + 1, len(rest))
+        rest = rest.slice(0, question)
+    }
+    var authority = rest
+    var path = ""
+    let slash = rest.index_of("/")
+    if slash >= 0 {
+        authority = rest.slice(0, slash)
+        path = rest.slice(slash, len(rest))
+    }
+    var host = authority
+    var port = ""
+    let colon = authority.index_of(":")
+    if colon >= 0 {
+        host = authority.slice(0, colon)
+        port = authority.slice(colon + 1, len(authority))
+    }
+    return {"scheme": scheme, "host": host, "port": port, "path": path, "query": query, "fragment": fragment}
+}

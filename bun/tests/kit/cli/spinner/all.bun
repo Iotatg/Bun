@@ -1,0 +1,4 @@
+// tests/kit/cli/spinner/all.bun — imports every case for bun:kit/cli/spinner
+
+import "./frame_test" as frame_cases
+import "./line_test" as line_cases

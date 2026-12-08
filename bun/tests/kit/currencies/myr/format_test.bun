@@ -1,0 +1,10 @@
+// tests/kit/currencies/myr/format_test.bun — the format cases for bun:kit/currencies/myr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/myr" as m
+
+t.suite("currencies/myr / format")
+
+t.test("MYR formats an amount", fn() {
+    t.eq(m.format(1234.5), "RM1234.50")
+})

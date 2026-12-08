@@ -1,0 +1,10 @@
+// tests/kit/codec/quoted_printable/decode_test.bun — the decode cases for bun:kit/codec/quoted_printable
+
+import "bun:kit/test" as t
+import "bun:kit/codec/quoted_printable" as m
+
+t.suite("codec/quoted_printable / decode")
+
+t.test("quoted_printable decodes", fn() {
+    t.eq(m.decode("a=3Db"), "a=b")
+})

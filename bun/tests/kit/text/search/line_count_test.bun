@@ -1,0 +1,10 @@
+// tests/kit/text/search/line_count_test.bun — the line_count cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / line_count")
+
+t.test("line_count counts lines", fn() {
+    t.eq(m.line_count("a\nb"), 2)
+})

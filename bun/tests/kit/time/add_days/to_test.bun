@@ -1,0 +1,22 @@
+// tests/kit/time/add_days/to_test.bun — the to cases for bun:kit/time/add_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/add_days" as m
+
+t.suite("time/add_days / to")
+
+t.test("add_days crosses a month", fn() {
+    t.eq(m.to(2024, 1, 31, 1), [2024, 2, 1])
+})
+
+t.test("add_days crosses a leap day", fn() {
+    t.eq(m.to(2024, 2, 28, 1), [2024, 2, 29])
+})
+
+t.test("add_days goes backwards", fn() {
+    t.eq(m.to(2024, 1, 1, -1), [2023, 12, 31])
+})
+
+t.test("add_days adds a year", fn() {
+    t.eq(m.to(2023, 1, 1, 365), [2024, 1, 1])
+})

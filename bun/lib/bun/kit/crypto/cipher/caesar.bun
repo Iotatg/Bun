@@ -1,0 +1,28 @@
+// bun:kit/crypto/cipher/caesar — the Caesar shift
+//
+// Every letter moves a fixed number of places through the alphabet, wrapping around; case is kept and everything else is copied.
+import "bun:kit/core/guard" as g
+
+
+fn shift_of(ch, amount) {
+    let lower = ch.lower()
+    if lower < "a" or lower > "z" { return ch }
+    let base = ord("a")
+    let at = (ord(lower) - base + amount) % 26
+    if at < 0 { at = at + 26 }
+    let out = chr(base + at)
+    if ch != lower { return out.upper() }
+    return out
+}
+
+export fn encode(text, amount) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) { out = out + shift_of(src[i], amount); i = i + 1 }
+    return out
+}
+
+export fn decode(text, amount) {
+    return encode(text, 0 - amount)
+}

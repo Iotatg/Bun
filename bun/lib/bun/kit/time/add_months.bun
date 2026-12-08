@@ -1,0 +1,17 @@
+// bun:kit/time/add_months — move a date by whole months
+//
+// The month is incremented, the year carries, and the day is clamped to the length of the month it lands in: January 31 plus one month is February 28 or 29.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/time/days_in_month" as dim
+
+export fn to(year, month, day, amount) {
+    var index = year * 12 + (month - 1) + amount
+    var y = int(index / 12)
+    var m = index % 12 + 1
+    if m < 1 { m = m + 12; y = y - 1 }
+    var d = day
+    let limit = dim.of(y, m)
+    if d > limit { d = limit }
+    return [y, m, d]
+}

@@ -1,0 +1,10 @@
+// tests/kit/units/data/block/describe_test.bun — the describe cases for bun:kit/units/data/block
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/block" as m
+
+t.suite("units/data/block / describe")
+
+t.test("block describes a value", fn() {
+    t.eq(m.describe(3), "3 block")
+})

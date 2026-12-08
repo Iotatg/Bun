@@ -1,0 +1,35 @@
+// bun:kit/cli/color — ANSI colour around text
+//
+// The eight basic colours, bright variants, and a truecolor form. `strip` removes what this module adds, which is what a log file wants.
+import "bun:kit/core/guard" as g
+
+let CODES = {"black": 30, "red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36, "white": 37, "gray": 90, "bright_red": 91, "bright_green": 92, "bright_yellow": 93, "bright_blue": 94, "bright_magenta": 95, "bright_cyan": 96, "bright_white": 97}
+
+export fn paint(text, name) {
+    if not CODES.has(name) { g.fail("color", "unknown colour: " + str(name)) }
+    return "\u001b[" + str(CODES.get(name)) + "m" + str(text) + "\u001b[0m"
+}
+
+export fn rgb(text, red, green, blue) {
+    return "\u001b[38;2;" + str(red) + ";" + str(green) + ";" + str(blue) + "m" + str(text) + "\u001b[0m"
+}
+
+export fn strip(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if src[i] == "\u001b" and i + 1 < len(src) and src[i + 1] == "[" {
+            i = i + 2
+            while i < len(src) {
+                let ch = src[i]
+                i = i + 1
+                if (ch >= "A" and ch <= "Z") or (ch >= "a" and ch <= "z") { break }
+            }
+        } else {
+            out = out + src[i]
+            i = i + 1
+        }
+    }
+    return out
+}

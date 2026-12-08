@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/spacing_modifier_letters/size_test.bun — the size cases for bun:kit/unicode/blocks/spacing_modifier_letters
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/spacing_modifier_letters" as m
+
+t.suite("unicode/blocks/spacing_modifier_letters / size")
+
+t.test("Spacing Modifier Letters counts its points", fn() {
+    t.eq(m.size(), 80)
+})

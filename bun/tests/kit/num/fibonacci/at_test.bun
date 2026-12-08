@@ -1,0 +1,10 @@
+// tests/kit/num/fibonacci/at_test.bun — the at cases for bun:kit/num/fibonacci
+
+import "bun:kit/test" as t
+import "bun:kit/num/fibonacci" as m
+
+t.suite("num/fibonacci / at")
+
+t.test("fibonacci at ten", fn() {
+    t.eq(m.at(10), 55)
+})

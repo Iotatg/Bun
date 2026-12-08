@@ -1,0 +1,4 @@
+// tests/kit/validate/password_strength/all.bun — imports every case for bun:kit/validate/password_strength
+
+import "./label_test" as label_cases
+import "./score_test" as score_cases

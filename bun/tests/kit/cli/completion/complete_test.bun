@@ -1,0 +1,14 @@
+// tests/kit/cli/completion/complete_test.bun — the complete cases for bun:kit/cli/completion
+
+import "bun:kit/test" as t
+import "bun:kit/cli/completion" as m
+
+t.suite("cli/completion / complete")
+
+t.test("completion completes one", fn() {
+    t.eq(m.complete(["add", "remove"], "ad"), "add")
+})
+
+t.test("completion finds a common stem", fn() {
+    t.eq(m.complete(["start", "status"], "st"), "sta")
+})

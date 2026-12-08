@@ -1,0 +1,30 @@
+// bun:kit/num/rounding — round to a step, not just to an integer
+//
+// `to` rounds half away from zero, `floor_to` and `ceil_to` pick a direction, and `truncate_to` drops the remainder.
+import "bun:kit/core/guard" as g
+
+export fn to(value, step) {
+    if step <= 0 { g.fail("rounding", "step must be positive") }
+    var scaled = value / step
+    if scaled < 0 { return 0 - int(0 - scaled + 0.5) * step }
+    return int(scaled + 0.5) * step
+}
+
+export fn floor_to(value, step) {
+    if step <= 0 { g.fail("rounding", "step must be positive") }
+    var scaled = value / step
+    if scaled < 0 { return 0 - (int(0 - scaled) + 1) * step }
+    return int(scaled) * step
+}
+
+export fn ceil_to(value, step) {
+    if step <= 0 { g.fail("rounding", "step must be positive") }
+    var scaled = value / step
+    if scaled < 0 { return 0 - int(0 - scaled) * step }
+    return (int(scaled) + 1) * step
+}
+
+export fn truncate_to(value, step) {
+    if step <= 0 { g.fail("rounding", "step must be positive") }
+    return int(value / step) * step
+}

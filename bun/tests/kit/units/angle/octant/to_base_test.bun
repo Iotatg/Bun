@@ -1,0 +1,10 @@
+// tests/kit/units/angle/octant/to_base_test.bun — the to_base cases for bun:kit/units/angle/octant
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/octant" as m
+
+t.suite("units/angle/octant / to_base")
+
+t.test("octant is 0.7853981633974483 in the base unit", fn() {
+    t.near(m.to_base(1), 0.7853981633974483, 1e-9)
+})

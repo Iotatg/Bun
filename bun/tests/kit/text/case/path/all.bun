@@ -1,0 +1,3 @@
+// tests/kit/text/case/path/all.bun — imports every case for bun:kit/text/case/path
+
+import "./path_test" as path_cases

@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/armenian/contains_test.bun — the contains cases for bun:kit/unicode/blocks/armenian
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/armenian" as m
+
+t.suite("unicode/blocks/armenian / contains")
+
+t.test("Armenian contains its first point", fn() {
+    t.eq(m.contains(1328), true)
+})
+
+t.test("Armenian contains its last point", fn() {
+    t.eq(m.contains(1423), true)
+})
+
+t.test("Armenian rejects the point after", fn() {
+    t.eq(m.contains(1424), false)
+})

@@ -1,0 +1,26 @@
+// bun:kit/time/date_parse — read and write YYYY-MM-DD
+//
+// The only format here is the one that sorts: four digits, two, two. `parse` refuses anything else instead of guessing.
+import "bun:kit/core/guard" as g
+
+export fn parse(text) {
+    let src = str(text).trim()
+    let parts = src.split("-")
+    if len(parts) != 3 { g.fail("date_parse", "expected YYYY-MM-DD") }
+    if len(parts[0]) != 4 or len(parts[1]) != 2 or len(parts[2]) != 2 { g.fail("date_parse", "expected YYYY-MM-DD") }
+    let year = int(parts[0])
+    let month = int(parts[1])
+    let day = int(parts[2])
+    if month < 1 or month > 12 or day < 1 or day > 31 { g.fail("date_parse", "not a date") }
+    return [year, month, day]
+}
+
+export fn format(year, month, day) {
+    return pad(year, 4) + "-" + pad(month, 2) + "-" + pad(day, 2)
+}
+
+fn pad(value, width) {
+    var out = str(value)
+    while len(out) < width { out = "0" + out }
+    return out
+}

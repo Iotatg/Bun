@@ -1,0 +1,14 @@
+// tests/kit/validate/password_strength/score_test.bun — the score cases for bun:kit/validate/password_strength
+
+import "bun:kit/test" as t
+import "bun:kit/validate/password_strength" as m
+
+t.suite("validate/password_strength / score")
+
+t.test("password_strength scores a short one", fn() {
+    t.eq(m.score("abc"), 0)
+})
+
+t.test("password_strength scores a mixed one", fn() {
+    t.eq(m.score("Abcdef12!"), 4)
+})

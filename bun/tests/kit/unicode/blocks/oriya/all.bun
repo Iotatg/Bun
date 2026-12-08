@@ -1,0 +1,5 @@
+// tests/kit/unicode/blocks/oriya/all.bun — imports every case for bun:kit/unicode/blocks/oriya
+
+import "./contains_test" as contains_cases
+import "./describe_test" as describe_cases
+import "./size_test" as size_cases

@@ -1,0 +1,10 @@
+// tests/kit/units/data/kibibyte/to_base_test.bun — the to_base cases for bun:kit/units/data/kibibyte
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/kibibyte" as m
+
+t.suite("units/data/kibibyte / to_base")
+
+t.test("kibibyte is 1024.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1024.0, 1e-9)
+})

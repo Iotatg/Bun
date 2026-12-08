@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/xor/decode_test.bun — the decode cases for bun:kit/crypto/cipher/xor
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/xor" as m
+
+t.suite("crypto/cipher/xor / decode")
+
+t.test("xor round-trips", fn() {
+    t.eq(m.decode(m.encode("hello", "k"), "k"), "hello")
+})

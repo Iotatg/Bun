@@ -1,0 +1,14 @@
+// tests/kit/http/status/507/misc_test.bun — the misc cases for bun:kit/http/status/507
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/507" as m
+
+t.suite("http/status/507 / misc")
+
+t.test("507 carries its reason", fn() {
+    t.eq(m.reason, "Insufficient Storage")
+})
+
+t.test("507 is in class 5", fn() {
+    t.eq(m.klass, 5)
+})

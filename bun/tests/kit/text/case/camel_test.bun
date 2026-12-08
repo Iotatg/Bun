@@ -1,0 +1,22 @@
+// tests/kit/text/case/camel_test.bun — the cases for bun:kit/text/case/camel
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/camel" as m
+
+t.suite("text/case/camel")
+
+t.test("camel joins two words", fn() {
+    t.eq(m.camel("hello world"), "helloWorld")
+})
+
+t.test("camel reads a snake name", fn() {
+    t.eq(m.camel("hello_world"), "helloWorld")
+})
+
+t.test("camel keeps an acronym whole", fn() {
+    t.eq(m.camel("HTTPServer"), "httpServer")
+})
+
+t.test("camel of empty text", fn() {
+    t.eq(m.camel(""), "")
+})

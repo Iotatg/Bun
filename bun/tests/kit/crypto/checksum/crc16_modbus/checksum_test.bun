@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/crc16_modbus/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/crc16_modbus
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/crc16_modbus" as m
+
+t.suite("crypto/checksum/crc16_modbus / checksum")
+
+t.test("crc16_modbus matches the check vector", fn() {
+    t.eq(m.checksum("123456789"), 19255)
+})
+
+t.test("crc16_modbus hashes the empty string", fn() {
+    t.eq(m.checksum(""), 65535)
+})
+
+t.test("crc16_modbus separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/latin_extended_b/size_test.bun — the size cases for bun:kit/unicode/blocks/latin_extended_b
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/latin_extended_b" as m
+
+t.suite("unicode/blocks/latin_extended_b / size")
+
+t.test("Latin Extended-B counts its points", fn() {
+    t.eq(m.size(), 208)
+})

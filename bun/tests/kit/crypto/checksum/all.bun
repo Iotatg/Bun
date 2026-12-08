@@ -1,0 +1,24 @@
+// tests/kit/crypto/checksum/all.bun — everything below this directory.
+
+import "./adler32/all" as crypto_checksum_adler32_mod
+import "./crc16_ccitt/all" as crypto_checksum_crc16_ccitt_mod
+import "./crc16_ibm/all" as crypto_checksum_crc16_ibm_mod
+import "./crc16_modbus/all" as crypto_checksum_crc16_modbus_mod
+import "./crc16_xmodem/all" as crypto_checksum_crc16_xmodem_mod
+import "./crc32/all" as crypto_checksum_crc32_mod
+import "./crc32c/all" as crypto_checksum_crc32c_mod
+import "./crc8/all" as crypto_checksum_crc8_mod
+import "./damm/all" as crypto_checksum_damm_mod
+import "./ean13/all" as crypto_checksum_ean13_mod
+import "./fletcher16/all" as crypto_checksum_fletcher16_mod
+import "./fletcher32/all" as crypto_checksum_fletcher32_mod
+import "./iban/all" as crypto_checksum_iban_mod
+import "./imei/all" as crypto_checksum_imei_mod
+import "./isbn10/all" as crypto_checksum_isbn10_mod
+import "./isbn13/all" as crypto_checksum_isbn13_mod
+import "./luhn/all" as crypto_checksum_luhn_mod
+import "./sum8/all" as crypto_checksum_sum8_mod
+import "./upc/all" as crypto_checksum_upc_mod
+import "./verhoeff/all" as crypto_checksum_verhoeff_mod
+import "./vin/all" as crypto_checksum_vin_mod
+import "./xor8/all" as crypto_checksum_xor8_mod

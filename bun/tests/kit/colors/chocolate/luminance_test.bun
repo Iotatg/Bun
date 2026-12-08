@@ -1,0 +1,10 @@
+// tests/kit/colors/chocolate/luminance_test.bun — the luminance cases for bun:kit/colors/chocolate
+
+import "bun:kit/test" as t
+import "bun:kit/colors/chocolate" as m
+
+t.suite("colors/chocolate / luminance")
+
+t.test("chocolate has a luminance", fn() {
+    t.near(m.luminance(), 0.4780705882352941, 1e-6)
+})

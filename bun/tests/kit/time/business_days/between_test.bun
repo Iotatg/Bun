@@ -1,0 +1,14 @@
+// tests/kit/time/business_days/between_test.bun — the between cases for bun:kit/time/business_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/business_days" as m
+
+t.suite("time/business_days / between")
+
+t.test("business_days counts a week", fn() {
+    t.eq(m.between(2024, 1, 1, 2024, 1, 8), 5)
+})
+
+t.test("business_days skips a weekend", fn() {
+    t.eq(m.between(2024, 1, 5, 2024, 1, 8), 1)
+})

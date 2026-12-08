@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/iban/valid_test.bun — the valid cases for bun:kit/crypto/checksum/iban
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/iban" as m
+
+t.suite("crypto/checksum/iban / valid")
+
+t.test("iban accepts a valid number", fn() {
+    t.eq(m.valid("GB82WEST12345698765432"), true)
+})
+
+t.test("iban rejects a bad number", fn() {
+    t.eq(m.valid("GB82WEST12345698765431"), false)
+})

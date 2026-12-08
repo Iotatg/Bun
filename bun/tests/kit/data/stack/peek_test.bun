@@ -1,0 +1,10 @@
+// tests/kit/data/stack/peek_test.bun — the peek cases for bun:kit/data/stack
+
+import "bun:kit/test" as t
+import "bun:kit/data/stack" as m
+
+t.suite("data/stack / peek")
+
+t.test("stack peeks at the top", fn() {
+    t.eq(m.peek(m.push(m.new(), 7)), {"some": 7})
+})

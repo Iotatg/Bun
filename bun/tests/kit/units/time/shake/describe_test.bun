@@ -1,0 +1,10 @@
+// tests/kit/units/time/shake/describe_test.bun — the describe cases for bun:kit/units/time/shake
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/shake" as m
+
+t.suite("units/time/shake / describe")
+
+t.test("shake describes a value", fn() {
+    t.eq(m.describe(3), "3 sh")
+})

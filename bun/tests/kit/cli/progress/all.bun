@@ -1,0 +1,4 @@
+// tests/kit/cli/progress/all.bun — imports every case for bun:kit/cli/progress
+
+import "./bar_test" as bar_cases
+import "./line_test" as line_cases

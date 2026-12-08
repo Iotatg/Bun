@@ -1,0 +1,14 @@
+// tests/kit/units/temperature/delisle/to_kelvin_test.bun — the to_kelvin cases for bun:kit/units/temperature/delisle
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/delisle" as m
+
+t.suite("units/temperature/delisle / to_kelvin")
+
+t.test("delisle converts its lower fixed point", fn() {
+    t.near(m.to_kelvin(150), 273.15, 1e-9)
+})
+
+t.test("delisle converts its upper fixed point", fn() {
+    t.near(m.to_kelvin(0), 373.15, 1e-9)
+})

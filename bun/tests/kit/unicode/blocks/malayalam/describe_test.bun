@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/malayalam/describe_test.bun — the describe cases for bun:kit/unicode/blocks/malayalam
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/malayalam" as m
+
+t.suite("unicode/blocks/malayalam / describe")
+
+t.test("Malayalam describes its range", fn() {
+    t.is_true(m.describe().contains("0D00"))
+})

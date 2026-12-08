@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/megapascal/from_base_test.bun — the from_base cases for bun:kit/units/pressure/megapascal
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/megapascal" as m
+
+t.suite("units/pressure/megapascal / from_base")
+
+t.test("megapascal comes back from the base unit", fn() {
+    t.near(m.from_base(1000000.0), 1.0, 1e-9)
+})

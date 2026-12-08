@@ -1,0 +1,10 @@
+// tests/kit/text/vowels/consonants_test.bun — the consonants cases for bun:kit/text/vowels
+
+import "bun:kit/test" as t
+import "bun:kit/text/vowels" as m
+
+t.suite("text/vowels / consonants")
+
+t.test("vowels counts consonants", fn() {
+    t.eq(m.consonants("hello"), 3)
+})

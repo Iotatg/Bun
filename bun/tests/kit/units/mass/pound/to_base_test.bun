@@ -1,0 +1,10 @@
+// tests/kit/units/mass/pound/to_base_test.bun — the to_base cases for bun:kit/units/mass/pound
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/pound" as m
+
+t.suite("units/mass/pound / to_base")
+
+t.test("pound is 453.59237 in the base unit", fn() {
+    t.near(m.to_base(1), 453.59237, 1e-9)
+})

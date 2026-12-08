@@ -1,0 +1,5 @@
+// tests/kit/data/trie/all.bun — imports every case for bun:kit/data/trie
+
+import "./contains_test" as contains_cases
+import "./starts_with_test" as starts_with_cases
+import "./words_test" as words_cases

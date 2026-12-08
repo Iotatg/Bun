@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/otp/decode_test.bun — the decode cases for bun:kit/crypto/cipher/otp
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/otp" as m
+
+t.suite("crypto/cipher/otp / decode")
+
+t.test("otp round-trips", fn() {
+    t.eq(m.decode(m.encode("abc", "xyz"), "xyz"), "abc")
+})

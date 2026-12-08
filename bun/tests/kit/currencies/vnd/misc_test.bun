@@ -1,0 +1,14 @@
+// tests/kit/currencies/vnd/misc_test.bun — the misc cases for bun:kit/currencies/vnd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/vnd" as m
+
+t.suite("currencies/vnd / misc")
+
+t.test("VND has its code", fn() {
+    t.eq(m.code, "VND")
+})
+
+t.test("VND knows its decimals", fn() {
+    t.eq(m.decimals, 0)
+})

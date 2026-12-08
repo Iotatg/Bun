@@ -1,0 +1,52 @@
+// bun:kit/crypto/checksum/imei — IMEI check digit
+//
+// Fifteen digits; the check digit is the Luhn digit of the first fourteen.
+import "bun:kit/core/guard" as g
+
+
+export fn valid(text) {
+    let src = str(text)
+    var digits = []
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" { digits.push(ord(ch) - 48) }
+        i = i + 1
+    }
+    if len(digits) != 15 { return false }
+    var total = 0
+    i = 0
+    while i < len(digits) {
+        var value = digits[i]
+        if i % 2 == 1 {
+            value = value * 2
+            if value > 9 { value = value - 9 }
+        }
+        total = total + value
+        i = i + 1
+    }
+    return total % 10 == 0
+}
+
+export fn checksum(text) {
+    let src = str(text)
+    var digits = []
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" { digits.push(ord(ch) - 48) }
+        i = i + 1
+    }
+    var total = 0
+    i = 0
+    while i < len(digits) {
+        var value = digits[i]
+        if i % 2 == 1 {
+            value = value * 2
+            if value > 9 { value = value - 9 }
+        }
+        total = total + value
+        i = i + 1
+    }
+    return (10 - (total % 10)) % 10
+}

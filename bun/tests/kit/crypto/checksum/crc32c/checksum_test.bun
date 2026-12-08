@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/crc32c/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/crc32c
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/crc32c" as m
+
+t.suite("crypto/checksum/crc32c / checksum")
+
+t.test("crc32c matches the check vector", fn() {
+    t.eq(m.checksum("123456789"), 3808858755)
+})
+
+t.test("crc32c hashes the empty string", fn() {
+    t.eq(m.checksum(""), 0)
+})
+
+t.test("crc32c separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

@@ -1,0 +1,14 @@
+// tests/kit/mime/mkv/matches_test.bun — the matches cases for bun:kit/mime/mkv
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mkv" as m
+
+t.suite("mime/mkv / matches")
+
+t.test("mkv matches a path", fn() {
+    t.is_true(m.matches("file.mkv"))
+})
+
+t.test("mkv rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

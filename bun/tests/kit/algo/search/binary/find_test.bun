@@ -1,0 +1,22 @@
+// tests/kit/algo/search/binary/find_test.bun — the find cases for bun:kit/algo/search/binary
+
+import "bun:kit/test" as t
+import "bun:kit/algo/search/binary" as m
+
+t.suite("algo/search/binary / find")
+
+t.test("binary finds a value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 5), 2)
+})
+
+t.test("binary reports a miss", fn() {
+    t.eq(m.find([1, 3, 5, 7], 4), -1)
+})
+
+t.test("binary finds the first value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 1), 0)
+})
+
+t.test("binary handles an empty list", fn() {
+    t.eq(m.find([], 1), -1)
+})

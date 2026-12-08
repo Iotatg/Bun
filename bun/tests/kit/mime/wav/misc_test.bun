@@ -1,0 +1,10 @@
+// tests/kit/mime/wav/misc_test.bun — the misc cases for bun:kit/mime/wav
+
+import "bun:kit/test" as t
+import "bun:kit/mime/wav" as m
+
+t.suite("mime/wav / misc")
+
+t.test("wav carries its type", fn() {
+    t.eq(m.type, "audio/wav")
+})

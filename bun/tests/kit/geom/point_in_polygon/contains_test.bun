@@ -1,0 +1,18 @@
+// tests/kit/geom/point_in_polygon/contains_test.bun — the contains cases for bun:kit/geom/point_in_polygon
+
+import "bun:kit/test" as t
+import "bun:kit/geom/point_in_polygon" as m
+
+t.suite("geom/point_in_polygon / contains")
+
+t.test("point_in_polygon finds the centre", fn() {
+    t.eq(m.contains([[0, 0], [4, 0], [4, 4], [0, 4]], 2, 2), true)
+})
+
+t.test("point_in_polygon rejects an outside point", fn() {
+    t.eq(m.contains([[0, 0], [4, 0], [4, 4], [0, 4]], 5, 2), false)
+})
+
+t.test("point_in_polygon handles a triangle", fn() {
+    t.eq(m.contains([[0, 0], [4, 0], [0, 4]], 1, 1), true)
+})

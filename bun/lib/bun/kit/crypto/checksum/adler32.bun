@@ -1,0 +1,18 @@
+// bun:kit/crypto/checksum/adler32 — Adler-32
+//
+// Two running sums modulo 65521: one of the bytes, one of the first sum.
+import "bun:kit/core/guard" as g
+
+
+export fn checksum(text) {
+    let src = str(text)
+    var a = 1
+    var b = 0
+    var i = 0
+    while i < len(src) {
+        a = (a + ord(src[i])) % 65521
+        b = (b + a) % 65521
+        i = i + 1
+    }
+    return (b << 16) | a
+}

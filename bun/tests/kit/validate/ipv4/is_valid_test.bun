@@ -1,0 +1,18 @@
+// tests/kit/validate/ipv4/is_valid_test.bun — the is_valid cases for bun:kit/validate/ipv4
+
+import "bun:kit/test" as t
+import "bun:kit/validate/ipv4" as m
+
+t.suite("validate/ipv4 / is_valid")
+
+t.test("ipv4 accepts an address", fn() {
+    t.eq(m.is_valid("192.168.0.1"), true)
+})
+
+t.test("ipv4 rejects 256", fn() {
+    t.eq(m.is_valid("192.168.0.256"), false)
+})
+
+t.test("ipv4 rejects three parts", fn() {
+    t.eq(m.is_valid("1.2.3"), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/rect/intersects_test.bun — the intersects cases for bun:kit/geom/rect
+
+import "bun:kit/test" as t
+import "bun:kit/geom/rect" as m
+
+t.suite("geom/rect / intersects")
+
+t.test("rect overlaps another", fn() {
+    t.eq(m.intersects(0, 0, 4, 4, 2, 2, 4, 4), true)
+})

@@ -1,0 +1,36 @@
+// bun:kit/crypto/checksum/crc32c — CRC-32C (Castagnoli)
+//
+// A table-driven CRC: poly 0x82F63B78, init 0xFFFFFFFF, xorout 0xFFFFFFFF. The check value of the nine digits `123456789` is the standard vector a CRC is named by.
+import "bun:kit/core/guard" as g
+
+fn table() {
+    var out = []
+    var i = 0
+    while i < 256 {
+        var value = i
+        var bit = 0
+        while bit < 8 {
+            if value & 1 == 1 {
+                value = (value >> 1) ^ 2197175160
+            } else {
+                value = value >> 1
+            }
+            bit = bit + 1
+        }
+        out.push(value & 4294967295)
+        i = i + 1
+    }
+    return out
+}
+
+export fn checksum(text) {
+    let src = str(text)
+    let lookup = table()
+    var value = 4294967295
+    var i = 0
+    while i < len(src) {
+        value = (value >> 8) ^ lookup[(value ^ ord(src[i])) & 0xFF]
+        i = i + 1
+    }
+    return (value ^ 4294967295) & 4294967295
+}

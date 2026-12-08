@@ -1,0 +1,10 @@
+// tests/kit/text/replace/expand_tabs_test.bun — the expand_tabs cases for bun:kit/text/replace
+
+import "bun:kit/test" as t
+import "bun:kit/text/replace" as m
+
+t.suite("text/replace / expand_tabs")
+
+t.test("expand_tabs reaches the stop", fn() {
+    t.eq(m.expand_tabs("a\tb", 4), "a   b")
+})

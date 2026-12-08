@@ -1,0 +1,29 @@
+// bun:kit/units/volume/teaspoon — the teaspoon (tsp)
+//
+// One teaspoon, counted in litres. The factor is the size of this unit in the
+// category's base unit (litre), so a conversion is one multiplication and the
+// module holds no table of its own.
+import "bun:kit/core/guard" as g
+
+export let symbol = "tsp"
+export let factor = 0.00492892159375
+export let base_unit = "litre"
+
+export fn to_base(value) {
+    g.need_number("units", "value", value)
+    return value * factor
+}
+
+export fn from_base(value) {
+    g.need_number("units", "value", value)
+    return value / factor
+}
+
+export fn convert(value, target_factor) {
+    g.need_number("units", "target_factor", target_factor)
+    return to_base(value) / target_factor
+}
+
+export fn describe(value) {
+    return str(value) + " " + symbol
+}

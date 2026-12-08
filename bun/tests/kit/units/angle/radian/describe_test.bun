@@ -1,0 +1,10 @@
+// tests/kit/units/angle/radian/describe_test.bun — the describe cases for bun:kit/units/angle/radian
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/radian" as m
+
+t.suite("units/angle/radian / describe")
+
+t.test("radian describes a value", fn() {
+    t.eq(m.describe(3), "3 rad")
+})

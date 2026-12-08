@@ -1,0 +1,10 @@
+// tests/kit/units/time/month/convert_test.bun — the convert cases for bun:kit/units/time/month
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/month" as m
+
+t.suite("units/time/month / convert")
+
+t.test("month converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

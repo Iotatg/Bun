@@ -1,0 +1,20 @@
+// bun:kit/crypto/hash/ap — AP hash
+//
+// Alternate the shift direction by position, then XOR the byte in.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = 0
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        if i % 2 == 0 {
+            value = (value ^ ((value << 7) ^ (value >> 3) ^ ord(src[i]))) & 0xFFFFFFFF
+        } else {
+            value = (value ^ ((0xFFFFFFFF ^ ((value << 11) ^ (value >> 5))) ^ ord(src[i]))) & 0xFFFFFFFF
+        }
+        i = i + 1
+    }
+    return value
+}

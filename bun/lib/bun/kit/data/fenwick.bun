@@ -1,0 +1,52 @@
+// bun:kit/data/fenwick — prefix sums with point updates
+//
+// A Fenwick tree stores partial sums in a list where index `i` covers the
+// range that ends at `i` and has the length of its lowest set bit. `add`
+// walks up, `prefix` walks down, and a range is the difference of two
+// prefixes.
+import "bun:kit/core/guard" as g
+
+export fn new(size) {
+    g.need_int("fenwick", "size", size)
+    var tree = []
+    var i = 0
+    while i <= size { tree.push(0); i = i + 1 }
+    return {"kind": "fenwick", "tree": tree, "size": size}
+}
+
+fn check(f) {
+    if type_of(f) != "dict" or f["kind"] != "fenwick" { g.fail("fenwick", "expected a fenwick tree") }
+    return f
+}
+
+export fn add(f, at, value) {
+    let state = check(f)
+    var i = at + 1
+    while i <= state["size"] {
+        state["tree"][i] = state["tree"][i] + value
+        i = i + (i & (0 - i))
+    }
+    return state
+}
+
+export fn prefix(f, count) {
+    let state = check(f)
+    var total = 0
+    var i = count
+    while i > 0 {
+        total = total + state["tree"][i]
+        i = i - (i & (0 - i))
+    }
+    return total
+}
+
+export fn range(f, left, right) {
+    return prefix(f, right) - prefix(f, left)
+}
+
+export fn from_list(values) {
+    let state = new(len(values))
+    var i = 0
+    while i < len(values) { add(state, i, values[i]); i = i + 1 }
+    return state
+}

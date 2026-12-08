@@ -1,0 +1,10 @@
+// tests/kit/num/parity/is_odd_test.bun — the is_odd cases for bun:kit/num/parity
+
+import "bun:kit/test" as t
+import "bun:kit/num/parity" as m
+
+t.suite("num/parity / is_odd")
+
+t.test("parity sees an odd number", fn() {
+    t.eq(m.is_odd(-3), true)
+})

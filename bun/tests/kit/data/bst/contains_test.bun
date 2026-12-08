@@ -1,0 +1,14 @@
+// tests/kit/data/bst/contains_test.bun — the contains cases for bun:kit/data/bst
+
+import "bun:kit/test" as t
+import "bun:kit/data/bst" as m
+
+t.suite("data/bst / contains")
+
+t.test("bst finds a key", fn() {
+    t.eq(m.contains(m.insert(m.new(), 5), 5), true)
+})
+
+t.test("bst rejects a missing key", fn() {
+    t.eq(m.contains(m.insert(m.new(), 5), 4), false)
+})

@@ -1,0 +1,29 @@
+// bun:kit/units/speed/foot_per_minute — the foot per minute (ft/min)
+//
+// One foot per minute, counted in metre_per_seconds. The factor is the size of this unit in the
+// category's base unit (metre_per_second), so a conversion is one multiplication and the
+// module holds no table of its own.
+import "bun:kit/core/guard" as g
+
+export let symbol = "ft/min"
+export let factor = 0.00508
+export let base_unit = "metre_per_second"
+
+export fn to_base(value) {
+    g.need_number("units", "value", value)
+    return value * factor
+}
+
+export fn from_base(value) {
+    g.need_number("units", "value", value)
+    return value / factor
+}
+
+export fn convert(value, target_factor) {
+    g.need_number("units", "target_factor", target_factor)
+    return to_base(value) / target_factor
+}
+
+export fn describe(value) {
+    return str(value) + " " + symbol
+}

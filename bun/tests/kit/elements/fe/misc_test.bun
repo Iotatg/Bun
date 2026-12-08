@@ -1,0 +1,22 @@
+// tests/kit/elements/fe/misc_test.bun — the misc cases for bun:kit/elements/fe
+
+import "bun:kit/test" as t
+import "bun:kit/elements/fe" as m
+
+t.suite("elements/fe / misc")
+
+t.test("Iron has its atomic number", fn() {
+    t.eq(m.number, 26)
+})
+
+t.test("Iron has its symbol", fn() {
+    t.eq(m.symbol, "Fe")
+})
+
+t.test("Iron has its atomic mass", fn() {
+    t.near(m.mass, 55.845, 1e-6)
+})
+
+t.test("Iron knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

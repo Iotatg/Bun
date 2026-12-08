@@ -1,0 +1,4 @@
+// tests/kit/text/sort_words/all.bun — imports every case for bun:kit/text/sort_words
+
+import "./sorted_test" as sorted_cases
+import "./unique_test" as unique_cases

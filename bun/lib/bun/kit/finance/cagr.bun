@@ -1,0 +1,9 @@
+// bun:kit/finance/cagr — compound annual growth rate
+//
+// The rate that turns the first value into the last over a number of years: the ratio to the power one over the years, minus one.
+import "bun:kit/core/guard" as g
+
+export fn of(start, end, years) {
+    if start <= 0.0 or years <= 0.0 { g.fail("cagr", "start and years must be positive") }
+    return (float(end) / float(start)) ** (1.0 / float(years)) - 1.0
+}

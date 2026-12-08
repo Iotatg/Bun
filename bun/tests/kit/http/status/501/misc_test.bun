@@ -1,0 +1,14 @@
+// tests/kit/http/status/501/misc_test.bun — the misc cases for bun:kit/http/status/501
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/501" as m
+
+t.suite("http/status/501 / misc")
+
+t.test("501 carries its reason", fn() {
+    t.eq(m.reason, "Not Implemented")
+})
+
+t.test("501 is in class 5", fn() {
+    t.eq(m.klass, 5)
+})

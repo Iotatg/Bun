@@ -1,0 +1,24 @@
+// bun:kit/text/case/alternating — aLtErNaTiNg case
+//
+// Letters alternate between lower and upper case, starting lower.
+// Anything that is not a letter is copied and does not take a turn, so the
+// pattern survives punctuation and spaces.
+import "bun:kit/text/words" as w
+
+export fn alternating(text) {
+    let src = str(text)
+    var out = ""
+    var upper = false
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if w.is_letter(ch) {
+            if upper { out = out + ch.upper() } else { out = out + ch.lower() }
+            upper = not upper
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}

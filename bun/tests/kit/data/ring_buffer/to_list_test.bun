@@ -1,0 +1,10 @@
+// tests/kit/data/ring_buffer/to_list_test.bun — the to_list cases for bun:kit/data/ring_buffer
+
+import "bun:kit/test" as t
+import "bun:kit/data/ring_buffer" as m
+
+t.suite("data/ring_buffer / to_list")
+
+t.test("ring keeps the last values", fn() {
+    t.eq(m.to_list(m.write(m.write(m.write(m.new(2), 1), 2), 3)), [2, 3])
+})

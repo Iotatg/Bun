@@ -1,0 +1,18 @@
+// tests/kit/algo/string/hamming/distance_test.bun — the distance cases for bun:kit/algo/string/hamming
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/hamming" as m
+
+t.suite("algo/string/hamming / distance")
+
+t.test("hamming counts differences", fn() {
+    t.eq(m.distance("karolin", "kathrin"), 3)
+})
+
+t.test("hamming of equal strings is zero", fn() {
+    t.eq(m.distance("abc", "abc"), 0)
+})
+
+t.test("hamming refuses different lengths", fn() {
+    t.raises(fn() { m.distance("a", "ab") })
+})

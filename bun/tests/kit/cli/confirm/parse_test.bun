@@ -1,0 +1,18 @@
+// tests/kit/cli/confirm/parse_test.bun — the parse cases for bun:kit/cli/confirm
+
+import "bun:kit/test" as t
+import "bun:kit/cli/confirm" as m
+
+t.suite("cli/confirm / parse")
+
+t.test("confirm reads yes", fn() {
+    t.eq(m.parse("yes"), true)
+})
+
+t.test("confirm reads no", fn() {
+    t.eq(m.parse("N"), false)
+})
+
+t.test("confirm falls back", fn() {
+    t.eq(m.parse("", true), true)
+})

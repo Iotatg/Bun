@@ -1,0 +1,10 @@
+// tests/kit/geom/vector2/add_test.bun — the add cases for bun:kit/geom/vector2
+
+import "bun:kit/test" as t
+import "bun:kit/geom/vector2" as m
+
+t.suite("geom/vector2 / add")
+
+t.test("vector2 adds", fn() {
+    t.eq(m.add([1, 2], [3, 4]), [4, 6])
+})

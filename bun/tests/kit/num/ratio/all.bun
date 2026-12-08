@@ -1,0 +1,6 @@
+// tests/kit/num/ratio/all.bun — imports every case for bun:kit/num/ratio
+
+import "./clamp_test" as clamp_cases
+import "./inverse_lerp_test" as inverse_lerp_cases
+import "./lerp_test" as lerp_cases
+import "./scale_test" as scale_cases

@@ -1,0 +1,10 @@
+// tests/kit/parse/cookies/build_test.bun — the build cases for bun:kit/parse/cookies
+
+import "bun:kit/test" as t
+import "bun:kit/parse/cookies" as m
+
+t.suite("parse/cookies / build")
+
+t.test("cookies build a header", fn() {
+    t.eq(m.build({"a": "1"}), "a=1")
+})

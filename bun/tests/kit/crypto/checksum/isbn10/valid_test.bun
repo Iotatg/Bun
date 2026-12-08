@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/isbn10/valid_test.bun — the valid cases for bun:kit/crypto/checksum/isbn10
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/isbn10" as m
+
+t.suite("crypto/checksum/isbn10 / valid")
+
+t.test("isbn10 accepts a valid number", fn() {
+    t.eq(m.valid("0306406152"), true)
+})
+
+t.test("isbn10 rejects a bad digit", fn() {
+    t.eq(m.valid("0306406153"), false)
+})
+
+t.test("isbn10 handles an X", fn() {
+    t.eq(m.valid("097522980X"), true)
+})

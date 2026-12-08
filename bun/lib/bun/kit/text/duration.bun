@@ -1,0 +1,38 @@
+// bun:kit/text/duration — a number of seconds a person can read
+//
+// Days, hours, minutes and seconds, largest first, with the zero parts left out. `clock` writes the same value as hh:mm:ss.
+import "bun:kit/core/guard" as g
+
+export fn text(seconds) {
+    g.need_number("duration", "seconds", seconds)
+    var total = int(seconds)
+    var sign = ""
+    if total < 0 { sign = "-"; total = 0 - total }
+    let days = int(total / 86400)
+    total = total % 86400
+    let hours = int(total / 3600)
+    total = total % 3600
+    let minutes = int(total / 60)
+    let rest = total % 60
+    var parts = []
+    if days > 0 { parts.push(str(days) + "d") }
+    if hours > 0 { parts.push(str(hours) + "h") }
+    if minutes > 0 { parts.push(str(minutes) + "m") }
+    if rest > 0 or len(parts) == 0 { parts.push(str(rest) + "s") }
+    return sign + join(parts, " ")
+}
+
+export fn clock(seconds) {
+    var total = int(seconds)
+    var sign = ""
+    if total < 0 { sign = "-"; total = 0 - total }
+    let hours = int(total / 3600)
+    let minutes = int((total % 3600) / 60)
+    let rest = total % 60
+    return sign + pad(hours) + ":" + pad(minutes) + ":" + pad(rest)
+}
+
+fn pad(value) {
+    if value < 10 { return "0" + str(value) }
+    return str(value)
+}

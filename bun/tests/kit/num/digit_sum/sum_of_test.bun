@@ -1,0 +1,14 @@
+// tests/kit/num/digit_sum/sum_of_test.bun — the sum_of cases for bun:kit/num/digit_sum
+
+import "bun:kit/test" as t
+import "bun:kit/num/digit_sum" as m
+
+t.suite("num/digit_sum / sum_of")
+
+t.test("digit_sum adds the digits", fn() {
+    t.eq(m.sum_of(1234), 10)
+})
+
+t.test("digit_sum ignores the sign", fn() {
+    t.eq(m.sum_of(-42), 6)
+})

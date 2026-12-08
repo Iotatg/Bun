@@ -1,0 +1,10 @@
+// tests/kit/colors/azure/rgb_test.bun — the rgb cases for bun:kit/colors/azure
+
+import "bun:kit/test" as t
+import "bun:kit/colors/azure" as m
+
+t.suite("colors/azure / rgb")
+
+t.test("azure splits into rgb", fn() {
+    t.eq(m.rgb(), [240, 255, 255])
+})

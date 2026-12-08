@@ -1,0 +1,22 @@
+// tests/kit/algo/sort/bucket/sort_test.bun — the sort cases for bun:kit/algo/sort/bucket
+
+import "bun:kit/test" as t
+import "bun:kit/algo/sort/bucket" as m
+
+t.suite("algo/sort/bucket / sort")
+
+t.test("bucket sorts floats in [0, 1)", fn() {
+    t.eq(m.sort([0.5, 0.1, 0.9]), [0.1, 0.5, 0.9])
+})
+
+t.test("bucket sorts an empty list", fn() {
+    t.eq(m.sort([]), [])
+})
+
+t.test("bucket keeps duplicates", fn() {
+    t.eq(m.sort([0.2, 0.2, 0.1]), [0.1, 0.2, 0.2])
+})
+
+t.test("bucket refuses a value at one", fn() {
+    t.raises(fn() { m.sort([1.0]) })
+})

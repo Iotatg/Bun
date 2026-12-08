@@ -1,0 +1,10 @@
+// tests/kit/units/mass/grain/convert_test.bun — the convert cases for bun:kit/units/mass/grain
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/grain" as m
+
+t.suite("units/mass/grain / convert")
+
+t.test("grain converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

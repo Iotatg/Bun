@@ -1,0 +1,14 @@
+// tests/kit/units/temperature/celsius/to_kelvin_test.bun — the to_kelvin cases for bun:kit/units/temperature/celsius
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/celsius" as m
+
+t.suite("units/temperature/celsius / to_kelvin")
+
+t.test("celsius converts its lower fixed point", fn() {
+    t.near(m.to_kelvin(0), 273.15, 1e-9)
+})
+
+t.test("celsius converts its upper fixed point", fn() {
+    t.near(m.to_kelvin(100), 373.15, 1e-9)
+})

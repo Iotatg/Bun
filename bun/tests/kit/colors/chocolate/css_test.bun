@@ -1,0 +1,10 @@
+// tests/kit/colors/chocolate/css_test.bun — the css cases for bun:kit/colors/chocolate
+
+import "bun:kit/test" as t
+import "bun:kit/colors/chocolate" as m
+
+t.suite("colors/chocolate / css")
+
+t.test("chocolate writes css", fn() {
+    t.eq(m.css(), "#d2691e")
+})

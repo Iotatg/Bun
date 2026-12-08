@@ -1,0 +1,10 @@
+// tests/kit/num/bits/next_power_of_two_test.bun — the next_power_of_two cases for bun:kit/num/bits
+
+import "bun:kit/test" as t
+import "bun:kit/num/bits" as m
+
+t.suite("num/bits / next_power_of_two")
+
+t.test("bits finds the next power", fn() {
+    t.eq(m.next_power_of_two(17), 32)
+})

@@ -1,0 +1,16 @@
+// bun:kit/time/days_in_month — the length of a month
+//
+// Thirty days has September, April, June and November; February is the one that depends on the year.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/time/leap_year" as leap
+
+export fn of(year, month) {
+    if month < 1 or month > 12 { g.fail("days_in_month", "month must be 1..12") }
+    if month == 2 {
+        if leap.is_leap(year) { return 29 }
+        return 28
+    }
+    if month == 4 or month == 6 or month == 9 or month == 11 { return 30 }
+    return 31
+}

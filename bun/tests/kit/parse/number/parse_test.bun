@@ -1,0 +1,18 @@
+// tests/kit/parse/number/parse_test.bun — the parse cases for bun:kit/parse/number
+
+import "bun:kit/test" as t
+import "bun:kit/parse/number" as m
+
+t.suite("parse/number / parse")
+
+t.test("number parses a decimal", fn() {
+    t.eq(m.parse("1,234.5"), 1234.5)
+})
+
+t.test("number parses a percent", fn() {
+    t.eq(m.parse("25%"), 0.25)
+})
+
+t.test("number refuses a word", fn() {
+    t.raises(fn() { m.parse("abc") })
+})

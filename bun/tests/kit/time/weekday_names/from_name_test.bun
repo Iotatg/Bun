@@ -1,0 +1,10 @@
+// tests/kit/time/weekday_names/from_name_test.bun — the from_name cases for bun:kit/time/weekday_names
+
+import "bun:kit/test" as t
+import "bun:kit/time/weekday_names" as m
+
+t.suite("time/weekday_names / from_name")
+
+t.test("weekday_names reads a name", fn() {
+    t.eq(m.from_name("Wed"), 3)
+})

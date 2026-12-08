@@ -1,0 +1,10 @@
+// tests/kit/colors/darkolivegreen/luminance_test.bun — the luminance cases for bun:kit/colors/darkolivegreen
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkolivegreen" as m
+
+t.suite("colors/darkolivegreen / luminance")
+
+t.test("darkolivegreen has a luminance", fn() {
+    t.near(m.luminance(), 0.3842776470588235, 1e-6)
+})

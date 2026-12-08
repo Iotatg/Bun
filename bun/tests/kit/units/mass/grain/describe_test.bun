@@ -1,0 +1,10 @@
+// tests/kit/units/mass/grain/describe_test.bun — the describe cases for bun:kit/units/mass/grain
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/grain" as m
+
+t.suite("units/mass/grain / describe")
+
+t.test("grain describes a value", fn() {
+    t.eq(m.describe(3), "3 gr")
+})

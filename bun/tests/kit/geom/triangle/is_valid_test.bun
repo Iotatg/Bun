@@ -1,0 +1,14 @@
+// tests/kit/geom/triangle/is_valid_test.bun — the is_valid cases for bun:kit/geom/triangle
+
+import "bun:kit/test" as t
+import "bun:kit/geom/triangle" as m
+
+t.suite("geom/triangle / is_valid")
+
+t.test("triangle accepts a real one", fn() {
+    t.eq(m.is_valid(3, 4, 5), true)
+})
+
+t.test("triangle rejects a flat one", fn() {
+    t.eq(m.is_valid(1, 2, 3), false)
+})

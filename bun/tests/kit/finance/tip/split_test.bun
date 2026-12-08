@@ -1,0 +1,10 @@
+// tests/kit/finance/tip/split_test.bun — the split cases for bun:kit/finance/tip
+
+import "bun:kit/test" as t
+import "bun:kit/finance/tip" as m
+
+t.suite("finance/tip / split")
+
+t.test("tip splits a bill", fn() {
+    t.near(m.split(100, 15, 3), 38.34, 1e-9)
+})

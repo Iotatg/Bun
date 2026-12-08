@@ -1,0 +1,10 @@
+// tests/kit/currencies/sgd/format_test.bun — the format cases for bun:kit/currencies/sgd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/sgd" as m
+
+t.suite("currencies/sgd / format")
+
+t.test("SGD formats an amount", fn() {
+    t.eq(m.format(1234.5), "S$1234.50")
+})

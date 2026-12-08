@@ -1,0 +1,16 @@
+// bun:kit/crypto/hash/dek — DEK hash
+//
+// Start at the length, then XOR shifted copies of the running value with the byte.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = len(str(text))
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = ((value << 5) ^ (value >> 27) ^ ord(src[i])) & 0xFFFFFFFF
+        i = i + 1
+    }
+    return value
+}

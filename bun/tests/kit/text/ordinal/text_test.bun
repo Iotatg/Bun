@@ -1,0 +1,22 @@
+// tests/kit/text/ordinal/text_test.bun — the text cases for bun:kit/text/ordinal
+
+import "bun:kit/test" as t
+import "bun:kit/text/ordinal" as m
+
+t.suite("text/ordinal / text")
+
+t.test("ordinal marks first", fn() {
+    t.eq(m.text(1), "1st")
+})
+
+t.test("ordinal marks second", fn() {
+    t.eq(m.text(2), "2nd")
+})
+
+t.test("ordinal marks eleventh", fn() {
+    t.eq(m.text(11), "11th")
+})
+
+t.test("ordinal marks twenty first", fn() {
+    t.eq(m.text(21), "21st")
+})

@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/ipa_extensions/contains_test.bun — the contains cases for bun:kit/unicode/blocks/ipa_extensions
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/ipa_extensions" as m
+
+t.suite("unicode/blocks/ipa_extensions / contains")
+
+t.test("IPA Extensions contains its first point", fn() {
+    t.eq(m.contains(592), true)
+})
+
+t.test("IPA Extensions contains its last point", fn() {
+    t.eq(m.contains(687), true)
+})
+
+t.test("IPA Extensions rejects the point after", fn() {
+    t.eq(m.contains(688), false)
+})

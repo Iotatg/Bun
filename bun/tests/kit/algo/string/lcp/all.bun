@@ -1,0 +1,4 @@
+// tests/kit/algo/string/lcp/all.bun — imports every case for bun:kit/algo/string/lcp
+
+import "./of_test" as of_cases
+import "./of_all_test" as of_all_cases

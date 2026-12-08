@@ -1,0 +1,10 @@
+// tests/kit/units/mass/stone/describe_test.bun — the describe cases for bun:kit/units/mass/stone
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/stone" as m
+
+t.suite("units/mass/stone / describe")
+
+t.test("stone describes a value", fn() {
+    t.eq(m.describe(3), "3 st")
+})

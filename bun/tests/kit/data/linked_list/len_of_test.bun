@@ -1,0 +1,10 @@
+// tests/kit/data/linked_list/len_of_test.bun — the len_of cases for bun:kit/data/linked_list
+
+import "bun:kit/test" as t
+import "bun:kit/data/linked_list" as m
+
+t.suite("data/linked_list / len_of")
+
+t.test("linked list counts its nodes", fn() {
+    t.eq(m.len_of(m.push_back(m.new(), 1)), 1)
+})

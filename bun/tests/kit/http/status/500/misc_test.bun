@@ -1,0 +1,14 @@
+// tests/kit/http/status/500/misc_test.bun — the misc cases for bun:kit/http/status/500
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/500" as m
+
+t.suite("http/status/500 / misc")
+
+t.test("500 carries its reason", fn() {
+    t.eq(m.reason, "Internal Server Error")
+})
+
+t.test("500 is in class 5", fn() {
+    t.eq(m.klass, 5)
+})

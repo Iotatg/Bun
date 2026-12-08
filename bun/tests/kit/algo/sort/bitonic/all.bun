@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/bitonic/all.bun — imports every case for bun:kit/algo/sort/bitonic
+
+import "./sort_test" as sort_cases

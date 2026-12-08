@@ -1,0 +1,10 @@
+// tests/kit/colors/darkcyan/rgb_test.bun — the rgb cases for bun:kit/colors/darkcyan
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkcyan" as m
+
+t.suite("colors/darkcyan / rgb")
+
+t.test("darkcyan splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 139, 139])
+})

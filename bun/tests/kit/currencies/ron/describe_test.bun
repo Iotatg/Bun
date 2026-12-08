@@ -1,0 +1,10 @@
+// tests/kit/currencies/ron/describe_test.bun — the describe cases for bun:kit/currencies/ron
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/ron" as m
+
+t.suite("currencies/ron / describe")
+
+t.test("RON describes itself", fn() {
+    t.is_true(m.describe().contains("RON"))
+})

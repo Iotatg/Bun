@@ -1,0 +1,31 @@
+// bun:kit/num/collatz — the Collatz sequence
+//
+// Halve an even number, triple and add one to an odd one, and count the steps to one. The conjecture is that every start reaches one.
+import "bun:kit/core/guard" as g
+
+export fn sequence(start) {
+    g.need_int("collatz", "start", start)
+    if start < 1 { g.fail("collatz", "start must be positive") }
+    var out = [start]
+    var value = start
+    while value != 1 {
+        if value % 2 == 0 { value = int(value / 2) } else { value = value * 3 + 1 }
+        out.push(value)
+    }
+    return out
+}
+
+export fn length_of(start) {
+    return len(sequence(start)) - 1
+}
+
+export fn peak(start) {
+    let values = sequence(start)
+    var high = values[0]
+    var i = 1
+    while i < len(values) {
+        if high < values[i] { high = values[i] }
+        i = i + 1
+    }
+    return high
+}

@@ -1,0 +1,4 @@
+// tests/kit/crypto/cipher/rot13/all.bun — imports every case for bun:kit/crypto/cipher/rot13
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases

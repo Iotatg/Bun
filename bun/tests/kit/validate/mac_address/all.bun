@@ -1,0 +1,4 @@
+// tests/kit/validate/mac_address/all.bun — imports every case for bun:kit/validate/mac_address
+
+import "./is_valid_test" as is_valid_cases
+import "./normalize_test" as normalize_cases

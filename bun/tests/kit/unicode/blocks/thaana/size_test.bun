@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/thaana/size_test.bun — the size cases for bun:kit/unicode/blocks/thaana
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/thaana" as m
+
+t.suite("unicode/blocks/thaana / size")
+
+t.test("Thaana counts its points", fn() {
+    t.eq(m.size(), 64)
+})

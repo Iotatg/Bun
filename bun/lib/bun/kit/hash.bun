@@ -1,0 +1,55 @@
+// bun:kit/hash — digests and encodings, named the way a person asks.
+//
+// The language gives the primitives: `sha256` answers bytes, `hex_encode`
+// turns bytes into text, `base64_encode` does the same for base64. A
+// program usually wants the text form of a digest, and wants to compare
+// two secrets without leaking where they differ. That is this module.
+
+export fn sha256_hex(text) {
+    return hex_encode(sha256(str(text)))
+}
+
+export fn sha1_hex(text) {
+    return hex_encode(sha1(str(text)))
+}
+
+export fn md5_hex(text) {
+    return hex_encode(md5(str(text)))
+}
+
+export fn sha256_file(file) {
+    return hex_encode(sha256(read_file(str(file))))
+}
+
+export fn hmac(key, message) {
+    return hmac_sha256_hex(str(key), str(message))
+}
+
+export fn base64(text) {
+    return base64_encode(str(text))
+}
+
+export fn unbase64(text) {
+    return utf8_string(base64_decode(str(text)))
+}
+
+export fn hex(text) {
+    return hex_encode(str(text))
+}
+
+export fn unhex(text) {
+    return utf8_string(hex_decode(str(text)))
+}
+
+// The first `width` characters of a digest, for a log line.
+export fn short(text, width) {
+    var size = width
+    if size < 1 { size = 12 }
+    let digest = sha256_hex(text)
+    return digest.slice(0, size)
+}
+
+// Compare two texts without returning early on the first difference.
+export fn same_secret(a, b) {
+    return timing_safe_equal(str(a), str(b))
+}

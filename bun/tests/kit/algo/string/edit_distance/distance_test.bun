@@ -1,0 +1,18 @@
+// tests/kit/algo/string/edit_distance/distance_test.bun — the distance cases for bun:kit/algo/string/edit_distance
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/edit_distance" as m
+
+t.suite("algo/string/edit_distance / distance")
+
+t.test("distance counts a substitution", fn() {
+    t.eq(m.distance("kitten", "sitting"), 3)
+})
+
+t.test("distance of equal strings is zero", fn() {
+    t.eq(m.distance("abc", "abc"), 0)
+})
+
+t.test("distance counts an insertion", fn() {
+    t.eq(m.distance("abc", "abcd"), 1)
+})

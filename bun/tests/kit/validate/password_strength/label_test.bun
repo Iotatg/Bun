@@ -1,0 +1,14 @@
+// tests/kit/validate/password_strength/label_test.bun — the label cases for bun:kit/validate/password_strength
+
+import "bun:kit/test" as t
+import "bun:kit/validate/password_strength" as m
+
+t.suite("validate/password_strength / label")
+
+t.test("password_strength labels it", fn() {
+    t.eq(m.label("abc"), "weak")
+})
+
+t.test("password_strength labels a long one", fn() {
+    t.eq(m.label("Abcdefgh1234!"), "strong")
+})

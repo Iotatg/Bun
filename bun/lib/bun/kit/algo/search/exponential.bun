@@ -1,0 +1,24 @@
+// bun:kit/algo/search/exponential — exponential search
+//
+// Double the bound until it covers the target, then binary-search the window.
+import "bun:kit/core/guard" as g
+
+
+fn binary(values, target, low, high) {
+    while low <= high {
+        let mid = low + int((high - low) / 2)
+        if values[mid] == target { return mid }
+        if values[mid] < target { low = mid + 1 } else { high = mid - 1 }
+    }
+    return -1
+}
+
+export fn find(values, target) {
+    if len(values) == 0 { return -1 }
+    if values[0] == target { return 0 }
+    var bound = 1
+    while bound < len(values) and values[bound] <= target { bound = bound * 2 }
+    var high = bound
+    if high >= len(values) { high = len(values) - 1 }
+    return binary(values, target, int(bound / 2), high)
+}

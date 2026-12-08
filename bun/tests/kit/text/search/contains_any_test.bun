@@ -1,0 +1,10 @@
+// tests/kit/text/search/contains_any_test.bun — the contains_any cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / contains_any")
+
+t.test("contains_any needs one", fn() {
+    t.eq(m.contains_any("abc", ["z", "c"]), true)
+})

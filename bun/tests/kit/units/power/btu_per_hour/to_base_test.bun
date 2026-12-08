@@ -1,0 +1,10 @@
+// tests/kit/units/power/btu_per_hour/to_base_test.bun — the to_base cases for bun:kit/units/power/btu_per_hour
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/btu_per_hour" as m
+
+t.suite("units/power/btu_per_hour / to_base")
+
+t.test("btu_per_hour is 0.2930710701722222 in the base unit", fn() {
+    t.near(m.to_base(1), 0.2930710701722222, 1e-9)
+})

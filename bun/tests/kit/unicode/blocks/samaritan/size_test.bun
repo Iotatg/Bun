@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/samaritan/size_test.bun — the size cases for bun:kit/unicode/blocks/samaritan
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/samaritan" as m
+
+t.suite("unicode/blocks/samaritan / size")
+
+t.test("Samaritan counts its points", fn() {
+    t.eq(m.size(), 64)
+})

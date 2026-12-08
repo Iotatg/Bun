@@ -1,0 +1,64 @@
+// bun:kit/validate/semver — a semantic version
+//
+// Major, minor and patch, with optional pre-release and build parts. `parse` returns the numbers and leaves the labels as text.
+import "bun:kit/core/guard" as g
+
+fn number_part(part) {
+    if len(part) == 0 { return false }
+    if len(part) > 1 and part[0] == "0" { return false }
+    var i = 0
+    while i < len(part) {
+        if part[i] < "0" or part[i] > "9" { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn parse(value) {
+    var src = str(value).trim()
+    var build = ""
+    let plus = src.index_of("+")
+    if plus >= 0 {
+        build = src.slice(plus + 1, len(src))
+        src = src.slice(0, plus)
+    }
+    var pre = ""
+    let dash = src.index_of("-")
+    if dash >= 0 {
+        pre = src.slice(dash + 1, len(src))
+        src = src.slice(0, dash)
+    }
+    let parts = src.split(".")
+    if len(parts) != 3 { g.fail("semver", "expected major.minor.patch") }
+    var i = 0
+    while i < 3 {
+        if not number_part(parts[i]) { g.fail("semver", "not a version number") }
+        i = i + 1
+    }
+    return [int(parts[0]), int(parts[1]), int(parts[2]), pre, build]
+}
+
+export fn is_valid(value) {
+    try {
+        parse(value)
+        return true
+    } catch e {
+        return false
+    }
+}
+
+export fn compare(left, right) {
+    let a = parse(left)
+    let b = parse(right)
+    var i = 0
+    while i < 3 {
+        if a[i] < b[i] { return -1 }
+        if b[i] < a[i] { return 1 }
+        i = i + 1
+    }
+    if len(a[3]) == 0 and len(b[3]) > 0 { return 1 }
+    if len(a[3]) > 0 and len(b[3]) == 0 { return -1 }
+    if a[3] < b[3] { return -1 }
+    if b[3] < a[3] { return 1 }
+    return 0
+}

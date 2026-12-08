@@ -1,0 +1,10 @@
+// tests/kit/units/volume/cubic_centimetre/to_base_test.bun — the to_base cases for bun:kit/units/volume/cubic_centimetre
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/cubic_centimetre" as m
+
+t.suite("units/volume/cubic_centimetre / to_base")
+
+t.test("cubic_centimetre is 0.001 in the base unit", fn() {
+    t.near(m.to_base(1), 0.001, 1e-9)
+})

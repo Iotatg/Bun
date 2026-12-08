@@ -1,0 +1,51 @@
+// bun:kit/parse/duration — a duration written the short way
+//
+// A number and a unit, repeated: 1h30m, 2d4h, 500ms. The units are weeks, days, hours, minutes, seconds and milliseconds.
+import "bun:kit/core/guard" as g
+
+let UNITS = {"w": 604800, "d": 86400, "h": 3600, "m": 60, "s": 1, "ms": 0}
+
+export fn parse(text) {
+    let src = str(text).trim().lower()
+    if len(src) == 0 { g.fail("duration", "empty duration") }
+    var total = 0
+    var number = 0
+    var have = false
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" {
+            number = number * 10 + (ord(ch) - 48)
+            have = true
+            i = i + 1
+        } else {
+            var unit = ch
+            if ch == "m" and i + 1 < len(src) and src[i + 1] == "s" { unit = "ms" }
+            if not UNITS.has(unit) { g.fail("duration", "unknown unit: " + unit) }
+            if not have { g.fail("duration", "a unit without a number") }
+            if unit == "ms" { total = total + int(number / 1000) } else { total = total + number * UNITS.get(unit) }
+            number = 0
+            have = false
+            if unit == "ms" { i = i + 2 } else { i = i + 1 }
+        }
+    }
+    if have { total = total + number }
+    return total
+}
+
+export fn format(seconds) {
+    var total = seconds
+    var out = ""
+    let units = [[604800, "w"], [86400, "d"], [3600, "h"], [60, "m"], [1, "s"]]
+    var i = 0
+    while i < len(units) {
+        let size = units[i][0]
+        if total >= size {
+            out = out + str(int(total / size)) + units[i][1]
+            total = total % size
+        }
+        i = i + 1
+    }
+    if len(out) == 0 { return "0s" }
+    return out
+}

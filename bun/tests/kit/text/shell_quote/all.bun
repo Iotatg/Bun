@@ -1,0 +1,4 @@
+// tests/kit/text/shell_quote/all.bun — imports every case for bun:kit/text/shell_quote
+
+import "./join_all_test" as join_all_cases
+import "./quote_test" as quote_cases

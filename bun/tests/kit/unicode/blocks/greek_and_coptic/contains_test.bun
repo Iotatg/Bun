@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/greek_and_coptic/contains_test.bun — the contains cases for bun:kit/unicode/blocks/greek_and_coptic
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/greek_and_coptic" as m
+
+t.suite("unicode/blocks/greek_and_coptic / contains")
+
+t.test("Greek and Coptic contains its first point", fn() {
+    t.eq(m.contains(880), true)
+})
+
+t.test("Greek and Coptic contains its last point", fn() {
+    t.eq(m.contains(1023), true)
+})
+
+t.test("Greek and Coptic rejects the point after", fn() {
+    t.eq(m.contains(1024), false)
+})

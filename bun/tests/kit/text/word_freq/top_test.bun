@@ -1,0 +1,10 @@
+// tests/kit/text/word_freq/top_test.bun — the top cases for bun:kit/text/word_freq
+
+import "bun:kit/test" as t
+import "bun:kit/text/word_freq" as m
+
+t.suite("text/word_freq / top")
+
+t.test("word_freq ranks the top", fn() {
+    t.eq(m.top("b a a", 1), [["a", 2]])
+})

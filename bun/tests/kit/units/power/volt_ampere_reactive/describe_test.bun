@@ -1,0 +1,10 @@
+// tests/kit/units/power/volt_ampere_reactive/describe_test.bun — the describe cases for bun:kit/units/power/volt_ampere_reactive
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/volt_ampere_reactive" as m
+
+t.suite("units/power/volt_ampere_reactive / describe")
+
+t.test("volt_ampere_reactive describes a value", fn() {
+    t.eq(m.describe(3), "3 var")
+})

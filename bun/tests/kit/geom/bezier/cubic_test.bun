@@ -1,0 +1,10 @@
+// tests/kit/geom/bezier/cubic_test.bun — the cubic cases for bun:kit/geom/bezier
+
+import "bun:kit/test" as t
+import "bun:kit/geom/bezier" as m
+
+t.suite("geom/bezier / cubic")
+
+t.test("bezier finds its middle", fn() {
+    t.eq(m.cubic([0, 0], [0, 1], [1, 1], [1, 0], 0.5), [0.5, 0.75])
+})

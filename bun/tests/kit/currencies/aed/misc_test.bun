@@ -1,0 +1,14 @@
+// tests/kit/currencies/aed/misc_test.bun — the misc cases for bun:kit/currencies/aed
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/aed" as m
+
+t.suite("currencies/aed / misc")
+
+t.test("AED has its code", fn() {
+    t.eq(m.code, "AED")
+})
+
+t.test("AED knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

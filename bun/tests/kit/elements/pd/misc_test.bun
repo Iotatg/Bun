@@ -1,0 +1,22 @@
+// tests/kit/elements/pd/misc_test.bun — the misc cases for bun:kit/elements/pd
+
+import "bun:kit/test" as t
+import "bun:kit/elements/pd" as m
+
+t.suite("elements/pd / misc")
+
+t.test("Palladium has its atomic number", fn() {
+    t.eq(m.number, 46)
+})
+
+t.test("Palladium has its symbol", fn() {
+    t.eq(m.symbol, "Pd")
+})
+
+t.test("Palladium has its atomic mass", fn() {
+    t.near(m.mass, 106.42, 1e-6)
+})
+
+t.test("Palladium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

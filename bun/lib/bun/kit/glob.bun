@@ -1,0 +1,191 @@
+// bun:kit/glob — the pattern a shell understands, over a directory tree.
+//
+// A glob is a path pattern: `*` matches within one segment, `?` matches
+// one character, `[a-z]` matches a set, `**` matches any number of
+// segments, and `{a,b}` is an alternation that is expanded before
+// matching. The matcher is a backtracking walk over two lists of
+// segments, which is the honest way to do it: a greedy match that cannot
+// give characters back gets `a*b*c` wrong.
+//
+// `glob` returns paths relative to the root, sorted, so two runs on the
+// same tree produce the same list.
+
+import "bun:kit/fs" as fs
+
+// ---------------------------------------------------------------------------
+// Braces
+// ---------------------------------------------------------------------------
+
+// `a/{b,c}/d` -> [`a/b/d`, `a/c/d`]; nested braces are handled one at a
+// time by expanding the outermost first.
+export fn expand(pattern) {
+    let text = str(pattern)
+    let open = text.index_of("{")
+    if open < 0 { return [text] }
+    var depth = 0
+    var close = -1
+    var i = open
+    while i < len(text) {
+        let ch = text[i]
+        if ch == "{" { depth = depth + 1 }
+        if ch == "}" {
+            depth = depth - 1
+            if depth == 0 {
+                close = i
+                break
+            }
+        }
+        i = i + 1
+    }
+    if close < 0 { return [text] }
+    let head = text.slice(0, open)
+    let body = text.slice(open + 1, close)
+    let tail = text.slice(close + 1, len(text))
+    let choices = []
+    var start = 0
+    depth = 0
+    i = 0
+    while i < len(body) {
+        let ch = body[i]
+        if ch == "{" { depth = depth + 1 }
+        if ch == "}" { depth = depth - 1 }
+        if ch == "," and depth == 0 {
+            choices.push(body.slice(start, i))
+            start = i + 1
+        }
+        i = i + 1
+    }
+    choices.push(body.slice(start, len(body)))
+    let out = []
+    i = 0
+    while i < len(choices) {
+        let pieces = expand(head + choices[i] + tail)
+        var j = 0
+        while j < len(pieces) {
+            out.push(pieces[j])
+            j = j + 1
+        }
+        i = i + 1
+    }
+    return out
+}
+
+// ---------------------------------------------------------------------------
+// One segment
+// ---------------------------------------------------------------------------
+
+fn class_matches(body, ch) {
+    var negate = false
+    var i = 0
+    if len(body) > 0 and (body[0] == "!" or body[0] == "^") {
+        negate = true
+        i = 1
+    }
+    var hit = false
+    while i < len(body) {
+        if i + 2 < len(body) and body[i + 1] == "-" {
+            if ch >= body[i] and ch <= body[i + 2] { hit = true }
+            i = i + 3
+        } else {
+            if ch == body[i] { hit = true }
+            i = i + 1
+        }
+    }
+    if negate { return not hit }
+    return hit
+}
+
+// The classic two-pointer wildcard match, with backtracking.
+export fn match_segment(pattern, text) {
+    let p = str(pattern)
+    let t = str(text)
+    var pi = 0
+    var ti = 0
+    var star = -1
+    var mark = 0
+    while ti < len(t) {
+        if pi < len(p) and p[pi] == "*" {
+            star = pi
+            mark = ti
+            pi = pi + 1
+        } else if pi < len(p) and p[pi] == "?" {
+            pi = pi + 1
+            ti = ti + 1
+        } else if pi < len(p) and p[pi] == "[" {
+            var close = pi + 1
+            while close < len(p) and p[close] != "]" { close = close + 1 }
+            if close >= len(p) { return false }
+            if class_matches(p.slice(pi + 1, close), t[ti]) {
+                pi = close + 1
+                ti = ti + 1
+            } else if star >= 0 {
+                pi = star + 1
+                mark = mark + 1
+                ti = mark
+            } else {
+                return false
+            }
+        } else if pi < len(p) and p[pi] == t[ti] {
+            pi = pi + 1
+            ti = ti + 1
+        } else if star >= 0 {
+            pi = star + 1
+            mark = mark + 1
+            ti = mark
+        } else {
+            return false
+        }
+    }
+    while pi < len(p) and p[pi] == "*" { pi = pi + 1 }
+    return pi == len(p)
+}
+
+// ---------------------------------------------------------------------------
+// A whole path
+// ---------------------------------------------------------------------------
+
+fn match_from(pattern, parts, pi, ti) {
+    if pi == len(pattern) { return ti == len(parts) }
+    if pattern[pi] == "**" {
+        // `**` takes zero segments, or one more and stays where it is.
+        if match_from(pattern, parts, pi + 1, ti) { return true }
+        if ti < len(parts) { return match_from(pattern, parts, pi, ti + 1) }
+        return false
+    }
+    if ti >= len(parts) { return false }
+    if not match_segment(pattern[pi], parts[ti]) { return false }
+    return match_from(pattern, parts, pi + 1, ti + 1)
+}
+
+export fn match(pattern, path) {
+    var clean = str(path)
+    while clean.starts_with("./") { clean = clean.slice(2, len(clean)) }
+    if clean.starts_with("/") { clean = clean.slice(1, len(clean)) }
+    let patterns = expand(pattern)
+    let parts = clean.split("/")
+    var i = 0
+    while i < len(patterns) {
+        var pattern_parts = str(patterns[i]).split("/")
+        // A pattern with no separator matches a name anywhere in the tree.
+        if len(pattern_parts) == 1 and len(parts) > 1 {
+            pattern_parts = ["**", pattern_parts[0]]
+        }
+        if match_from(pattern_parts, parts, 0, 0) { return true }
+        i = i + 1
+    }
+    return false
+}
+
+// Every file below `root` that the pattern matches, relative and sorted.
+export fn glob(root, pattern, limit) {
+    var depth = limit
+    if depth < 1 { depth = 32 }
+    let files = fs.walk(str(root), depth)
+    let out = []
+    var i = 0
+    while i < len(files) {
+        if match(pattern, files[i]) { out.push(files[i]) }
+        i = i + 1
+    }
+    return sorted(out)
+}

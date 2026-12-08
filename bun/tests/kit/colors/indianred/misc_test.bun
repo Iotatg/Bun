@@ -1,0 +1,10 @@
+// tests/kit/colors/indianred/misc_test.bun — the misc cases for bun:kit/colors/indianred
+
+import "bun:kit/test" as t
+import "bun:kit/colors/indianred" as m
+
+t.suite("colors/indianred / misc")
+
+t.test("indianred keeps its hex", fn() {
+    t.eq(m.hex, "CD5C5C")
+})

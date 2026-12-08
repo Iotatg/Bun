@@ -1,0 +1,8 @@
+// tests/kit/text/affix/all.bun — imports every case for bun:kit/text/affix
+
+import "./ensure_prefix_test" as ensure_prefix_cases
+import "./ensure_suffix_test" as ensure_suffix_cases
+import "./strip_prefix_test" as strip_prefix_cases
+import "./strip_suffix_test" as strip_suffix_cases
+import "./unwrap_test" as unwrap_cases
+import "./wrap_test" as wrap_cases

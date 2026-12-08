@@ -1,0 +1,18 @@
+// tests/kit/algo/string/rabin_karp/find_all_test.bun — the find_all cases for bun:kit/algo/string/rabin_karp
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/rabin_karp" as m
+
+t.suite("algo/string/rabin_karp / find_all")
+
+t.test("rabin_karp finds every match", fn() {
+    t.eq(m.find_all("abababa", "aba"), [0, 2, 4])
+})
+
+t.test("rabin_karp reports no match", fn() {
+    t.eq(m.find_all("abc", "zz"), [])
+})
+
+t.test("rabin_karp handles a whole-string pattern", fn() {
+    t.eq(m.find_all("abc", "abc"), [0])
+})

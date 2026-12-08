@@ -1,0 +1,10 @@
+// tests/kit/units/volume/cubic_centimetre/describe_test.bun — the describe cases for bun:kit/units/volume/cubic_centimetre
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/cubic_centimetre" as m
+
+t.suite("units/volume/cubic_centimetre / describe")
+
+t.test("cubic_centimetre describes a value", fn() {
+    t.eq(m.describe(3), "3 cm3")
+})

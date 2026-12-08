@@ -1,0 +1,10 @@
+// tests/kit/text/roman/is_valid_test.bun — the is_valid cases for bun:kit/text/roman
+
+import "bun:kit/test" as t
+import "bun:kit/text/roman" as m
+
+t.suite("text/roman / is_valid")
+
+t.test("roman rejects a bad numeral", fn() {
+    t.eq(m.is_valid("IIII"), false)
+})

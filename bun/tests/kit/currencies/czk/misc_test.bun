@@ -1,0 +1,14 @@
+// tests/kit/currencies/czk/misc_test.bun — the misc cases for bun:kit/currencies/czk
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/czk" as m
+
+t.suite("currencies/czk / misc")
+
+t.test("CZK has its code", fn() {
+    t.eq(m.code, "CZK")
+})
+
+t.test("CZK knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

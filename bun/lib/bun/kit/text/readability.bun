@@ -1,0 +1,36 @@
+// bun:kit/text/readability — the Flesch reading ease
+//
+// 206.835 minus 1.015 words per sentence minus 84.6 syllables per word: a high score is easy, a low one is dense.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+import "bun:kit/text/words" as w
+import "bun:kit/text/syllables" as syl
+
+export fn flesch(source) {
+    let text = str(source)
+    let words = len(w.words(text))
+    if words == 0 { return 0.0 }
+    var sentences = 0
+    var i = 0
+    while i < len(text) {
+        let ch = text[i]
+        if ch == "." or ch == "!" or ch == "?" { sentences = sentences + 1 }
+        i = i + 1
+    }
+    if sentences == 0 { sentences = 1 }
+    var syllables = 0
+    let parts = w.words(text)
+    i = 0
+    while i < len(parts) { syllables = syllables + syl.count(parts[i]); i = i + 1 }
+    return 206.835 - 1.015 * (float(words) / sentences) - 84.6 * (float(syllables) / words)
+}
+
+export fn level(source) {
+    let score = flesch(source)
+    if score >= 80.0 { return "easy" }
+    if score >= 60.0 { return "plain" }
+    if score >= 40.0 { return "difficult" }
+    return "dense"
+}

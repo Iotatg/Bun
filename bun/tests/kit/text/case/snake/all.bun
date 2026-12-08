@@ -1,0 +1,3 @@
+// tests/kit/text/case/snake/all.bun — imports every case for bun:kit/text/case/snake
+
+import "./snake_test" as snake_cases

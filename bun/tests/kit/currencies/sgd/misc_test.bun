@@ -1,0 +1,14 @@
+// tests/kit/currencies/sgd/misc_test.bun — the misc cases for bun:kit/currencies/sgd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/sgd" as m
+
+t.suite("currencies/sgd / misc")
+
+t.test("SGD has its code", fn() {
+    t.eq(m.code, "SGD")
+})
+
+t.test("SGD knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

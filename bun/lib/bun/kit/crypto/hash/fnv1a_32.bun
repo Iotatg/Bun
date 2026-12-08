@@ -1,0 +1,17 @@
+// bun:kit/crypto/hash/fnv1a_32 — FNV-1a, 32 bits
+//
+// XOR the byte in, then multiply by the FNV prime; the offset basis is the hash of the empty string.
+import "bun:kit/core/guard" as g
+
+
+export fn hash(text) {
+    var value = 2166136261
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        value = (value ^ ord(src[i])) & 0xFFFFFFFF
+        value = (value * 16777619) & 0xFFFFFFFF
+        i = i + 1
+    }
+    return value
+}

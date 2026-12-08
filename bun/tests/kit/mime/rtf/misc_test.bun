@@ -1,0 +1,10 @@
+// tests/kit/mime/rtf/misc_test.bun — the misc cases for bun:kit/mime/rtf
+
+import "bun:kit/test" as t
+import "bun:kit/mime/rtf" as m
+
+t.suite("mime/rtf / misc")
+
+t.test("rtf carries its type", fn() {
+    t.eq(m.type, "application/rtf")
+})

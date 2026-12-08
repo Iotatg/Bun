@@ -1,0 +1,10 @@
+// tests/kit/units/volume/teaspoon/to_base_test.bun — the to_base cases for bun:kit/units/volume/teaspoon
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/teaspoon" as m
+
+t.suite("units/volume/teaspoon / to_base")
+
+t.test("teaspoon is 0.00492892159375 in the base unit", fn() {
+    t.near(m.to_base(1), 0.00492892159375, 1e-9)
+})

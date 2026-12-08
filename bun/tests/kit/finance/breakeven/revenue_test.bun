@@ -1,0 +1,10 @@
+// tests/kit/finance/breakeven/revenue_test.bun — the revenue cases for bun:kit/finance/breakeven
+
+import "bun:kit/test" as t
+import "bun:kit/finance/breakeven" as m
+
+t.suite("finance/breakeven / revenue")
+
+t.test("breakeven counts revenue", fn() {
+    t.eq(m.revenue(1000, 10, 6), 2500)
+})

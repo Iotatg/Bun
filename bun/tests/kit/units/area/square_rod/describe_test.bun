@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_rod/describe_test.bun — the describe cases for bun:kit/units/area/square_rod
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/square_rod" as m
+
+t.suite("units/area/square_rod / describe")
+
+t.test("square_rod describes a value", fn() {
+    t.eq(m.describe(3), "3 rd2")
+})

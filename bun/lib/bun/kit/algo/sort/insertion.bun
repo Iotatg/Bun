@@ -1,0 +1,21 @@
+// bun:kit/algo/sort/insertion — insertion sort
+//
+// Grow a sorted prefix one value at a time, shifting larger values right.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    var i = 1
+    while i < len(out) {
+        let value = out[i]
+        var j = i - 1
+        while j >= 0 and value < out[j] {
+            out[j + 1] = out[j]
+            j = j - 1
+        }
+        out[j + 1] = value
+        i = i + 1
+    }
+    return out
+}

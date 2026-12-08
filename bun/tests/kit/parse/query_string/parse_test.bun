@@ -1,0 +1,18 @@
+// tests/kit/parse/query_string/parse_test.bun — the parse cases for bun:kit/parse/query_string
+
+import "bun:kit/test" as t
+import "bun:kit/parse/query_string" as m
+
+t.suite("parse/query_string / parse")
+
+t.test("query_string parses a pair", fn() {
+    t.eq(m.parse("a=1&b=2")["b"], "2")
+})
+
+t.test("query_string decodes a space", fn() {
+    t.eq(m.parse("a=hello%20world")["a"], "hello world")
+})
+
+t.test("query_string keeps an empty value", fn() {
+    t.eq(m.parse("a")["a"], "")
+})

@@ -1,0 +1,10 @@
+// tests/kit/num/catalan/list_test.bun — the list cases for bun:kit/num/catalan
+
+import "bun:kit/test" as t
+import "bun:kit/num/catalan" as m
+
+t.suite("num/catalan / list")
+
+t.test("catalan lists five", fn() {
+    t.eq(m.list(5), [1, 1, 2, 5, 14])
+})

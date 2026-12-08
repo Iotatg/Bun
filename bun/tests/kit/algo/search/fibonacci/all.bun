@@ -1,0 +1,3 @@
+// tests/kit/algo/search/fibonacci/all.bun — imports every case for bun:kit/algo/search/fibonacci
+
+import "./find_test" as find_cases

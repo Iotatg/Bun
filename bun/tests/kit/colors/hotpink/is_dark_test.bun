@@ -1,0 +1,10 @@
+// tests/kit/colors/hotpink/is_dark_test.bun — the is_dark cases for bun:kit/colors/hotpink
+
+import "bun:kit/test" as t
+import "bun:kit/colors/hotpink" as m
+
+t.suite("colors/hotpink / is_dark")
+
+t.test("hotpink knows whether it is dark", fn() {
+    t.eq(m.is_dark(), false)
+})

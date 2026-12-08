@@ -1,0 +1,28 @@
+// bun:kit/text/pangram — text that uses every letter
+//
+// A pangram contains all twenty-six letters at least once; `missing` names the ones that are absent.
+import "bun:kit/core/guard" as g
+
+export fn is_pangram(source) {
+    let src = str(source).lower()
+    var seen = {}
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "a" and ch <= "z" { seen.set(ch, true) }
+        i = i + 1
+    }
+    return len(seen) == 26
+}
+
+export fn missing(source) {
+    let src = str(source).lower()
+    var out = ""
+    var i = 0
+    while i < 26 {
+        let ch = chr(ord("a") + i)
+        if not src.contains(ch) { out = out + ch }
+        i = i + 1
+    }
+    return out
+}

@@ -1,0 +1,14 @@
+// tests/kit/num/bases/base_4/is_valid_test.bun — the is_valid cases for bun:kit/num/bases/base_4
+
+import "bun:kit/test" as t
+import "bun:kit/num/bases/base_4" as m
+
+t.suite("num/bases/base_4 / is_valid")
+
+t.test("base 4 accepts its own digits", fn() {
+    t.is_true(m.is_valid("33213"))
+})
+
+t.test("base 4 rejects a foreign digit", fn() {
+    t.eq(m.is_valid("!"), false)
+})

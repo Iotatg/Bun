@@ -1,0 +1,10 @@
+// tests/kit/units/speed/kilometre_per_hour/convert_test.bun — the convert cases for bun:kit/units/speed/kilometre_per_hour
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/kilometre_per_hour" as m
+
+t.suite("units/speed/kilometre_per_hour / convert")
+
+t.test("kilometre_per_hour converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

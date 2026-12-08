@@ -1,0 +1,10 @@
+// tests/kit/colors/firebrick/misc_test.bun — the misc cases for bun:kit/colors/firebrick
+
+import "bun:kit/test" as t
+import "bun:kit/colors/firebrick" as m
+
+t.suite("colors/firebrick / misc")
+
+t.test("firebrick keeps its hex", fn() {
+    t.eq(m.hex, "B22222")
+})

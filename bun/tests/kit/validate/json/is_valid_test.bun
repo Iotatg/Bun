@@ -1,0 +1,14 @@
+// tests/kit/validate/json/is_valid_test.bun — the is_valid cases for bun:kit/validate/json
+
+import "bun:kit/test" as t
+import "bun:kit/validate/json" as m
+
+t.suite("validate/json / is_valid")
+
+t.test("json accepts an object", fn() {
+    t.eq(m.is_valid("{\"a\": 1}"), true)
+})
+
+t.test("json rejects a trailing comma", fn() {
+    t.eq(m.is_valid("{\"a\": 1,}"), false)
+})

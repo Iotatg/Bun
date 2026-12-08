@@ -1,0 +1,25 @@
+// bun:kit/http/status/205 — HTTP 205 Reset Content
+//
+// One HTTP status: the code, the reason phrase, the class (the first
+// digit) and the three questions a handler asks about it.
+import "bun:kit/core/guard" as g
+
+export let code = 205
+export let reason = "Reset Content"
+export let klass = 2
+
+export fn is_success() {
+    return code >= 200 and code < 300
+}
+
+export fn is_redirect() {
+    return code >= 300 and code < 400
+}
+
+export fn is_error() {
+    return code >= 400
+}
+
+export fn describe() {
+    return str(code) + " " + reason
+}

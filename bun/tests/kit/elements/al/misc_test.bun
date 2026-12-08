@@ -1,0 +1,22 @@
+// tests/kit/elements/al/misc_test.bun — the misc cases for bun:kit/elements/al
+
+import "bun:kit/test" as t
+import "bun:kit/elements/al" as m
+
+t.suite("elements/al / misc")
+
+t.test("Aluminium has its atomic number", fn() {
+    t.eq(m.number, 13)
+})
+
+t.test("Aluminium has its symbol", fn() {
+    t.eq(m.symbol, "Al")
+})
+
+t.test("Aluminium has its atomic mass", fn() {
+    t.near(m.mass, 26.982, 1e-6)
+})
+
+t.test("Aluminium knows its category", fn() {
+    t.eq(m.category, "post-transition metal")
+})

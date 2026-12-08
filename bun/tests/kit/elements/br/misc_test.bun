@@ -1,0 +1,22 @@
+// tests/kit/elements/br/misc_test.bun — the misc cases for bun:kit/elements/br
+
+import "bun:kit/test" as t
+import "bun:kit/elements/br" as m
+
+t.suite("elements/br / misc")
+
+t.test("Bromine has its atomic number", fn() {
+    t.eq(m.number, 35)
+})
+
+t.test("Bromine has its symbol", fn() {
+    t.eq(m.symbol, "Br")
+})
+
+t.test("Bromine has its atomic mass", fn() {
+    t.near(m.mass, 79.904, 1e-6)
+})
+
+t.test("Bromine knows its category", fn() {
+    t.eq(m.category, "halogen")
+})

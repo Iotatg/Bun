@@ -1,0 +1,10 @@
+// tests/kit/countries/nz/phone_prefix_test.bun — the phone_prefix cases for bun:kit/countries/nz
+
+import "bun:kit/test" as t
+import "bun:kit/countries/nz" as m
+
+t.suite("countries/nz / phone_prefix")
+
+t.test("New Zealand builds a phone prefix", fn() {
+    t.eq(m.phone_prefix(), "+64")
+})

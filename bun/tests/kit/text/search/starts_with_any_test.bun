@@ -1,0 +1,10 @@
+// tests/kit/text/search/starts_with_any_test.bun — the starts_with_any cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / starts_with_any")
+
+t.test("starts_with_any", fn() {
+    t.eq(m.starts_with_any("abc", ["x", "ab"]), true)
+})

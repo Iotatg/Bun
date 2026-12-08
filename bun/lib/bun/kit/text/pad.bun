@@ -1,0 +1,61 @@
+// bun:kit/text/pad — fill to a width
+//
+// A width is counted in characters, not bytes, and a pad that is
+// already wide enough is returned unchanged. The fill is one character.
+import "bun:kit/core/guard" as g
+
+export fn pad_left(text, width, fill = " ") {
+    let src = str(text)
+    let ch = str(fill)
+    if len(ch) != 1 { g.fail("pad", "fill must be one character") }
+    var out = src
+    while len(out) < width { out = ch + out }
+    return out
+}
+
+export fn pad_right(text, width, fill = " ") {
+    let src = str(text)
+    let ch = str(fill)
+    if len(ch) != 1 { g.fail("pad", "fill must be one character") }
+    var out = src
+    while len(out) < width { out = out + ch }
+    return out
+}
+
+export fn pad_center(text, width, fill = " ") {
+    let src = str(text)
+    if len(src) >= width { return src }
+    let total = width - len(src)
+    let left = total / 2
+    let right = total - left
+    return pad_left("", left, fill) + src + pad_right("", right, fill)
+}
+
+export fn zero_pad(value, width) {
+    let text = str(value)
+    var sign = ""
+    var body = text
+    if len(text) > 0 and (text[0] == "-" or text[0] == "+") {
+        sign = text[0]
+        body = text.slice(1, len(text))
+    }
+    var room = width
+    if len(sign) > 0 { room = width - 1 }
+    return sign + pad_left(body, room, "0")
+}
+
+export fn pad_number(value, width) {
+    return zero_pad(value, width)
+}
+
+export fn ljust(text, width, fill = " ") {
+    return pad_right(text, width, fill)
+}
+
+export fn rjust(text, width, fill = " ") {
+    return pad_left(text, width, fill)
+}
+
+export fn center(text, width, fill = " ") {
+    return pad_center(text, width, fill)
+}

@@ -1,0 +1,10 @@
+// tests/kit/num/rounding/floor_to_test.bun — the floor_to cases for bun:kit/num/rounding
+
+import "bun:kit/test" as t
+import "bun:kit/num/rounding" as m
+
+t.suite("num/rounding / floor_to")
+
+t.test("rounding floors to a step", fn() {
+    t.near(m.floor_to(17, 5), 15.0, 1e-9)
+})

@@ -1,0 +1,39 @@
+// bun:kit/algo/string/soundex — American Soundex
+//
+// The first letter, then one digit per consonant group, then zeros to four
+// characters. Letters that sound alike share a digit, which is why the code
+// was used to file names by how they are said.
+import "bun:kit/core/guard" as g
+
+fn code_of(ch) {
+    if ch == "b" or ch == "f" or ch == "p" or ch == "v" { return "1" }
+    if ch == "c" or ch == "g" or ch == "j" or ch == "k" or ch == "q" or ch == "s" or ch == "x" or ch == "z" { return "2" }
+    if ch == "d" or ch == "t" { return "3" }
+    if ch == "l" { return "4" }
+    if ch == "m" or ch == "n" { return "5" }
+    if ch == "r" { return "6" }
+    return ""
+}
+
+export fn encode(text) {
+    let src = str(text).lower()
+    var letters = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "a" and ch <= "z" { letters = letters + ch }
+        i = i + 1
+    }
+    if len(letters) == 0 { return "" }
+    var out = letters[0].upper()
+    var last = code_of(letters[0])
+    i = 1
+    while i < len(letters) and len(out) < 4 {
+        let digit = code_of(letters[i])
+        if digit != "" and digit != last { out = out + digit }
+        if letters[i] != "h" and letters[i] != "w" { last = digit }
+        i = i + 1
+    }
+    while len(out) < 4 { out = out + "0" }
+    return out
+}

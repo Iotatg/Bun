@@ -1,0 +1,4 @@
+// tests/kit/algo/string/z_algorithm/all.bun — imports every case for bun:kit/algo/string/z_algorithm
+
+import "./count_prefix_matches_test" as count_prefix_matches_cases
+import "./z_array_test" as z_array_cases

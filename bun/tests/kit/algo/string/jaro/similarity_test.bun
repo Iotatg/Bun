@@ -1,0 +1,18 @@
+// tests/kit/algo/string/jaro/similarity_test.bun — the similarity cases for bun:kit/algo/string/jaro
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/jaro" as m
+
+t.suite("algo/string/jaro / similarity")
+
+t.test("jaro of equal strings is one", fn() {
+    t.near(m.similarity("abc", "abc"), 1.0, 1e-9)
+})
+
+t.test("jaro of strangers is zero", fn() {
+    t.near(m.similarity("abc", "xyz"), 0.0, 1e-9)
+})
+
+t.test("jaro scores a near match", fn() {
+    t.near(m.similarity("martha", "marhta"), 0.9444444444444445, 1e-9)
+})

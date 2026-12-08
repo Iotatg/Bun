@@ -1,0 +1,14 @@
+// tests/kit/text/case/sentence_test.bun — the cases for bun:kit/text/case/sentence
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/sentence" as m
+
+t.suite("text/case/sentence")
+
+t.test("sentence capitalizes only the first word", fn() {
+    t.eq(m.sentence("HELLO WORLD"), "Hello world")
+})
+
+t.test("sentence of empty text", fn() {
+    t.eq(m.sentence(""), "")
+})

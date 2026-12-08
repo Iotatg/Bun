@@ -1,0 +1,10 @@
+// tests/kit/text/case/upper/upper_test.bun — the upper cases for bun:kit/text/case/upper
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/upper" as m
+
+t.suite("text/case/upper / upper")
+
+t.test("upper raises", fn() {
+    t.eq(m.upper("HeLLo"), "HELLO")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/power/kilowatt/describe_test.bun — the describe cases for bun:kit/units/power/kilowatt
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/kilowatt" as m
+
+t.suite("units/power/kilowatt / describe")
+
+t.test("kilowatt describes a value", fn() {
+    t.eq(m.describe(3), "3 kW")
+})

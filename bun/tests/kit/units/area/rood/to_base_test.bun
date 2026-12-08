@@ -1,0 +1,10 @@
+// tests/kit/units/area/rood/to_base_test.bun — the to_base cases for bun:kit/units/area/rood
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/rood" as m
+
+t.suite("units/area/rood / to_base")
+
+t.test("rood is 1011.7141056 in the base unit", fn() {
+    t.near(m.to_base(1), 1011.7141056, 1e-9)
+})

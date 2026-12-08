@@ -1,0 +1,18 @@
+// tests/kit/num/armstrong/is_armstrong_test.bun — the is_armstrong cases for bun:kit/num/armstrong
+
+import "bun:kit/test" as t
+import "bun:kit/num/armstrong" as m
+
+t.suite("num/armstrong / is_armstrong")
+
+t.test("armstrong accepts 153", fn() {
+    t.eq(m.is_armstrong(153), true)
+})
+
+t.test("armstrong accepts 9474", fn() {
+    t.eq(m.is_armstrong(9474), true)
+})
+
+t.test("armstrong rejects 100", fn() {
+    t.eq(m.is_armstrong(100), false)
+})

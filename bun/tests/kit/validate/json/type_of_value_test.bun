@@ -1,0 +1,10 @@
+// tests/kit/validate/json/type_of_value_test.bun — the type_of_value cases for bun:kit/validate/json
+
+import "bun:kit/test" as t
+import "bun:kit/validate/json" as m
+
+t.suite("validate/json / type_of_value")
+
+t.test("json names the type", fn() {
+    t.eq(m.type_of_value("1"), "int")
+})

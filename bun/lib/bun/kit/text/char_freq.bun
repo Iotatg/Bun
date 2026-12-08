@@ -1,0 +1,25 @@
+// bun:kit/text/char_freq — how often each character appears
+//
+// A dictionary from character to count, and `top` for the ones that dominate. Case is kept, because a letter and its capital are different bytes.
+import "bun:kit/core/guard" as g
+
+export fn counts(source) {
+    let src = str(source)
+    var out = {}
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if out.has(ch) { out.set(ch, out.get(ch) + 1) } else { out.set(ch, 1) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn top(source, limit) {
+    let table = counts(source)
+    var pairs = []
+    for ch in table { pairs.push([ch, table.get(ch)]) }
+    pairs.sort_by(fn(pair) { return 0 - pair[1] })
+    if limit < len(pairs) { return pairs.slice(0, limit) }
+    return pairs
+}

@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/nko/contains_test.bun — the contains cases for bun:kit/unicode/blocks/nko
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/nko" as m
+
+t.suite("unicode/blocks/nko / contains")
+
+t.test("NKo contains its first point", fn() {
+    t.eq(m.contains(1984), true)
+})
+
+t.test("NKo contains its last point", fn() {
+    t.eq(m.contains(2047), true)
+})
+
+t.test("NKo rejects the point after", fn() {
+    t.eq(m.contains(2048), false)
+})

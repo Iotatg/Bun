@@ -1,0 +1,3 @@
+// tests/kit/num/armstrong/all.bun — imports every case for bun:kit/num/armstrong
+
+import "./is_armstrong_test" as is_armstrong_cases

@@ -1,0 +1,10 @@
+// tests/kit/num/combinatorics/binomial_test.bun — the binomial cases for bun:kit/num/combinatorics
+
+import "bun:kit/test" as t
+import "bun:kit/num/combinatorics" as m
+
+t.suite("num/combinatorics / binomial")
+
+t.test("combinatorics computes a binomial", fn() {
+    t.eq(m.binomial(5, 2), 10)
+})

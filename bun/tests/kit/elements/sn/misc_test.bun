@@ -1,0 +1,22 @@
+// tests/kit/elements/sn/misc_test.bun — the misc cases for bun:kit/elements/sn
+
+import "bun:kit/test" as t
+import "bun:kit/elements/sn" as m
+
+t.suite("elements/sn / misc")
+
+t.test("Tin has its atomic number", fn() {
+    t.eq(m.number, 50)
+})
+
+t.test("Tin has its symbol", fn() {
+    t.eq(m.symbol, "Sn")
+})
+
+t.test("Tin has its atomic mass", fn() {
+    t.near(m.mass, 118.71, 1e-6)
+})
+
+t.test("Tin knows its category", fn() {
+    t.eq(m.category, "post-transition metal")
+})

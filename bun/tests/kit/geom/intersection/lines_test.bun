@@ -1,0 +1,18 @@
+// tests/kit/geom/intersection/lines_test.bun — the lines cases for bun:kit/geom/intersection
+
+import "bun:kit/test" as t
+import "bun:kit/geom/intersection" as m
+
+t.suite("geom/intersection / lines")
+
+t.test("intersection crosses axes", fn() {
+    t.eq(m.lines(0, 0, 2, 2, 0, 2, 2, 0), [1.0, 1.0])
+})
+
+t.test("intersection refuses parallel", fn() {
+    t.raises(fn() { m.lines(0, 0, 1, 1, 0, 1, 1, 2) })
+})
+
+t.test("intersection crosses at a point", fn() {
+    t.eq(m.lines(0, 0, 4, 0, 2, -2, 2, 2), [2.0, 0.0])
+})

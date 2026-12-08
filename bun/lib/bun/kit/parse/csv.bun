@@ -1,0 +1,73 @@
+// bun:kit/parse/csv — comma-separated values with quotes
+//
+// A field may be quoted; a doubled quote inside a quoted field is one quote; a comma or newline inside quotes is data. That is the whole format.
+import "bun:kit/core/guard" as g
+
+export fn parse(text) {
+    let src = str(text)
+    var rows = []
+    var row = []
+    var field = ""
+    var quoted = false
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if quoted {
+            if ch == "\"" {
+                if i + 1 < len(src) and src[i + 1] == "\"" {
+                    field = field + "\""
+                    i = i + 2
+                } else {
+                    quoted = false
+                    i = i + 1
+                }
+            } else {
+                field = field + ch
+                i = i + 1
+            }
+        } else if ch == "\"" {
+            quoted = true
+            i = i + 1
+        } else if ch == "," {
+            row.push(field)
+            field = ""
+            i = i + 1
+        } else if ch == "\n" {
+            row.push(field)
+            rows.push(row)
+            row = []
+            field = ""
+            i = i + 1
+        } else if ch == "\r" {
+            i = i + 1
+        } else {
+            field = field + ch
+            i = i + 1
+        }
+    }
+    if len(field) > 0 or len(row) > 0 {
+        row.push(field)
+        rows.push(row)
+    }
+    return rows
+}
+
+export fn stringify(rows) {
+    var out = []
+    var i = 0
+    while i < len(rows) {
+        var cells = []
+        var j = 0
+        while j < len(rows[i]) {
+            var cell = str(rows[i][j])
+            if cell.contains(",") or cell.contains("\"") or cell.contains("\n") {
+                cell = "\"" + cell.replace("\"", "\"\"") + "\""
+            }
+            cells.push(cell)
+            j = j + 1
+        }
+        out.push(join(cells, ","))
+        i = i + 1
+    }
+    return join(out, "\n")
+}

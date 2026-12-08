@@ -1,0 +1,18 @@
+// bun:kit/algo/string/hamming — Hamming distance
+//
+// The number of positions at which two strings of the same length differ.
+// A length mismatch is refused, because the distance is not defined there.
+import "bun:kit/core/guard" as g
+
+export fn distance(left, right) {
+    let a = str(left)
+    let b = str(right)
+    if len(a) != len(b) { g.fail("hamming", "the strings must have the same length") }
+    var total = 0
+    var i = 0
+    while i < len(a) {
+        if a[i] != b[i] { total = total + 1 }
+        i = i + 1
+    }
+    return total
+}

@@ -1,0 +1,10 @@
+// tests/kit/units/speed/inch_per_second/from_base_test.bun — the from_base cases for bun:kit/units/speed/inch_per_second
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/inch_per_second" as m
+
+t.suite("units/speed/inch_per_second / from_base")
+
+t.test("inch_per_second comes back from the base unit", fn() {
+    t.near(m.from_base(0.0254), 1.0, 1e-9)
+})

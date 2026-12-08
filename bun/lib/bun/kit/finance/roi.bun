@@ -1,0 +1,13 @@
+// bun:kit/finance/roi — return on investment
+//
+// Gain over cost, as a fraction; `percent` writes the same number the way a report does.
+import "bun:kit/core/guard" as g
+
+export fn of(gain, cost) {
+    if cost == 0.0 { g.fail("roi", "cost must not be zero") }
+    return float(gain - cost) / float(cost)
+}
+
+export fn percent(gain, cost) {
+    return of(gain, cost) * 100.0
+}

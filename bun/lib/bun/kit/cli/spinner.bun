@@ -1,0 +1,16 @@
+// bun:kit/cli/spinner — one frame of a spinner
+//
+// The frames are a list and the caller owns the clock: `frame` takes a tick and returns the character for it, so the module stays pure.
+import "bun:kit/core/guard" as g
+
+let FRAMES = ["|", "/", "-", "\\"]
+
+export fn frame(tick) {
+    var at = tick % len(FRAMES)
+    if at < 0 { at = at + len(FRAMES) }
+    return FRAMES[at]
+}
+
+export fn line(tick, label) {
+    return frame(tick) + " " + str(label)
+}

@@ -1,0 +1,10 @@
+// tests/kit/currencies/kwd/describe_test.bun — the describe cases for bun:kit/currencies/kwd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/kwd" as m
+
+t.suite("currencies/kwd / describe")
+
+t.test("KWD describes itself", fn() {
+    t.is_true(m.describe().contains("KWD"))
+})

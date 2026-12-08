@@ -1,0 +1,22 @@
+// tests/kit/elements/si/misc_test.bun — the misc cases for bun:kit/elements/si
+
+import "bun:kit/test" as t
+import "bun:kit/elements/si" as m
+
+t.suite("elements/si / misc")
+
+t.test("Silicon has its atomic number", fn() {
+    t.eq(m.number, 14)
+})
+
+t.test("Silicon has its symbol", fn() {
+    t.eq(m.symbol, "Si")
+})
+
+t.test("Silicon has its atomic mass", fn() {
+    t.near(m.mass, 28.085, 1e-6)
+})
+
+t.test("Silicon knows its category", fn() {
+    t.eq(m.category, "metalloid")
+})

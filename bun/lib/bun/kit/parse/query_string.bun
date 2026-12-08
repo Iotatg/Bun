@@ -1,0 +1,36 @@
+// bun:kit/parse/query_string — the part after the question mark
+//
+// Pairs separated by ampersands, keys and values separated by the first equals sign, both percent-decoded. A repeated key keeps the last value.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/codec/url" as url
+
+export fn parse(text) {
+    var src = str(text)
+    if src.starts_with("?") { src = src.slice(1, len(src)) }
+    var out = {}
+    if len(src) == 0 { return out }
+    let pairs = src.split("&")
+    var i = 0
+    while i < len(pairs) {
+        let pair = pairs[i]
+        if len(pair) > 0 {
+            let eq = pair.index_of("=")
+            if eq >= 0 {
+                out.set(url.decode(pair.slice(0, eq)), url.decode(pair.slice(eq + 1, len(pair))))
+            } else {
+                out.set(url.decode(pair), "")
+            }
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn build(values) {
+    var parts = []
+    for key in values {
+        parts.push(url.encode(key) + "=" + url.encode(values.get(key)))
+    }
+    return join(parts, "&")
+}

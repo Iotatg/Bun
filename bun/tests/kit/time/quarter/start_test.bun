@@ -1,0 +1,10 @@
+// tests/kit/time/quarter/start_test.bun — the start cases for bun:kit/time/quarter
+
+import "bun:kit/test" as t
+import "bun:kit/time/quarter" as m
+
+t.suite("time/quarter / start")
+
+t.test("quarter starts", fn() {
+    t.eq(m.start(3), 7)
+})

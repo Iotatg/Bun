@@ -1,0 +1,10 @@
+// tests/kit/data/counter/total_test.bun — the total cases for bun:kit/data/counter
+
+import "bun:kit/test" as t
+import "bun:kit/data/counter" as m
+
+t.suite("data/counter / total")
+
+t.test("counter totals its adds", fn() {
+    t.eq(m.total(m.add(m.new(), "a", 3)), 3)
+})

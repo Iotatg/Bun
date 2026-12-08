@@ -1,0 +1,10 @@
+// tests/kit/units/angle/revolution/to_base_test.bun — the to_base cases for bun:kit/units/angle/revolution
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/revolution" as m
+
+t.suite("units/angle/revolution / to_base")
+
+t.test("revolution is 6.283185307179586 in the base unit", fn() {
+    t.near(m.to_base(1), 6.283185307179586, 1e-9)
+})

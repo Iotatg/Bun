@@ -1,0 +1,10 @@
+// tests/kit/geom/point/chebyshev_test.bun — the chebyshev cases for bun:kit/geom/point
+
+import "bun:kit/test" as t
+import "bun:kit/geom/point" as m
+
+t.suite("geom/point / chebyshev")
+
+t.test("point measures chebyshev", fn() {
+    t.eq(m.chebyshev(0, 0, 3, 4), 4)
+})

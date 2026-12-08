@@ -1,0 +1,4 @@
+// tests/kit/text/article/all.bun — imports every case for bun:kit/text/article
+
+import "./of_test" as of_cases
+import "./with_word_test" as with_word_cases

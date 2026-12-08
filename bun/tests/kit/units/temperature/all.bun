@@ -1,0 +1,10 @@
+// tests/kit/units/temperature/all.bun — everything below this directory.
+
+import "./celsius/all" as units_temperature_celsius_mod
+import "./delisle/all" as units_temperature_delisle_mod
+import "./fahrenheit/all" as units_temperature_fahrenheit_mod
+import "./kelvin/all" as units_temperature_kelvin_mod
+import "./newton/all" as units_temperature_newton_mod
+import "./rankine/all" as units_temperature_rankine_mod
+import "./reaumur/all" as units_temperature_reaumur_mod
+import "./romer/all" as units_temperature_romer_mod

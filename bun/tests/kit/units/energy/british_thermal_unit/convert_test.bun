@@ -1,0 +1,10 @@
+// tests/kit/units/energy/british_thermal_unit/convert_test.bun — the convert cases for bun:kit/units/energy/british_thermal_unit
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/british_thermal_unit" as m
+
+t.suite("units/energy/british_thermal_unit / convert")
+
+t.test("british_thermal_unit converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

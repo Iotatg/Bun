@@ -1,0 +1,40 @@
+// bun:kit/crypto/cipher/bacon — Bacon's bilateral cipher
+//
+// Each letter becomes five bits, written as a or b; the bits can ride on any two-symbol alphabet.
+import "bun:kit/core/guard" as g
+
+
+let CODES = ["aaaaa", "aaaab", "aaaba", "aaabb", "aabaa", "aabab", "aabba", "aabbb", "abaaa", "abaab", "ababa", "ababb", "abbaa", "abbab", "abbba", "abbbb", "baaaa", "baaab", "baaba", "baabb", "babaa", "babab", "babba", "babbb", "bbaaa", "bbaab"]
+
+export fn encode(text) {
+    let src = str(text).lower()
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "a" and ch <= "z" { out = out + CODES[ord(ch) - ord("a")] + " " }
+        i = i + 1
+    }
+    return out.trim()
+}
+
+export fn decode(text) {
+    let src = str(text).lower()
+    var out = ""
+    var chunk = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch == "a" or ch == "b" {
+            chunk = chunk + ch
+            if len(chunk) == 5 {
+                var at = 0
+                while at < len(CODES) and CODES[at] != chunk { at = at + 1 }
+                out = out + chr(ord("a") + at)
+                chunk = ""
+            }
+        }
+        i = i + 1
+    }
+    return out
+}

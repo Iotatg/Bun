@@ -1,0 +1,14 @@
+// bun:kit/algo/search/linear — linear search
+//
+// Look at every value until the target appears.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    var i = 0
+    while i < len(values) {
+        if values[i] == target { return i }
+        i = i + 1
+    }
+    return -1
+}

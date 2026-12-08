@@ -1,0 +1,10 @@
+// tests/kit/text/reverse_words/lines_test.bun — the lines cases for bun:kit/text/reverse_words
+
+import "bun:kit/test" as t
+import "bun:kit/text/reverse_words" as m
+
+t.suite("text/reverse_words / lines")
+
+t.test("reverse_words flips lines", fn() {
+    t.eq(m.lines("a\nb"), "b\na")
+})

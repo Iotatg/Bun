@@ -1,0 +1,10 @@
+// tests/kit/num/ratio/scale_test.bun — the scale cases for bun:kit/num/ratio
+
+import "bun:kit/test" as t
+import "bun:kit/num/ratio" as m
+
+t.suite("num/ratio / scale")
+
+t.test("ratio scales a value", fn() {
+    t.near(m.scale(5, 0, 10, 0, 100), 50.0, 1e-9)
+})

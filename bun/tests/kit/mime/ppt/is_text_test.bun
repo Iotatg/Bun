@@ -1,0 +1,10 @@
+// tests/kit/mime/ppt/is_text_test.bun — the is_text cases for bun:kit/mime/ppt
+
+import "bun:kit/test" as t
+import "bun:kit/mime/ppt" as m
+
+t.suite("mime/ppt / is_text")
+
+t.test("ppt knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

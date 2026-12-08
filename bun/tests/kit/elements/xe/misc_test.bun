@@ -1,0 +1,22 @@
+// tests/kit/elements/xe/misc_test.bun — the misc cases for bun:kit/elements/xe
+
+import "bun:kit/test" as t
+import "bun:kit/elements/xe" as m
+
+t.suite("elements/xe / misc")
+
+t.test("Xenon has its atomic number", fn() {
+    t.eq(m.number, 54)
+})
+
+t.test("Xenon has its symbol", fn() {
+    t.eq(m.symbol, "Xe")
+})
+
+t.test("Xenon has its atomic mass", fn() {
+    t.near(m.mass, 131.29, 1e-6)
+})
+
+t.test("Xenon knows its category", fn() {
+    t.eq(m.category, "noble gas")
+})

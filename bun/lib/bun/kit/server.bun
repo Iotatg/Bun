@@ -1,0 +1,182 @@
+// bun:kit/server — an HTTP app, assembled instead of hand-wired.
+//
+// `bun:web` gives the parts: a router, a request, a response, a server
+// loop. This module is the shape a program wants around them:
+//
+//   let app = server.app()
+//   server.get(app, "/health", fn(req) { return web.json({"ok": true}) })
+//   server.post(app, "/echo", fn(req) { return web.json(server.json_body(req)) })
+//   server.use(app, fn(req) { ... })        // runs before every route
+//   server.static(app, "/assets", "./public")
+//   server.serve_forever(app, 8080, "127.0.0.1")
+//
+// A middleware answers a response to stop the chain, or `null` to let the
+// request through. The order is the order of `use`, which is the only
+// order that does not need a diagram.
+//
+// A static handler refuses `..` by normalising the path and checking that
+// it is still inside the root; a file that is not there is a 404, not a
+// directory listing.
+
+import "bun:web" as web
+import "bun:kit/path" as path
+import "bun:kit/json" as json
+
+export fn app() {
+    return {"kind": "app", "router": web.Router(), "before": [], "routes": []}
+}
+
+fn wrap(app, handler) {
+    return fn(req) {
+        var i = 0
+        while i < len(app["before"]) {
+            let answer = app["before"][i](req)
+            if answer != null { return answer }
+            i = i + 1
+        }
+        return handler(req)
+    }
+}
+
+fn add(app, method, pattern, handler) {
+    app["routes"].push([method, pattern])
+    let wrapped = wrap(app, handler)
+    if method == "GET" { web.get(app["router"], pattern, wrapped) }
+    else if method == "POST" { web.post(app["router"], pattern, wrapped) }
+    else if method == "PUT" { web.put(app["router"], pattern, wrapped) }
+    else if method == "DELETE" { web.delete(app["router"], pattern, wrapped) }
+    else if method == "PATCH" { web.patch(app["router"], pattern, wrapped) }
+    else { throw "server: unknown method " + method }
+    return app
+}
+
+export fn get(app, pattern, handler) {
+    return add(app, "GET", pattern, handler)
+}
+
+export fn post(app, pattern, handler) {
+    return add(app, "POST", pattern, handler)
+}
+
+export fn put(app, pattern, handler) {
+    return add(app, "PUT", pattern, handler)
+}
+
+export fn delete(app, pattern, handler) {
+    return add(app, "DELETE", pattern, handler)
+}
+
+export fn patch(app, pattern, handler) {
+    return add(app, "PATCH", pattern, handler)
+}
+
+export fn use(app, middleware) {
+    app["before"].push(middleware)
+    return app
+}
+
+export fn routes(app) {
+    return app["routes"]
+}
+
+// ---------------------------------------------------------------------------
+// Reading a request
+// ---------------------------------------------------------------------------
+
+export fn query(req) {
+    // `bun:web` has already split the path; the query is a dictionary.
+    if req["query"] == null { return {} }
+    return req["query"]
+}
+
+export fn header(req, name) {
+    let headers = req["headers"]
+    if headers == null { return "" }
+    let wanted = str(name).lower()
+    for key in headers.keys() {
+        if key.lower() == wanted { return str(headers[key]) }
+    }
+    return ""
+}
+
+// The body as JSON. A body that is not JSON is a 400, not an exception
+// that reaches the server loop.
+export fn json_body(req) {
+    let text = req["body"]
+    if text == null or len(str(text)) == 0 { return {} }
+    try {
+        return json.decode(text)
+    } catch e {
+        throw {"kind": "server", "msg": "the request body is not JSON: " + str(e)}
+    }
+}
+
+// The body as a form: `a=1&b=2`, decoded.
+export fn form_body(req) {
+    return web.parse_query(str(req["body"]))
+}
+
+// ---------------------------------------------------------------------------
+// Answers
+// ---------------------------------------------------------------------------
+
+export fn not_found(message) {
+    var text = "not found"
+    if message != null { text = str(message) }
+    return web.response(404, text, {"Content-Type": "text/plain; charset=utf-8"})
+}
+
+export fn bad_request(message) {
+    return web.response(400, str(message), {"Content-Type": "text/plain; charset=utf-8"})
+}
+
+export fn server_error(message) {
+    return web.response(500, str(message), {"Content-Type": "text/plain; charset=utf-8"})
+}
+
+// ---------------------------------------------------------------------------
+// Static files
+// ---------------------------------------------------------------------------
+
+export fn static(app, prefix, root) {
+    let base = path.normalize(root)
+    let mount = path.normalize(prefix)
+    let handler = fn(req) {
+        var asked = str(req["path"])
+        let cut = asked.index_of("?")
+        if cut >= 0 { asked = asked.slice(0, cut) }
+        if not asked.starts_with(mount) { return null }
+        var rest = asked.slice(len(mount), len(asked))
+        if rest.starts_with("/") { rest = rest.slice(1, len(rest)) }
+        if len(rest) == 0 { rest = "index.html" }
+        let target = path.normalize(base + "/" + rest)
+        if not path.is_inside(target, base) { return not_found("outside the root") }
+        if not file_exists(target) { return not_found("no such file") }
+        let body = read_file(target)
+        let kind = mime_from_path(target)
+        return web.response(200, body, {"Content-Type": kind})
+    }
+    // The mount is a prefix, not a pattern, so it is registered as one.
+    app["routes"].push(["GET", mount + "/*"])
+    web.get(app["router"], mount + "/*", wrap(app, handler))
+    return app
+}
+
+// ---------------------------------------------------------------------------
+// The loop
+// ---------------------------------------------------------------------------
+
+export fn serve(app, port, host) {
+    return web.serve(app["router"], port, host)
+}
+
+export fn serve_forever(app, port, host) {
+    let running = serve(app, port, host)
+    web.serve_forever(running)
+    return running
+}
+
+export fn stop(server) {
+    web.stop(server)
+    return server
+}

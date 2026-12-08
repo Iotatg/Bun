@@ -1,0 +1,5 @@
+// tests/kit/num/gray_code/all.bun — imports every case for bun:kit/num/gray_code
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases
+import "./sequence_test" as sequence_cases

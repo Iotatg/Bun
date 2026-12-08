@@ -1,0 +1,10 @@
+// tests/kit/colors/cornsilk/rgb_test.bun — the rgb cases for bun:kit/colors/cornsilk
+
+import "bun:kit/test" as t
+import "bun:kit/colors/cornsilk" as m
+
+t.suite("colors/cornsilk / rgb")
+
+t.test("cornsilk splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 248, 220])
+})

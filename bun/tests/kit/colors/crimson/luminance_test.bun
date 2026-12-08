@@ -1,0 +1,10 @@
+// tests/kit/colors/crimson/luminance_test.bun — the luminance cases for bun:kit/colors/crimson
+
+import "bun:kit/test" as t
+import "bun:kit/colors/crimson" as m
+
+t.suite("colors/crimson / luminance")
+
+t.test("crimson has a luminance", fn() {
+    t.near(m.luminance(), 0.25650196078431375, 1e-6)
+})

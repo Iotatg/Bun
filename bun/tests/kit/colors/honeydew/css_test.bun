@@ -1,0 +1,10 @@
+// tests/kit/colors/honeydew/css_test.bun — the css cases for bun:kit/colors/honeydew
+
+import "bun:kit/test" as t
+import "bun:kit/colors/honeydew" as m
+
+t.suite("colors/honeydew / css")
+
+t.test("honeydew writes css", fn() {
+    t.eq(m.css(), "#f0fff0")
+})

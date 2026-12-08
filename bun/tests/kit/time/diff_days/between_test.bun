@@ -1,0 +1,18 @@
+// tests/kit/time/diff_days/between_test.bun — the between cases for bun:kit/time/diff_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/diff_days" as m
+
+t.suite("time/diff_days / between")
+
+t.test("diff_days counts a year", fn() {
+    t.eq(m.between(2023, 1, 1, 2024, 1, 1), 365)
+})
+
+t.test("diff_days counts a leap year", fn() {
+    t.eq(m.between(2024, 1, 1, 2025, 1, 1), 366)
+})
+
+t.test("diff_days is signed", fn() {
+    t.eq(m.between(2024, 1, 2, 2024, 1, 1), -1)
+})

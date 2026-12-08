@@ -1,0 +1,25 @@
+// bun:kit/elements/n — Nitrogen (N), element 7
+//
+// One chemical element: symbol, atomic number, standard atomic
+// weight and category. `moles` turns grams into moles, which is the one
+// calculation every chemistry exercise starts with.
+import "bun:kit/core/guard" as g
+
+export let symbol = "N"
+export let name = "Nitrogen"
+export let number = 7
+export let mass = 14.007
+export let category = "nonmetal"
+
+export fn is_metal() {
+    return category.contains("metal") and category != "metalloid"
+}
+
+export fn moles(grams) {
+    g.need_number("elements", "grams", grams)
+    return grams / mass
+}
+
+export fn describe() {
+    return str(number) + " " + name + " (" + symbol + "), " + str(mass) + " g/mol"
+}

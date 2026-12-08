@@ -1,0 +1,10 @@
+// tests/kit/text/roman/parse_test.bun — the parse cases for bun:kit/text/roman
+
+import "bun:kit/test" as t
+import "bun:kit/text/roman" as m
+
+t.suite("text/roman / parse")
+
+t.test("roman reads 1994", fn() {
+    t.eq(m.parse("MCMXCIV"), 1994)
+})

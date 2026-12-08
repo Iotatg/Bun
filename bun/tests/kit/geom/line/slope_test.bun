@@ -1,0 +1,14 @@
+// tests/kit/geom/line/slope_test.bun — the slope cases for bun:kit/geom/line
+
+import "bun:kit/test" as t
+import "bun:kit/geom/line" as m
+
+t.suite("geom/line / slope")
+
+t.test("line finds a slope", fn() {
+    t.near(m.slope(0, 0, 2, 4), 2.0, 1e-9)
+})
+
+t.test("line refuses a vertical slope", fn() {
+    t.raises(fn() { m.slope(1, 0, 1, 2) })
+})

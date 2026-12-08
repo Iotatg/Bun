@@ -1,0 +1,10 @@
+// tests/kit/units/time/century/from_base_test.bun — the from_base cases for bun:kit/units/time/century
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/century" as m
+
+t.suite("units/time/century / from_base")
+
+t.test("century comes back from the base unit", fn() {
+    t.near(m.from_base(3155695200.0), 1.0, 1e-9)
+})

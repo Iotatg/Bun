@@ -1,0 +1,10 @@
+// tests/kit/parse/duration/format_test.bun — the format cases for bun:kit/parse/duration
+
+import "bun:kit/test" as t
+import "bun:kit/parse/duration" as m
+
+t.suite("parse/duration / format")
+
+t.test("duration writes a duration", fn() {
+    t.eq(m.format(5400), "1h30m")
+})

@@ -1,0 +1,10 @@
+// tests/kit/elements/nb/moles_test.bun — the moles cases for bun:kit/elements/nb
+
+import "bun:kit/test" as t
+import "bun:kit/elements/nb" as m
+
+t.suite("elements/nb / moles")
+
+t.test("Niobium counts moles", fn() {
+    t.near(m.moles(92.906), 1.0, 1e-9)
+})

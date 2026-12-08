@@ -1,0 +1,49 @@
+// bun:kit/text/roman — Roman numerals
+//
+// Largest symbol first, with the subtractive pairs (IV, IX, XL, XC, CD, CM) checked before their parts. `from` reads them back and refuses a malformed numeral.
+import "bun:kit/core/guard" as g
+
+let PAIRS = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
+let VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+
+export fn to(value) {
+    g.need_int("roman", "value", value)
+    if value <= 0 or value >= 4000 { g.fail("roman", "value must be 1..3999") }
+    var out = ""
+    var v = value
+    var i = 0
+    while i < len(PAIRS) {
+        while v >= PAIRS[i][0] {
+            out = out + PAIRS[i][1]
+            v = v - PAIRS[i][0]
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn parse(text) {
+    let src = str(text).upper()
+    var total = 0
+    var i = 0
+    while i < len(src) {
+        if not VALUES.has(src[i]) { g.fail("roman", "not a Roman digit: " + src[i]) }
+        let value = VALUES.get(src[i])
+        if i + 1 < len(src) and VALUES.has(src[i + 1]) and value < VALUES.get(src[i + 1]) {
+            total = total - value
+        } else {
+            total = total + value
+        }
+        i = i + 1
+    }
+    return total
+}
+
+export fn is_valid(text) {
+    try {
+        let value = parse(text)
+        return to(value) == str(text).upper()
+    } catch e {
+        return false
+    }
+}

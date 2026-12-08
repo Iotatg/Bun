@@ -1,0 +1,10 @@
+// tests/kit/languages/ig/describe_test.bun — the describe cases for bun:kit/languages/ig
+
+import "bun:kit/test" as t
+import "bun:kit/languages/ig" as m
+
+t.suite("languages/ig / describe")
+
+t.test("Igbo describes itself", fn() {
+    t.is_true(m.describe().contains("Igbo"))
+})

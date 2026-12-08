@@ -107,8 +107,9 @@ def _deep_equal(a, b):
     if isinstance(a, BunDict) and isinstance(b, BunDict):
         if a.keys() != b.keys():
             return False
-        return all(_deep_equal(_get(a, k, "json_equal"),
-                               _get(b, k, "json_equal")) for k in a.keys())
+        # The keys are equal, so a lookup cannot miss; `_get` would
+        # refuse a stored null, which is a value like any other.
+        return all(_deep_equal(a.get(k), b.get(k)) for k in a.keys())
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(_deep_equal(x, y)
                                         for x, y in zip(a, b))

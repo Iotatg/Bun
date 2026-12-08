@@ -1,0 +1,18 @@
+// tests/kit/text/syllables/count_test.bun — the count cases for bun:kit/text/syllables
+
+import "bun:kit/test" as t
+import "bun:kit/text/syllables" as m
+
+t.suite("text/syllables / count")
+
+t.test("syllables counts a word", fn() {
+    t.eq(m.count("hello"), 2)
+})
+
+t.test("syllables drops a silent e", fn() {
+    t.eq(m.count("make"), 1)
+})
+
+t.test("syllables of a word with none is one", fn() {
+    t.eq(m.count("rhythm"), 1)
+})

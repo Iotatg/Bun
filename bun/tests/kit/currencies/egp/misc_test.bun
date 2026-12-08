@@ -1,0 +1,14 @@
+// tests/kit/currencies/egp/misc_test.bun — the misc cases for bun:kit/currencies/egp
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/egp" as m
+
+t.suite("currencies/egp / misc")
+
+t.test("EGP has its code", fn() {
+    t.eq(m.code, "EGP")
+})
+
+t.test("EGP knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

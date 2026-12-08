@@ -1,0 +1,10 @@
+// tests/kit/data/graph_adjacency/has_path_test.bun — the has_path cases for bun:kit/data/graph_adjacency
+
+import "bun:kit/test" as t
+import "bun:kit/data/graph_adjacency" as m
+
+t.suite("data/graph_adjacency / has_path")
+
+t.test("graph finds a path", fn() {
+    t.eq(m.has_path(m.add_edge(m.new(), 1, 2), 1, 2), true)
+})

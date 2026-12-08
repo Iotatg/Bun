@@ -1,0 +1,24 @@
+// bun:kit/cli/style — bold, dim, italic, underline
+//
+// The four attributes a terminal agrees on, plus a reset. They compose, because each one only turns its own attribute on.
+import "bun:kit/core/guard" as g
+
+export fn bold(text) {
+    return "\u001b[1m" + str(text) + "\u001b[0m"
+}
+
+export fn dim(text) {
+    return "\u001b[2m" + str(text) + "\u001b[0m"
+}
+
+export fn italic(text) {
+    return "\u001b[3m" + str(text) + "\u001b[0m"
+}
+
+export fn underline(text) {
+    return "\u001b[4m" + str(text) + "\u001b[0m"
+}
+
+export fn reset() {
+    return "\u001b[0m"
+}

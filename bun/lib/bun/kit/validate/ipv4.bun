@@ -1,0 +1,28 @@
+// bun:kit/validate/ipv4 — four octets, each 0..255
+//
+// Exactly four parts separated by dots, each one to three digits and inside the byte range. Leading zeros are allowed but not required.
+import "bun:kit/core/guard" as g
+
+export fn is_valid(value) {
+    let parts = str(value).trim().split(".")
+    if len(parts) != 4 { return false }
+    var i = 0
+    while i < 4 {
+        let part = parts[i]
+        if len(part) == 0 or len(part) > 3 { return false }
+        var k = 0
+        while k < len(part) {
+            if part[k] < "0" or part[k] > "9" { return false }
+            k = k + 1
+        }
+        let number = int(part)
+        if number < 0 or number > 255 { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn to_number(value) {
+    let parts = str(value).split(".")
+    return int(parts[0]) * 16777216 + int(parts[1]) * 65536 + int(parts[2]) * 256 + int(parts[3])
+}

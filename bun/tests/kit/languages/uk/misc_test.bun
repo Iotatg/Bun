@@ -1,0 +1,14 @@
+// tests/kit/languages/uk/misc_test.bun — the misc cases for bun:kit/languages/uk
+
+import "bun:kit/test" as t
+import "bun:kit/languages/uk" as m
+
+t.suite("languages/uk / misc")
+
+t.test("Ukrainian has its code", fn() {
+    t.eq(m.code, "uk")
+})
+
+t.test("Ukrainian knows its native name", fn() {
+    t.eq(m.native_name, "Українська")
+})

@@ -1,0 +1,10 @@
+// tests/kit/mime/mjs/misc_test.bun — the misc cases for bun:kit/mime/mjs
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mjs" as m
+
+t.suite("mime/mjs / misc")
+
+t.test("mjs carries its type", fn() {
+    t.eq(m.type, "text/javascript")
+})

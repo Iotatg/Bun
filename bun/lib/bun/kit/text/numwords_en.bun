@@ -1,0 +1,49 @@
+// bun:kit/text/numwords_en — an integer in English words
+//
+// Scale words by thousands, then the three-digit groups under them; the teens are irregular and get their own table.
+import "bun:kit/core/guard" as g
+
+let ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+let TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+let SCALES = ["", "thousand", "million", "billion", "trillion"]
+
+fn under_thousand(value) {
+    var out = []
+    var v = value
+    if v >= 100 {
+        out.push(ONES[int(v / 100)] + " hundred")
+        v = v % 100
+    }
+    if v >= 20 {
+        var part = TENS[int(v / 10)]
+        if v % 10 != 0 { part = part + "-" + ONES[v % 10] }
+        out.push(part)
+    } else if v > 0 {
+        out.push(ONES[v])
+    }
+    return join(out, " ")
+}
+
+export fn of(value) {
+    g.need_int("numwords_en", "value", value)
+    if value == 0 { return "zero" }
+    var v = value
+    var sign = ""
+    if v < 0 { sign = "minus "; v = 0 - v }
+    var groups = []
+    while v > 0 {
+        groups.push(v % 1000)
+        v = int(v / 1000)
+    }
+    var out = []
+    var i = len(groups) - 1
+    while i >= 0 {
+        if groups[i] != 0 {
+            var part = under_thousand(groups[i])
+            if len(SCALES[i]) > 0 { part = part + " " + SCALES[i] }
+            out.push(part)
+        }
+        i = i - 1
+    }
+    return sign + join(out, " ")
+}

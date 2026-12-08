@@ -19,11 +19,22 @@ def resolve_native(path):
     cannot be used to load a module from anywhere else.
     """
     name = path[len(NATIVE_PREFIX):]
-    if not name or "/" in name or "\\" in name or name.startswith("."):
+    if not name:
         raise BunRuntimeError("invalid native module name '%s'" % path)
-    if not name.replace("_", "").replace("-", "").isalnum():
+    # A module may live in a subdirectory of the library (`bun:kit/fs`),
+    # so the path is a sequence of plain segments. A segment that is empty,
+    # starts with a dot, or holds anything but letters, digits, `_` and `-`
+    # is refused, which keeps the prefix inside lib/bun.
+    segments = name.replace("\\", "/").split("/")
+    for segment in segments:
+        if not segment or segment.startswith("."):
+            raise BunRuntimeError("invalid native module name '%s'" % path)
+        if not segment.replace("_", "").replace("-", "").isalnum():
+            raise BunRuntimeError("invalid native module name '%s'" % path)
+    full = os.path.join(NATIVE_DIR, *segments) + ".bun"
+    root = os.path.abspath(NATIVE_DIR)
+    if os.path.commonpath([root, os.path.abspath(full)]) != root:
         raise BunRuntimeError("invalid native module name '%s'" % path)
-    full = os.path.join(NATIVE_DIR, name + ".bun")
     if not os.path.exists(full):
         raise BunRuntimeError("cannot find native module '%s'" % path)
     return full

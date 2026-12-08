@@ -1,0 +1,39 @@
+// bun:kit/crypto/cipher/beaufort — the Beaufort cipher
+//
+// Like Vigenere with the subtraction reversed: the key letter minus the text letter. It is a reciprocal cipher.
+import "bun:kit/core/guard" as g
+
+
+fn shift_of(ch, amount) {
+    let lower = ch.lower()
+    if lower < "a" or lower > "z" { return ch }
+    let at = (amount - (ord(lower) - ord("a"))) % 26
+    if at < 0 { at = at + 26 }
+    let out = chr(ord("a") + at)
+    if ch != lower { return out.upper() }
+    return out
+}
+
+export fn encode(text, key) {
+    let src = str(text)
+    let secret = str(key).lower()
+    if len(secret) == 0 { g.fail("beaufort", "the key must not be empty") }
+    var out = ""
+    var at = 0
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch.lower() >= "a" and ch.lower() <= "z" {
+            out = out + shift_of(ch, ord(secret[at % len(secret)]) - ord("a"))
+            at = at + 1
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text, key) {
+    return encode(text, key)
+}

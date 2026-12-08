@@ -1,0 +1,4 @@
+// tests/kit/matrix/trace/all.bun — imports every case for bun:kit/matrix/trace
+
+import "./is_square_test" as is_square_cases
+import "./of_test" as of_cases

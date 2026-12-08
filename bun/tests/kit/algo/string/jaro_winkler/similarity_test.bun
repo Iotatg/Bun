@@ -1,0 +1,18 @@
+// tests/kit/algo/string/jaro_winkler/similarity_test.bun — the similarity cases for bun:kit/algo/string/jaro_winkler
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/jaro_winkler" as m
+
+t.suite("algo/string/jaro_winkler / similarity")
+
+t.test("jaro_winkler of equal strings is one", fn() {
+    t.near(m.similarity("abc", "abc"), 1.0, 1e-9)
+})
+
+t.test("jaro_winkler rewards a prefix", fn() {
+    t.is_true(m.similarity("martha", "marhta") > 0.96)
+})
+
+t.test("jaro_winkler of strangers is zero", fn() {
+    t.near(m.similarity("abc", "xyz"), 0.0, 1e-9)
+})

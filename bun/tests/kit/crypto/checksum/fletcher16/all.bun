@@ -1,0 +1,3 @@
+// tests/kit/crypto/checksum/fletcher16/all.bun — imports every case for bun:kit/crypto/checksum/fletcher16
+
+import "./checksum_test" as checksum_cases

@@ -1,0 +1,10 @@
+// tests/kit/text/ngrams/words_test.bun — the words cases for bun:kit/text/ngrams
+
+import "bun:kit/test" as t
+import "bun:kit/text/ngrams" as m
+
+t.suite("text/ngrams / words")
+
+t.test("ngrams takes word runs", fn() {
+    t.eq(m.words("one two three", 2), ["one two", "two three"])
+})

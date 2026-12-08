@@ -1,0 +1,14 @@
+// tests/kit/mime/yaml/matches_test.bun — the matches cases for bun:kit/mime/yaml
+
+import "bun:kit/test" as t
+import "bun:kit/mime/yaml" as m
+
+t.suite("mime/yaml / matches")
+
+t.test("yaml matches a path", fn() {
+    t.is_true(m.matches("file.yaml"))
+})
+
+t.test("yaml rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

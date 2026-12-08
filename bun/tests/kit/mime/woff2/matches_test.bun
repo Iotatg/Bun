@@ -1,0 +1,14 @@
+// tests/kit/mime/woff2/matches_test.bun — the matches cases for bun:kit/mime/woff2
+
+import "bun:kit/test" as t
+import "bun:kit/mime/woff2" as m
+
+t.suite("mime/woff2 / matches")
+
+t.test("woff2 matches a path", fn() {
+    t.is_true(m.matches("file.woff2"))
+})
+
+t.test("woff2 rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

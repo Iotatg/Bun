@@ -1,0 +1,22 @@
+// tests/kit/algo/search/fibonacci/find_test.bun — the find cases for bun:kit/algo/search/fibonacci
+
+import "bun:kit/test" as t
+import "bun:kit/algo/search/fibonacci" as m
+
+t.suite("algo/search/fibonacci / find")
+
+t.test("fibonacci finds a value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 5), 2)
+})
+
+t.test("fibonacci reports a miss", fn() {
+    t.eq(m.find([1, 3, 5, 7], 4), -1)
+})
+
+t.test("fibonacci finds the first value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 1), 0)
+})
+
+t.test("fibonacci handles an empty list", fn() {
+    t.eq(m.find([], 1), -1)
+})

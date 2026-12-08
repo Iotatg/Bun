@@ -1,0 +1,24 @@
+// bun:kit/num/parity — even, odd and the sign
+//
+// `is_even` and `is_odd` are defined for negative integers too, because the remainder in Bun keeps the sign of the divisor.
+import "bun:kit/core/guard" as g
+
+export fn is_even(value) {
+    g.need_int("parity", "value", value)
+    return value % 2 == 0
+}
+
+export fn is_odd(value) {
+    return not is_even(value)
+}
+
+export fn sign_of(value) {
+    if value < 0 { return -1 }
+    if value > 0 { return 1 }
+    return 0
+}
+
+export fn abs_of(value) {
+    if value < 0 { return 0 - value }
+    return value
+}

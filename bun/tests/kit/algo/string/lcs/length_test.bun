@@ -1,0 +1,10 @@
+// tests/kit/algo/string/lcs/length_test.bun — the length cases for bun:kit/algo/string/lcs
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/lcs" as m
+
+t.suite("algo/string/lcs / length")
+
+t.test("lcs counts a subsequence", fn() {
+    t.eq(m.length("abcde", "ace"), 3)
+})

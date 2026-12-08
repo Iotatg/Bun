@@ -1,0 +1,10 @@
+// tests/kit/finance/depreciation/book_value_test.bun — the book_value cases for bun:kit/finance/depreciation
+
+import "bun:kit/test" as t
+import "bun:kit/finance/depreciation" as m
+
+t.suite("finance/depreciation / book_value")
+
+t.test("depreciation book value", fn() {
+    t.near(m.book_value(10000, 1000, 5, 2), 6400.0, 1e-9)
+})

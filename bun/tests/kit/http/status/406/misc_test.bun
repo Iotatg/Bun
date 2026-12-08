@@ -1,0 +1,14 @@
+// tests/kit/http/status/406/misc_test.bun — the misc cases for bun:kit/http/status/406
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/406" as m
+
+t.suite("http/status/406 / misc")
+
+t.test("406 carries its reason", fn() {
+    t.eq(m.reason, "Not Acceptable")
+})
+
+t.test("406 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

@@ -1,0 +1,29 @@
+// bun:kit/units/angle/revolution — the revolution (rev)
+//
+// One revolution, counted in radians. The factor is the size of this unit in the
+// category's base unit (radian), so a conversion is one multiplication and the
+// module holds no table of its own.
+import "bun:kit/core/guard" as g
+
+export let symbol = "rev"
+export let factor = 6.283185307179586
+export let base_unit = "radian"
+
+export fn to_base(value) {
+    g.need_number("units", "value", value)
+    return value * factor
+}
+
+export fn from_base(value) {
+    g.need_number("units", "value", value)
+    return value / factor
+}
+
+export fn convert(value, target_factor) {
+    g.need_number("units", "target_factor", target_factor)
+    return to_base(value) / target_factor
+}
+
+export fn describe(value) {
+    return str(value) + " " + symbol
+}

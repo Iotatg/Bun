@@ -1,0 +1,10 @@
+// tests/kit/finance/compound/interest_test.bun — the interest cases for bun:kit/finance/compound
+
+import "bun:kit/test" as t
+import "bun:kit/finance/compound" as m
+
+t.suite("finance/compound / interest")
+
+t.test("compound measures interest", fn() {
+    t.near(m.interest(1000, 0.1, 1), 100.0, 1e-9)
+})

@@ -1,0 +1,22 @@
+// tests/kit/elements/cr/misc_test.bun — the misc cases for bun:kit/elements/cr
+
+import "bun:kit/test" as t
+import "bun:kit/elements/cr" as m
+
+t.suite("elements/cr / misc")
+
+t.test("Chromium has its atomic number", fn() {
+    t.eq(m.number, 24)
+})
+
+t.test("Chromium has its symbol", fn() {
+    t.eq(m.symbol, "Cr")
+})
+
+t.test("Chromium has its atomic mass", fn() {
+    t.near(m.mass, 51.996, 1e-6)
+})
+
+t.test("Chromium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

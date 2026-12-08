@@ -1,0 +1,54 @@
+// bun:kit/text/indent — add or remove leading space
+//
+// `by` adds a prefix to every non-empty line, `dedent` removes the longest common indentation, and `hanging` indents all but the first line.
+import "bun:kit/core/guard" as g
+
+fn lines_of(source) {
+    return str(source).split("\n")
+}
+
+export fn by(source, prefix) {
+    let lines = lines_of(source)
+    var out = []
+    var i = 0
+    while i < len(lines) {
+        if len(lines[i]) == 0 { out.push(lines[i]) } else { out.push(str(prefix) + lines[i]) }
+        i = i + 1
+    }
+    return join(out, "\n")
+}
+
+export fn dedent(source) {
+    let lines = lines_of(source)
+    var common = -1
+    var i = 0
+    while i < len(lines) {
+        let line = lines[i]
+        if len(line) > 0 {
+            var at = 0
+            while at < len(line) and (line[at] == " " or line[at] == "\t") { at = at + 1 }
+            if common < 0 or at < common { common = at }
+        }
+        i = i + 1
+    }
+    if common <= 0 { return str(source) }
+    var out = []
+    i = 0
+    while i < len(lines) {
+        let line = lines[i]
+        if len(line) >= common { out.push(line.slice(common, len(line))) } else { out.push("") }
+        i = i + 1
+    }
+    return join(out, "\n")
+}
+
+export fn hanging(source, prefix) {
+    let lines = lines_of(source)
+    var out = []
+    var i = 0
+    while i < len(lines) {
+        if i == 0 { out.push(lines[i]) } else if len(lines[i]) == 0 { out.push("") } else { out.push(str(prefix) + lines[i]) }
+        i = i + 1
+    }
+    return join(out, "\n")
+}

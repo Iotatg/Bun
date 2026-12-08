@@ -1,0 +1,14 @@
+// tests/kit/http/status/400/misc_test.bun — the misc cases for bun:kit/http/status/400
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/400" as m
+
+t.suite("http/status/400 / misc")
+
+t.test("400 carries its reason", fn() {
+    t.eq(m.reason, "Bad Request")
+})
+
+t.test("400 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

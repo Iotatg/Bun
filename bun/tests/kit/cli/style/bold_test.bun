@@ -1,0 +1,10 @@
+// tests/kit/cli/style/bold_test.bun — the bold cases for bun:kit/cli/style
+
+import "bun:kit/test" as t
+import "bun:kit/cli/style" as m
+
+t.suite("cli/style / bold")
+
+t.test("style bolds", fn() {
+    t.is_true(m.bold("x").contains("[1m"))
+})

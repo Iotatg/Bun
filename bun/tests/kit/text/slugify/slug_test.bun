@@ -1,0 +1,18 @@
+// tests/kit/text/slugify/slug_test.bun — the slug cases for bun:kit/text/slugify
+
+import "bun:kit/test" as t
+import "bun:kit/text/slugify" as m
+
+t.suite("text/slugify / slug")
+
+t.test("slugify folds a title", fn() {
+    t.eq(m.slug("Hello, World!"), "hello-world")
+})
+
+t.test("slugify folds accents", fn() {
+    t.eq(m.slug("Café au lait"), "cafe-au-lait")
+})
+
+t.test("slugify drops extra hyphens", fn() {
+    t.eq(m.slug("  a  --  b  "), "a-b")
+})

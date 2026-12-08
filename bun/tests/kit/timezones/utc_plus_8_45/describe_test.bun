@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_plus_8_45/describe_test.bun — the describe cases for bun:kit/timezones/utc_plus_8_45
+
+import "bun:kit/test" as t
+import "bun:kit/timezones/utc_plus_8_45" as m
+
+t.suite("timezones/utc_plus_8_45 / describe")
+
+t.test("utc_plus_8_45 describes itself", fn() {
+    t.eq(m.describe(), "UTC+08:45")
+})

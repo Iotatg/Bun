@@ -1,0 +1,56 @@
+// bun:kit/num/bits — count, test and reverse the bits of an integer
+//
+// A non-negative integer is read as a binary word; `count` is the population count and `reverse` mirrors a fixed width.
+import "bun:kit/core/guard" as g
+
+export fn count(value) {
+    g.need_int("bits", "value", value)
+    var v = value
+    if v < 0 { g.fail("bits", "value must not be negative") }
+    var total = 0
+    while v > 0 {
+        total = total + (v & 1)
+        v = v >> 1
+    }
+    return total
+}
+
+export fn is_power_of_two(value) {
+    if value < 1 { return false }
+    return (value & (value - 1)) == 0
+}
+
+export fn next_power_of_two(value) {
+    if value < 1 { return 1 }
+    var out = 1
+    while out < value { out = out << 1 }
+    return out
+}
+
+export fn reverse(value, width) {
+    var out = 0
+    var v = value
+    var i = 0
+    while i < width {
+        out = (out << 1) | (v & 1)
+        v = v >> 1
+        i = i + 1
+    }
+    return out
+}
+
+export fn gap(value) {
+    var v = value
+    var best = 0
+    var run = 0
+    while v > 0 {
+        if v & 1 == 1 {
+            if best < run { best = run }
+            run = 0
+        } else {
+            run = run + 1
+        }
+        v = v >> 1
+    }
+    return best
+}

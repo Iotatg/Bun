@@ -1,0 +1,12 @@
+// tests/kit/text/search/all.bun — imports every case for bun:kit/text/search
+
+import "./contains_all_test" as contains_all_cases
+import "./contains_any_test" as contains_any_cases
+import "./count_occurrences_test" as count_occurrences_cases
+import "./ends_with_any_test" as ends_with_any_cases
+import "./find_all_test" as find_all_cases
+import "./index_of_test" as index_of_cases
+import "./last_index_of_test" as last_index_of_cases
+import "./line_count_test" as line_count_cases
+import "./starts_with_any_test" as starts_with_any_cases
+import "./word_count_test" as word_count_cases

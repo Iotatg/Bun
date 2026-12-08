@@ -1,0 +1,10 @@
+// tests/kit/colors/antiquewhite/css_test.bun — the css cases for bun:kit/colors/antiquewhite
+
+import "bun:kit/test" as t
+import "bun:kit/colors/antiquewhite" as m
+
+t.suite("colors/antiquewhite / css")
+
+t.test("antiquewhite writes css", fn() {
+    t.eq(m.css(), "#faebd7")
+})

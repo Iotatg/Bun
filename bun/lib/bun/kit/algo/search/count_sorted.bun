@@ -1,0 +1,19 @@
+// bun:kit/algo/search/count_sorted — count in a sorted range
+//
+// Two binary searches: the first and the one past the last equal value.
+import "bun:kit/core/guard" as g
+
+
+fn first(values, target) {
+    var low = 0
+    var high = len(values)
+    while low < high {
+        let mid = low + int((high - low) / 2)
+        if values[mid] < target { low = mid + 1 } else { high = mid }
+    }
+    return low
+}
+
+export fn count(values, target) {
+    return first(values, target + 1) - first(values, target)
+}

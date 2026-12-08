@@ -1,0 +1,18 @@
+// bun:kit/finance/compound — compound interest
+//
+// The future value of a principal at a rate for a number of periods, with an optional contribution each period.
+import "bun:kit/core/guard" as g
+
+export fn future(principal, rate, periods, contribution = 0.0) {
+    var value = principal
+    var i = 0
+    while i < periods {
+        value = value * (1.0 + rate) + contribution
+        i = i + 1
+    }
+    return value
+}
+
+export fn interest(principal, rate, periods) {
+    return future(principal, rate, periods) - principal
+}

@@ -1,0 +1,10 @@
+// tests/kit/colors/darkturquoise/luminance_test.bun — the luminance cases for bun:kit/colors/darkturquoise
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkturquoise" as m
+
+t.suite("colors/darkturquoise / luminance")
+
+t.test("darkturquoise has a luminance", fn() {
+    t.near(m.luminance(), 0.6369450980392156, 1e-6)
+})

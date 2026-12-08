@@ -1,0 +1,10 @@
+// tests/kit/geom/angle/to_degrees_test.bun — the to_degrees cases for bun:kit/geom/angle
+
+import "bun:kit/test" as t
+import "bun:kit/geom/angle" as m
+
+t.suite("geom/angle / to_degrees")
+
+t.test("angle converts to degrees", fn() {
+    t.near(m.to_degrees(3.141592653589793), 180.0, 1e-9)
+})

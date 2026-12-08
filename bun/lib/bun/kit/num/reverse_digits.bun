@@ -1,0 +1,21 @@
+// bun:kit/num/reverse_digits — the digits backwards
+//
+// The number is read as digits and rebuilt, so leading zeros disappear: 120 becomes 21.
+import "bun:kit/core/guard" as g
+
+export fn of(value) {
+    g.need_int("reverse_digits", "value", value)
+    var v = value
+    var sign = 1
+    if v < 0 { sign = -1; v = 0 - v }
+    var out = 0
+    while v > 0 {
+        out = out * 10 + v % 10
+        v = int(v / 10)
+    }
+    return sign * out
+}
+
+export fn is_palindrome(value) {
+    return of(value) == value
+}

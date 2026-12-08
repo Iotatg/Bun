@@ -1,0 +1,10 @@
+// tests/kit/units/length/kilometre/describe_test.bun — the describe cases for bun:kit/units/length/kilometre
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/kilometre" as m
+
+t.suite("units/length/kilometre / describe")
+
+t.test("kilometre describes a value", fn() {
+    t.eq(m.describe(3), "3 km")
+})

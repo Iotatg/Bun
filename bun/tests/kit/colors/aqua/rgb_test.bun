@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/rgb_test.bun — the rgb cases for bun:kit/colors/aqua
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aqua" as m
+
+t.suite("colors/aqua / rgb")
+
+t.test("aqua splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 255, 255])
+})

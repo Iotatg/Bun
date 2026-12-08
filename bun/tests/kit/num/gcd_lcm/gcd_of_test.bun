@@ -1,0 +1,14 @@
+// tests/kit/num/gcd_lcm/gcd_of_test.bun — the gcd_of cases for bun:kit/num/gcd_lcm
+
+import "bun:kit/test" as t
+import "bun:kit/num/gcd_lcm" as m
+
+t.suite("num/gcd_lcm / gcd_of")
+
+t.test("gcd finds the divisor", fn() {
+    t.eq(m.gcd_of(12, 18), 6)
+})
+
+t.test("gcd handles zero", fn() {
+    t.eq(m.gcd_of(0, 5), 5)
+})

@@ -1,0 +1,5 @@
+// tests/kit/num/percent/all.bun — imports every case for bun:kit/num/percent
+
+import "./apply_test" as apply_cases
+import "./change_test" as change_cases
+import "./of_test" as of_cases

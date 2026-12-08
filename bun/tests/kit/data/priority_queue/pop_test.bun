@@ -1,0 +1,14 @@
+// tests/kit/data/priority_queue/pop_test.bun — the pop cases for bun:kit/data/priority_queue
+
+import "bun:kit/test" as t
+import "bun:kit/data/priority_queue" as m
+
+t.suite("data/priority_queue / pop")
+
+t.test("priority queue pops the smallest", fn() {
+    t.eq(m.pop(m.push(m.push(m.new(), 3), 1)), {"some": 1})
+})
+
+t.test("priority queue of nothing", fn() {
+    t.eq(m.pop(m.new()), {"none": null})
+})

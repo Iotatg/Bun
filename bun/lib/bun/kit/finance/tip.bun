@@ -1,0 +1,18 @@
+// bun:kit/finance/tip — a tip and a split bill
+//
+// The tip is a percentage of the bill; `split` divides the total and rounds up to the cent, which is what a card terminal does.
+import "bun:kit/core/guard" as g
+
+export fn amount(bill, percent) {
+    return bill * percent / 100.0
+}
+
+export fn total(bill, percent) {
+    return bill + amount(bill, percent)
+}
+
+export fn split(bill, percent, people) {
+    if people < 1 { g.fail("tip", "people must be positive") }
+    let each = total(bill, percent) / people
+    return int(each * 100.0 + 0.999) / 100.0
+}

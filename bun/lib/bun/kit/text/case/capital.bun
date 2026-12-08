@@ -1,0 +1,11 @@
+// bun:kit/text/case/capital — the first letter, and only it
+//
+// The first character is upper-cased and the rest is left exactly as
+// it was. This is the operation a name wants, not the one a title wants.
+import "bun:kit/text/words" as w
+
+export fn capital(text) {
+    let src = str(text)
+    if len(src) == 0 { return "" }
+    return src[0].upper() + src.slice(1, len(src))
+}

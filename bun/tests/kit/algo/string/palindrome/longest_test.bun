@@ -1,0 +1,10 @@
+// tests/kit/algo/string/palindrome/longest_test.bun — the longest cases for bun:kit/algo/string/palindrome
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/palindrome" as m
+
+t.suite("algo/string/palindrome / longest")
+
+t.test("palindrome finds the longest", fn() {
+    t.eq(m.longest("forgeeksskeegfor"), "geeksskeeg")
+})

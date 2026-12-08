@@ -1,0 +1,10 @@
+// tests/kit/time/season/southern_test.bun — the southern cases for bun:kit/time/season
+
+import "bun:kit/test" as t
+import "bun:kit/time/season" as m
+
+t.suite("time/season / southern")
+
+t.test("season in the south", fn() {
+    t.eq(m.southern(1), "summer")
+})

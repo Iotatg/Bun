@@ -1,0 +1,86 @@
+import "bun:kit/test" as t
+import "bun:kit/fs" as fs
+import "bun:kit/glob" as g
+
+t.suite("fs")
+
+let DIR = fs.temp_dir("kit-test")
+
+t.test("a directory is made with its parents", fn() {
+    fs.mkdir_p(DIR + "/a/b")
+    t.is_true(fs.is_dir(DIR + "/a/b"))
+    t.is_false(fs.is_dir(DIR + "/a/b/nope"))
+})
+
+t.test("text is written and read back", fn() {
+    fs.write_text(DIR + "/a/b/x.txt", "one\ntwo\n")
+    t.eq(fs.read_text(DIR + "/a/b/x.txt"), "one\ntwo\n")
+    t.eq(fs.read_lines(DIR + "/a/b/x.txt"), ["one", "two"])
+    t.eq(fs.size(DIR + "/a/b/x.txt"), 8)
+})
+
+t.test("append adds to the end", fn() {
+    fs.append_text(DIR + "/a/b/x.txt", "three\n")
+    t.eq(fs.read_lines(DIR + "/a/b/x.txt"), ["one", "two", "three"])
+})
+
+t.test("json is one call each way", fn() {
+    fs.write_json(DIR + "/data.json", {"n": 1, "xs": [1, 2]})
+    t.eq(fs.read_json(DIR + "/data.json"), {"n": 1, "xs": [1, 2]})
+})
+
+t.test("walk finds files at every depth, sorted", fn() {
+    fs.write_text(DIR + "/top.txt", "t")
+    t.eq(fs.walk(DIR, 10), ["a/b/x.txt", "data.json", "top.txt"])
+})
+
+t.test("copy is byte for byte", fn() {
+    fs.copy(DIR + "/a/b/x.txt", DIR + "/copy.txt")
+    t.eq(fs.read_text(DIR + "/copy.txt"), fs.read_text(DIR + "/a/b/x.txt"))
+})
+
+t.test("list is sorted and has no dot entries", fn() {
+    t.eq(fs.list(DIR), ["a", "copy.txt", "data.json", "top.txt"])
+})
+
+t.test("find_up finds a file above the start", fn() {
+    t.eq(fs.find_up("top.txt", DIR + "/a/b"), DIR + "/top.txt")
+    t.eq(fs.find_up("absent.txt", DIR + "/a/b"), "")
+})
+
+t.suite("glob")
+
+t.test("braces expand before matching", fn() {
+    t.eq(g.expand("a/{b,c}/d"), ["a/b/d", "a/c/d"])
+    t.eq(g.expand("x{1,2}{a,b}"), ["x1a", "x1b", "x2a", "x2b"])
+})
+
+t.test("a star does not cross a separator", fn() {
+    t.is_true(g.match_segment("*.txt", "a.txt"))
+    t.is_false(g.match("src/*.bun", "src/a/b.bun"))
+})
+
+t.test("a star can give characters back", fn() {
+    t.is_true(g.match_segment("a*b*c", "axxbyyc"))
+    t.is_false(g.match_segment("a*b*c", "axxbyy"))
+})
+
+t.test("a class matches a set and a range", fn() {
+    t.is_true(g.match_segment("[a-c]x", "bx"))
+    t.is_true(g.match_segment("[!a-c]x", "dx"))
+    t.is_false(g.match_segment("[!a-c]x", "bx"))
+})
+
+t.test("a double star crosses separators", fn() {
+    t.is_true(g.match("src/**/*.bun", "src/a/b/c.bun"))
+    t.is_true(g.match("**/*.bun", "a.bun"))
+})
+
+t.test("a bare pattern matches a name at any depth", fn() {
+    t.is_true(g.match("*.bun", "src/a.bun"))
+})
+
+t.test("glob lists what it matched, sorted", fn() {
+    t.eq(g.glob(DIR, "*.txt", 10), ["a/b/x.txt", "copy.txt", "top.txt"])
+    t.eq(g.glob(DIR, "**/*.txt", 10), ["a/b/x.txt", "copy.txt", "top.txt"])
+})

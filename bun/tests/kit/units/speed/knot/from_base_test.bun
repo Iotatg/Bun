@@ -1,0 +1,10 @@
+// tests/kit/units/speed/knot/from_base_test.bun — the from_base cases for bun:kit/units/speed/knot
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/knot" as m
+
+t.suite("units/speed/knot / from_base")
+
+t.test("knot comes back from the base unit", fn() {
+    t.near(m.from_base(0.5144444444444445), 1.0, 1e-9)
+})

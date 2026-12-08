@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/inch_of_mercury/describe_test.bun — the describe cases for bun:kit/units/pressure/inch_of_mercury
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/inch_of_mercury" as m
+
+t.suite("units/pressure/inch_of_mercury / describe")
+
+t.test("inch_of_mercury describes a value", fn() {
+    t.eq(m.describe(3), "3 inHg")
+})

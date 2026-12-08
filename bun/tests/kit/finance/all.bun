@@ -1,0 +1,14 @@
+// tests/kit/finance/all.bun — everything below this directory.
+
+import "./amortization/all" as finance_amortization_mod
+import "./breakeven/all" as finance_breakeven_mod
+import "./cagr/all" as finance_cagr_mod
+import "./compound/all" as finance_compound_mod
+import "./depreciation/all" as finance_depreciation_mod
+import "./irr/all" as finance_irr_mod
+import "./loan_payment/all" as finance_loan_payment_mod
+import "./markup/all" as finance_markup_mod
+import "./npv/all" as finance_npv_mod
+import "./roi/all" as finance_roi_mod
+import "./simple_interest/all" as finance_simple_interest_mod
+import "./tip/all" as finance_tip_mod

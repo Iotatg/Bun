@@ -1,0 +1,25 @@
+// bun:kit/elements/in — Indium (In), element 49
+//
+// One chemical element: symbol, atomic number, standard atomic
+// weight and category. `moles` turns grams into moles, which is the one
+// calculation every chemistry exercise starts with.
+import "bun:kit/core/guard" as g
+
+export let symbol = "In"
+export let name = "Indium"
+export let number = 49
+export let mass = 114.82
+export let category = "post-transition metal"
+
+export fn is_metal() {
+    return category.contains("metal") and category != "metalloid"
+}
+
+export fn moles(grams) {
+    g.need_number("elements", "grams", grams)
+    return grams / mass
+}
+
+export fn describe() {
+    return str(number) + " " + name + " (" + symbol + "), " + str(mass) + " g/mol"
+}

@@ -1,0 +1,10 @@
+// tests/kit/colors/floralwhite/luminance_test.bun — the luminance cases for bun:kit/colors/floralwhite
+
+import "bun:kit/test" as t
+import "bun:kit/colors/floralwhite" as m
+
+t.suite("colors/floralwhite / luminance")
+
+t.test("floralwhite has a luminance", fn() {
+    t.near(m.luminance(), 0.9817294117647059, 1e-6)
+})

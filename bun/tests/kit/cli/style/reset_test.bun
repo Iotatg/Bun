@@ -1,0 +1,10 @@
+// tests/kit/cli/style/reset_test.bun — the reset cases for bun:kit/cli/style
+
+import "bun:kit/test" as t
+import "bun:kit/cli/style" as m
+
+t.suite("cli/style / reset")
+
+t.test("style resets", fn() {
+    t.eq(m.reset(), "\u001b[0m")
+})

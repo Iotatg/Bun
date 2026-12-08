@@ -1,0 +1,10 @@
+// tests/kit/num/bases/base_27/decode_test.bun — the decode cases for bun:kit/num/bases/base_27
+
+import "bun:kit/test" as t
+import "bun:kit/num/bases/base_27" as m
+
+t.suite("num/bases/base_27 / decode")
+
+t.test("base 27 round-trips 12345", fn() {
+    t.eq(m.decode(m.encode(12345)), 12345)
+})

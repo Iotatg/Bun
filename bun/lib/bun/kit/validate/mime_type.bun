@@ -1,0 +1,29 @@
+// bun:kit/validate/mime_type — a media type
+//
+// A type and a subtype separated by a slash, each made of letters, digits and the usual punctuation.
+import "bun:kit/core/guard" as g
+
+fn token_ok(text) {
+    if len(text) == 0 { return false }
+    var i = 0
+    while i < len(text) {
+        let ch = text[i].lower()
+        let ok = (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "+" or ch == "-" or ch == "." or ch == "_"
+        if not ok { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn is_valid(value) {
+    let src = str(value).trim()
+    let slash = src.index_of("/")
+    if slash <= 0 { return false }
+    return token_ok(src.slice(0, slash)) and token_ok(src.slice(slash + 1, len(src)))
+}
+
+export fn is_text(value) {
+    if not is_valid(value) { return false }
+    let src = str(value).lower()
+    return src.starts_with("text/") or src == "application/json" or src == "application/xml" or src.ends_with("+json") or src.ends_with("+xml")
+}

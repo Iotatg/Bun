@@ -1,0 +1,10 @@
+// tests/kit/units/length/furlong/from_base_test.bun — the from_base cases for bun:kit/units/length/furlong
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/furlong" as m
+
+t.suite("units/length/furlong / from_base")
+
+t.test("furlong comes back from the base unit", fn() {
+    t.near(m.from_base(201.168), 1.0, 1e-9)
+})

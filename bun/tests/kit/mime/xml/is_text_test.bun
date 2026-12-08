@@ -1,0 +1,10 @@
+// tests/kit/mime/xml/is_text_test.bun — the is_text cases for bun:kit/mime/xml
+
+import "bun:kit/test" as t
+import "bun:kit/mime/xml" as m
+
+t.suite("mime/xml / is_text")
+
+t.test("xml knows whether it is text", fn() {
+    t.eq(m.is_text(), true)
+})

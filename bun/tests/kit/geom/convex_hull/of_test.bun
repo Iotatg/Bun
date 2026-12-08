@@ -1,0 +1,18 @@
+// tests/kit/geom/convex_hull/of_test.bun — the of cases for bun:kit/geom/convex_hull
+
+import "bun:kit/test" as t
+import "bun:kit/geom/convex_hull" as m
+
+t.suite("geom/convex_hull / of")
+
+t.test("convex_hull wraps a square", fn() {
+    t.eq(m.of([[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]]), [[0, 0], [1, 0], [1, 1], [0, 1]])
+})
+
+t.test("convex_hull keeps a triangle", fn() {
+    t.eq(m.of([[0, 0], [2, 0], [1, 2]]), [[0, 0], [2, 0], [1, 2]])
+})
+
+t.test("convex_hull of a line is the line", fn() {
+    t.eq(m.of([[0, 0], [1, 1]]), [[0, 0], [1, 1]])
+})

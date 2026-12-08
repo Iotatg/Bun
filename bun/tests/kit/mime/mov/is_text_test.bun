@@ -1,0 +1,10 @@
+// tests/kit/mime/mov/is_text_test.bun — the is_text cases for bun:kit/mime/mov
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mov" as m
+
+t.suite("mime/mov / is_text")
+
+t.test("mov knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

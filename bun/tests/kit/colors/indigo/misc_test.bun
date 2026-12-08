@@ -1,0 +1,10 @@
+// tests/kit/colors/indigo/misc_test.bun — the misc cases for bun:kit/colors/indigo
+
+import "bun:kit/test" as t
+import "bun:kit/colors/indigo" as m
+
+t.suite("colors/indigo / misc")
+
+t.test("indigo keeps its hex", fn() {
+    t.eq(m.hex, "4B0082")
+})

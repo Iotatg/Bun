@@ -1,0 +1,4 @@
+// tests/kit/text/parse_bool/all.bun — imports every case for bun:kit/text/parse_bool
+
+import "./parse_test" as parse_cases
+import "./try_parse_test" as try_parse_cases

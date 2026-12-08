@@ -1,0 +1,10 @@
+// tests/kit/text/duration/clock_test.bun — the clock cases for bun:kit/text/duration
+
+import "bun:kit/test" as t
+import "bun:kit/text/duration" as m
+
+t.suite("text/duration / clock")
+
+t.test("duration writes a clock", fn() {
+    t.eq(m.clock(3725), "01:02:05")
+})

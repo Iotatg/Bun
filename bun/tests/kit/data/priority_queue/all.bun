@@ -1,0 +1,5 @@
+// tests/kit/data/priority_queue/all.bun — imports every case for bun:kit/data/priority_queue
+
+import "./len_of_test" as len_of_cases
+import "./peek_test" as peek_cases
+import "./pop_test" as pop_cases

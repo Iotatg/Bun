@@ -1,0 +1,10 @@
+// tests/kit/text/search/word_count_test.bun — the word_count cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / word_count")
+
+t.test("word_count counts words", fn() {
+    t.eq(m.word_count("one two three"), 3)
+})

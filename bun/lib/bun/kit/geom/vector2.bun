@@ -1,0 +1,38 @@
+// bun:kit/geom/vector2 — a two-dimensional vector
+//
+// Addition, subtraction, scaling, the dot product and the length. `normalize` returns the zero vector when there is nothing to normalise.
+import "bun:kit/core/guard" as g
+
+export fn add(a, b) {
+    return [a[0] + b[0], a[1] + b[1]]
+}
+
+export fn subtract(a, b) {
+    return [a[0] - b[0], a[1] - b[1]]
+}
+
+export fn scale(a, amount) {
+    return [a[0] * amount, a[1] * amount]
+}
+
+export fn dot(a, b) {
+    return a[0] * b[0] + a[1] * b[1]
+}
+
+export fn length(a) {
+    return sqrt(a[0] * a[0] + a[1] * a[1])
+}
+
+export fn normalize(a) {
+    let size = length(a)
+    if size == 0.0 { return [0.0, 0.0] }
+    return [a[0] / size, a[1] / size]
+}
+
+fn sqrt(value) {
+    if value <= 0.0 { return 0.0 }
+    var guess = value
+    var i = 0
+    while i < 40 { guess = (guess + value / guess) / 2.0; i = i + 1 }
+    return guess
+}

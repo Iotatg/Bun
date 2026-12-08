@@ -1,0 +1,10 @@
+// tests/kit/units/energy/hartree/from_base_test.bun — the from_base cases for bun:kit/units/energy/hartree
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/hartree" as m
+
+t.suite("units/energy/hartree / from_base")
+
+t.test("hartree comes back from the base unit", fn() {
+    t.near(m.from_base(4.3597447222071e-18), 1.0, 1e-9)
+})

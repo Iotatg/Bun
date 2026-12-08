@@ -1,0 +1,39 @@
+// bun:kit/codec/base62 — base62
+//
+// Digits and both cases, in the order `0-9A-Za-z`; shorter than hex and URL-safe.
+import "bun:kit/core/guard" as g
+
+
+let ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+export fn encode(text) {
+    let src = str(text)
+    var value = 0
+    var i = 0
+    while i < len(src) { value = value * 256 + ord(src[i]); i = i + 1 }
+    if value == 0 { return "0" }
+    var out = ""
+    while value > 0 {
+        out = ALPHABET[value % 62] + out
+        value = int(value / 62)
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var value = 0
+    var i = 0
+    while i < len(src) {
+        let at = ALPHABET.index_of(src[i])
+        if at < 0 { g.fail("base62", "not a base62 digit") }
+        value = value * 62 + at
+        i = i + 1
+    }
+    var out = ""
+    while value > 0 {
+        out = chr(value % 256) + out
+        value = int(value / 256)
+    }
+    return out
+}

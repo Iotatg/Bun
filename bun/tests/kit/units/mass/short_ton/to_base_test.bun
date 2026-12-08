@@ -1,0 +1,10 @@
+// tests/kit/units/mass/short_ton/to_base_test.bun — the to_base cases for bun:kit/units/mass/short_ton
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/short_ton" as m
+
+t.suite("units/mass/short_ton / to_base")
+
+t.test("short_ton is 907184.74 in the base unit", fn() {
+    t.near(m.to_base(1), 907184.74, 1e-9)
+})

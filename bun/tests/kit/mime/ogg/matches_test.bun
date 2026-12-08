@@ -1,0 +1,14 @@
+// tests/kit/mime/ogg/matches_test.bun — the matches cases for bun:kit/mime/ogg
+
+import "bun:kit/test" as t
+import "bun:kit/mime/ogg" as m
+
+t.suite("mime/ogg / matches")
+
+t.test("ogg matches a path", fn() {
+    t.is_true(m.matches("file.ogg"))
+})
+
+t.test("ogg rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

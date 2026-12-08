@@ -1,0 +1,34 @@
+// bun:kit/validate/ipv4_cidr — an IPv4 network in CIDR form
+//
+// An address and a prefix length from zero to thirty-two; `network` masks the host bits off.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/validate/ipv4" as ip
+
+export fn is_valid(value) {
+    let src = str(value).trim()
+    let slash = src.index_of("/")
+    if slash <= 0 { return false }
+    let address = src.slice(0, slash)
+    let prefix = src.slice(slash + 1, len(src))
+    if not ip.is_valid(address) { return false }
+    if len(prefix) == 0 or len(prefix) > 2 { return false }
+    var i = 0
+    while i < len(prefix) {
+        if prefix[i] < "0" or prefix[i] > "9" { return false }
+        i = i + 1
+    }
+    let bits = int(prefix)
+    return bits >= 0 and bits <= 32
+}
+
+export fn network(value) {
+    let src = str(value)
+    let slash = src.index_of("/")
+    let bits = int(src.slice(slash + 1, len(src)))
+    let number = ip.to_number(src.slice(0, slash))
+    var mask = 0
+    if bits > 0 { mask = (0xFFFFFFFF << (32 - bits)) & 0xFFFFFFFF }
+    let base = number & mask
+    return str(int(base / 16777216) % 256) + "." + str(int(base / 65536) % 256) + "." + str(int(base / 256) % 256) + "." + str(base % 256) + "/" + str(bits)
+}

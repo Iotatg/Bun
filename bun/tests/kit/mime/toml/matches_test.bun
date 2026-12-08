@@ -1,0 +1,14 @@
+// tests/kit/mime/toml/matches_test.bun — the matches cases for bun:kit/mime/toml
+
+import "bun:kit/test" as t
+import "bun:kit/mime/toml" as m
+
+t.suite("mime/toml / matches")
+
+t.test("toml matches a path", fn() {
+    t.is_true(m.matches("file.toml"))
+})
+
+t.test("toml rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

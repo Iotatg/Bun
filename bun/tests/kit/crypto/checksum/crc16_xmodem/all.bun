@@ -1,0 +1,3 @@
+// tests/kit/crypto/checksum/crc16_xmodem/all.bun — imports every case for bun:kit/crypto/checksum/crc16_xmodem
+
+import "./checksum_test" as checksum_cases

@@ -1,0 +1,8 @@
+// tests/kit/text/trim/all.bun — imports every case for bun:kit/text/trim
+
+import "./normalize_space_test" as normalize_space_cases
+import "./trim_test" as trim_cases
+import "./trim_chars_test" as trim_chars_cases
+import "./trim_end_test" as trim_end_cases
+import "./trim_lines_test" as trim_lines_cases
+import "./trim_start_test" as trim_start_cases

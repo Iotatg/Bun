@@ -1,0 +1,10 @@
+// tests/kit/colors/greenyellow/luminance_test.bun — the luminance cases for bun:kit/colors/greenyellow
+
+import "bun:kit/test" as t
+import "bun:kit/colors/greenyellow" as m
+
+t.suite("colors/greenyellow / luminance")
+
+t.test("greenyellow has a luminance", fn() {
+    t.near(m.luminance(), 0.8727419607843137, 1e-6)
+})

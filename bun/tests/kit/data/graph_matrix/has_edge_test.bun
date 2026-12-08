@@ -1,0 +1,14 @@
+// tests/kit/data/graph_matrix/has_edge_test.bun — the has_edge cases for bun:kit/data/graph_matrix
+
+import "bun:kit/test" as t
+import "bun:kit/data/graph_matrix" as m
+
+t.suite("data/graph_matrix / has_edge")
+
+t.test("matrix graph stores an edge", fn() {
+    t.eq(m.has_edge(m.add_edge(m.new(3), 0, 2), 0, 2), true)
+})
+
+t.test("matrix graph is symmetric", fn() {
+    t.eq(m.has_edge(m.add_edge(m.new(3), 0, 2), 2, 0), true)
+})

@@ -1,0 +1,14 @@
+// tests/kit/validate/uuid/is_valid_test.bun — the is_valid cases for bun:kit/validate/uuid
+
+import "bun:kit/test" as t
+import "bun:kit/validate/uuid" as m
+
+t.suite("validate/uuid / is_valid")
+
+t.test("uuid accepts a v4", fn() {
+    t.eq(m.is_valid("550e8400-e29b-41d4-a716-446655440000"), true)
+})
+
+t.test("uuid rejects a short one", fn() {
+    t.eq(m.is_valid("550e8400-e29b-41d4-a716"), false)
+})

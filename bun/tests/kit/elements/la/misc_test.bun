@@ -1,0 +1,22 @@
+// tests/kit/elements/la/misc_test.bun — the misc cases for bun:kit/elements/la
+
+import "bun:kit/test" as t
+import "bun:kit/elements/la" as m
+
+t.suite("elements/la / misc")
+
+t.test("Lanthanum has its atomic number", fn() {
+    t.eq(m.number, 57)
+})
+
+t.test("Lanthanum has its symbol", fn() {
+    t.eq(m.symbol, "La")
+})
+
+t.test("Lanthanum has its atomic mass", fn() {
+    t.near(m.mass, 138.91, 1e-6)
+})
+
+t.test("Lanthanum knows its category", fn() {
+    t.eq(m.category, "lanthanide")
+})

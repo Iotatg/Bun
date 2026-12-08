@@ -1,0 +1,10 @@
+// tests/kit/text/initials/of_name_test.bun — the of_name cases for bun:kit/text/initials
+
+import "bun:kit/test" as t
+import "bun:kit/text/initials" as m
+
+t.suite("text/initials / of_name")
+
+t.test("initials limits a name", fn() {
+    t.eq(m.of_name("Ada Lovelace", 1), "A")
+})

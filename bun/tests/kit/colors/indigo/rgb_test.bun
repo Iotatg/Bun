@@ -1,0 +1,10 @@
+// tests/kit/colors/indigo/rgb_test.bun — the rgb cases for bun:kit/colors/indigo
+
+import "bun:kit/test" as t
+import "bun:kit/colors/indigo" as m
+
+t.suite("colors/indigo / rgb")
+
+t.test("indigo splits into rgb", fn() {
+    t.eq(m.rgb(), [75, 0, 130])
+})

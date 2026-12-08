@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/affine/encode_test.bun — the encode cases for bun:kit/crypto/cipher/affine
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/affine" as m
+
+t.suite("crypto/cipher/affine / encode")
+
+t.test("affine encodes", fn() {
+    t.eq(m.encode("AFFINE", 5, 8), "IHHWVC")
+})

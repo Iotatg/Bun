@@ -1,0 +1,26 @@
+// bun:kit/algo/search/ternary — ternary search
+//
+// Cut a sorted range into thirds and keep the third that can hold the target.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    var low = 0
+    var high = len(values) - 1
+    while low <= high {
+        let third = int((high - low) / 3)
+        let m1 = low + third
+        let m2 = high - third
+        if values[m1] == target { return m1 }
+        if values[m2] == target { return m2 }
+        if target < values[m1] {
+            high = m1 - 1
+        } else if values[m2] < target {
+            low = m2 + 1
+        } else {
+            low = m1 + 1
+            high = m2 - 1
+        }
+    }
+    return -1
+}

@@ -1,0 +1,36 @@
+// bun:kit/text/ngrams — overlapping runs of characters or words
+//
+// `chars` slides a window of n over the text, `words` does the same over the words, and `shingles` is the word form under its other name.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+import "bun:kit/text/words" as w
+
+export fn chars(source, size) {
+    let src = str(source)
+    var out = []
+    if size < 1 { return out }
+    var i = 0
+    while i + size <= len(src) {
+        out.push(src.slice(i, i + size))
+        i = i + 1
+    }
+    return out
+}
+
+export fn words(source, size) {
+    let parts = w.words(source)
+    var out = []
+    if size < 1 { return out }
+    var i = 0
+    while i + size <= len(parts) {
+        out.push(join(parts.slice(i, i + size), " "))
+        i = i + 1
+    }
+    return out
+}
+
+export fn shingles(source, size) {
+    return words(source, size)
+}

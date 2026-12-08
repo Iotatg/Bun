@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/spacing_modifier_letters/contains_test.bun — the contains cases for bun:kit/unicode/blocks/spacing_modifier_letters
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/spacing_modifier_letters" as m
+
+t.suite("unicode/blocks/spacing_modifier_letters / contains")
+
+t.test("Spacing Modifier Letters contains its first point", fn() {
+    t.eq(m.contains(688), true)
+})
+
+t.test("Spacing Modifier Letters contains its last point", fn() {
+    t.eq(m.contains(767), true)
+})
+
+t.test("Spacing Modifier Letters rejects the point after", fn() {
+    t.eq(m.contains(768), false)
+})

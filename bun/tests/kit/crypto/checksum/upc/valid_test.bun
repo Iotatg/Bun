@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/upc/valid_test.bun — the valid cases for bun:kit/crypto/checksum/upc
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/upc" as m
+
+t.suite("crypto/checksum/upc / valid")
+
+t.test("upc accepts a valid number", fn() {
+    t.eq(m.valid("036000291452"), true)
+})
+
+t.test("upc rejects a bad digit", fn() {
+    t.eq(m.valid("036000291453"), false)
+})

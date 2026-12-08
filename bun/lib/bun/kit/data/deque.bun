@@ -1,0 +1,62 @@
+// bun:kit/data/deque — a queue that grows at both ends
+//
+// A deque over a list with a head index, the same trick the queue uses, plus
+// `push_front` and `pop_back`. The index only moves; the list is compacted
+// when the wasted prefix is longer than what is in use.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "deque", "items": [], "head": 0}
+}
+
+fn check(d) {
+    if type_of(d) != "dict" or d["kind"] != "deque" { g.fail("deque", "expected a deque") }
+    return d
+}
+
+fn compact(d) {
+    if d["head"] > 32 and d["head"] * 2 > len(d["items"]) {
+        d["items"] = d["items"].slice(d["head"], len(d["items"]))
+        d["head"] = 0
+    }
+    return d
+}
+
+export fn push_back(d, value) {
+    check(d)["items"].push(value)
+    return d
+}
+
+export fn push_front(d, value) {
+    let state = check(d)
+    if state["head"] > 0 {
+        state["head"] = state["head"] - 1
+        state["items"][state["head"]] = value
+    } else {
+        var out = [value]
+        var i = 0
+        while i < len(state["items"]) { out.push(state["items"][i]); i = i + 1 }
+        state["items"] = out
+    }
+    return state
+}
+
+export fn pop_front(d) {
+    let state = check(d)
+    if state["head"] >= len(state["items"]) { return none() }
+    let value = state["items"][state["head"]]
+    state["head"] = state["head"] + 1
+    compact(state)
+    return some(value)
+}
+
+export fn pop_back(d) {
+    let state = check(d)
+    if state["head"] >= len(state["items"]) { return none() }
+    return some(state["items"].pop())
+}
+
+export fn len_of(d) {
+    let state = check(d)
+    return len(state["items"]) - state["head"]
+}

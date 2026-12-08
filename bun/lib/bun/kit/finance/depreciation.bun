@@ -1,0 +1,19 @@
+// bun:kit/finance/depreciation — straight line and declining balance
+//
+// Straight line spreads the cost evenly; declining balance takes a fixed fraction of what is left, so the early years cost more.
+import "bun:kit/core/guard" as g
+
+export fn straight_line(cost, salvage, years) {
+    if years <= 0 { g.fail("depreciation", "years must be positive") }
+    return float(cost - salvage) / float(years)
+}
+
+export fn declining(cost, rate, year) {
+    return float(cost) * ((1.0 - rate) ** year)
+}
+
+export fn book_value(cost, salvage, years, year) {
+    var value = cost - straight_line(cost, salvage, years) * year
+    if value < salvage { return salvage }
+    return value
+}

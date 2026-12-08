@@ -1,0 +1,10 @@
+// tests/kit/mime/csv/misc_test.bun — the misc cases for bun:kit/mime/csv
+
+import "bun:kit/test" as t
+import "bun:kit/mime/csv" as m
+
+t.suite("mime/csv / misc")
+
+t.test("csv carries its type", fn() {
+    t.eq(m.type, "text/csv")
+})

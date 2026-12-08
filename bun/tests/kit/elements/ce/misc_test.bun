@@ -1,0 +1,22 @@
+// tests/kit/elements/ce/misc_test.bun — the misc cases for bun:kit/elements/ce
+
+import "bun:kit/test" as t
+import "bun:kit/elements/ce" as m
+
+t.suite("elements/ce / misc")
+
+t.test("Cerium has its atomic number", fn() {
+    t.eq(m.number, 58)
+})
+
+t.test("Cerium has its symbol", fn() {
+    t.eq(m.symbol, "Ce")
+})
+
+t.test("Cerium has its atomic mass", fn() {
+    t.near(m.mass, 140.12, 1e-6)
+})
+
+t.test("Cerium knows its category", fn() {
+    t.eq(m.category, "lanthanide")
+})

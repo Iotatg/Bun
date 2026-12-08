@@ -1,0 +1,10 @@
+// tests/kit/currencies/sek/format_test.bun — the format cases for bun:kit/currencies/sek
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/sek" as m
+
+t.suite("currencies/sek / format")
+
+t.test("SEK formats an amount", fn() {
+    t.eq(m.format(1234.5), "kr1234.50")
+})

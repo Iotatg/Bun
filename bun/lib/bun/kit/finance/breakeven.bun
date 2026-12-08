@@ -1,0 +1,14 @@
+// bun:kit/finance/breakeven — units to cover the fixed cost
+//
+// Fixed cost divided by the contribution of one unit: price minus variable cost. A contribution of zero never breaks even and is refused.
+import "bun:kit/core/guard" as g
+
+export fn units(fixed, price, variable) {
+    let contribution = price - variable
+    if contribution <= 0.0 { g.fail("breakeven", "the contribution must be positive") }
+    return int((fixed + contribution - 0.001) / contribution)
+}
+
+export fn revenue(fixed, price, variable) {
+    return units(fixed, price, variable) * price
+}

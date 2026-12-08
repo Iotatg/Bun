@@ -1,0 +1,10 @@
+// tests/kit/geom/vector3/length_test.bun — the length cases for bun:kit/geom/vector3
+
+import "bun:kit/test" as t
+import "bun:kit/geom/vector3" as m
+
+t.suite("geom/vector3 / length")
+
+t.test("vector3 measures length", fn() {
+    t.near(m.length([2, 3, 6]), 7.0, 1e-9)
+})

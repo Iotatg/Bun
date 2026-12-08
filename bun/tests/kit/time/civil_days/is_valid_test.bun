@@ -1,0 +1,10 @@
+// tests/kit/time/civil_days/is_valid_test.bun — the is_valid cases for bun:kit/time/civil_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/civil_days" as m
+
+t.suite("time/civil_days / is_valid")
+
+t.test("civil_days rejects 31 April", fn() {
+    t.eq(m.is_valid(2023, 4, 31), false)
+})

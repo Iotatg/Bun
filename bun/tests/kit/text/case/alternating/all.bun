@@ -1,0 +1,3 @@
+// tests/kit/text/case/alternating/all.bun — imports every case for bun:kit/text/case/alternating
+
+import "./alternating_test" as alternating_cases

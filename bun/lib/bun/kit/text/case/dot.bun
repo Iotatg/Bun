@@ -1,0 +1,9 @@
+// bun:kit/text/case/dot — dot.case from any spelling
+//
+// Words in lower case, joined by a dot: the shape of a configuration
+// key or a package name.
+import "bun:kit/text/words" as w
+
+export fn dot(text) {
+    return join(w.lower_words(text), ".")
+}

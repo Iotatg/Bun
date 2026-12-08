@@ -1,0 +1,10 @@
+// tests/kit/elements/mo/moles_test.bun — the moles cases for bun:kit/elements/mo
+
+import "bun:kit/test" as t
+import "bun:kit/elements/mo" as m
+
+t.suite("elements/mo / moles")
+
+t.test("Molybdenum counts moles", fn() {
+    t.near(m.moles(95.95), 1.0, 1e-9)
+})

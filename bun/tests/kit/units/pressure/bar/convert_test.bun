@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/bar/convert_test.bun — the convert cases for bun:kit/units/pressure/bar
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/bar" as m
+
+t.suite("units/pressure/bar / convert")
+
+t.test("bar converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

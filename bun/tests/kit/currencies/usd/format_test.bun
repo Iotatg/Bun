@@ -1,0 +1,10 @@
+// tests/kit/currencies/usd/format_test.bun — the format cases for bun:kit/currencies/usd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/usd" as m
+
+t.suite("currencies/usd / format")
+
+t.test("USD formats an amount", fn() {
+    t.eq(m.format(1234.5), "$1234.50")
+})

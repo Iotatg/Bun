@@ -1,0 +1,6 @@
+// tests/kit/geom/rect/all.bun — imports every case for bun:kit/geom/rect
+
+import "./area_test" as area_cases
+import "./contains_test" as contains_cases
+import "./intersects_test" as intersects_cases
+import "./perimeter_test" as perimeter_cases

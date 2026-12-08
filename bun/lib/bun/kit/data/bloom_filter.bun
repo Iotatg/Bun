@@ -1,0 +1,69 @@
+// bun:kit/data/bloom_filter — a set that can say maybe
+//
+// A bit array and k hash positions. `add` sets k bits; `might_contain`
+// answers false only when a bit is missing. A false positive is possible, a
+// false negative is not, which is the whole contract.
+import "bun:kit/core/guard" as g
+
+export fn new(bits, hashes) {
+    g.need_int("bloom", "bits", bits)
+    g.need_int("bloom", "hashes", hashes)
+    var slots = []
+    var i = 0
+    while i < bits { slots.push(false); i = i + 1 }
+    return {"kind": "bloom", "slots": slots, "hashes": hashes, "count": 0}
+}
+
+fn check(b) {
+    if type_of(b) != "dict" or b["kind"] != "bloom" { g.fail("bloom", "expected a bloom filter") }
+    return b
+}
+
+fn hash_of(text, seed) {
+    var value = seed
+    var i = 0
+    while i < len(text) {
+        value = (value * 31 + ord(text[i])) % 1000000007
+        i = i + 1
+    }
+    return value
+}
+
+fn positions(state, text) {
+    var out = []
+    var seed = 7
+    var i = 0
+    while i < state["hashes"] {
+        out.push(hash_of(text, seed) % len(state["slots"]))
+        seed = seed + 101
+        i = i + 1
+    }
+    return out
+}
+
+export fn add(b, text) {
+    let state = check(b)
+    let spots = positions(state, str(text))
+    var i = 0
+    while i < len(spots) {
+        if not state["slots"][spots[i]] { state["count"] = state["count"] + 1 }
+        state["slots"][spots[i]] = true
+        i = i + 1
+    }
+    return state
+}
+
+export fn might_contain(b, text) {
+    let state = check(b)
+    let spots = positions(state, str(text))
+    var i = 0
+    while i < len(spots) {
+        if not state["slots"][spots[i]] { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn size_of(b) {
+    return check(b)["count"]
+}

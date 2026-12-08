@@ -1,0 +1,10 @@
+// tests/kit/num/bits/count_test.bun — the count cases for bun:kit/num/bits
+
+import "bun:kit/test" as t
+import "bun:kit/num/bits" as m
+
+t.suite("num/bits / count")
+
+t.test("bits counts ones", fn() {
+    t.eq(m.count(13), 3)
+})

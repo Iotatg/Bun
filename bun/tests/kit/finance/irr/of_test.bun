@@ -1,0 +1,18 @@
+// tests/kit/finance/irr/of_test.bun — the of cases for bun:kit/finance/irr
+
+import "bun:kit/test" as t
+import "bun:kit/finance/irr" as m
+
+t.suite("finance/irr / of")
+
+t.test("irr of a doubling", fn() {
+    t.near(m.of([-100, 110]), 0.1, 1e-6)
+})
+
+t.test("irr of a flat flow", fn() {
+    t.near(m.of([-100, 100]), 0.0, 1e-6)
+})
+
+t.test("irr of a loss", fn() {
+    t.is_true(m.of([-100, 90]) < 0.0)
+})

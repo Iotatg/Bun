@@ -1,0 +1,10 @@
+// tests/kit/colors/chartreuse/misc_test.bun — the misc cases for bun:kit/colors/chartreuse
+
+import "bun:kit/test" as t
+import "bun:kit/colors/chartreuse" as m
+
+t.suite("colors/chartreuse / misc")
+
+t.test("chartreuse keeps its hex", fn() {
+    t.eq(m.hex, "7FFF00")
+})

@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/otp/encode_test.bun — the encode cases for bun:kit/crypto/cipher/otp
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/otp" as m
+
+t.suite("crypto/cipher/otp / encode")
+
+t.test("otp refuses a short pad", fn() {
+    t.raises(fn() { m.encode("abc", "x") })
+})

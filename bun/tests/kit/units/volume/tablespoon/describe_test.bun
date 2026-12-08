@@ -1,0 +1,10 @@
+// tests/kit/units/volume/tablespoon/describe_test.bun — the describe cases for bun:kit/units/volume/tablespoon
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/tablespoon" as m
+
+t.suite("units/volume/tablespoon / describe")
+
+t.test("tablespoon describes a value", fn() {
+    t.eq(m.describe(3), "3 tbsp")
+})

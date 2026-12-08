@@ -1,0 +1,183 @@
+import "bun:kit/test" as t
+import "bun:kit/collections" as c
+
+t.suite("collections")
+
+fn asc(a, b) {
+    return a - b
+}
+
+t.test("a stack pops what it pushed", fn() {
+    let s = c.stack_new()
+    c.stack_push(s, 1)
+    c.stack_push(s, 2)
+    t.eq(c.stack_pop(s)["some"], 2)
+    t.eq(c.stack_len(s), 1)
+    t.eq(c.stack_peek(s)["some"], 1)
+})
+
+t.test("an empty stack answers none", fn() {
+    is_none(c.stack_pop(c.stack_new()))
+    is_none(c.stack_peek(c.stack_new()))
+})
+
+t.test("a queue keeps its order past its first buffer", fn() {
+    let q = c.queue_new(2)
+    var i = 0
+    while i < 10 {
+        c.queue_push(q, i)
+        i = i + 1
+    }
+    let out = []
+    while not c.queue_empty(q) {
+        out.push(c.queue_pop(q)["some"])
+    }
+    t.eq(out, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+})
+
+t.test("a queue answers none when it is empty", fn() {
+    is_none(c.queue_pop(c.queue_new(2)))
+    is_none(c.queue_peek(c.queue_new(2)))
+})
+
+t.test("a deque grows at both ends", fn() {
+    let d = c.deque_new()
+    c.deque_push_front(d, 1)
+    c.deque_push_front(d, 0)
+    c.deque_push_back(d, 2)
+    t.eq(c.deque_pop_front(d)["some"], 0)
+    t.eq(c.deque_pop_back(d)["some"], 2)
+    t.eq(c.deque_len(d), 1)
+})
+
+t.test("a heap answers the smallest first", fn() {
+    let h = c.heap_new(asc)
+    c.heap_push(h, 5)
+    c.heap_push(h, 1)
+    c.heap_push(h, 3)
+    t.eq(c.heap_pop(h)["some"], 1)
+    t.eq(c.heap_peek(h)["some"], 3)
+    t.eq(c.heap_len(h), 2)
+})
+
+t.test("a heap with a reversed comparator answers the largest", fn() {
+    let h = c.heap_new(fn(a, b) { return b - a })
+    c.heap_push(h, 5)
+    c.heap_push(h, 9)
+    t.eq(c.heap_pop(h)["some"], 9)
+})
+
+t.test("a map keeps a value under a string key", fn() {
+    let m = c.map_new()
+    c.map_set(m, "a", 1)
+    t.eq(c.map_get(m, "a")["some"], 1)
+    t.eq(c.map_len(m), 1)
+})
+
+t.test("a map overwrites instead of growing", fn() {
+    let m = c.map_new()
+    c.map_set(m, "a", 1)
+    c.map_set(m, "a", 2)
+    t.eq(c.map_get(m, "a")["some"], 2)
+    t.eq(c.map_len(m), 1)
+})
+
+t.test("a number key and a string key are different", fn() {
+    let m = c.map_new()
+    c.map_set(m, 1, "number")
+    c.map_set(m, "1", "text")
+    t.eq(c.map_get(m, 1)["some"], "number")
+    t.eq(c.map_get(m, "1")["some"], "text")
+    t.eq(c.map_len(m), 2)
+})
+
+t.test("a map survives a resize", fn() {
+    let m = c.map_new()
+    var i = 0
+    while i < 200 {
+        c.map_set(m, "k" + str(i), i)
+        i = i + 1
+    }
+    t.eq(c.map_len(m), 200)
+    t.eq(c.map_get(m, "k0")["some"], 0)
+    t.eq(c.map_get(m, "k199")["some"], 199)
+})
+
+t.test("delete removes one key and says so", fn() {
+    let m = c.map_new()
+    c.map_set(m, "a", 1)
+    t.is_true(c.map_delete(m, "a"))
+    t.is_false(c.map_delete(m, "a"))
+    t.eq(c.map_len(m), 0)
+    is_none(c.map_get(m, "a"))
+})
+
+t.test("get_or answers the fallback only when missing", fn() {
+    let m = c.map_new()
+    c.map_set(m, "a", 0)
+    t.eq(c.map_get_or(m, "a", 9), 0)
+    t.eq(c.map_get_or(m, "b", 9), 9)
+})
+
+t.test("keys and values keep one entry per key", fn() {
+    let m = c.map_new()
+    c.map_set(m, "a", 1)
+    c.map_set(m, "b", 2)
+    t.eq(len(c.map_keys(m)), 2)
+    t.eq(len(c.map_values(m)), 2)
+    t.eq(len(c.map_items(m)), 2)
+})
+
+t.test("an lru evicts the least recently used", fn() {
+    let cache = c.lru_new(2)
+    c.lru_put(cache, "a", 1)
+    c.lru_put(cache, "b", 2)
+    t.eq(c.lru_get(cache, "a")["some"], 1)
+    c.lru_put(cache, "c", 3)
+    t.eq(c.lru_len(cache), 2)
+    is_none(c.lru_get(cache, "b"))
+    t.eq(c.lru_get(cache, "a")["some"], 1)
+    t.eq(c.lru_stats(cache)["hits"], 2)
+})
+
+t.test("union-find joins and counts", fn() {
+    let u = c.union_find_new(5)
+    t.is_true(c.uf_union(u, 0, 1))
+    t.is_false(c.uf_union(u, 1, 0))
+    t.is_true(c.uf_connected(u, 0, 1))
+    t.is_false(c.uf_connected(u, 0, 2))
+    t.eq(c.uf_count(u), 4)
+})
+
+t.test("merge sort is stable and ordered", fn() {
+    t.eq(c.merge_sort([3, 1, 2], asc), [1, 2, 3])
+    let pairs = [[1, "a"], [0, "b"], [1, "c"]]
+    let ordered = c.merge_sort(pairs, fn(x, y) { return x[0] - y[0] })
+    t.eq(ordered, [[0, "b"], [1, "a"], [1, "c"]])
+})
+
+t.test("binary search finds or refuses", fn() {
+    t.eq(c.binary_search([1, 2, 3], 2, asc), 1)
+    t.eq(c.binary_search([1, 2, 3], 9, asc), -1)
+})
+
+t.test("unique keeps the first appearance", fn() {
+    t.eq(c.unique([1, 2, 1, 3, 2]), [1, 2, 3])
+})
+
+t.test("chunk splits without losing the tail", fn() {
+    t.eq(c.chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])
+})
+
+t.test("flatten goes one level", fn() {
+    t.eq(c.flatten([[1, 2], [3], 4]), [1, 2, 3, 4])
+})
+
+t.test("group_by keeps the order of first appearance", fn() {
+    t.eq(c.group_by([1, 2, 3, 4], fn(x) { return x % 2 }), [[1, [1, 3]], [0, [2, 4]]])
+})
+
+t.test("a structure refuses the wrong kind", fn() {
+    let message = t.raises(fn() { c.stack_push(c.queue_new(2), 1) })
+    t.contains(message, "expected a stack")
+})

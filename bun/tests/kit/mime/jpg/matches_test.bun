@@ -1,0 +1,14 @@
+// tests/kit/mime/jpg/matches_test.bun — the matches cases for bun:kit/mime/jpg
+
+import "bun:kit/test" as t
+import "bun:kit/mime/jpg" as m
+
+t.suite("mime/jpg / matches")
+
+t.test("jpg matches a path", fn() {
+    t.is_true(m.matches("file.jpg"))
+})
+
+t.test("jpg rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

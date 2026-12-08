@@ -1,0 +1,19 @@
+// bun:kit/validate/username — a short handle
+//
+// Three to thirty-two characters from letters, digits, underscore and hyphen; it must start with a letter or digit.
+import "bun:kit/core/guard" as g
+
+export fn is_valid(value) {
+    let src = str(value)
+    if len(src) < 3 or len(src) > 32 { return false }
+    let first = src[0]
+    if not ((first >= "a" and first <= "z") or (first >= "A" and first <= "Z") or (first >= "0" and first <= "9")) { return false }
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        let ok = (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-"
+        if not ok { return false }
+        i = i + 1
+    }
+    return true
+}

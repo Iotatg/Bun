@@ -1,0 +1,10 @@
+// tests/kit/mime/toml/misc_test.bun — the misc cases for bun:kit/mime/toml
+
+import "bun:kit/test" as t
+import "bun:kit/mime/toml" as m
+
+t.suite("mime/toml / misc")
+
+t.test("toml carries its type", fn() {
+    t.eq(m.type, "application/toml")
+})

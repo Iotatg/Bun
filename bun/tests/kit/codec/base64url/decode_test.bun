@@ -1,0 +1,10 @@
+// tests/kit/codec/base64url/decode_test.bun — the decode cases for bun:kit/codec/base64url
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base64url" as m
+
+t.suite("codec/base64url / decode")
+
+t.test("base64url round-trips", fn() {
+    t.eq(m.decode(m.encode("hello?")), "hello?")
+})

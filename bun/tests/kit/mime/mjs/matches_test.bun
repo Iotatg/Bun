@@ -1,0 +1,14 @@
+// tests/kit/mime/mjs/matches_test.bun — the matches cases for bun:kit/mime/mjs
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mjs" as m
+
+t.suite("mime/mjs / matches")
+
+t.test("mjs matches a path", fn() {
+    t.is_true(m.matches("file.mjs"))
+})
+
+t.test("mjs rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

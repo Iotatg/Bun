@@ -1,0 +1,10 @@
+// tests/kit/currencies/npr/describe_test.bun — the describe cases for bun:kit/currencies/npr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/npr" as m
+
+t.suite("currencies/npr / describe")
+
+t.test("NPR describes itself", fn() {
+    t.is_true(m.describe().contains("NPR"))
+})

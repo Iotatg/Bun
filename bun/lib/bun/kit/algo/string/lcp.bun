@@ -1,0 +1,25 @@
+// bun:kit/algo/string/lcp — the longest common prefix
+//
+// Compare the strings from the left until they disagree. `of_all` folds the
+// operation over a list, which is how a directory listing is shortened.
+import "bun:kit/core/guard" as g
+
+export fn of(left, right) {
+    let a = str(left)
+    let b = str(right)
+    var i = 0
+    while i < len(a) and i < len(b) and a[i] == b[i] { i = i + 1 }
+    return a.slice(0, i)
+}
+
+export fn of_all(values) {
+    if len(values) == 0 { return "" }
+    var out = str(values[0])
+    var i = 1
+    while i < len(values) {
+        out = of(out, values[i])
+        if len(out) == 0 { return "" }
+        i = i + 1
+    }
+    return out
+}

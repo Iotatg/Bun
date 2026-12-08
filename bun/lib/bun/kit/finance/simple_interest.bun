@@ -1,0 +1,12 @@
+// bun:kit/finance/simple_interest — interest without compounding
+//
+// Principal times rate times time; `total` adds the principal back.
+import "bun:kit/core/guard" as g
+
+export fn of(principal, rate, periods) {
+    return principal * rate * periods
+}
+
+export fn total(principal, rate, periods) {
+    return principal + of(principal, rate, periods)
+}

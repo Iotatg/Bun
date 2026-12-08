@@ -1,0 +1,10 @@
+// tests/kit/currencies/egp/format_test.bun — the format cases for bun:kit/currencies/egp
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/egp" as m
+
+t.suite("currencies/egp / format")
+
+t.test("EGP formats an amount", fn() {
+    t.eq(m.format(1234.5), "E£1234.50")
+})

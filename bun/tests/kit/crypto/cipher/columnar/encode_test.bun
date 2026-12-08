@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/columnar/encode_test.bun — the encode cases for bun:kit/crypto/cipher/columnar
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/columnar" as m
+
+t.suite("crypto/cipher/columnar / encode")
+
+t.test("columnar encodes", fn() {
+    t.eq(m.encode("HELLOWORLD", "KEY"), "EORHLODLWL")
+})

@@ -1,0 +1,32 @@
+// bun:kit/algo/sort/quick — quicksort
+//
+// Partition around the last value and sort both sides. Average O(n log n), worst O(n^2).
+import "bun:kit/core/guard" as g
+
+
+fn quicksort(items, low, high) {
+    if low >= high { return items }
+    let pivot = items[high]
+    var at = low
+    var i = low
+    while i < high {
+        if items[i] < pivot {
+            let tmp = items[at]
+            items[at] = items[i]
+            items[i] = tmp
+            at = at + 1
+        }
+        i = i + 1
+    }
+    let tmp = items[at]
+    items[at] = items[high]
+    items[high] = tmp
+    quicksort(items, low, at - 1)
+    quicksort(items, at + 1, high)
+    return items
+}
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    return quicksort(out, 0, len(out) - 1)
+}

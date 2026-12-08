@@ -1,0 +1,55 @@
+// bun:kit/algo/string/metaphone — a small Metaphone
+//
+// A phonetic key: silent letters are dropped, and the letters that share a
+// sound are folded together before the key is built. It is the coarser
+// cousin of Soundex and the one a search box uses.
+import "bun:kit/core/guard" as g
+
+export fn encode(text) {
+    let src = str(text).upper()
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        var next = ""
+        if i + 1 < len(src) { next = src[i + 1] }
+        if ch == "A" or ch == "E" or ch == "I" or ch == "O" or ch == "U" {
+            if i == 0 { out = out + ch }
+        } else if ch == "B" {
+            if not (i == len(src) - 1 and i > 0 and src[i - 1] == "M") { out = out + "B" }
+        } else if ch == "C" {
+            if next == "H" { out = out + "X"; i = i + 1 }
+            else if next == "I" or next == "E" or next == "Y" { out = out + "S" }
+            else { out = out + "K" }
+        } else if ch == "D" {
+            if next == "G" and i + 2 < len(src) and (src[i + 2] == "E" or src[i + 2] == "Y") { out = out + "J"; i = i + 1 }
+            else { out = out + "T" }
+        } else if ch == "G" {
+            if next == "H" { i = i + 1 }
+            else if next == "N" { }
+            else { out = out + "K" }
+        } else if ch == "H" {
+            if i > 0 and (src[i - 1] == "C" or src[i - 1] == "S" or src[i - 1] == "P" or src[i - 1] == "T" or src[i - 1] == "G") { }
+            else if next == "A" or next == "E" or next == "I" or next == "O" or next == "U" { out = out + "H" }
+        } else if ch == "K" {
+            if i == 0 and next == "N" { }
+            else if i == 0 or src[i - 1] != "C" { out = out + "K" }
+        } else if ch == "P" {
+            if next == "H" { out = out + "F"; i = i + 1 } else { out = out + "P" }
+        } else if ch == "Q" { out = out + "K" }
+        else if ch == "S" {
+            if next == "H" { out = out + "X"; i = i + 1 } else { out = out + "S" }
+        } else if ch == "T" {
+            if next == "H" { out = out + "0"; i = i + 1 }
+            else if next == "I" and i + 2 < len(src) and (src[i + 2] == "O" or src[i + 2] == "A") { out = out + "X" }
+            else { out = out + "T" }
+        } else if ch == "V" { out = out + "F" }
+        else if ch == "W" or ch == "Y" {
+            if next == "A" or next == "E" or next == "I" or next == "O" or next == "U" { out = out + ch }
+        } else if ch == "X" { out = out + "KS" }
+        else if ch == "Z" { out = out + "S" }
+        else { out = out + ch }
+        i = i + 1
+    }
+    return out
+}

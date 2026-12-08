@@ -1,0 +1,14 @@
+// tests/kit/algo/string/palindrome/is_palindrome_test.bun — the is_palindrome cases for bun:kit/algo/string/palindrome
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/palindrome" as m
+
+t.suite("algo/string/palindrome / is_palindrome")
+
+t.test("palindrome accepts a phrase", fn() {
+    t.eq(m.is_palindrome("A man, a plan, a canal: Panama"), true)
+})
+
+t.test("palindrome rejects a phrase", fn() {
+    t.eq(m.is_palindrome("hello"), false)
+})

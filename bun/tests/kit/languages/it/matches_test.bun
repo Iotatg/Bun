@@ -1,0 +1,10 @@
+// tests/kit/languages/it/matches_test.bun — the matches cases for bun:kit/languages/it
+
+import "bun:kit/test" as t
+import "bun:kit/languages/it" as m
+
+t.suite("languages/it / matches")
+
+t.test("Italian matches its code", fn() {
+    t.is_true(m.matches("IT"))
+})

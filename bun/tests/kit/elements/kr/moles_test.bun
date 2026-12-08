@@ -1,0 +1,10 @@
+// tests/kit/elements/kr/moles_test.bun — the moles cases for bun:kit/elements/kr
+
+import "bun:kit/test" as t
+import "bun:kit/elements/kr" as m
+
+t.suite("elements/kr / moles")
+
+t.test("Krypton counts moles", fn() {
+    t.near(m.moles(83.798), 1.0, 1e-9)
+})

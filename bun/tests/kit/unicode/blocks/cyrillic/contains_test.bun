@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/cyrillic/contains_test.bun — the contains cases for bun:kit/unicode/blocks/cyrillic
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/cyrillic" as m
+
+t.suite("unicode/blocks/cyrillic / contains")
+
+t.test("Cyrillic contains its first point", fn() {
+    t.eq(m.contains(1024), true)
+})
+
+t.test("Cyrillic contains its last point", fn() {
+    t.eq(m.contains(1279), true)
+})
+
+t.test("Cyrillic rejects the point after", fn() {
+    t.eq(m.contains(1280), false)
+})

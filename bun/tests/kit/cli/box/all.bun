@@ -1,0 +1,3 @@
+// tests/kit/cli/box/all.bun — imports every case for bun:kit/cli/box
+
+import "./draw_test" as draw_cases

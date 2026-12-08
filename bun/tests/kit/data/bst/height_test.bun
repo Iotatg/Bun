@@ -1,0 +1,10 @@
+// tests/kit/data/bst/height_test.bun — the height cases for bun:kit/data/bst
+
+import "bun:kit/test" as t
+import "bun:kit/data/bst" as m
+
+t.suite("data/bst / height")
+
+t.test("bst has a height", fn() {
+    t.eq(m.height(m.insert(m.insert(m.new(), 2), 1)), 2)
+})

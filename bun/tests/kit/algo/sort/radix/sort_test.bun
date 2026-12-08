@@ -1,0 +1,22 @@
+// tests/kit/algo/sort/radix/sort_test.bun — the sort cases for bun:kit/algo/sort/radix
+
+import "bun:kit/test" as t
+import "bun:kit/algo/sort/radix" as m
+
+t.suite("algo/sort/radix / sort")
+
+t.test("radix sorts non-negative integers", fn() {
+    t.eq(m.sort([30, 1, 200, 5]), [1, 5, 30, 200])
+})
+
+t.test("radix sorts an empty list", fn() {
+    t.eq(m.sort([]), [])
+})
+
+t.test("radix keeps duplicates", fn() {
+    t.eq(m.sort([2, 1, 2]), [1, 2, 2])
+})
+
+t.test("radix refuses a negative value", fn() {
+    t.raises(fn() { m.sort([-1]) })
+})

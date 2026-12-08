@@ -1,0 +1,10 @@
+// tests/kit/data/graph_adjacency/dfs_test.bun — the dfs cases for bun:kit/data/graph_adjacency
+
+import "bun:kit/test" as t
+import "bun:kit/data/graph_adjacency" as m
+
+t.suite("data/graph_adjacency / dfs")
+
+t.test("graph walks depth first", fn() {
+    t.eq(m.dfs(m.add_edge(m.new(), 1, 2), 1), [1, 2])
+})

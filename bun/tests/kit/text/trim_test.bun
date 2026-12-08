@@ -1,0 +1,34 @@
+// tests/kit/text/trim_test.bun — the cases for bun:kit/text/trim
+
+import "bun:kit/test" as t
+import "bun:kit/text/trim" as m
+
+t.suite("text/trim")
+
+t.test("trim takes both ends", fn() {
+    t.eq(m.trim("  hi  "), "hi")
+})
+
+t.test("trim_start takes the left", fn() {
+    t.eq(m.trim_start("  hi "), "hi ")
+})
+
+t.test("trim_end takes the right", fn() {
+    t.eq(m.trim_end(" hi  "), " hi")
+})
+
+t.test("trim_chars takes a set", fn() {
+    t.eq(m.trim_chars("xxhixx", "x"), "hi")
+})
+
+t.test("trim_lines cleans each line", fn() {
+    t.eq(m.trim_lines("a  \nb  "), "a\nb")
+})
+
+t.test("normalize_space collapses runs", fn() {
+    t.eq(m.normalize_space(" a   b "), "a b")
+})
+
+t.test("trim refuses a non-string", fn() {
+    t.raises(fn() { m.trim(1) })
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/sort_words/unique_test.bun — the unique cases for bun:kit/text/sort_words
+
+import "bun:kit/test" as t
+import "bun:kit/text/sort_words" as m
+
+t.suite("text/sort_words / unique")
+
+t.test("sort_words removes repeats", fn() {
+    t.eq(m.unique("b a b"), "a b")
+})

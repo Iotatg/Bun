@@ -1,0 +1,10 @@
+// tests/kit/text/reading_time/seconds_test.bun — the seconds cases for bun:kit/text/reading_time
+
+import "bun:kit/test" as t
+import "bun:kit/text/reading_time" as m
+
+t.suite("text/reading_time / seconds")
+
+t.test("reading_time in seconds", fn() {
+    t.eq(m.seconds("one two three", 60), 3)
+})

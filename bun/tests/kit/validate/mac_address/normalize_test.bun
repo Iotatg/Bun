@@ -1,0 +1,10 @@
+// tests/kit/validate/mac_address/normalize_test.bun — the normalize cases for bun:kit/validate/mac_address
+
+import "bun:kit/test" as t
+import "bun:kit/validate/mac_address" as m
+
+t.suite("validate/mac_address / normalize")
+
+t.test("mac_address normalises", fn() {
+    t.eq(m.normalize("00-1A-2B-3C-4D-5E"), "00:1a:2b:3c:4d:5e")
+})

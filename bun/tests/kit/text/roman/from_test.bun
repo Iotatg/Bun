@@ -1,0 +1,10 @@
+// tests/kit/text/roman/from_test.bun — the from cases for bun:kit/text/roman
+
+import "bun:kit/test" as t
+import "bun:kit/text/roman" as m
+
+t.suite("text/roman / from")
+
+t.test("roman reads 1994", fn() {
+    t.eq(m.from("MCMXCIV"), 1994)
+})

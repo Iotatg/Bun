@@ -1,0 +1,14 @@
+// tests/kit/validate/file_extension/is_valid_test.bun — the is_valid cases for bun:kit/validate/file_extension
+
+import "bun:kit/test" as t
+import "bun:kit/validate/file_extension" as m
+
+t.suite("validate/file_extension / is_valid")
+
+t.test("file_extension accepts png", fn() {
+    t.eq(m.is_valid("png"), true)
+})
+
+t.test("file_extension rejects a dot", fn() {
+    t.eq(m.is_valid("pn.g"), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/cornflowerblue/rgb_test.bun — the rgb cases for bun:kit/colors/cornflowerblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/cornflowerblue" as m
+
+t.suite("colors/cornflowerblue / rgb")
+
+t.test("cornflowerblue splits into rgb", fn() {
+    t.eq(m.rgb(), [100, 149, 237])
+})

@@ -1,0 +1,10 @@
+// tests/kit/elements/pd/moles_test.bun — the moles cases for bun:kit/elements/pd
+
+import "bun:kit/test" as t
+import "bun:kit/elements/pd" as m
+
+t.suite("elements/pd / moles")
+
+t.test("Palladium counts moles", fn() {
+    t.near(m.moles(106.42), 1.0, 1e-9)
+})

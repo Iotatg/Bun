@@ -1,0 +1,10 @@
+// tests/kit/time/month_names/from_name_test.bun — the from_name cases for bun:kit/time/month_names
+
+import "bun:kit/test" as t
+import "bun:kit/time/month_names" as m
+
+t.suite("time/month_names / from_name")
+
+t.test("month_names reads a name", fn() {
+    t.eq(m.from_name("December"), 12)
+})

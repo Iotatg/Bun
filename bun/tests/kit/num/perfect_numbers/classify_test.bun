@@ -1,0 +1,18 @@
+// tests/kit/num/perfect_numbers/classify_test.bun — the classify cases for bun:kit/num/perfect_numbers
+
+import "bun:kit/test" as t
+import "bun:kit/num/perfect_numbers" as m
+
+t.suite("num/perfect_numbers / classify")
+
+t.test("perfect_numbers finds six", fn() {
+    t.eq(m.classify(6), "perfect")
+})
+
+t.test("perfect_numbers finds twelve", fn() {
+    t.eq(m.classify(12), "abundant")
+})
+
+t.test("perfect_numbers finds eight", fn() {
+    t.eq(m.classify(8), "deficient")
+})

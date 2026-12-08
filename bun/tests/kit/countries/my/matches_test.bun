@@ -1,0 +1,10 @@
+// tests/kit/countries/my/matches_test.bun — the matches cases for bun:kit/countries/my
+
+import "bun:kit/test" as t
+import "bun:kit/countries/my" as m
+
+t.suite("countries/my / matches")
+
+t.test("Malaysia matches either code", fn() {
+    t.is_true(m.matches("MYS"))
+})

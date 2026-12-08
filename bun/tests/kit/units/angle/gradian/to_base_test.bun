@@ -1,0 +1,10 @@
+// tests/kit/units/angle/gradian/to_base_test.bun — the to_base cases for bun:kit/units/angle/gradian
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/gradian" as m
+
+t.suite("units/angle/gradian / to_base")
+
+t.test("gradian is 0.015707963267948967 in the base unit", fn() {
+    t.near(m.to_base(1), 0.015707963267948967, 1e-9)
+})

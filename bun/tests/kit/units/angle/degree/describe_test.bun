@@ -1,0 +1,10 @@
+// tests/kit/units/angle/degree/describe_test.bun — the describe cases for bun:kit/units/angle/degree
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/degree" as m
+
+t.suite("units/angle/degree / describe")
+
+t.test("degree describes a value", fn() {
+    t.eq(m.describe(3), "3 deg")
+})

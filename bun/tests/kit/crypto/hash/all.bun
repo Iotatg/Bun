@@ -1,0 +1,18 @@
+// tests/kit/crypto/hash/all.bun — everything below this directory.
+
+import "./ap/all" as crypto_hash_ap_mod
+import "./bkdr/all" as crypto_hash_bkdr_mod
+import "./dek/all" as crypto_hash_dek_mod
+import "./djb2/all" as crypto_hash_djb2_mod
+import "./elf/all" as crypto_hash_elf_mod
+import "./fnv1_32/all" as crypto_hash_fnv1_32_mod
+import "./fnv1a_32/all" as crypto_hash_fnv1a_32_mod
+import "./java/all" as crypto_hash_java_mod
+import "./jenkins/all" as crypto_hash_jenkins_mod
+import "./js/all" as crypto_hash_js_mod
+import "./lose_lose/all" as crypto_hash_lose_lose_mod
+import "./murmur3/all" as crypto_hash_murmur3_mod
+import "./pjw/all" as crypto_hash_pjw_mod
+import "./rs/all" as crypto_hash_rs_mod
+import "./sax/all" as crypto_hash_sax_mod
+import "./sdbm/all" as crypto_hash_sdbm_mod

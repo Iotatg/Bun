@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/vin/valid_test.bun — the valid cases for bun:kit/crypto/checksum/vin
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/vin" as m
+
+t.suite("crypto/checksum/vin / valid")
+
+t.test("vin accepts a valid number", fn() {
+    t.eq(m.valid("1M8GDM9AXKP042788"), true)
+})
+
+t.test("vin rejects a bad digit", fn() {
+    t.eq(m.valid("1M8GDM9A1KP042788"), false)
+})

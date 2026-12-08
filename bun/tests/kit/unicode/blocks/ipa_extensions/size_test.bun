@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/ipa_extensions/size_test.bun — the size cases for bun:kit/unicode/blocks/ipa_extensions
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/ipa_extensions" as m
+
+t.suite("unicode/blocks/ipa_extensions / size")
+
+t.test("IPA Extensions counts its points", fn() {
+    t.eq(m.size(), 96)
+})

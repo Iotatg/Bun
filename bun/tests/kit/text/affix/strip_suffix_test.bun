@@ -1,0 +1,10 @@
+// tests/kit/text/affix/strip_suffix_test.bun — the strip_suffix cases for bun:kit/text/affix
+
+import "bun:kit/test" as t
+import "bun:kit/text/affix" as m
+
+t.suite("text/affix / strip_suffix")
+
+t.test("strip_suffix removes it", fn() {
+    t.eq(m.strip_suffix("ab", "b"), "a")
+})

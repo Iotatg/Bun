@@ -1,0 +1,10 @@
+// tests/kit/colors/deeppink/rgb_test.bun — the rgb cases for bun:kit/colors/deeppink
+
+import "bun:kit/test" as t
+import "bun:kit/colors/deeppink" as m
+
+t.suite("colors/deeppink / rgb")
+
+t.test("deeppink splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 20, 147])
+})

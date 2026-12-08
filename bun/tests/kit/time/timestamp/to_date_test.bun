@@ -1,0 +1,14 @@
+// tests/kit/time/timestamp/to_date_test.bun — the to_date cases for bun:kit/time/timestamp
+
+import "bun:kit/test" as t
+import "bun:kit/time/timestamp" as m
+
+t.suite("time/timestamp / to_date")
+
+t.test("timestamp reads a date", fn() {
+    t.eq(m.to_date(0), [1970, 1, 1, 0, 0, 0])
+})
+
+t.test("timestamp round-trips", fn() {
+    t.eq(m.to_date(m.of(2024, 2, 29, 12, 30, 5)), [2024, 2, 29, 12, 30, 5])
+})

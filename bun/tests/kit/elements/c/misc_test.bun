@@ -1,0 +1,22 @@
+// tests/kit/elements/c/misc_test.bun — the misc cases for bun:kit/elements/c
+
+import "bun:kit/test" as t
+import "bun:kit/elements/c" as m
+
+t.suite("elements/c / misc")
+
+t.test("Carbon has its atomic number", fn() {
+    t.eq(m.number, 6)
+})
+
+t.test("Carbon has its symbol", fn() {
+    t.eq(m.symbol, "C")
+})
+
+t.test("Carbon has its atomic mass", fn() {
+    t.near(m.mass, 12.011, 1e-6)
+})
+
+t.test("Carbon knows its category", fn() {
+    t.eq(m.category, "nonmetal")
+})

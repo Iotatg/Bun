@@ -1,0 +1,14 @@
+// tests/kit/currencies/kwd/misc_test.bun — the misc cases for bun:kit/currencies/kwd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/kwd" as m
+
+t.suite("currencies/kwd / misc")
+
+t.test("KWD has its code", fn() {
+    t.eq(m.code, "KWD")
+})
+
+t.test("KWD knows its decimals", fn() {
+    t.eq(m.decimals, 3)
+})

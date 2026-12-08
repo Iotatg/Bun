@@ -1,0 +1,10 @@
+// tests/kit/data/graph_matrix/neighbors_test.bun — the neighbors cases for bun:kit/data/graph_matrix
+
+import "bun:kit/test" as t
+import "bun:kit/data/graph_matrix" as m
+
+t.suite("data/graph_matrix / neighbors")
+
+t.test("matrix graph lists neighbours", fn() {
+    t.eq(m.neighbors(m.add_edge(m.new(3), 1, 2), 1), [2])
+})

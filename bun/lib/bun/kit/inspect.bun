@@ -1,0 +1,234 @@
+// bun:kit/inspect — a value as a person reads it.
+//
+// `str` is for a program: it is compact and it loses the difference
+// between a string and a number that print the same. `show` is for a
+// reader: strings keep their quotes, a dictionary keeps its keys in the
+// order it holds them, and a nested value is indented so the shape is
+// visible.
+//
+// `table` is the other half: a list of dictionaries rendered as columns,
+// numbers right-aligned, headers underlined. It is what a command-line
+// tool prints instead of a wall of JSON.
+
+fn quote_text(text) {
+    var out = "\""
+    var i = 0
+    let source = str(text)
+    while i < len(source) {
+        let ch = source[i]
+        if ch == "\"" { out = out + "\\\"" }
+        else if ch == "\\" { out = out + "\\\\" }
+        else if ch == "\n" { out = out + "\\n" }
+        else if ch == "\t" { out = out + "\\t" }
+        else { out = out + ch }
+        i = i + 1
+    }
+    return out + "\""
+}
+
+fn write_value(b, value, indent, depth) {
+    let kind = type_of(value)
+    if value == null { b.push("null"); return b }
+    if kind == "string" { b.push(quote_text(value)); return b }
+    if kind == "bool" or kind == "int" or kind == "float" {
+        b.push(str(value))
+        return b
+    }
+    if kind == "array" or kind == "list" or kind == "set" {
+        var items = value
+        if kind == "set" { items = value.values() }
+        if len(items) == 0 {
+            if kind == "set" { b.push("set()") } else { b.push("[]") }
+            return b
+        }
+        if kind == "set" { b.push("set(") }
+        b.push("[")
+        var i = 0
+        while i < len(items) {
+            if i > 0 {
+                if indent > 0 { b.push(",") } else { b.push(", ") }
+            }
+            if indent > 0 and len(items) > 3 {
+                b.push("\n")
+                b.push(pad_left("", indent * (depth + 1), " "))
+            }
+            write_value(b, items[i], indent, depth + 1)
+            i = i + 1
+        }
+        if indent > 0 and len(items) > 3 {
+            b.push("\n")
+            b.push(pad_left("", indent * depth, " "))
+        }
+        b.push("]")
+        if kind == "set" { b.push(")") }
+        return b
+    }
+    if kind == "dict" {
+        let keys = value.keys()
+        if len(keys) == 0 { b.push("{}"); return b }
+        b.push("{")
+        var i = 0
+        while i < len(keys) {
+            if i > 0 {
+                if indent > 0 { b.push(",") } else { b.push(", ") }
+            }
+            if indent > 0 {
+                b.push("\n")
+                b.push(pad_left("", indent * (depth + 1), " "))
+            }
+            b.push(keys[i] + ": ")
+            write_value(b, value[keys[i]], indent, depth + 1)
+            i = i + 1
+        }
+        if indent > 0 {
+            b.push("\n")
+            b.push(pad_left("", indent * depth, " "))
+        }
+        b.push("}")
+        return b
+    }
+    if kind == "function" { b.push("<fn>"); return b }
+    b.push("<" + kind + ">")
+    return b
+}
+
+export fn show(value) {
+    let b = []
+    write_value(b, value, 0, 0)
+    return join(b, "")
+}
+
+export fn show_pretty(value, indent) {
+    var width = indent
+    if width < 1 { width = 2 }
+    let b = []
+    write_value(b, value, width, 0)
+    return join(b, "")
+}
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+
+fn trim_end(text) {
+    var out = str(text)
+    while out.ends_with(" ") { out = out.slice(0, len(out) - 1) }
+    return out
+}
+
+fn is_number(value) {
+    let kind = type_of(value)
+    return kind == "int" or kind == "float"
+}
+
+fn cell(value) {
+    if value == null { return "" }
+    let kind = type_of(value)
+    if kind == "string" { return value }
+    if kind == "bool" { if value { return "true" } else { return "false" } }
+    return str(value)
+}
+
+// `rows` is a list of dictionaries; `columns` names the fields, in order.
+// A column whose values are all numbers is right-aligned.
+export fn table(rows, columns) {
+    var names = columns
+    if names == null {
+        names = []
+        if len(rows) > 0 { names = rows[0].keys() }
+    }
+    let widths = []
+    var ci = 0
+    while ci < len(names) {
+        widths.push(len(str(names[ci])))
+        ci = ci + 1
+    }
+    var ri = 0
+    while ri < len(rows) {
+        ci = 0
+        while ci < len(names) {
+            let width = len(cell(rows[ri][names[ci]]))
+            if width > widths[ci] { widths[ci] = width }
+            ci = ci + 1
+        }
+        ri = ri + 1
+    }
+    let numeric = []
+    ci = 0
+    while ci < len(names) {
+        var all_numbers = len(rows) > 0
+        var k = 0
+        while k < len(rows) {
+            if not is_number(rows[k][names[ci]]) { all_numbers = false }
+            k = k + 1
+        }
+        numeric.push(all_numbers)
+        ci = ci + 1
+    }
+    let lines = []
+    let header = []
+    ci = 0
+    while ci < len(names) {
+        header.push(pad_right(str(names[ci]), widths[ci], " "))
+        ci = ci + 1
+    }
+    lines.push(trim_end(join(header, "  ")))
+    let rule = []
+    ci = 0
+    while ci < len(names) {
+        rule.push("-" * widths[ci])
+        ci = ci + 1
+    }
+    lines.push(join(rule, "  "))
+    ri = 0
+    while ri < len(rows) {
+        let row = []
+        ci = 0
+        while ci < len(names) {
+            let text = cell(rows[ri][names[ci]])
+            if numeric[ci] {
+                row.push(pad_left(text, widths[ci], " "))
+            } else {
+                row.push(pad_right(text, widths[ci], " "))
+            }
+            ci = ci + 1
+        }
+        lines.push(trim_end(join(row, "  ")))
+        ri = ri + 1
+    }
+    return join(lines, "\n")
+}
+
+// ---------------------------------------------------------------------------
+// Bytes
+// ---------------------------------------------------------------------------
+
+export fn hexdump(data, width) {
+    var per_line = width
+    if per_line < 1 { per_line = 16 }
+    let hex = "0123456789abcdef"
+    let lines = []
+    var at = 0
+    while at < len(data) {
+        let parts = []
+        var printable = ""
+        var i = 0
+        while i < per_line {
+            if at + i < len(data) {
+                let byte = data[at + i]
+                parts.push(hex[byte / 16] + hex[byte % 16])
+                if byte >= 32 and byte < 127 {
+                    printable = printable + chr(byte)
+                } else {
+                    printable = printable + "."
+                }
+            } else {
+                parts.push("  ")
+            }
+            i = i + 1
+        }
+        lines.push(pad_left(str(at), 6, " ") + "  " + join(parts, " ") + "  " + printable)
+        at = at + per_line
+    }
+    return join(lines, "\n")
+}

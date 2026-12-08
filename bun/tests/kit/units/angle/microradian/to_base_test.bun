@@ -1,0 +1,10 @@
+// tests/kit/units/angle/microradian/to_base_test.bun — the to_base cases for bun:kit/units/angle/microradian
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/microradian" as m
+
+t.suite("units/angle/microradian / to_base")
+
+t.test("microradian is 1e-06 in the base unit", fn() {
+    t.near(m.to_base(1), 1e-06, 1e-9)
+})

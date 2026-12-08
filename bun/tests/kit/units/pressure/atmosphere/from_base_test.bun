@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/atmosphere/from_base_test.bun — the from_base cases for bun:kit/units/pressure/atmosphere
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/atmosphere" as m
+
+t.suite("units/pressure/atmosphere / from_base")
+
+t.test("atmosphere comes back from the base unit", fn() {
+    t.near(m.from_base(101325.0), 1.0, 1e-9)
+})

@@ -1,0 +1,68 @@
+// bun:kit/core/guard — the checks every other module opens with.
+//
+// A toolkit function that is handed the wrong shape should say so at the
+// call, with the module's name in the message, instead of failing three
+// frames later on a missing field. These helpers are the whole convention:
+// a name for the module, a name for the argument, and one sentence that
+// says what was expected and what arrived.
+
+export fn fail(module, message) {
+    throw str(module) + ": " + str(message)
+}
+
+export fn need_string(module, name, value) {
+    if type_of(value) != "string" {
+        fail(module, str(name) + " must be a string, got " + str(type_of(value)))
+    }
+    return value
+}
+
+export fn need_int(module, name, value) {
+    if type_of(value) != "int" {
+        fail(module, str(name) + " must be an int, got " + str(type_of(value)))
+    }
+    return value
+}
+
+export fn need_number(module, name, value) {
+    let kind = type_of(value)
+    if kind != "int" and kind != "float" {
+        fail(module, str(name) + " must be a number, got " + str(kind))
+    }
+    return value
+}
+
+export fn need_list(module, name, value) {
+    if type_of(value) != "array" {
+        fail(module, str(name) + " must be a list, got " + str(type_of(value)))
+    }
+    return value
+}
+
+export fn need_dict(module, name, value) {
+    if type_of(value) != "dict" {
+        fail(module, str(name) + " must be a dictionary, got " + str(type_of(value)))
+    }
+    return value
+}
+
+export fn need_fn(module, name, value) {
+    if type_of(value) != "function" {
+        fail(module, str(name) + " must be a function, got " + str(type_of(value)))
+    }
+    return value
+}
+
+export fn need_index(module, name, at, size) {
+    if at < 0 or at >= size {
+        fail(module, str(name) + " " + str(at) + " is outside 0.." + str(size - 1))
+    }
+    return at
+}
+
+export fn need_same_length(module, left, right) {
+    if len(left) != len(right) {
+        fail(module, "expected lists of the same length, got " + str(len(left)) + " and " + str(len(right)))
+    }
+    return left
+}

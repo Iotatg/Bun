@@ -1,0 +1,14 @@
+// tests/kit/languages/gu/misc_test.bun — the misc cases for bun:kit/languages/gu
+
+import "bun:kit/test" as t
+import "bun:kit/languages/gu" as m
+
+t.suite("languages/gu / misc")
+
+t.test("Gujarati has its code", fn() {
+    t.eq(m.code, "gu")
+})
+
+t.test("Gujarati knows its native name", fn() {
+    t.eq(m.native_name, "ગુજરાતી")
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/ordinal/word_test.bun — the word cases for bun:kit/text/ordinal
+
+import "bun:kit/test" as t
+import "bun:kit/text/ordinal" as m
+
+t.suite("text/ordinal / word")
+
+t.test("ordinal names a word", fn() {
+    t.eq(m.word(3), "third")
+})

@@ -1,0 +1,4 @@
+// tests/kit/num/perfect_numbers/all.bun — imports every case for bun:kit/num/perfect_numbers
+
+import "./classify_test" as classify_cases
+import "./is_perfect_test" as is_perfect_cases

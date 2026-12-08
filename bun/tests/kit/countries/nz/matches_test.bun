@@ -1,0 +1,10 @@
+// tests/kit/countries/nz/matches_test.bun — the matches cases for bun:kit/countries/nz
+
+import "bun:kit/test" as t
+import "bun:kit/countries/nz" as m
+
+t.suite("countries/nz / matches")
+
+t.test("New Zealand matches either code", fn() {
+    t.is_true(m.matches("NZL"))
+})

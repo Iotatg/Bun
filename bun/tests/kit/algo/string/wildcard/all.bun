@@ -1,0 +1,3 @@
+// tests/kit/algo/string/wildcard/all.bun — imports every case for bun:kit/algo/string/wildcard
+
+import "./match_test" as match_cases

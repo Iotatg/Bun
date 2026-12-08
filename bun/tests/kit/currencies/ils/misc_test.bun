@@ -1,0 +1,14 @@
+// tests/kit/currencies/ils/misc_test.bun — the misc cases for bun:kit/currencies/ils
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/ils" as m
+
+t.suite("currencies/ils / misc")
+
+t.test("ILS has its code", fn() {
+    t.eq(m.code, "ILS")
+})
+
+t.test("ILS knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

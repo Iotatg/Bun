@@ -1,0 +1,10 @@
+// tests/kit/time/weekday/iso_test.bun — the iso cases for bun:kit/time/weekday
+
+import "bun:kit/test" as t
+import "bun:kit/time/weekday" as m
+
+t.suite("time/weekday / iso")
+
+t.test("weekday knows the epoch", fn() {
+    t.eq(m.iso(1970, 1, 1), 4)
+})

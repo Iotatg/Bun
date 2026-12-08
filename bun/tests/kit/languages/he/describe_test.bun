@@ -1,0 +1,10 @@
+// tests/kit/languages/he/describe_test.bun — the describe cases for bun:kit/languages/he
+
+import "bun:kit/test" as t
+import "bun:kit/languages/he" as m
+
+t.suite("languages/he / describe")
+
+t.test("Hebrew describes itself", fn() {
+    t.is_true(m.describe().contains("Hebrew"))
+})

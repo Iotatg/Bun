@@ -1,0 +1,10 @@
+// tests/kit/colors/khaki/css_test.bun — the css cases for bun:kit/colors/khaki
+
+import "bun:kit/test" as t
+import "bun:kit/colors/khaki" as m
+
+t.suite("colors/khaki / css")
+
+t.test("khaki writes css", fn() {
+    t.eq(m.css(), "#f0e68c")
+})

@@ -1,0 +1,10 @@
+// tests/kit/elements/cl/moles_test.bun — the moles cases for bun:kit/elements/cl
+
+import "bun:kit/test" as t
+import "bun:kit/elements/cl" as m
+
+t.suite("elements/cl / moles")
+
+t.test("Chlorine counts moles", fn() {
+    t.near(m.moles(35.45), 1.0, 1e-9)
+})

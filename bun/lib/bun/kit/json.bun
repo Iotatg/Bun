@@ -1,0 +1,437 @@
+// bun:kit/json — a JSON reader and writer written in Bun.
+//
+// The language ships `json_parse` and `json_stringify`, which call the
+// host. This module is the other thing: a parser whose behaviour is
+// visible line by line, so a program can point at the byte that is wrong,
+// choose the order of keys, and get a pretty printer that does not depend
+// on the host's idea of indentation.
+//
+// The reader follows RFC 8259: objects, arrays, strings with the six short
+// escapes and \uXXXX (surrogate pairs included), numbers with a fraction
+// and an exponent, and the three literals. Trailing content is an error,
+// not something to ignore.
+//
+// The writer emits keys in the order the dictionary holds them, or sorted
+// on request, and refuses a value it cannot represent instead of writing
+// something that will not read back.
+
+fn fail(message, at) {
+    throw {"msg": message, "at": at, "kind": "json"}
+}
+
+fn is_digit(ch) {
+    return ch >= "0" and ch <= "9"
+}
+
+fn is_space(ch) {
+    return ch == " " or ch == "\t" or ch == "\n" or ch == "\r"
+}
+
+fn hex_value(ch) {
+    if ch >= "0" and ch <= "9" { return ord(ch) - ord("0") }
+    if ch >= "a" and ch <= "f" { return ord(ch) - ord("a") + 10 }
+    if ch >= "A" and ch <= "F" { return ord(ch) - ord("A") + 10 }
+    return -1
+}
+
+// ---------------------------------------------------------------------------
+// Reading
+// ---------------------------------------------------------------------------
+
+fn skip_space(state) {
+    while state["at"] < len(state["text"]) and is_space(state["text"][state["at"]]) {
+        state["at"] = state["at"] + 1
+    }
+    return state
+}
+
+fn read_hex4(state) {
+    var value = 0
+    var i = 0
+    while i < 4 {
+        if state["at"] >= len(state["text"]) {
+            fail("a \\u escape needs four hex digits", state["at"])
+        }
+        let digit = hex_value(state["text"][state["at"]])
+        if digit < 0 { fail("a \\u escape needs four hex digits", state["at"]) }
+        value = value * 16 + digit
+        state["at"] = state["at"] + 1
+        i = i + 1
+    }
+    return value
+}
+
+fn read_string(state) {
+    // the opening quote has been consumed
+    let b = []
+    while true {
+        if state["at"] >= len(state["text"]) {
+            fail("a string does not end before the input does", state["at"])
+        }
+        let ch = state["text"][state["at"]]
+        if ch == "\"" {
+            state["at"] = state["at"] + 1
+            return join(b, "")
+        }
+        if ch == "\\" {
+            state["at"] = state["at"] + 1
+            if state["at"] >= len(state["text"]) {
+                fail("a backslash ends the input", state["at"])
+            }
+            let code = state["text"][state["at"]]
+            state["at"] = state["at"] + 1
+            if code == "\"" { b.push("\"") }
+            else if code == "\\" { b.push("\\") }
+            else if code == "/" { b.push("/") }
+            else if code == "b" { b.push(chr(8)) }
+            else if code == "f" { b.push(chr(12)) }
+            else if code == "n" { b.push("\n") }
+            else if code == "r" { b.push("\r") }
+            else if code == "t" { b.push("\t") }
+            else if code == "u" {
+                var unit = read_hex4(state)
+                if unit >= 55296 and unit <= 56319 {
+                    // A high surrogate must be followed by a low one.
+                    if state["at"] + 1 < len(state["text"]) and state["text"][state["at"]] == "\\" and state["text"][state["at"] + 1] == "u" {
+                        state["at"] = state["at"] + 2
+                        let low = read_hex4(state)
+                        if low < 56320 or low > 57343 {
+                            fail("a high surrogate is not followed by a low one", state["at"])
+                        }
+                        unit = 65536 + (unit - 55296) * 1024 + (low - 56320)
+                    } else {
+                        fail("a high surrogate is not followed by a low one", state["at"])
+                    }
+                } else if unit >= 56320 and unit <= 57343 {
+                    fail("a low surrogate has no high one before it", state["at"])
+                }
+                b.push(chr(unit))
+            } else {
+                fail("unknown escape \\" + code, state["at"])
+            }
+        } else {
+            if ord(ch) < 32 {
+                fail("a control character must be escaped", state["at"])
+            }
+            b.push(ch)
+            state["at"] = state["at"] + 1
+        }
+    }
+    return ""
+}
+
+fn read_number(state) {
+    let start = state["at"]
+    var text = state["text"]
+    if state["at"] < len(text) and text[state["at"]] == "-" {
+        state["at"] = state["at"] + 1
+    }
+    if state["at"] >= len(text) or not is_digit(text[state["at"]]) {
+        fail("a number needs a digit", state["at"])
+    }
+    if text[state["at"]] == "0" {
+        state["at"] = state["at"] + 1
+    } else {
+        while state["at"] < len(text) and is_digit(text[state["at"]]) {
+            state["at"] = state["at"] + 1
+        }
+    }
+    var whole = true
+    if state["at"] < len(text) and text[state["at"]] == "." {
+        whole = false
+        state["at"] = state["at"] + 1
+        if state["at"] >= len(text) or not is_digit(text[state["at"]]) {
+            fail("a fraction needs a digit", state["at"])
+        }
+        while state["at"] < len(text) and is_digit(text[state["at"]]) {
+            state["at"] = state["at"] + 1
+        }
+    }
+    if state["at"] < len(text) and (text[state["at"]] == "e" or text[state["at"]] == "E") {
+        whole = false
+        state["at"] = state["at"] + 1
+        if state["at"] < len(text) and (text[state["at"]] == "+" or text[state["at"]] == "-") {
+            state["at"] = state["at"] + 1
+        }
+        if state["at"] >= len(text) or not is_digit(text[state["at"]]) {
+            fail("an exponent needs a digit", state["at"])
+        }
+        while state["at"] < len(text) and is_digit(text[state["at"]]) {
+            state["at"] = state["at"] + 1
+        }
+    }
+    let piece = text.slice(start, state["at"])
+    if whole { return int(piece) }
+    return float(piece)
+}
+
+fn read_value(state) {
+    skip_space(state)
+    let text = state["text"]
+    if state["at"] >= len(text) {
+        fail("the input ends where a value was expected", state["at"])
+    }
+    let ch = text[state["at"]]
+    if ch == "{" { return read_object(state) }
+    if ch == "[" { return read_array(state) }
+    if ch == "\"" {
+        state["at"] = state["at"] + 1
+        return read_string(state)
+    }
+    if ch == "t" {
+        if state["at"] + 4 <= len(text) and text.slice(state["at"], state["at"] + 4) == "true" {
+            state["at"] = state["at"] + 4
+            return true
+        }
+        fail("expected true", state["at"])
+    }
+    if ch == "f" {
+        if state["at"] + 5 <= len(text) and text.slice(state["at"], state["at"] + 5) == "false" {
+            state["at"] = state["at"] + 5
+            return false
+        }
+        fail("expected false", state["at"])
+    }
+    if ch == "n" {
+        if state["at"] + 4 <= len(text) and text.slice(state["at"], state["at"] + 4) == "null" {
+            state["at"] = state["at"] + 4
+            return null
+        }
+        fail("expected null", state["at"])
+    }
+    if ch == "-" or is_digit(ch) { return read_number(state) }
+    fail("unexpected character " + quote_char(ch), state["at"])
+    return null
+}
+
+fn quote_char(ch) {
+    if ch == "\n" { return "'\\n'" }
+    if ch == "\t" { return "'\\t'" }
+    return "'" + ch + "'"
+}
+
+fn read_array(state) {
+    state["at"] = state["at"] + 1
+    let out = []
+    skip_space(state)
+    if state["at"] < len(state["text"]) and state["text"][state["at"]] == "]" {
+        state["at"] = state["at"] + 1
+        return out
+    }
+    while true {
+        out.push(read_value(state))
+        skip_space(state)
+        if state["at"] >= len(state["text"]) {
+            fail("an array does not end", state["at"])
+        }
+        let ch = state["text"][state["at"]]
+        if ch == "," {
+            state["at"] = state["at"] + 1
+        } else if ch == "]" {
+            state["at"] = state["at"] + 1
+            return out
+        } else {
+            fail("expected ',' or ']' in an array", state["at"])
+        }
+    }
+    return out
+}
+
+fn read_object(state) {
+    state["at"] = state["at"] + 1
+    let out = {}
+    skip_space(state)
+    if state["at"] < len(state["text"]) and state["text"][state["at"]] == "}" {
+        state["at"] = state["at"] + 1
+        return out
+    }
+    while true {
+        skip_space(state)
+        if state["at"] >= len(state["text"]) or state["text"][state["at"]] != "\"" {
+            fail("an object key must be a string", state["at"])
+        }
+        state["at"] = state["at"] + 1
+        let key = read_string(state)
+        skip_space(state)
+        if state["at"] >= len(state["text"]) or state["text"][state["at"]] != ":" {
+            fail("expected ':' after an object key", state["at"])
+        }
+        state["at"] = state["at"] + 1
+        out[key] = read_value(state)
+        skip_space(state)
+        if state["at"] >= len(state["text"]) {
+            fail("an object does not end", state["at"])
+        }
+        let ch = state["text"][state["at"]]
+        if ch == "," {
+            state["at"] = state["at"] + 1
+        } else if ch == "}" {
+            state["at"] = state["at"] + 1
+            return out
+        } else {
+            fail("expected ',' or '}' in an object", state["at"])
+        }
+    }
+    return out
+}
+
+export fn decode(text) {
+    let state = {"text": str(text), "at": 0}
+    let value = read_value(state)
+    skip_space(state)
+    if state["at"] != len(state["text"]) {
+        fail("trailing content after the value", state["at"])
+    }
+    return value
+}
+
+// The error as a sentence, with the byte it points at.
+export fn describe_error(error) {
+    if type_of(error) != "dict" or error["kind"] != "json" {
+        return str(error)
+    }
+    return str(error["msg"]) + " (at byte " + str(error["at"]) + ")"
+}
+
+export fn decode_or(text, fallback) {
+    try {
+        return decode(text)
+    } catch e {
+        return fallback
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Writing
+// ---------------------------------------------------------------------------
+
+fn escape_into(b, text) {
+    let source = str(text)
+    var i = 0
+    while i < len(source) {
+        let ch = source[i]
+        if ch == "\"" { b.push("\\\"") }
+        else if ch == "\\" { b.push("\\\\") }
+        else if ch == "\n" { b.push("\\n") }
+        else if ch == "\r" { b.push("\\r") }
+        else if ch == "\t" { b.push("\\t") }
+        else if ch == chr(8) { b.push("\\b") }
+        else if ch == chr(12) { b.push("\\f") }
+        else if ord(ch) < 32 {
+            let code = ord(ch)
+            let hex = "0123456789abcdef"
+            b.push("\\u00" + hex[code / 16] + hex[code % 16])
+        } else {
+            b.push(ch)
+        }
+        i = i + 1
+    }
+    return b
+}
+
+fn key_order(value, sorted_keys) {
+    let keys = value.keys()
+    if not sorted_keys { return keys }
+    return sorted(keys)
+}
+
+fn write_value(b, value, indent, depth, sorted_keys) {
+    let kind = type_of(value)
+    if value == null {
+        b.push("null")
+        return b
+    }
+    if kind == "bool" {
+        if value { b.push("true") } else { b.push("false") }
+        return b
+    }
+    if kind == "int" or kind == "float" {
+        if kind == "float" {
+            if value != value { b.push("null"); return b }
+            let limit = 1e308 * 10.0
+            if value > limit or value < 0.0 - limit { b.push("null"); return b }
+        }
+        b.push(str(value))
+        return b
+    }
+    if kind == "string" {
+        b.push("\"")
+        escape_into(b, value)
+        b.push("\"")
+        return b
+    }
+    if kind == "array" or kind == "list" or kind == "set" {
+        var items = value
+        if kind == "set" { items = value.values() }
+        if len(items) == 0 { b.push("[]"); return b }
+        b.push("[")
+        var i = 0
+        while i < len(items) {
+            if i > 0 { b.push(",") }
+            if indent > 0 {
+                b.push("\n")
+                b.push(pad_left("", indent * (depth + 1), " "))
+            }
+            write_value(b, items[i], indent, depth + 1, sorted_keys)
+            i = i + 1
+        }
+        if indent > 0 {
+            b.push("\n")
+            b.push(pad_left("", indent * depth, " "))
+        }
+        b.push("]")
+        return b
+    }
+    if kind == "dict" {
+        let keys = key_order(value, sorted_keys)
+        if len(keys) == 0 { b.push("{}"); return b }
+        b.push("{")
+        var i = 0
+        while i < len(keys) {
+            if i > 0 { b.push(",") }
+            if indent > 0 {
+                b.push("\n")
+                b.push(pad_left("", indent * (depth + 1), " "))
+            }
+            b.push("\"")
+            escape_into(b, keys[i])
+            b.push("\":")
+            if indent > 0 { b.push(" ") }
+            write_value(b, value[keys[i]], indent, depth + 1, sorted_keys)
+            i = i + 1
+        }
+        if indent > 0 {
+            b.push("\n")
+            b.push(pad_left("", indent * depth, " "))
+        }
+        b.push("}")
+        return b
+    }
+    // A function, a generator or a bytes value has no JSON shape.
+    throw "json: cannot write a " + kind
+}
+
+export fn encode(value) {
+    let b = []
+    write_value(b, value, 0, 0, false)
+    return join(b, "")
+}
+
+export fn encode_pretty(value, indent) {
+    var width = indent
+    if width < 1 { width = 2 }
+    let b = []
+    write_value(b, value, width, 0, false)
+    return join(b, "")
+}
+
+export fn encode_sorted(value) {
+    let b = []
+    write_value(b, value, 0, 0, true)
+    return join(b, "")
+}
+
+// A compact rendering with the keys in a fixed order, for a checksum.
+export fn canonical(value) {
+    return encode_sorted(value)
+}

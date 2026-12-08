@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/spacing_modifier_letters/describe_test.bun — the describe cases for bun:kit/unicode/blocks/spacing_modifier_letters
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/spacing_modifier_letters" as m
+
+t.suite("unicode/blocks/spacing_modifier_letters / describe")
+
+t.test("Spacing Modifier Letters describes its range", fn() {
+    t.is_true(m.describe().contains("02B0"))
+})

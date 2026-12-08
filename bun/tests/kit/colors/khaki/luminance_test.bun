@@ -1,0 +1,10 @@
+// tests/kit/colors/khaki/luminance_test.bun — the luminance cases for bun:kit/colors/khaki
+
+import "bun:kit/test" as t
+import "bun:kit/colors/khaki" as m
+
+t.suite("colors/khaki / luminance")
+
+t.test("khaki has a luminance", fn() {
+    t.near(m.luminance(), 0.8848156862745098, 1e-6)
+})

@@ -1,0 +1,10 @@
+// tests/kit/num/gray_code/encode_test.bun — the encode cases for bun:kit/num/gray_code
+
+import "bun:kit/test" as t
+import "bun:kit/num/gray_code" as m
+
+t.suite("num/gray_code / encode")
+
+t.test("gray_code encodes", fn() {
+    t.eq(m.encode(3), 2)
+})

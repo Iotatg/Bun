@@ -1,0 +1,18 @@
+// tests/kit/num/bases/base_16/encode_test.bun — the encode cases for bun:kit/num/bases/base_16
+
+import "bun:kit/test" as t
+import "bun:kit/num/bases/base_16" as m
+
+t.suite("num/bases/base_16 / encode")
+
+t.test("base 16 encodes zero", fn() {
+    t.eq(m.encode(0), "0")
+})
+
+t.test("base 16 encodes 255", fn() {
+    t.eq(m.encode(255), "ff")
+})
+
+t.test("base 16 encodes a negative number", fn() {
+    t.eq(m.encode(-42), "-2a")
+})

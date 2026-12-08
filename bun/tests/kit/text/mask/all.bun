@@ -1,0 +1,4 @@
+// tests/kit/text/mask/all.bun — imports every case for bun:kit/text/mask
+
+import "./email_test" as email_cases
+import "./text_test" as text_cases

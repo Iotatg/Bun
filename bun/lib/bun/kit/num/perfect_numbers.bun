@@ -1,0 +1,17 @@
+// bun:kit/num/perfect_numbers — perfect, abundant and deficient
+//
+// Compare the sum of the proper divisors with the number: equal is perfect, larger is abundant, smaller is deficient.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/num/divisors" as d
+
+export fn classify(value) {
+    let total = d.sum_of(value) - value
+    if total == value { return "perfect" }
+    if total > value { return "abundant" }
+    return "deficient"
+}
+
+export fn is_perfect(value) {
+    return classify(value) == "perfect"
+}

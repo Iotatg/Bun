@@ -1,0 +1,38 @@
+// bun:kit/cli/box — a frame around text
+//
+// The widest line sets the width; the frame is drawn with the characters given, and the title sits in the top border when there is one.
+import "bun:kit/core/guard" as g
+
+export fn draw(lines, title = "") {
+    var width = 0
+    var i = 0
+    while i < len(lines) {
+        if width < len(str(lines[i])) { width = len(str(lines[i])) }
+        i = i + 1
+    }
+    if len(title) > 0 and len(title) + 4 > width { width = len(title) + 4 }
+    var out = []
+    var top = "+"
+    var k = 0
+    while k < width + 2 { top = top + "-"; k = k + 1 }
+    top = top + "+"
+    if len(title) > 0 {
+        let label = " " + title + " "
+        top = "+" + label + top.slice(1 + len(label), len(top))
+    }
+    out.push(top)
+    i = 0
+    while i < len(lines) {
+        let line = str(lines[i])
+        var pad = ""
+        var k = len(line)
+        while k < width { pad = pad + " "; k = k + 1 }
+        out.push("| " + line + pad + " |")
+        i = i + 1
+    }
+    var bottom = "+"
+    k = 0
+    while k < width + 2 { bottom = bottom + "-"; k = k + 1 }
+    out.push(bottom + "+")
+    return join(out, "\n")
+}

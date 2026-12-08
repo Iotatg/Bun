@@ -1,0 +1,14 @@
+// tests/kit/text/case/dot_test.bun — the cases for bun:kit/text/case/dot
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/dot" as m
+
+t.suite("text/case/dot")
+
+t.test("dot joins two words", fn() {
+    t.eq(m.dot("hello world"), "hello.world")
+})
+
+t.test("dot of pascal", fn() {
+    t.eq(m.dot("HelloWorld"), "hello.world")
+})

@@ -1,0 +1,74 @@
+// tests/kit/words_test.bun — the word split every case converter opens with.
+
+import "bun:kit/test" as t
+import "bun:kit/text/words" as w
+
+t.suite("text / words")
+
+t.test("words splits on a space", fn() {
+    t.eq(w.words("hello world"), ["hello", "world"])
+})
+
+t.test("words splits a camel name", fn() {
+    t.eq(w.words("helloWorld"), ["hello", "World"])
+})
+
+t.test("words splits a run of capitals", fn() {
+    t.eq(w.words("HTTPServer"), ["HTTP", "Server"])
+})
+
+t.test("words splits a digit from a capital", fn() {
+    t.eq(w.words("v2Beta"), ["v2", "Beta"])
+})
+
+t.test("words splits on punctuation", fn() {
+    t.eq(w.words("hello-world_and.more"), ["hello", "world", "and", "more"])
+})
+
+t.test("words of nothing is nothing", fn() {
+    t.eq(w.words(""), [])
+    t.eq(w.words("  --  "), [])
+})
+
+t.test("words keeps digits together", fn() {
+    t.eq(w.words("a1b2"), ["a1b2"])
+})
+
+t.test("lower_words lower-cases each one", fn() {
+    t.eq(w.lower_words("HTTPServer two"), ["http", "server", "two"])
+})
+
+t.test("count counts the words", fn() {
+    t.eq(w.count("one two three"), 3)
+    t.eq(w.count(""), 0)
+})
+
+t.test("chars splits into codepoints", fn() {
+    t.eq(w.chars("ab"), ["a", "b"])
+    t.eq(len(w.chars("नमस्ते")), 6)
+})
+
+t.test("a digit is a digit", fn() {
+    t.is_true(w.is_digit("7"))
+    t.is_false(w.is_digit("a"))
+})
+
+t.test("case is one character", fn() {
+    t.is_true(w.is_upper("A"))
+    t.is_false(w.is_upper("AB"))
+    t.is_true(w.is_lower("a"))
+    t.is_false(w.is_lower("1"))
+})
+
+t.test("letters and alphanumerics", fn() {
+    t.is_true(w.is_letter("z"))
+    t.is_false(w.is_letter("9"))
+    t.is_true(w.is_alnum("9"))
+    t.is_false(w.is_alnum("-"))
+})
+
+t.test("space is whitespace", fn() {
+    t.is_true(w.is_space(" "))
+    t.is_true(w.is_space("\t"))
+    t.is_false(w.is_space("a"))
+})

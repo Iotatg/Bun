@@ -1,0 +1,10 @@
+// tests/kit/geom/triangle/area_test.bun — the area cases for bun:kit/geom/triangle
+
+import "bun:kit/test" as t
+import "bun:kit/geom/triangle" as m
+
+t.suite("geom/triangle / area")
+
+t.test("triangle measures area", fn() {
+    t.near(m.area(3, 4, 5), 6.0, 1e-9)
+})

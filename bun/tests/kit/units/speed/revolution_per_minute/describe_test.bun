@@ -1,0 +1,10 @@
+// tests/kit/units/speed/revolution_per_minute/describe_test.bun — the describe cases for bun:kit/units/speed/revolution_per_minute
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/revolution_per_minute" as m
+
+t.suite("units/speed/revolution_per_minute / describe")
+
+t.test("revolution_per_minute describes a value", fn() {
+    t.eq(m.describe(3), "3 rpm")
+})

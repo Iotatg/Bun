@@ -1,0 +1,47 @@
+// bun:kit/num/fibonacci — the Fibonacci numbers
+//
+// Two values carried forward: `at` is iterative and cheap, `list` is the first n, and `is_fibonacci` tests membership by a square.
+import "bun:kit/core/guard" as g
+
+export fn at(index) {
+    g.need_int("fibonacci", "index", index)
+    if index < 0 { g.fail("fibonacci", "index must not be negative") }
+    var a = 0
+    var b = 1
+    var i = 0
+    while i < index {
+        let next = a + b
+        a = b
+        b = next
+        i = i + 1
+    }
+    return a
+}
+
+export fn list(count) {
+    var out = []
+    var a = 0
+    var b = 1
+    var i = 0
+    while i < count {
+        out.push(a)
+        let next = a + b
+        a = b
+        b = next
+        i = i + 1
+    }
+    return out
+}
+
+export fn is_fibonacci(value) {
+    if value < 0 { return false }
+    let a = 5 * value * value + 4
+    let b = 5 * value * value - 4
+    return is_square(a) or is_square(b)
+}
+
+fn is_square(value) {
+    var at = 0
+    while at * at < value { at = at + 1 }
+    return at * at == value
+}

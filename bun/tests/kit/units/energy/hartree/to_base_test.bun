@@ -1,0 +1,10 @@
+// tests/kit/units/energy/hartree/to_base_test.bun — the to_base cases for bun:kit/units/energy/hartree
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/hartree" as m
+
+t.suite("units/energy/hartree / to_base")
+
+t.test("hartree is 4.3597447222071e-18 in the base unit", fn() {
+    t.near(m.to_base(1), 4.3597447222071e-18, 1e-9)
+})

@@ -1,0 +1,18 @@
+// tests/kit/text/wrap/text_test.bun — the text cases for bun:kit/text/wrap
+
+import "bun:kit/test" as t
+import "bun:kit/text/wrap" as m
+
+t.suite("text/wrap / text")
+
+t.test("wrap cuts at the width", fn() {
+    t.eq(m.text("abcdef", 3), "abc\ndef")
+})
+
+t.test("wrap keeps a newline", fn() {
+    t.eq(m.text("a\nb", 5), "a\nb")
+})
+
+t.test("wrap refuses a zero width", fn() {
+    t.raises(fn() { m.text("a", 0) })
+})

@@ -1,0 +1,10 @@
+// tests/kit/elements/xe/moles_test.bun — the moles cases for bun:kit/elements/xe
+
+import "bun:kit/test" as t
+import "bun:kit/elements/xe" as m
+
+t.suite("elements/xe / moles")
+
+t.test("Xenon counts moles", fn() {
+    t.near(m.moles(131.29), 1.0, 1e-9)
+})

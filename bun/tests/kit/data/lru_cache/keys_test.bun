@@ -1,0 +1,10 @@
+// tests/kit/data/lru_cache/keys_test.bun — the keys cases for bun:kit/data/lru_cache
+
+import "bun:kit/test" as t
+import "bun:kit/data/lru_cache" as m
+
+t.suite("data/lru_cache / keys")
+
+t.test("lru keeps the newest keys", fn() {
+    t.eq(m.keys(m.put(m.put(m.new(2), "a", 1), "b", 2)), ["a", "b"])
+})

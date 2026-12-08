@@ -1,0 +1,10 @@
+// tests/kit/time/civil_days/to_number_test.bun — the to_number cases for bun:kit/time/civil_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/civil_days" as m
+
+t.suite("time/civil_days / to_number")
+
+t.test("civil_days counts from the epoch", fn() {
+    t.eq(m.to_number(1970, 1, 1), 0)
+})

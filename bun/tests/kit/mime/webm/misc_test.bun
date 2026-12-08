@@ -1,0 +1,10 @@
+// tests/kit/mime/webm/misc_test.bun — the misc cases for bun:kit/mime/webm
+
+import "bun:kit/test" as t
+import "bun:kit/mime/webm" as m
+
+t.suite("mime/webm / misc")
+
+t.test("webm carries its type", fn() {
+    t.eq(m.type, "video/webm")
+})

@@ -1,0 +1,10 @@
+// tests/kit/mime/woff/misc_test.bun — the misc cases for bun:kit/mime/woff
+
+import "bun:kit/test" as t
+import "bun:kit/mime/woff" as m
+
+t.suite("mime/woff / misc")
+
+t.test("woff carries its type", fn() {
+    t.eq(m.type, "font/woff")
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/segment/length_test.bun — the length cases for bun:kit/geom/segment
+
+import "bun:kit/test" as t
+import "bun:kit/geom/segment" as m
+
+t.suite("geom/segment / length")
+
+t.test("segment measures length", fn() {
+    t.near(m.length(0, 0, 3, 4), 5.0, 1e-9)
+})

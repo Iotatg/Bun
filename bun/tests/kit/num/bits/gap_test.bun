@@ -1,0 +1,10 @@
+// tests/kit/num/bits/gap_test.bun — the gap cases for bun:kit/num/bits
+
+import "bun:kit/test" as t
+import "bun:kit/num/bits" as m
+
+t.suite("num/bits / gap")
+
+t.test("bits measures a gap", fn() {
+    t.eq(m.gap(9), 2)
+})

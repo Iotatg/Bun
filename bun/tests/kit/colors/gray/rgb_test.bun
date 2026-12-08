@@ -1,0 +1,10 @@
+// tests/kit/colors/gray/rgb_test.bun — the rgb cases for bun:kit/colors/gray
+
+import "bun:kit/test" as t
+import "bun:kit/colors/gray" as m
+
+t.suite("colors/gray / rgb")
+
+t.test("gray splits into rgb", fn() {
+    t.eq(m.rgb(), [128, 128, 128])
+})

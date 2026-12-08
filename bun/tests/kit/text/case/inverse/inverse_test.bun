@@ -1,0 +1,14 @@
+// tests/kit/text/case/inverse/inverse_test.bun — the inverse cases for bun:kit/text/case/inverse
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/inverse" as m
+
+t.suite("text/case/inverse / inverse")
+
+t.test("inverse swaps both cases", fn() {
+    t.eq(m.inverse("Hello World"), "hELLO wORLD")
+})
+
+t.test("inverse leaves digits alone", fn() {
+    t.eq(m.inverse("a1B2"), "A1b2")
+})

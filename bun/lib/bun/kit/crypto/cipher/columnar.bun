@@ -1,0 +1,56 @@
+// bun:kit/crypto/cipher/columnar — the columnar transposition
+//
+// Write the text in rows under a keyword, then read the columns in the order the keyword's letters sort.
+import "bun:kit/core/guard" as g
+
+
+fn order_of(key) {
+    let text = str(key).upper()
+    var order = []
+    var i = 0
+    while i < len(text) { order.push(i); i = i + 1 }
+    order.sort_by(fn(at) { return text[at] })
+    return order
+}
+
+export fn encode(text, key) {
+    let src = str(text)
+    let word = str(key)
+    let order = order_of(word)
+    let width = len(word)
+    var out = ""
+    var k = 0
+    while k < width {
+        let column = order[k]
+        var i = column
+        while i < len(src) {
+            out = out + src[i]
+            i = i + width
+        }
+        k = k + 1
+    }
+    return out
+}
+
+export fn decode(text, key) {
+    let src = str(text)
+    let word = str(key)
+    let order = order_of(word)
+    let width = len(word)
+    var out = ""
+    var i = 0
+    while i < len(src) { out = out + " "; i = i + 1 }
+    var at = 0
+    var k = 0
+    while k < width {
+        let column = order[k]
+        var i = column
+        while i < len(src) {
+            out = out.slice(0, i) + src[at] + out.slice(i + 1, len(out))
+            at = at + 1
+            i = i + width
+        }
+        k = k + 1
+    }
+    return out
+}

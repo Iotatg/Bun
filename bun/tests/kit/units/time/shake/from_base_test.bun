@@ -1,0 +1,10 @@
+// tests/kit/units/time/shake/from_base_test.bun — the from_base cases for bun:kit/units/time/shake
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/shake" as m
+
+t.suite("units/time/shake / from_base")
+
+t.test("shake comes back from the base unit", fn() {
+    t.near(m.from_base(1e-08), 1.0, 1e-9)
+})

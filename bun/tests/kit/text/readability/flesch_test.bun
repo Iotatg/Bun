@@ -1,0 +1,14 @@
+// tests/kit/text/readability/flesch_test.bun — the flesch cases for bun:kit/text/readability
+
+import "bun:kit/test" as t
+import "bun:kit/text/readability" as m
+
+t.suite("text/readability / flesch")
+
+t.test("readability scores plain text", fn() {
+    t.is_true(m.flesch("The cat sat on the mat.") > 90.0)
+})
+
+t.test("readability of nothing is zero", fn() {
+    t.eq(m.flesch(""), 0.0)
+})

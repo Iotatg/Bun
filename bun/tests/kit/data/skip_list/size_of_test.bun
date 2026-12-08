@@ -1,0 +1,10 @@
+// tests/kit/data/skip_list/size_of_test.bun — the size_of cases for bun:kit/data/skip_list
+
+import "bun:kit/test" as t
+import "bun:kit/data/skip_list" as m
+
+t.suite("data/skip_list / size_of")
+
+t.test("skip list counts its keys", fn() {
+    t.eq(m.size_of(m.insert(m.new(), 1)), 1)
+})

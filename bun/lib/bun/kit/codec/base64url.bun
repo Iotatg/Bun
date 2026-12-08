@@ -1,0 +1,53 @@
+// bun:kit/codec/base64url — base64url
+//
+// Base64 with `-` and `_` instead of `+` and `/`, so the result can live in a URL or a filename.
+import "bun:kit/core/guard" as g
+
+
+let ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+export fn encode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i + 2 < len(src) {
+        let a = ord(src[i])
+        let b = ord(src[i + 1])
+        let c = ord(src[i + 2])
+        out = out + ALPHABET[a >> 2]
+        out = out + ALPHABET[((a & 3) << 4) | (b >> 4)]
+        out = out + ALPHABET[((b & 15) << 2) | (c >> 6)]
+        out = out + ALPHABET[c & 63]
+        i = i + 3
+    }
+    let left = len(src) - i
+    if left == 1 {
+        let a = ord(src[i])
+        out = out + ALPHABET[a >> 2] + ALPHABET[(a & 3) << 4]
+    } else if left == 2 {
+        let a = ord(src[i])
+        let b = ord(src[i + 1])
+        out = out + ALPHABET[a >> 2] + ALPHABET[((a & 3) << 4) | (b >> 4)] + ALPHABET[(b & 15) << 2]
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var out = ""
+    var buffer = 0
+    var bits = 0
+    var i = 0
+    while i < len(src) {
+        let at = ALPHABET.index_of(src[i])
+        if at < 0 { g.fail("base64url", "not a base64url digit") }
+        buffer = (buffer << 6) | at
+        bits = bits + 6
+        if bits >= 8 {
+            bits = bits - 8
+            out = out + chr((buffer >> bits) & 255)
+        }
+        i = i + 1
+    }
+    return out
+}

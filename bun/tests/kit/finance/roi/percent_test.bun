@@ -1,0 +1,10 @@
+// tests/kit/finance/roi/percent_test.bun — the percent cases for bun:kit/finance/roi
+
+import "bun:kit/test" as t
+import "bun:kit/finance/roi" as m
+
+t.suite("finance/roi / percent")
+
+t.test("roi as a percent", fn() {
+    t.near(m.percent(150, 100), 50.0, 1e-9)
+})

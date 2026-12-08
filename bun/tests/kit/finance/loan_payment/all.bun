@@ -1,0 +1,4 @@
+// tests/kit/finance/loan_payment/all.bun — imports every case for bun:kit/finance/loan_payment
+
+import "./monthly_test" as monthly_cases
+import "./total_interest_test" as total_interest_cases

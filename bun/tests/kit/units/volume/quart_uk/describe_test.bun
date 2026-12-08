@@ -1,0 +1,10 @@
+// tests/kit/units/volume/quart_uk/describe_test.bun — the describe cases for bun:kit/units/volume/quart_uk
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/quart_uk" as m
+
+t.suite("units/volume/quart_uk / describe")
+
+t.test("quart_uk describes a value", fn() {
+    t.eq(m.describe(3), "3 qt_uk")
+})

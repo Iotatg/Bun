@@ -1,0 +1,22 @@
+// tests/kit/validate/port/is_valid_test.bun — the is_valid cases for bun:kit/validate/port
+
+import "bun:kit/test" as t
+import "bun:kit/validate/port" as m
+
+t.suite("validate/port / is_valid")
+
+t.test("port accepts 443", fn() {
+    t.eq(m.is_valid(443), true)
+})
+
+t.test("port rejects zero", fn() {
+    t.eq(m.is_valid(0), false)
+})
+
+t.test("port rejects 70000", fn() {
+    t.eq(m.is_valid(70000), false)
+})
+
+t.test("port rejects letters", fn() {
+    t.eq(m.is_valid("80a"), false)
+})

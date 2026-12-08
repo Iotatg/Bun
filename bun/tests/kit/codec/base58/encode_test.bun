@@ -1,0 +1,10 @@
+// tests/kit/codec/base58/encode_test.bun — the encode cases for bun:kit/codec/base58
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base58" as m
+
+t.suite("codec/base58 / encode")
+
+t.test("base58 encodes", fn() {
+    t.eq(m.encode("hi"), "8wr")
+})

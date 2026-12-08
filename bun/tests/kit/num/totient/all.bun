@@ -1,0 +1,3 @@
+// tests/kit/num/totient/all.bun — imports every case for bun:kit/num/totient
+
+import "./of_test" as of_cases

@@ -1,0 +1,10 @@
+// tests/kit/colors/honeydew/luminance_test.bun — the luminance cases for bun:kit/colors/honeydew
+
+import "bun:kit/test" as t
+import "bun:kit/colors/honeydew" as m
+
+t.suite("colors/honeydew / luminance")
+
+t.test("honeydew has a luminance", fn() {
+    t.near(m.luminance(), 0.9832470588235294, 1e-6)
+})

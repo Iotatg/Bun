@@ -1,0 +1,14 @@
+// tests/kit/mime/pdf/matches_test.bun — the matches cases for bun:kit/mime/pdf
+
+import "bun:kit/test" as t
+import "bun:kit/mime/pdf" as m
+
+t.suite("mime/pdf / matches")
+
+t.test("pdf matches a path", fn() {
+    t.is_true(m.matches("file.pdf"))
+})
+
+t.test("pdf rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

@@ -1,0 +1,14 @@
+// tests/kit/text/pangram/is_pangram_test.bun — the is_pangram cases for bun:kit/text/pangram
+
+import "bun:kit/test" as t
+import "bun:kit/text/pangram" as m
+
+t.suite("text/pangram / is_pangram")
+
+t.test("pangram accepts the classic sentence", fn() {
+    t.eq(m.is_pangram("The quick brown fox jumps over the lazy dog"), true)
+})
+
+t.test("pangram rejects a short sentence", fn() {
+    t.eq(m.is_pangram("hello"), false)
+})

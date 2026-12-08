@@ -1,0 +1,14 @@
+// tests/kit/validate/ipv4_cidr/network_test.bun — the network cases for bun:kit/validate/ipv4_cidr
+
+import "bun:kit/test" as t
+import "bun:kit/validate/ipv4_cidr" as m
+
+t.suite("validate/ipv4_cidr / network")
+
+t.test("ipv4_cidr masks the network", fn() {
+    t.eq(m.network("192.168.1.130/24"), "192.168.1.0/24")
+})
+
+t.test("ipv4_cidr keeps a host route", fn() {
+    t.eq(m.network("10.0.0.1/32"), "10.0.0.1/32")
+})

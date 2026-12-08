@@ -1,0 +1,10 @@
+// tests/kit/currencies/inr/format_test.bun — the format cases for bun:kit/currencies/inr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/inr" as m
+
+t.suite("currencies/inr / format")
+
+t.test("INR formats an amount", fn() {
+    t.eq(m.format(1234.5), "₹1234.50")
+})

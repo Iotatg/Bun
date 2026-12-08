@@ -1,0 +1,25 @@
+// bun:kit/algo/sort/selection — selection sort
+//
+// Find the smallest remaining value and put it at the front of the unsorted part.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    var i = 0
+    while i < len(out) {
+        var best = i
+        var j = i + 1
+        while j < len(out) {
+            if out[j] < out[best] { best = j }
+            j = j + 1
+        }
+        if best != i {
+            let tmp = out[i]
+            out[i] = out[best]
+            out[best] = tmp
+        }
+        i = i + 1
+    }
+    return out
+}

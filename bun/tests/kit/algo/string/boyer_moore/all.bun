@@ -1,0 +1,3 @@
+// tests/kit/algo/string/boyer_moore/all.bun — imports every case for bun:kit/algo/string/boyer_moore
+
+import "./find_test" as find_cases

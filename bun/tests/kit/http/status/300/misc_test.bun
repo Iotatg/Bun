@@ -1,0 +1,14 @@
+// tests/kit/http/status/300/misc_test.bun — the misc cases for bun:kit/http/status/300
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/300" as m
+
+t.suite("http/status/300 / misc")
+
+t.test("300 carries its reason", fn() {
+    t.eq(m.reason, "Multiple Choices")
+})
+
+t.test("300 is in class 3", fn() {
+    t.eq(m.klass, 3)
+})

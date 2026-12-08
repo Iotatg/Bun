@@ -1,0 +1,10 @@
+// tests/kit/colors/darkorchid/css_test.bun — the css cases for bun:kit/colors/darkorchid
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkorchid" as m
+
+t.suite("colors/darkorchid / css")
+
+t.test("darkorchid writes css", fn() {
+    t.eq(m.css(), "#9932cc")
+})

@@ -1,0 +1,10 @@
+// tests/kit/data/bloom_filter/size_of_test.bun — the size_of cases for bun:kit/data/bloom_filter
+
+import "bun:kit/test" as t
+import "bun:kit/data/bloom_filter" as m
+
+t.suite("data/bloom_filter / size_of")
+
+t.test("bloom counts its bits", fn() {
+    t.eq(m.size_of(m.add(m.new(64, 3), "abc")), 3)
+})

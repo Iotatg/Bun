@@ -1,0 +1,14 @@
+// tests/kit/text/affix/strip_prefix_test.bun — the strip_prefix cases for bun:kit/text/affix
+
+import "bun:kit/test" as t
+import "bun:kit/text/affix" as m
+
+t.suite("text/affix / strip_prefix")
+
+t.test("strip_prefix removes it", fn() {
+    t.eq(m.strip_prefix("ab", "a"), "b")
+})
+
+t.test("strip_prefix leaves a miss alone", fn() {
+    t.eq(m.strip_prefix("ab", "x"), "ab")
+})

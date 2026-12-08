@@ -1,0 +1,40 @@
+// bun:kit/crypto/checksum/upc — UPC-A check digit
+//
+// Twelve digits, odd positions times three, total divisible by ten.
+import "bun:kit/core/guard" as g
+
+
+fn digits_of(text) {
+    var out = []
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" { out.push(ord(ch) - 48) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn checksum(text) {
+    let digits = digits_of(text)
+    var total = 0
+    var i = 0
+    while i < len(digits) {
+        if i % 2 == 0 { total = total + digits[i] * 3 } else { total = total + digits[i] }
+        i = i + 1
+    }
+    return (10 - (total % 10)) % 10
+}
+
+export fn valid(text) {
+    let digits = digits_of(text)
+    if len(digits) != 12 { return false }
+    var total = 0
+    var i = 0
+    while i < len(digits) {
+        if i % 2 == 0 { total = total + digits[i] * 3 } else { total = total + digits[i] }
+        i = i + 1
+    }
+    return total % 10 == 0
+}

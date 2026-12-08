@@ -1,0 +1,10 @@
+// tests/kit/units/temperature/romer/from_kelvin_test.bun — the from_kelvin cases for bun:kit/units/temperature/romer
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/romer" as m
+
+t.suite("units/temperature/romer / from_kelvin")
+
+t.test("romer returns from kelvin", fn() {
+    t.near(m.from_kelvin(273.15), 7.5, 1e-9)
+})

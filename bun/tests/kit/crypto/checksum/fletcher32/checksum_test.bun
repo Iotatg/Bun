@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/fletcher32/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/fletcher32
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/fletcher32" as m
+
+t.suite("crypto/checksum/fletcher32 / checksum")
+
+t.test("fletcher32 hashes text", fn() {
+    t.is_true(m.checksum("abc") >= 0)
+})
+
+t.test("fletcher32 is stable", fn() {
+    t.eq(m.checksum("abc"), m.checksum("abc"))
+})
+
+t.test("fletcher32 separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

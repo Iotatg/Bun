@@ -1,0 +1,54 @@
+// bun:kit/num/bases/base_7 — base-7 numerals
+//
+// Positional notation in base 7: the alphabet is the first 7
+// characters of `0-9a-z`, `encode` writes an integer in that alphabet and
+// `decode` reads it back. A leading `-` is a sign, not a digit.
+import "bun:kit/core/guard" as g
+
+export let base = 7
+export let alphabet = "0123456"
+
+export fn encode(value) {
+    g.need_int("base_7", "value", value)
+    if value == 0 { return "0" }
+    var v = value
+    var sign = ""
+    if v < 0 { sign = "-"; v = 0 - v }
+    var out = ""
+    while v > 0 {
+        let digit = v % base
+        out = alphabet[digit] + out
+        v = int(v / base)
+    }
+    return sign + out
+}
+
+export fn decode(text) {
+    let src = str(text).lower()
+    if len(src) == 0 { g.fail("base_7", "empty text") }
+    var sign = 1
+    var at = 0
+    if src[0] == "-" { sign = -1; at = 1 }
+    if src[0] == "+" { at = 1 }
+    var value = 0
+    while at < len(src) {
+        let digit = alphabet.index_of(src[at])
+        if digit < 0 { g.fail("base_7", "not a digit: " + src[at]) }
+        value = value * base + digit
+        at = at + 1
+    }
+    return sign * value
+}
+
+export fn is_valid(text) {
+    let src = str(text).lower()
+    if len(src) == 0 { return false }
+    var at = 0
+    if src[0] == "-" or src[0] == "+" { at = 1 }
+    if at >= len(src) { return false }
+    while at < len(src) {
+        if alphabet.index_of(src[at]) < 0 { return false }
+        at = at + 1
+    }
+    return true
+}

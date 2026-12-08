@@ -1,0 +1,18 @@
+// tests/kit/time/leap_year/is_leap_test.bun — the is_leap cases for bun:kit/time/leap_year
+
+import "bun:kit/test" as t
+import "bun:kit/time/leap_year" as m
+
+t.suite("time/leap_year / is_leap")
+
+t.test("leap_year accepts 2024", fn() {
+    t.eq(m.is_leap(2024), true)
+})
+
+t.test("leap_year rejects 1900", fn() {
+    t.eq(m.is_leap(1900), false)
+})
+
+t.test("leap_year accepts 2000", fn() {
+    t.eq(m.is_leap(2000), true)
+})

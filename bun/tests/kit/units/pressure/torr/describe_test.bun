@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/torr/describe_test.bun — the describe cases for bun:kit/units/pressure/torr
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/torr" as m
+
+t.suite("units/pressure/torr / describe")
+
+t.test("torr describes a value", fn() {
+    t.eq(m.describe(3), "3 Torr")
+})

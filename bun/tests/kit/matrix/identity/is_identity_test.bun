@@ -1,0 +1,14 @@
+// tests/kit/matrix/identity/is_identity_test.bun — the is_identity cases for bun:kit/matrix/identity
+
+import "bun:kit/test" as t
+import "bun:kit/matrix/identity" as m
+
+t.suite("matrix/identity / is_identity")
+
+t.test("identity recognises one", fn() {
+    t.eq(m.is_identity([[1, 0], [0, 1]]), true)
+})
+
+t.test("identity rejects a zero", fn() {
+    t.eq(m.is_identity([[1, 1], [0, 1]]), false)
+})

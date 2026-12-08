@@ -1,0 +1,10 @@
+// tests/kit/units/area/hectare/describe_test.bun — the describe cases for bun:kit/units/area/hectare
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/hectare" as m
+
+t.suite("units/area/hectare / describe")
+
+t.test("hectare describes a value", fn() {
+    t.eq(m.describe(3), "3 ha")
+})

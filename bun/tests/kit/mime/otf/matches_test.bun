@@ -1,0 +1,14 @@
+// tests/kit/mime/otf/matches_test.bun — the matches cases for bun:kit/mime/otf
+
+import "bun:kit/test" as t
+import "bun:kit/mime/otf" as m
+
+t.suite("mime/otf / matches")
+
+t.test("otf matches a path", fn() {
+    t.is_true(m.matches("file.otf"))
+})
+
+t.test("otf rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

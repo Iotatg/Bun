@@ -1,0 +1,61 @@
+// bun:kit/algo/sort/tim — timsort-lite
+//
+// Runs of 32 are insertion-sorted, then merged pairwise: the shape of a real timsort.
+import "bun:kit/core/guard" as g
+
+
+fn insertion(items, low, high) {
+    var i = low + 1
+    while i < high {
+        let value = items[i]
+        var j = i - 1
+        while j >= low and value < items[j] {
+            items[j + 1] = items[j]
+            j = j - 1
+        }
+        items[j + 1] = value
+        i = i + 1
+    }
+    return items
+}
+
+fn merge_run(items, low, mid, high) {
+    let left = items.slice(low, mid)
+    let right = items.slice(mid, high)
+    var i = 0
+    var j = 0
+    var at = low
+    while i < len(left) and j < len(right) {
+        if right[j] < left[i] { items[at] = right[j]; j = j + 1 } else { items[at] = left[i]; i = i + 1 }
+        at = at + 1
+    }
+    while i < len(left) { items[at] = left[i]; i = i + 1; at = at + 1 }
+    while j < len(right) { items[at] = right[j]; j = j + 1; at = at + 1 }
+    return items
+}
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    let run = 32
+    var low = 0
+    while low < len(out) {
+        var high = low + run
+        if high > len(out) { high = len(out) }
+        insertion(out, low, high)
+        low = low + run
+    }
+    var width = run
+    while width < len(out) {
+        var start = 0
+        while start < len(out) {
+            var mid = start + width
+            var end = start + width * 2
+            if mid > len(out) { mid = len(out) }
+            if end > len(out) { end = len(out) }
+            if mid < end { merge_run(out, start, mid, end) }
+            start = start + width * 2
+        }
+        width = width * 2
+    }
+    return out
+}

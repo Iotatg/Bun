@@ -1,0 +1,10 @@
+// tests/kit/units/power/kilowatt/from_base_test.bun — the from_base cases for bun:kit/units/power/kilowatt
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/kilowatt" as m
+
+t.suite("units/power/kilowatt / from_base")
+
+t.test("kilowatt comes back from the base unit", fn() {
+    t.near(m.from_base(1000.0), 1.0, 1e-9)
+})

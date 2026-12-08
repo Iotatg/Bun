@@ -1,0 +1,10 @@
+// tests/kit/mime/rar/misc_test.bun — the misc cases for bun:kit/mime/rar
+
+import "bun:kit/test" as t
+import "bun:kit/mime/rar" as m
+
+t.suite("mime/rar / misc")
+
+t.test("rar carries its type", fn() {
+    t.eq(m.type, "application/vnd.rar")
+})

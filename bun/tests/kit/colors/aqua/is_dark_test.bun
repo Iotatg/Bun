@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/is_dark_test.bun — the is_dark cases for bun:kit/colors/aqua
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aqua" as m
+
+t.suite("colors/aqua / is_dark")
+
+t.test("aqua knows whether it is dark", fn() {
+    t.eq(m.is_dark(), false)
+})

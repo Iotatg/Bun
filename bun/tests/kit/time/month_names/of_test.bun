@@ -1,0 +1,14 @@
+// tests/kit/time/month_names/of_test.bun — the of cases for bun:kit/time/month_names
+
+import "bun:kit/test" as t
+import "bun:kit/time/month_names" as m
+
+t.suite("time/month_names / of")
+
+t.test("month_names names a month", fn() {
+    t.eq(m.of(1), "January")
+})
+
+t.test("month_names refuses thirteen", fn() {
+    t.raises(fn() { m.of(13) })
+})

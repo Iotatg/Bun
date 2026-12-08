@@ -1,0 +1,18 @@
+// tests/kit/validate/longitude/is_valid_test.bun — the is_valid cases for bun:kit/validate/longitude
+
+import "bun:kit/test" as t
+import "bun:kit/validate/longitude" as m
+
+t.suite("validate/longitude / is_valid")
+
+t.test("longitude accepts Greenwich", fn() {
+    t.eq(m.is_valid(0), true)
+})
+
+t.test("longitude accepts the antimeridian", fn() {
+    t.eq(m.is_valid(180), true)
+})
+
+t.test("longitude rejects 181", fn() {
+    t.eq(m.is_valid(181), false)
+})

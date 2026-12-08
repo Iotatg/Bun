@@ -1,0 +1,46 @@
+// tests/kit/text/search_test.bun — the cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search")
+
+t.test("index_of finds a position", fn() {
+    t.eq(m.index_of("banana", "na"), 2)
+})
+
+t.test("last_index_of finds the last", fn() {
+    t.eq(m.last_index_of("banana", "na"), 4)
+})
+
+t.test("count_occurrences counts without overlap", fn() {
+    t.eq(m.count_occurrences("aaaa", "aa"), 2)
+})
+
+t.test("find_all lists every start", fn() {
+    t.eq(m.find_all("aaaa", "aa"), [0, 1, 2])
+})
+
+t.test("contains_all needs every needle", fn() {
+    t.eq(m.contains_all("abc", ["a", "c"]), true)
+})
+
+t.test("contains_any needs one", fn() {
+    t.eq(m.contains_any("abc", ["z", "c"]), true)
+})
+
+t.test("starts_with_any", fn() {
+    t.eq(m.starts_with_any("abc", ["x", "ab"]), true)
+})
+
+t.test("ends_with_any", fn() {
+    t.eq(m.ends_with_any("abc", ["x", "bc"]), true)
+})
+
+t.test("word_count counts words", fn() {
+    t.eq(m.word_count("one two three"), 3)
+})
+
+t.test("line_count counts lines", fn() {
+    t.eq(m.line_count("a\nb"), 2)
+})

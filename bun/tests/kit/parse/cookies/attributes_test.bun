@@ -1,0 +1,14 @@
+// tests/kit/parse/cookies/attributes_test.bun — the attributes cases for bun:kit/parse/cookies
+
+import "bun:kit/test" as t
+import "bun:kit/parse/cookies" as m
+
+t.suite("parse/cookies / attributes")
+
+t.test("cookies read an attribute", fn() {
+    t.eq(m.attributes("a=1; Path=/; HttpOnly")["path"], "/")
+})
+
+t.test("cookies read a flag", fn() {
+    t.eq(m.attributes("a=1; HttpOnly")["httponly"], true)
+})

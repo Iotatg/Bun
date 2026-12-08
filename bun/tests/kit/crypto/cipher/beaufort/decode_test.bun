@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/beaufort/decode_test.bun — the decode cases for bun:kit/crypto/cipher/beaufort
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/beaufort" as m
+
+t.suite("crypto/cipher/beaufort / decode")
+
+t.test("beaufort is reciprocal", fn() {
+    t.eq(m.decode(m.encode("HELLO", "KEY"), "KEY"), "HELLO")
+})

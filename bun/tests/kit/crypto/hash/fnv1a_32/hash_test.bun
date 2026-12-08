@@ -1,0 +1,22 @@
+// tests/kit/crypto/hash/fnv1a_32/hash_test.bun — the hash cases for bun:kit/crypto/hash/fnv1a_32
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/hash/fnv1a_32" as m
+
+t.suite("crypto/hash/fnv1a_32 / hash")
+
+t.test("fnv1a_32 hashes the empty string", fn() {
+    t.eq(type_of(m.hash("")), "int")
+})
+
+t.test("fnv1a_32 is stable", fn() {
+    t.eq(m.hash("hello"), m.hash("hello"))
+})
+
+t.test("fnv1a_32 separates two words", fn() {
+    t.is_true(m.hash("hello") != m.hash("world"))
+})
+
+t.test("fnv1a_32 reads a longer string", fn() {
+    t.is_true(m.hash("the quick brown fox") != m.hash("the quick brown fix"))
+})

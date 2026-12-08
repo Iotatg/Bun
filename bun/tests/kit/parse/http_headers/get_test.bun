@@ -1,0 +1,14 @@
+// tests/kit/parse/http_headers/get_test.bun — the get cases for bun:kit/parse/http_headers
+
+import "bun:kit/test" as t
+import "bun:kit/parse/http_headers" as m
+
+t.suite("parse/http_headers / get")
+
+t.test("http_headers is case-insensitive", fn() {
+    t.eq(m.get(m.parse("A: 1"), "a"), "1")
+})
+
+t.test("http_headers falls back", fn() {
+    t.eq(m.get(m.parse("A: 1"), "b", "z"), "z")
+})

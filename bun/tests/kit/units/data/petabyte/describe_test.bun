@@ -1,0 +1,10 @@
+// tests/kit/units/data/petabyte/describe_test.bun — the describe cases for bun:kit/units/data/petabyte
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/petabyte" as m
+
+t.suite("units/data/petabyte / describe")
+
+t.test("petabyte describes a value", fn() {
+    t.eq(m.describe(3), "3 PB")
+})

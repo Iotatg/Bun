@@ -1,0 +1,10 @@
+// tests/kit/data/bitset/get_test.bun — the get cases for bun:kit/data/bitset
+
+import "bun:kit/test" as t
+import "bun:kit/data/bitset" as m
+
+t.suite("data/bitset / get")
+
+t.test("bitset sets a bit", fn() {
+    t.eq(m.get(m.set(m.new(4), 2), 2), true)
+})

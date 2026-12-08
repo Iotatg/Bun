@@ -1,0 +1,10 @@
+// tests/kit/colors/darkolivegreen/is_dark_test.bun — the is_dark cases for bun:kit/colors/darkolivegreen
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkolivegreen" as m
+
+t.suite("colors/darkolivegreen / is_dark")
+
+t.test("darkolivegreen knows whether it is dark", fn() {
+    t.eq(m.is_dark(), true)
+})

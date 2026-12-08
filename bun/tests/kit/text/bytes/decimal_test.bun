@@ -1,0 +1,10 @@
+// tests/kit/text/bytes/decimal_test.bun — the decimal cases for bun:kit/text/bytes
+
+import "bun:kit/test" as t
+import "bun:kit/text/bytes" as m
+
+t.suite("text/bytes / decimal")
+
+t.test("bytes writes a decimal megabyte", fn() {
+    t.eq(m.decimal(1500000), "1.5 MB")
+})

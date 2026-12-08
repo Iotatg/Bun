@@ -1,0 +1,28 @@
+// bun:kit/geom/vector3 — a three-dimensional vector
+//
+// The cross product is the one operation a third dimension adds; `length` and `dot` are the same shape as in two dimensions.
+import "bun:kit/core/guard" as g
+
+export fn add(a, b) {
+    return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+
+export fn dot(a, b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+export fn cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+}
+
+export fn length(a) {
+    return sqrt(dot(a, a))
+}
+
+fn sqrt(value) {
+    if value <= 0.0 { return 0.0 }
+    var guess = value
+    var i = 0
+    while i < 40 { guess = (guess + value / guess) / 2.0; i = i + 1 }
+    return guess
+}

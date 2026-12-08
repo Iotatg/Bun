@@ -1,0 +1,22 @@
+// tests/kit/elements/zn/misc_test.bun — the misc cases for bun:kit/elements/zn
+
+import "bun:kit/test" as t
+import "bun:kit/elements/zn" as m
+
+t.suite("elements/zn / misc")
+
+t.test("Zinc has its atomic number", fn() {
+    t.eq(m.number, 30)
+})
+
+t.test("Zinc has its symbol", fn() {
+    t.eq(m.symbol, "Zn")
+})
+
+t.test("Zinc has its atomic mass", fn() {
+    t.near(m.mass, 65.38, 1e-6)
+})
+
+t.test("Zinc knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

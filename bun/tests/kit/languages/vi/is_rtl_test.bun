@@ -1,0 +1,10 @@
+// tests/kit/languages/vi/is_rtl_test.bun — the is_rtl cases for bun:kit/languages/vi
+
+import "bun:kit/test" as t
+import "bun:kit/languages/vi" as m
+
+t.suite("languages/vi / is_rtl")
+
+t.test("Vietnamese has a direction", fn() {
+    t.eq(m.is_rtl(), false)
+})

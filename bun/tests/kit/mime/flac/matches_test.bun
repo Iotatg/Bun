@@ -1,0 +1,14 @@
+// tests/kit/mime/flac/matches_test.bun — the matches cases for bun:kit/mime/flac
+
+import "bun:kit/test" as t
+import "bun:kit/mime/flac" as m
+
+t.suite("mime/flac / matches")
+
+t.test("flac matches a path", fn() {
+    t.is_true(m.matches("file.flac"))
+})
+
+t.test("flac rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

@@ -1,0 +1,22 @@
+// tests/kit/parse/url/parse_test.bun — the parse cases for bun:kit/parse/url
+
+import "bun:kit/test" as t
+import "bun:kit/parse/url" as m
+
+t.suite("parse/url / parse")
+
+t.test("url parses the scheme", fn() {
+    t.eq(m.parse("https://a.b/c?d=1#e")["scheme"], "https")
+})
+
+t.test("url parses the path", fn() {
+    t.eq(m.parse("https://a.b/c?d=1#e")["path"], "/c")
+})
+
+t.test("url parses the query", fn() {
+    t.eq(m.parse("https://a.b/c?d=1#e")["query"], "d=1")
+})
+
+t.test("url parses the fragment", fn() {
+    t.eq(m.parse("https://a.b/c?d=1#e")["fragment"], "e")
+})

@@ -1,0 +1,10 @@
+// tests/kit/time/quarter/end_test.bun — the end cases for bun:kit/time/quarter
+
+import "bun:kit/test" as t
+import "bun:kit/time/quarter" as m
+
+t.suite("time/quarter / end")
+
+t.test("quarter ends", fn() {
+    t.eq(m.end(2), 6)
+})

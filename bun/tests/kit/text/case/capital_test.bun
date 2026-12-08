@@ -1,0 +1,18 @@
+// tests/kit/text/case/capital_test.bun — the cases for bun:kit/text/case/capital
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/capital" as m
+
+t.suite("text/case/capital")
+
+t.test("capital raises the first letter", fn() {
+    t.eq(m.capital("hello world"), "Hello world")
+})
+
+t.test("capital keeps the rest", fn() {
+    t.eq(m.capital("hELLO"), "HELLO")
+})
+
+t.test("capital of empty text", fn() {
+    t.eq(m.capital(""), "")
+})

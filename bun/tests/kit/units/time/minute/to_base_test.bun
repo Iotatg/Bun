@@ -1,0 +1,10 @@
+// tests/kit/units/time/minute/to_base_test.bun — the to_base cases for bun:kit/units/time/minute
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/minute" as m
+
+t.suite("units/time/minute / to_base")
+
+t.test("minute is 60.0 in the base unit", fn() {
+    t.near(m.to_base(1), 60.0, 1e-9)
+})

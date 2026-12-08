@@ -1,0 +1,10 @@
+// tests/kit/units/energy/british_thermal_unit/from_base_test.bun — the from_base cases for bun:kit/units/energy/british_thermal_unit
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/british_thermal_unit" as m
+
+t.suite("units/energy/british_thermal_unit / from_base")
+
+t.test("british_thermal_unit comes back from the base unit", fn() {
+    t.near(m.from_base(1055.05585262), 1.0, 1e-9)
+})

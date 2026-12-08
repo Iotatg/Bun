@@ -1,0 +1,10 @@
+// tests/kit/colors/aquamarine/css_test.bun — the css cases for bun:kit/colors/aquamarine
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aquamarine" as m
+
+t.suite("colors/aquamarine / css")
+
+t.test("aquamarine writes css", fn() {
+    t.eq(m.css(), "#7fffd4")
+})

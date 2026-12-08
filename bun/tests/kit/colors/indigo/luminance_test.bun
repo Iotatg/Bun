@@ -1,0 +1,10 @@
+// tests/kit/colors/indigo/luminance_test.bun — the luminance cases for bun:kit/colors/indigo
+
+import "bun:kit/test" as t
+import "bun:kit/colors/indigo" as m
+
+t.suite("colors/indigo / luminance")
+
+t.test("indigo has a luminance", fn() {
+    t.near(m.luminance(), 0.09933725490196078, 1e-6)
+})

@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/rot13/decode_test.bun — the decode cases for bun:kit/crypto/cipher/rot13
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/rot13" as m
+
+t.suite("crypto/cipher/rot13 / decode")
+
+t.test("rot13 is its own inverse", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

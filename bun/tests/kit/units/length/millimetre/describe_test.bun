@@ -1,0 +1,10 @@
+// tests/kit/units/length/millimetre/describe_test.bun — the describe cases for bun:kit/units/length/millimetre
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/millimetre" as m
+
+t.suite("units/length/millimetre / describe")
+
+t.test("millimetre describes a value", fn() {
+    t.eq(m.describe(3), "3 mm")
+})

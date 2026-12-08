@@ -1,0 +1,14 @@
+// tests/kit/text/case/alternating/alternating_test.bun — the alternating cases for bun:kit/text/case/alternating
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/alternating" as m
+
+t.suite("text/case/alternating / alternating")
+
+t.test("alternating starts lower", fn() {
+    t.eq(m.alternating("hello"), "hElLo")
+})
+
+t.test("alternating skips punctuation", fn() {
+    t.eq(m.alternating("ab cd"), "aB cD")
+})

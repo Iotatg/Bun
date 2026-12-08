@@ -1,0 +1,10 @@
+// tests/kit/text/strip_ansi/length_test.bun — the length cases for bun:kit/text/strip_ansi
+
+import "bun:kit/test" as t
+import "bun:kit/text/strip_ansi" as m
+
+t.suite("text/strip_ansi / length")
+
+t.test("strip_ansi counts visible characters", fn() {
+    t.eq(m.length("\u001b[1mA\u001b[0m"), 1)
+})

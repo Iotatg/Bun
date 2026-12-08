@@ -1,0 +1,4 @@
+// tests/kit/crypto/checksum/vin/all.bun — imports every case for bun:kit/crypto/checksum/vin
+
+import "./checksum_test" as checksum_cases
+import "./valid_test" as valid_cases

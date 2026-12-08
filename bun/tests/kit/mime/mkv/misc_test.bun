@@ -1,0 +1,10 @@
+// tests/kit/mime/mkv/misc_test.bun — the misc cases for bun:kit/mime/mkv
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mkv" as m
+
+t.suite("mime/mkv / misc")
+
+t.test("mkv carries its type", fn() {
+    t.eq(m.type, "video/x-matroska")
+})

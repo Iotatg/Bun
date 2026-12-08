@@ -1,0 +1,20 @@
+// tests/kit/algo/string/all.bun — everything below this directory.
+
+import "./anagram/all" as algo_string_anagram_mod
+import "./boyer_moore/all" as algo_string_boyer_moore_mod
+import "./edit_distance/all" as algo_string_edit_distance_mod
+import "./hamming/all" as algo_string_hamming_mod
+import "./jaro/all" as algo_string_jaro_mod
+import "./jaro_winkler/all" as algo_string_jaro_winkler_mod
+import "./kmp/all" as algo_string_kmp_mod
+import "./lcp/all" as algo_string_lcp_mod
+import "./lcs/all" as algo_string_lcs_mod
+import "./lcsubstring/all" as algo_string_lcsubstring_mod
+import "./manacher/all" as algo_string_manacher_mod
+import "./metaphone/all" as algo_string_metaphone_mod
+import "./palindrome/all" as algo_string_palindrome_mod
+import "./rabin_karp/all" as algo_string_rabin_karp_mod
+import "./soundex/all" as algo_string_soundex_mod
+import "./wildcard/all" as algo_string_wildcard_mod
+import "./word_break/all" as algo_string_word_break_mod
+import "./z_algorithm/all" as algo_string_z_algorithm_mod

@@ -1,0 +1,18 @@
+// tests/kit/time/duration_between/text_test.bun — the text cases for bun:kit/time/duration_between
+
+import "bun:kit/test" as t
+import "bun:kit/time/duration_between" as m
+
+t.suite("time/duration_between / text")
+
+t.test("duration_between writes hours", fn() {
+    t.eq(m.text(5400), "1h 30m")
+})
+
+t.test("duration_between writes a negative", fn() {
+    t.eq(m.text(-65), "-1m 5s")
+})
+
+t.test("duration_between writes zero", fn() {
+    t.eq(m.text(0), "0s")
+})

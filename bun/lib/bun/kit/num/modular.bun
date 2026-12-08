@@ -1,0 +1,54 @@
+// bun:kit/num/modular — powers and inverses modulo n
+//
+// `power` is square-and-multiply, `inverse` is the extended Euclidean algorithm, and `crt` joins two congruences.
+import "bun:kit/core/guard" as g
+
+export fn power(base, exponent, modulus) {
+    if modulus == 0 { g.fail("modular", "modulus must not be zero") }
+    var result = 1
+    var b = base % modulus
+    var e = exponent
+    if e < 0 { g.fail("modular", "exponent must not be negative") }
+    while e > 0 {
+        if e % 2 == 1 { result = (result * b) % modulus }
+        b = (b * b) % modulus
+        e = int(e / 2)
+    }
+    return result
+}
+
+export fn inverse(value, modulus) {
+    var old_r = value
+    var r = modulus
+    var old_s = 1
+    var s = 0
+    while r != 0 {
+        let q = int(old_r / r)
+        let next_r = old_r - q * r
+        old_r = r
+        r = next_r
+        let next_s = old_s - q * s
+        old_s = s
+        s = next_s
+    }
+    if old_r != 1 { g.fail("modular", "the value has no inverse") }
+    var out = old_s % modulus
+    if out < 0 { out = out + modulus }
+    return out
+}
+
+export fn crt(a, m, b, n) {
+    let g0 = gcd(m, n)
+    if (b - a) % g0 != 0 { g.fail("modular", "the congruences do not agree") }
+    let lcm = int(m / g0) * n
+    var at = a % lcm
+    while at % n != b % n { at = at + m }
+    return at
+}
+
+fn gcd(left, right) {
+    var a = left
+    var b = right
+    while b != 0 { let next = a % b; a = b; b = next }
+    return a
+}

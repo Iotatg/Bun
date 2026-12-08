@@ -1,0 +1,4 @@
+// tests/kit/time/leap_year/all.bun — imports every case for bun:kit/time/leap_year
+
+import "./days_in_year_test" as days_in_year_cases
+import "./is_leap_test" as is_leap_cases

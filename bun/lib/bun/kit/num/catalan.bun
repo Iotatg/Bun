@@ -1,0 +1,23 @@
+// bun:kit/num/catalan — the Catalan numbers
+//
+// The number of ways to nest n pairs of parentheses, counted by the recurrence C(n+1) = C(n) * 2(2n+1)/(n+2).
+import "bun:kit/core/guard" as g
+
+export fn at(index) {
+    g.need_int("catalan", "index", index)
+    if index < 0 { g.fail("catalan", "index must not be negative") }
+    var value = 1
+    var i = 0
+    while i < index {
+        value = int(value * 2 * (2 * i + 1) / (i + 2))
+        i = i + 1
+    }
+    return value
+}
+
+export fn list(count) {
+    var out = []
+    var i = 0
+    while i < count { out.push(at(i)); i = i + 1 }
+    return out
+}

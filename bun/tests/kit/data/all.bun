@@ -1,0 +1,25 @@
+// tests/kit/data/all.bun — everything below this directory.
+
+import "./avl/all" as data_avl_mod
+import "./bitset/all" as data_bitset_mod
+import "./bloom_filter/all" as data_bloom_filter_mod
+import "./bst/all" as data_bst_mod
+import "./counter/all" as data_counter_mod
+import "./deque/all" as data_deque_mod
+import "./fenwick/all" as data_fenwick_mod
+import "./graph_adjacency/all" as data_graph_adjacency_mod
+import "./graph_matrix/all" as data_graph_matrix_mod
+import "./interval_set/all" as data_interval_set_mod
+import "./linked_list/all" as data_linked_list_mod
+import "./lru_cache/all" as data_lru_cache_mod
+import "./monotonic_stack/all" as data_monotonic_stack_mod
+import "./multiset/all" as data_multiset_mod
+import "./priority_queue/all" as data_priority_queue_mod
+import "./queue/all" as data_queue_mod
+import "./ring_buffer/all" as data_ring_buffer_mod
+import "./segment_tree/all" as data_segment_tree_mod
+import "./skip_list/all" as data_skip_list_mod
+import "./sparse_table/all" as data_sparse_table_mod
+import "./stack/all" as data_stack_mod
+import "./trie/all" as data_trie_mod
+import "./union_find/all" as data_union_find_mod

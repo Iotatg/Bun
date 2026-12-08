@@ -1,0 +1,10 @@
+// tests/kit/units/time/day/describe_test.bun — the describe cases for bun:kit/units/time/day
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/day" as m
+
+t.suite("units/time/day / describe")
+
+t.test("day describes a value", fn() {
+    t.eq(m.describe(3), "3 d")
+})

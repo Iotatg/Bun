@@ -1,0 +1,10 @@
+// tests/kit/units/mass/tonne/from_base_test.bun — the from_base cases for bun:kit/units/mass/tonne
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/tonne" as m
+
+t.suite("units/mass/tonne / from_base")
+
+t.test("tonne comes back from the base unit", fn() {
+    t.near(m.from_base(1000000.0), 1.0, 1e-9)
+})

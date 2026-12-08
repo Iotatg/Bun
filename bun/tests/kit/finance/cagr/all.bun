@@ -1,0 +1,3 @@
+// tests/kit/finance/cagr/all.bun — imports every case for bun:kit/finance/cagr
+
+import "./of_test" as of_cases

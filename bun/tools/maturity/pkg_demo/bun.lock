@@ -1,5 +1,5 @@
 {
-  "generated_by": "bun pkg lock 0.10.0",
+  "generated_by": "bun pkg lock 0.11.0",
   "manifest": "bun.toml",
   "packages": [
     "ai",
@@ -8,6 +8,7 @@
     "game",
     "hawking_page",
     "identity",
+    "kit",
     "math",
     "maturity_demo",
     "nyaya",
@@ -27,5 +28,5 @@
     "tensor",
     "web"
   ],
-  "sha256": "a33ee9afd93fddf13b23013b2f673d590eb0bba93a2e697b967ee7f9502bea18"
+  "sha256": "c999b808896a3f143f3817f1c6888490c63b3ab13e515948f49f6627f1385ae6"
 }

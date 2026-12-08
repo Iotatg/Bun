@@ -1,0 +1,22 @@
+// tests/kit/time/add_months/to_test.bun — the to cases for bun:kit/time/add_months
+
+import "bun:kit/test" as t
+import "bun:kit/time/add_months" as m
+
+t.suite("time/add_months / to")
+
+t.test("add_months moves a month", fn() {
+    t.eq(m.to(2024, 1, 15, 1), [2024, 2, 15])
+})
+
+t.test("add_months carries a year", fn() {
+    t.eq(m.to(2024, 12, 1, 1), [2025, 1, 1])
+})
+
+t.test("add_months clamps the day", fn() {
+    t.eq(m.to(2024, 1, 31, 1), [2024, 2, 29])
+})
+
+t.test("add_months goes backwards", fn() {
+    t.eq(m.to(2024, 1, 1, -1), [2023, 12, 1])
+})

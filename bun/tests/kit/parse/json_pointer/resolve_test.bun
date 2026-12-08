@@ -1,0 +1,22 @@
+// tests/kit/parse/json_pointer/resolve_test.bun — the resolve cases for bun:kit/parse/json_pointer
+
+import "bun:kit/test" as t
+import "bun:kit/parse/json_pointer" as m
+
+t.suite("parse/json_pointer / resolve")
+
+t.test("json_pointer resolves a key", fn() {
+    t.eq(m.resolve({"a": {"b": 2}}, "/a/b"), 2)
+})
+
+t.test("json_pointer resolves an index", fn() {
+    t.eq(m.resolve({"a": [1, 2]}, "/a/1"), 2)
+})
+
+t.test("json_pointer refuses a missing key", fn() {
+    t.raises(fn() { m.resolve({}, "/x") })
+})
+
+t.test("json_pointer sets a leaf", fn() {
+    t.eq(m.resolve(m.set({"a": {}}, "/a/b", 3), "/a/b"), 3)
+})

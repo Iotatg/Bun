@@ -1,0 +1,10 @@
+// tests/kit/colors/darkturquoise/rgb_test.bun — the rgb cases for bun:kit/colors/darkturquoise
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkturquoise" as m
+
+t.suite("colors/darkturquoise / rgb")
+
+t.test("darkturquoise splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 206, 209])
+})

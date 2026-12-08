@@ -1,0 +1,3 @@
+// tests/kit/cli/tree/all.bun — imports every case for bun:kit/cli/tree
+
+import "./render_test" as render_cases

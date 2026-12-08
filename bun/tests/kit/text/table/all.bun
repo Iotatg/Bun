@@ -1,0 +1,4 @@
+// tests/kit/text/table/all.bun — imports every case for bun:kit/text/table
+
+import "./render_test" as render_cases
+import "./widths_test" as widths_cases

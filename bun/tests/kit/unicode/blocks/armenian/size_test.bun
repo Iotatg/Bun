@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/armenian/size_test.bun — the size cases for bun:kit/unicode/blocks/armenian
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/armenian" as m
+
+t.suite("unicode/blocks/armenian / size")
+
+t.test("Armenian counts its points", fn() {
+    t.eq(m.size(), 96)
+})

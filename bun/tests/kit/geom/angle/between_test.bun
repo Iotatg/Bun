@@ -1,0 +1,10 @@
+// tests/kit/geom/angle/between_test.bun — the between cases for bun:kit/geom/angle
+
+import "bun:kit/test" as t
+import "bun:kit/geom/angle" as m
+
+t.suite("geom/angle / between")
+
+t.test("angle measures a right angle", fn() {
+    t.near(m.between(1, 0, 0, 1), 90.0, 1e-6)
+})

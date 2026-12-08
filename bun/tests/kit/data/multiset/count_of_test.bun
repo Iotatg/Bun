@@ -1,0 +1,14 @@
+// tests/kit/data/multiset/count_of_test.bun — the count_of cases for bun:kit/data/multiset
+
+import "bun:kit/test" as t
+import "bun:kit/data/multiset" as m
+
+t.suite("data/multiset / count_of")
+
+t.test("multiset counts repeats", fn() {
+    t.eq(m.count_of(m.add(m.add(m.new(), 1), 1), 1), 2)
+})
+
+t.test("multiset removes one", fn() {
+    t.eq(m.count_of(m.remove(m.add(m.new(), 1), 1), 1), 0)
+})

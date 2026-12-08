@@ -1,0 +1,10 @@
+// tests/kit/text/readability/level_test.bun — the level cases for bun:kit/text/readability
+
+import "bun:kit/test" as t
+import "bun:kit/text/readability" as m
+
+t.suite("text/readability / level")
+
+t.test("readability grades it", fn() {
+    t.eq(m.level("The cat sat on the mat."), "easy")
+})

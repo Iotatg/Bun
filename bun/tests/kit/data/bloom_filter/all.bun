@@ -1,0 +1,4 @@
+// tests/kit/data/bloom_filter/all.bun — imports every case for bun:kit/data/bloom_filter
+
+import "./might_contain_test" as might_contain_cases
+import "./size_of_test" as size_of_cases

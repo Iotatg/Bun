@@ -1,0 +1,14 @@
+// tests/kit/text/strip_ansi/text_test.bun — the text cases for bun:kit/text/strip_ansi
+
+import "bun:kit/test" as t
+import "bun:kit/text/strip_ansi" as m
+
+t.suite("text/strip_ansi / text")
+
+t.test("strip_ansi removes colour", fn() {
+    t.eq(m.text("\u001b[31mred\u001b[0m"), "red")
+})
+
+t.test("strip_ansi keeps plain text", fn() {
+    t.eq(m.text("plain"), "plain")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/speed/furlong_per_fortnight/describe_test.bun — the describe cases for bun:kit/units/speed/furlong_per_fortnight
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/furlong_per_fortnight" as m
+
+t.suite("units/speed/furlong_per_fortnight / describe")
+
+t.test("furlong_per_fortnight describes a value", fn() {
+    t.eq(m.describe(3), "3 fur/fn")
+})

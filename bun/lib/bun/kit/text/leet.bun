@@ -1,0 +1,34 @@
+// bun:kit/text/leet — the 1337 substitution
+//
+// A small table of look-alikes, applied in both directions. It is a toy, not a security measure, and the module says so.
+import "bun:kit/core/guard" as g
+
+let TABLE = {"a": "4", "e": "3", "i": "1", "o": "0", "s": "5", "t": "7", "b": "8", "g": "9"}
+
+export fn encode(source) {
+    let src = str(source).lower()
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if TABLE.has(ch) { out = out + TABLE.get(ch) } else { out = out + ch }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(source) {
+    let src = str(source)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        var found = false
+        for key in TABLE {
+            if TABLE.get(key) == ch { out = out + key; found = true }
+        }
+        if not found { out = out + ch }
+        i = i + 1
+    }
+    return out
+}

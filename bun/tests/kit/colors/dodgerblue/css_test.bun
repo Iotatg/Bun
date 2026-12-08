@@ -1,0 +1,10 @@
+// tests/kit/colors/dodgerblue/css_test.bun — the css cases for bun:kit/colors/dodgerblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/dodgerblue" as m
+
+t.suite("colors/dodgerblue / css")
+
+t.test("dodgerblue writes css", fn() {
+    t.eq(m.css(), "#1e90ff")
+})

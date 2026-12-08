@@ -1,0 +1,10 @@
+// tests/kit/text/similarity/jaccard_test.bun — the jaccard cases for bun:kit/text/similarity
+
+import "bun:kit/test" as t
+import "bun:kit/text/similarity" as m
+
+t.suite("text/similarity / jaccard")
+
+t.test("similarity jaccard", fn() {
+    t.near(m.jaccard("abc", "abc"), 1.0, 1e-9)
+})

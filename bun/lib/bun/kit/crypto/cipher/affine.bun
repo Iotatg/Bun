@@ -1,0 +1,54 @@
+// bun:kit/crypto/cipher/affine — the affine cipher
+//
+// Each letter is multiplied by a and shifted by b modulo 26; a must be coprime with 26 for the mapping to be invertible.
+import "bun:kit/core/guard" as g
+
+
+fn inverse_of(a) {
+    var x = 1
+    while x < 26 {
+        if (a * x) % 26 == 1 { return x }
+        x = x + 1
+    }
+    g.fail("affine", "a must be coprime with 26")
+}
+
+export fn encode(text, a, b) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        let lower = ch.lower()
+        if lower >= "a" and lower <= "z" {
+            let at = ((ord(lower) - ord("a")) * a + b) % 26
+            let next = chr(ord("a") + at)
+            if ch != lower { out = out + next.upper() } else { out = out + next }
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text, a, b) {
+    let src = str(text)
+    let inv = inverse_of(a)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        let lower = ch.lower()
+        if lower >= "a" and lower <= "z" {
+            var at = ((ord(lower) - ord("a") - b) * inv) % 26
+            if at < 0 { at = at + 26 }
+            let next = chr(ord("a") + at)
+            if ch != lower { out = out + next.upper() } else { out = out + next }
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}

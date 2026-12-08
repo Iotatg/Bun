@@ -1,0 +1,35 @@
+// bun:kit/validate/mac_address — six pairs of hex digits
+//
+// Colons, hyphens or nothing between the pairs; the address is the same either way.
+import "bun:kit/core/guard" as g
+
+fn hex_ok(text) {
+    var i = 0
+    while i < len(text) {
+        let ch = text[i].lower()
+        if not ((ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")) { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn is_valid(value) {
+    let src = str(value).trim()
+    var body = src
+    if src.contains(":") { body = src.replace(":", "") }
+    if src.contains("-") { body = src.replace("-", "") }
+    return len(body) == 12 and hex_ok(body)
+}
+
+export fn normalize(value) {
+    let src = str(value).trim()
+    var body = src.replace(":", "").replace("-", "").lower()
+    if len(body) != 12 { g.fail("mac_address", "not a MAC address") }
+    var out = []
+    var i = 0
+    while i < 12 {
+        out.push(body.slice(i, i + 2))
+        i = i + 2
+    }
+    return join(out, ":")
+}

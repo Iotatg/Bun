@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/pound_per_square_inch/describe_test.bun — the describe cases for bun:kit/units/pressure/pound_per_square_inch
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/pound_per_square_inch" as m
+
+t.suite("units/pressure/pound_per_square_inch / describe")
+
+t.test("pound_per_square_inch describes a value", fn() {
+    t.eq(m.describe(3), "3 psi")
+})

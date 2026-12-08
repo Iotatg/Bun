@@ -1,0 +1,10 @@
+// tests/kit/colors/darkseagreen/rgb_test.bun — the rgb cases for bun:kit/colors/darkseagreen
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkseagreen" as m
+
+t.suite("colors/darkseagreen / rgb")
+
+t.test("darkseagreen splits into rgb", fn() {
+    t.eq(m.rgb(), [143, 188, 143])
+})

@@ -1,0 +1,18 @@
+// tests/kit/text/excerpt/of_test.bun — the of cases for bun:kit/text/excerpt
+
+import "bun:kit/test" as t
+import "bun:kit/text/excerpt" as m
+
+t.suite("text/excerpt / of")
+
+t.test("excerpt cuts at a sentence", fn() {
+    t.eq(m.of("One. Two. Three.", 8), "One.")
+})
+
+t.test("excerpt cuts at a word", fn() {
+    t.eq(m.of("alpha beta gamma", 10), "alpha...")
+})
+
+t.test("excerpt leaves short text alone", fn() {
+    t.eq(m.of("abc", 10), "abc")
+})

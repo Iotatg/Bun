@@ -1,0 +1,10 @@
+// tests/kit/num/digit_product/persistence_test.bun — the persistence cases for bun:kit/num/digit_product
+
+import "bun:kit/test" as t
+import "bun:kit/num/digit_product" as m
+
+t.suite("num/digit_product / persistence")
+
+t.test("digit_product counts persistence", fn() {
+    t.eq(m.persistence(39), 3)
+})

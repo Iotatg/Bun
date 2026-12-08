@@ -1,0 +1,26 @@
+// bun:kit/text/sort_words — the words in order
+//
+// `sorted` is case-insensitive and stable; `unique` removes duplicates after sorting, which is the shape a tag list wants.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+import "bun:kit/text/words" as w
+
+export fn sorted(source) {
+    let parts = w.words(source)
+    parts.sort_by(fn(word) { return word.lower() })
+    return join(parts, " ")
+}
+
+export fn unique(source) {
+    let parts = w.words(source)
+    parts.sort_by(fn(word) { return word.lower() })
+    var out = []
+    var i = 0
+    while i < len(parts) {
+        if i == 0 or parts[i].lower() != parts[i - 1].lower() { out.push(parts[i]) }
+        i = i + 1
+    }
+    return join(out, " ")
+}

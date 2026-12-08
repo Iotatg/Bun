@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/damm/valid_test.bun — the valid cases for bun:kit/crypto/checksum/damm
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/damm" as m
+
+t.suite("crypto/checksum/damm / valid")
+
+t.test("damm accepts a valid number", fn() {
+    t.eq(m.valid("5724"), true)
+})
+
+t.test("damm rejects a bad digit", fn() {
+    t.eq(m.valid("5725"), false)
+})

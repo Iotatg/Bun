@@ -1,0 +1,10 @@
+// tests/kit/colors/crimson/rgb_test.bun — the rgb cases for bun:kit/colors/crimson
+
+import "bun:kit/test" as t
+import "bun:kit/colors/crimson" as m
+
+t.suite("colors/crimson / rgb")
+
+t.test("crimson splits into rgb", fn() {
+    t.eq(m.rgb(), [220, 20, 60])
+})

@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/xor8/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/xor8
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/xor8" as m
+
+t.suite("crypto/checksum/xor8 / checksum")
+
+t.test("xor8 hashes text", fn() {
+    t.is_true(m.checksum("abc") >= 0)
+})
+
+t.test("xor8 is stable", fn() {
+    t.eq(m.checksum("abc"), m.checksum("abc"))
+})
+
+t.test("xor8 separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

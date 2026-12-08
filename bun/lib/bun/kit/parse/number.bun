@@ -1,0 +1,30 @@
+// bun:kit/parse/number — a number a person typed
+//
+// Thousands separators are removed, a trailing percent becomes a fraction, and a leading currency symbol is ignored. Anything else is refused.
+import "bun:kit/core/guard" as g
+
+export fn parse(text) {
+    var src = str(text).trim()
+    var percent = false
+    if src.ends_with("%") { percent = true; src = src.slice(0, len(src) - 1) }
+    var body = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch != "," and ch != " " and ch != "_" { body = body + ch }
+        i = i + 1
+    }
+    if len(body) == 0 { g.fail("number", "empty number") }
+    var value = 0.0
+    try {
+        value = float(body)
+    } catch e {
+        g.fail("number", "not a number: " + str(text))
+    }
+    if percent { return value / 100.0 }
+    return value
+}
+
+export fn integer(text) {
+    return int(parse(text))
+}

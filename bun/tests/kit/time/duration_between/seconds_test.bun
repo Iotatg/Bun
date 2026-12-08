@@ -1,0 +1,10 @@
+// tests/kit/time/duration_between/seconds_test.bun — the seconds cases for bun:kit/time/duration_between
+
+import "bun:kit/test" as t
+import "bun:kit/time/duration_between" as m
+
+t.suite("time/duration_between / seconds")
+
+t.test("duration_between counts seconds", fn() {
+    t.eq(m.seconds(9, 0, 0, 10, 30, 0), 5400)
+})

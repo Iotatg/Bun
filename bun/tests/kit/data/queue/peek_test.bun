@@ -1,0 +1,10 @@
+// tests/kit/data/queue/peek_test.bun — the peek cases for bun:kit/data/queue
+
+import "bun:kit/test" as t
+import "bun:kit/data/queue" as m
+
+t.suite("data/queue / peek")
+
+t.test("queue peeks at the front", fn() {
+    t.eq(m.peek(m.enqueue(m.new(), 9)), {"some": 9})
+})

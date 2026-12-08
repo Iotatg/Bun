@@ -1,0 +1,5 @@
+// tests/kit/geom/circle/all.bun — imports every case for bun:kit/geom/circle
+
+import "./area_test" as area_cases
+import "./circumference_test" as circumference_cases
+import "./contains_test" as contains_cases

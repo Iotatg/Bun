@@ -1,0 +1,14 @@
+// tests/kit/currencies/clp/misc_test.bun — the misc cases for bun:kit/currencies/clp
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/clp" as m
+
+t.suite("currencies/clp / misc")
+
+t.test("CLP has its code", fn() {
+    t.eq(m.code, "CLP")
+})
+
+t.test("CLP knows its decimals", fn() {
+    t.eq(m.decimals, 0)
+})

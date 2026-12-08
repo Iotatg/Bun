@@ -1,0 +1,12 @@
+// tests/kit/cli/all.bun — everything below this directory.
+
+import "./args/all" as cli_args_mod
+import "./box/all" as cli_box_mod
+import "./color/all" as cli_color_mod
+import "./columns/all" as cli_columns_mod
+import "./completion/all" as cli_completion_mod
+import "./confirm/all" as cli_confirm_mod
+import "./progress/all" as cli_progress_mod
+import "./spinner/all" as cli_spinner_mod
+import "./style/all" as cli_style_mod
+import "./tree/all" as cli_tree_mod

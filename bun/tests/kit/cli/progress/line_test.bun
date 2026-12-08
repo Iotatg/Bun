@@ -1,0 +1,10 @@
+// tests/kit/cli/progress/line_test.bun — the line cases for bun:kit/cli/progress
+
+import "bun:kit/test" as t
+import "bun:kit/cli/progress" as m
+
+t.suite("cli/progress / line")
+
+t.test("progress counts done", fn() {
+    t.eq(m.line(1, 4, 4), "#--- 25%")
+})

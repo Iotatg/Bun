@@ -1,0 +1,5 @@
+// tests/kit/data/graph_matrix/all.bun — imports every case for bun:kit/data/graph_matrix
+
+import "./edge_count_test" as edge_count_cases
+import "./has_edge_test" as has_edge_cases
+import "./neighbors_test" as neighbors_cases

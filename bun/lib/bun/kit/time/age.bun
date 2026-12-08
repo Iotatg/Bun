@@ -1,0 +1,11 @@
+// bun:kit/time/age — full years between a birth date and a date
+//
+// A birthday that has not happened yet this year does not count; the month and the day decide, not the day number alone.
+import "bun:kit/core/guard" as g
+
+export fn on(birth_year, birth_month, birth_day, year, month, day) {
+    var total = year - birth_year
+    if month < birth_month { return total - 1 }
+    if month == birth_month and day < birth_day { return total - 1 }
+    return total
+}

@@ -1,0 +1,18 @@
+// tests/kit/cli/spinner/frame_test.bun — the frame cases for bun:kit/cli/spinner
+
+import "bun:kit/test" as t
+import "bun:kit/cli/spinner" as m
+
+t.suite("cli/spinner / frame")
+
+t.test("spinner starts at the first frame", fn() {
+    t.eq(m.frame(0), "|")
+})
+
+t.test("spinner advances", fn() {
+    t.eq(m.frame(1), "/")
+})
+
+t.test("spinner wraps", fn() {
+    t.eq(m.frame(4), "|")
+})

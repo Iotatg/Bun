@@ -1,0 +1,25 @@
+// bun:kit/elements/ga — Gallium (Ga), element 31
+//
+// One chemical element: symbol, atomic number, standard atomic
+// weight and category. `moles` turns grams into moles, which is the one
+// calculation every chemistry exercise starts with.
+import "bun:kit/core/guard" as g
+
+export let symbol = "Ga"
+export let name = "Gallium"
+export let number = 31
+export let mass = 69.723
+export let category = "post-transition metal"
+
+export fn is_metal() {
+    return category.contains("metal") and category != "metalloid"
+}
+
+export fn moles(grams) {
+    g.need_number("elements", "grams", grams)
+    return grams / mass
+}
+
+export fn describe() {
+    return str(number) + " " + name + " (" + symbol + "), " + str(mass) + " g/mol"
+}

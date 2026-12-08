@@ -1,0 +1,10 @@
+// tests/kit/num/integer_roots/cbrt_test.bun — the cbrt cases for bun:kit/num/integer_roots
+
+import "bun:kit/test" as t
+import "bun:kit/num/integer_roots" as m
+
+t.suite("num/integer_roots / cbrt")
+
+t.test("integer_roots takes a cube root", fn() {
+    t.eq(m.cbrt(30), 3)
+})

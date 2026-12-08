@@ -1,0 +1,10 @@
+// tests/kit/num/modular/crt_test.bun — the crt cases for bun:kit/num/modular
+
+import "bun:kit/test" as t
+import "bun:kit/num/modular" as m
+
+t.suite("num/modular / crt")
+
+t.test("modular joins congruences", fn() {
+    t.eq(m.crt(2, 3, 3, 5), 8)
+})

@@ -1,0 +1,25 @@
+// bun:kit/num/ratio — scale one value to another
+//
+// `scale` maps a value from one range to another, `lerp` walks between two values, and `inverse_lerp` says where a value sits.
+import "bun:kit/core/guard" as g
+
+export fn scale(value, from_low, from_high, to_low, to_high) {
+    if from_high == from_low { g.fail("ratio", "the source range must not be empty") }
+    return to_low + (value - from_low) * (to_high - to_low) / (from_high - from_low)
+}
+
+export fn lerp(low, high, amount) {
+    return low + (high - low) * amount
+}
+
+export fn inverse_lerp(low, high, value) {
+    if high == low { g.fail("ratio", "the range must not be empty") }
+    return (value - low) / (high - low)
+}
+
+export fn clamp(value, low, high) {
+    if high < low { g.fail("ratio", "the range is upside down") }
+    if value < low { return low }
+    if high < value { return high }
+    return value
+}

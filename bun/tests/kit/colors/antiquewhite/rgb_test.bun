@@ -1,0 +1,10 @@
+// tests/kit/colors/antiquewhite/rgb_test.bun — the rgb cases for bun:kit/colors/antiquewhite
+
+import "bun:kit/test" as t
+import "bun:kit/colors/antiquewhite" as m
+
+t.suite("colors/antiquewhite / rgb")
+
+t.test("antiquewhite splits into rgb", fn() {
+    t.eq(m.rgb(), [250, 235, 215])
+})

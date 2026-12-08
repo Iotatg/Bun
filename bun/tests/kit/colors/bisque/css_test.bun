@@ -1,0 +1,10 @@
+// tests/kit/colors/bisque/css_test.bun — the css cases for bun:kit/colors/bisque
+
+import "bun:kit/test" as t
+import "bun:kit/colors/bisque" as m
+
+t.suite("colors/bisque / css")
+
+t.test("bisque writes css", fn() {
+    t.eq(m.css(), "#ffe4c4")
+})

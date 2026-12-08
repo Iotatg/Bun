@@ -1,0 +1,10 @@
+// tests/kit/colors/honeydew/misc_test.bun — the misc cases for bun:kit/colors/honeydew
+
+import "bun:kit/test" as t
+import "bun:kit/colors/honeydew" as m
+
+t.suite("colors/honeydew / misc")
+
+t.test("honeydew keeps its hex", fn() {
+    t.eq(m.hex, "F0FFF0")
+})

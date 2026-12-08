@@ -1,0 +1,10 @@
+// tests/kit/parse/number/integer_test.bun — the integer cases for bun:kit/parse/number
+
+import "bun:kit/test" as t
+import "bun:kit/parse/number" as m
+
+t.suite("parse/number / integer")
+
+t.test("number parses an integer", fn() {
+    t.eq(m.integer("42"), 42)
+})

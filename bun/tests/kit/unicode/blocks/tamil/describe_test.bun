@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/tamil/describe_test.bun — the describe cases for bun:kit/unicode/blocks/tamil
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/tamil" as m
+
+t.suite("unicode/blocks/tamil / describe")
+
+t.test("Tamil describes its range", fn() {
+    t.is_true(m.describe().contains("0B80"))
+})

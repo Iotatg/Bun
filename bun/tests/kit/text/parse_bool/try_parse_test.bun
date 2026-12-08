@@ -1,0 +1,10 @@
+// tests/kit/text/parse_bool/try_parse_test.bun — the try_parse cases for bun:kit/text/parse_bool
+
+import "bun:kit/test" as t
+import "bun:kit/text/parse_bool" as m
+
+t.suite("text/parse_bool / try_parse")
+
+t.test("parse_bool falls back", fn() {
+    t.eq(m.try_parse("maybe", true), true)
+})

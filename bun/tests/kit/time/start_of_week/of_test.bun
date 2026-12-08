@@ -1,0 +1,22 @@
+// tests/kit/time/start_of_week/of_test.bun — the of cases for bun:kit/time/start_of_week
+
+import "bun:kit/test" as t
+import "bun:kit/time/start_of_week" as m
+
+t.suite("time/start_of_week / of")
+
+t.test("start_of_week of a Monday", fn() {
+    t.eq(m.of(2024, 1, 1), [2024, 1, 1])
+})
+
+t.test("start_of_week of a Wednesday", fn() {
+    t.eq(m.of(2024, 1, 3), [2024, 1, 1])
+})
+
+t.test("start_of_week of a Sunday", fn() {
+    t.eq(m.of(2024, 1, 7), [2024, 1, 1])
+})
+
+t.test("start_of_week across a year", fn() {
+    t.eq(m.of(2023, 1, 1), [2022, 12, 26])
+})

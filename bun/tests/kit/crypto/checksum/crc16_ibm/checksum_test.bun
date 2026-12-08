@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/crc16_ibm/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/crc16_ibm
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/crc16_ibm" as m
+
+t.suite("crypto/checksum/crc16_ibm / checksum")
+
+t.test("crc16_ibm matches the check vector", fn() {
+    t.eq(m.checksum("123456789"), 47933)
+})
+
+t.test("crc16_ibm hashes the empty string", fn() {
+    t.eq(m.checksum(""), 0)
+})
+
+t.test("crc16_ibm separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

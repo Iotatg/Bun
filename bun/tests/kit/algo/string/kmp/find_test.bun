@@ -1,0 +1,18 @@
+// tests/kit/algo/string/kmp/find_test.bun — the find cases for bun:kit/algo/string/kmp
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/kmp" as m
+
+t.suite("algo/string/kmp / find")
+
+t.test("kmp finds a pattern", fn() {
+    t.eq(m.find("ababaca", "aca"), 4)
+})
+
+t.test("kmp reports a miss", fn() {
+    t.eq(m.find("abc", "d"), -1)
+})
+
+t.test("kmp finds the empty pattern at zero", fn() {
+    t.eq(m.find("abc", ""), 0)
+})

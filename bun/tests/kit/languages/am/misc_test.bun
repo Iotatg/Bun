@@ -1,0 +1,14 @@
+// tests/kit/languages/am/misc_test.bun — the misc cases for bun:kit/languages/am
+
+import "bun:kit/test" as t
+import "bun:kit/languages/am" as m
+
+t.suite("languages/am / misc")
+
+t.test("Amharic has its code", fn() {
+    t.eq(m.code, "am")
+})
+
+t.test("Amharic knows its native name", fn() {
+    t.eq(m.native_name, "አማርኛ")
+})

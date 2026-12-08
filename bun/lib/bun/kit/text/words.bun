@@ -1,0 +1,100 @@
+// bun:kit/text/words — the boundaries between words.
+//
+// Text arrives glued together in as many ways as people have invented:
+// `hello world`, `helloWorld`, `HelloWorld`, `hello_world`, `hello-world`,
+// `HTTPServer`. Every case converter needs the same answer first, so the
+// split lives here once and the converters are one line each.
+//
+// The rules, in order:
+//   - a run of letters and digits is a word;
+//   - anything else separates words;
+//   - a lower-case letter or a digit followed by an upper-case letter
+//     starts a new word (`helloWorld`, `v2Beta`);
+//   - a run of upper-case letters followed by an upper-case letter and a
+//     lower-case one splits before the last capital (`HTTPServer`).
+
+export fn is_digit(ch) {
+    return ch >= "0" and ch <= "9"
+}
+
+export fn is_upper(ch) {
+    return len(ch) == 1 and ch != ch.lower()
+}
+
+export fn is_lower(ch) {
+    return len(ch) == 1 and ch != ch.upper()
+}
+
+export fn is_letter(ch) {
+    return is_upper(ch) or is_lower(ch)
+}
+
+export fn is_alnum(ch) {
+    return is_letter(ch) or is_digit(ch)
+}
+
+export fn is_space(ch) {
+    return ch == " " or ch == "\t" or ch == "\n" or ch == "\r"
+}
+
+export fn chars(text) {
+    let src = str(text)
+    var out = []
+    var i = 0
+    while i < len(src) {
+        out.push(src[i])
+        i = i + 1
+    }
+    return out
+}
+
+export fn words(text) {
+    let src = str(text)
+    var out = []
+    var current = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if not is_alnum(ch) {
+            if len(current) > 0 {
+                out.push(current)
+                current = ""
+            }
+            i = i + 1
+            continue
+        }
+        if len(current) > 0 and is_upper(ch) {
+            let prev = current[len(current) - 1]
+            var boundary = is_lower(prev) or is_digit(prev)
+            if not boundary and is_upper(prev) and i + 1 < len(src) {
+                boundary = is_lower(src[i + 1])
+            }
+            if boundary {
+                out.push(current)
+                current = ""
+            }
+        }
+        current = current + ch
+        i = i + 1
+    }
+    if len(current) > 0 {
+        out.push(current)
+    }
+    return out
+}
+
+// The lower-case form of every word, in order.
+export fn lower_words(text) {
+    let parts = words(text)
+    var out = []
+    var i = 0
+    while i < len(parts) {
+        out.push(parts[i].lower())
+        i = i + 1
+    }
+    return out
+}
+
+export fn count(text) {
+    return len(words(text))
+}

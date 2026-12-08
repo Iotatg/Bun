@@ -1,0 +1,18 @@
+// tests/kit/text/highlight/text_test.bun — the text cases for bun:kit/text/highlight
+
+import "bun:kit/test" as t
+import "bun:kit/text/highlight" as m
+
+t.suite("text/highlight / text")
+
+t.test("highlight marks a word", fn() {
+    t.eq(m.text("a cat", "cat"), "a [cat]")
+})
+
+t.test("highlight marks every one", fn() {
+    t.eq(m.text("a a", "a"), "[a] [a]")
+})
+
+t.test("highlight leaves a miss alone", fn() {
+    t.eq(m.text("abc", "z"), "abc")
+})

@@ -1,0 +1,10 @@
+// tests/kit/elements/h/moles_test.bun — the moles cases for bun:kit/elements/h
+
+import "bun:kit/test" as t
+import "bun:kit/elements/h" as m
+
+t.suite("elements/h / moles")
+
+t.test("Hydrogen counts moles", fn() {
+    t.near(m.moles(1.008), 1.0, 1e-9)
+})

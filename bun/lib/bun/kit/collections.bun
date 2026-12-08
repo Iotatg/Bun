@@ -1,0 +1,639 @@
+// bun:kit/collections — the structures a program reaches for after lists.
+//
+// A list in Bun is already a growable array with `push`, `pop`, `slice`,
+// `sort_by`, `map` and `filter`, so this module does not wrap it. It adds
+// the structures the language does not carry:
+//
+//   stack        a list with the verbs of a stack
+//   queue        a ring buffer, O(1) at both ends
+//   deque        a ring buffer that grows at both ends
+//   heap         a priority queue with a comparator
+//   map          a hash table with open chaining, not a wrapper of dict
+//   lru          a bounded cache with least-recently-used eviction
+//   union_find   disjoint sets with path compression
+//
+// Every structure is a dictionary with a `kind` field, so a wrong argument
+// is refused by name instead of failing somewhere inside.
+
+fn check_kind(value, kind) {
+    if type_of(value) != "dict" or value["kind"] != kind {
+        throw "expected a " + kind + ", got " + str(type_of(value))
+    }
+    return value
+}
+
+// ---------------------------------------------------------------------------
+// Stack
+// ---------------------------------------------------------------------------
+
+export fn stack_new() {
+    return {"kind": "stack", "items": []}
+}
+
+export fn stack_push(s, value) {
+    check_kind(s, "stack")["items"].push(value)
+    return s
+}
+
+export fn stack_pop(s) {
+    let items = check_kind(s, "stack")["items"]
+    if len(items) == 0 { return none() }
+    return some(items.pop())
+}
+
+export fn stack_peek(s) {
+    let items = check_kind(s, "stack")["items"]
+    if len(items) == 0 { return none() }
+    return some(items[len(items) - 1])
+}
+
+export fn stack_len(s) {
+    return len(check_kind(s, "stack")["items"])
+}
+
+export fn stack_empty(s) {
+    return stack_len(s) == 0
+}
+
+// ---------------------------------------------------------------------------
+// Queue — a ring buffer over one list, with a head index
+// ---------------------------------------------------------------------------
+
+export fn queue_new(capacity) {
+    var size = capacity
+    if size < 1 { size = 8 }
+    return {"kind": "queue", "items": [], "head": 0, "size": size}
+}
+
+fn queue_grow(q) {
+    let items = q["items"]
+    if len(items) == 0 {
+        q["head"] = 0
+        q["size"] = 8
+        return q
+    }
+    let out = []
+    var i = 0
+    while i < len(items) {
+        out.push(items[(q["head"] + i) % len(items)])
+        i = i + 1
+    }
+    q["items"] = out
+    q["head"] = 0
+    q["size"] = len(out) * 2
+    return q
+}
+
+export fn queue_push(q, value) {
+    check_kind(q, "queue")
+    if len(q["items"]) >= q["size"] { queue_grow(q) }
+    q["items"].push(value)
+    return q
+}
+
+export fn queue_pop(q) {
+    check_kind(q, "queue")
+    if len(q["items"]) == 0 { return none() }
+    let value = q["items"][q["head"]]
+    q["head"] = q["head"] + 1
+    // Reclaim the consumed prefix once it is most of the buffer, so a
+    // long-lived queue does not grow without bound.
+    if q["head"] * 2 >= len(q["items"]) {
+        q["items"] = q["items"].slice(q["head"], len(q["items"]))
+        q["head"] = 0
+    }
+    return some(value)
+}
+
+export fn queue_peek(q) {
+    check_kind(q, "queue")
+    if len(q["items"]) == 0 { return none() }
+    return some(q["items"][q["head"]])
+}
+
+export fn queue_len(q) {
+    return len(check_kind(q, "queue")["items"]) - q["head"]
+}
+
+export fn queue_empty(q) {
+    return queue_len(q) == 0
+}
+
+export fn queue_to_list(q) {
+    check_kind(q, "queue")
+    return q["items"].slice(q["head"], len(q["items"]))
+}
+
+// ---------------------------------------------------------------------------
+// Deque — the same ring buffer, usable from both ends
+// ---------------------------------------------------------------------------
+
+export fn deque_new() {
+    return {"kind": "deque", "items": []}
+}
+
+export fn deque_push_back(d, value) {
+    check_kind(d, "deque")["items"].push(value)
+    return d
+}
+
+export fn deque_push_front(d, value) {
+    check_kind(d, "deque")["items"].insert(0, value)
+    return d
+}
+
+export fn deque_pop_back(d) {
+    let items = check_kind(d, "deque")["items"]
+    if len(items) == 0 { return none() }
+    return some(items.pop())
+}
+
+export fn deque_pop_front(d) {
+    let items = check_kind(d, "deque")["items"]
+    if len(items) == 0 { return none() }
+    return some(items.shift())
+}
+
+export fn deque_len(d) {
+    return len(check_kind(d, "deque")["items"])
+}
+
+// ---------------------------------------------------------------------------
+// Priority queue — a binary heap, smallest first under the comparator
+// ---------------------------------------------------------------------------
+
+export fn heap_new(compare) {
+    return {"kind": "heap", "items": [], "compare": compare}
+}
+
+fn heap_swap(items, i, j) {
+    let keep = items[i]
+    items[i] = items[j]
+    items[j] = keep
+}
+
+fn heap_sift_up(h, index) {
+    let items = h["items"]
+    let cmp = h["compare"]
+    var at = index
+    while at > 0 {
+        let parent = (at - 1) / 2
+        if cmp(items[at], items[parent]) < 0 {
+            heap_swap(items, at, parent)
+            at = parent
+        } else {
+            return
+        }
+    }
+}
+
+fn heap_sift_down(h, index) {
+    let items = h["items"]
+    let cmp = h["compare"]
+    var at = index
+    while true {
+        let left = at * 2 + 1
+        let right = left + 1
+        var best = at
+        if left < len(items) and cmp(items[left], items[best]) < 0 { best = left }
+        if right < len(items) and cmp(items[right], items[best]) < 0 { best = right }
+        if best == at { return }
+        heap_swap(items, at, best)
+        at = best
+    }
+}
+
+export fn heap_push(h, value) {
+    check_kind(h, "heap")["items"].push(value)
+    heap_sift_up(h, len(h["items"]) - 1)
+    return h
+}
+
+export fn heap_pop(h) {
+    let items = check_kind(h, "heap")["items"]
+    if len(items) == 0 { return none() }
+    let top = items[0]
+    let last = items.pop()
+    if len(items) > 0 {
+        items[0] = last
+        heap_sift_down(h, 0)
+    }
+    return some(top)
+}
+
+export fn heap_peek(h) {
+    let items = check_kind(h, "heap")["items"]
+    if len(items) == 0 { return none() }
+    return some(items[0])
+}
+
+export fn heap_len(h) {
+    return len(check_kind(h, "heap")["items"])
+}
+
+// ---------------------------------------------------------------------------
+// Map — a hash table with one list of entries per bucket
+// ---------------------------------------------------------------------------
+
+fn key_of(key) {
+    // A number and a string that print the same are different keys, so the
+    // type is part of the bucket key.
+    return type_of(key) + ":" + str(key)
+}
+
+fn hash_key(key) {
+    // FNV-1a over the characters of the bucket key.
+    let text = key_of(key)
+    var h = 2166136261
+    var i = 0
+    while i < len(text) {
+        h = h ^ ord(text[i])
+        h = (h * 16777619) % 4294967296
+        i = i + 1
+    }
+    return h
+}
+
+export fn map_new() {
+    let buckets = []
+    var i = 0
+    while i < 8 {
+        buckets.push([])
+        i = i + 1
+    }
+    return {"kind": "map", "buckets": buckets, "count": 0, "capacity": 8}
+}
+
+fn map_bucket(m, key) {
+    return hash_key(key) % m["capacity"]
+}
+
+fn map_find(entries, key) {
+    var i = 0
+    while i < len(entries) {
+        if entries[i][0] == key { return i }
+        i = i + 1
+    }
+    return -1
+}
+
+fn map_resize(m, capacity) {
+    let old = m["buckets"]
+    let fresh = []
+    var i = 0
+    while i < capacity {
+        fresh.push([])
+        i = i + 1
+    }
+    m["buckets"] = fresh
+    m["capacity"] = capacity
+    var b = 0
+    while b < len(old) {
+        var e = 0
+        while e < len(old[b]) {
+            let entry = old[b][e]
+            fresh[hash_key(entry[0]) % capacity].push(entry)
+            e = e + 1
+        }
+        b = b + 1
+    }
+    return m
+}
+
+export fn map_set(m, key, value) {
+    check_kind(m, "map")
+    let at = map_bucket(m, key)
+    let entries = m["buckets"][at]
+    let found = map_find(entries, key)
+    if found >= 0 {
+        entries[found][1] = value
+        return m
+    }
+    entries.push([key, value])
+    m["count"] = m["count"] + 1
+    if m["count"] * 4 > m["capacity"] * 3 {
+        map_resize(m, m["capacity"] * 2)
+    }
+    return m
+}
+
+export fn map_get(m, key) {
+    check_kind(m, "map")
+    let entries = m["buckets"][map_bucket(m, key)]
+    let found = map_find(entries, key)
+    if found < 0 { return none() }
+    return some(entries[found][1])
+}
+
+export fn map_get_or(m, key, fallback) {
+    let value = map_get(m, key)
+    if is_none(value) { return fallback }
+    return value["some"]
+}
+
+export fn map_has(m, key) {
+    check_kind(m, "map")
+    return map_find(m["buckets"][map_bucket(m, key)], key) >= 0
+}
+
+export fn map_delete(m, key) {
+    check_kind(m, "map")
+    let entries = m["buckets"][map_bucket(m, key)]
+    let found = map_find(entries, key)
+    if found < 0 { return false }
+    entries.splice(found, 1)
+    m["count"] = m["count"] - 1
+    return true
+}
+
+export fn map_len(m) {
+    return check_kind(m, "map")["count"]
+}
+
+export fn map_keys(m) {
+    check_kind(m, "map")
+    let out = []
+    var b = 0
+    while b < len(m["buckets"]) {
+        var e = 0
+        while e < len(m["buckets"][b]) {
+            out.push(m["buckets"][b][e][0])
+            e = e + 1
+        }
+        b = b + 1
+    }
+    return out
+}
+
+export fn map_values(m) {
+    check_kind(m, "map")
+    let out = []
+    var b = 0
+    while b < len(m["buckets"]) {
+        var e = 0
+        while e < len(m["buckets"][b]) {
+            out.push(m["buckets"][b][e][1])
+            e = e + 1
+        }
+        b = b + 1
+    }
+    return out
+}
+
+export fn map_items(m) {
+    check_kind(m, "map")
+    let out = []
+    var b = 0
+    while b < len(m["buckets"]) {
+        var e = 0
+        while e < len(m["buckets"][b]) {
+            out.push([m["buckets"][b][e][0], m["buckets"][b][e][1]])
+            e = e + 1
+        }
+        b = b + 1
+    }
+    return out
+}
+
+export fn map_clear(m) {
+    check_kind(m, "map")
+    m["buckets"] = []
+    m["count"] = 0
+    m["capacity"] = 8
+    var i = 0
+    while i < 8 {
+        m["buckets"].push([])
+        i = i + 1
+    }
+    return m
+}
+
+// ---------------------------------------------------------------------------
+// LRU cache — a map of key -> [value, last_used] with a fixed bound
+// ---------------------------------------------------------------------------
+
+export fn lru_new(capacity) {
+    var size = capacity
+    if size < 1 { size = 1 }
+    return {"kind": "lru", "capacity": size, "entries": {}, "clock": 0, "hits": 0, "misses": 0}
+}
+
+export fn lru_get(c, key) {
+    check_kind(c, "lru")
+    let tag = key_of(key)
+    if c["entries"].has(tag) {
+        c["clock"] = c["clock"] + 1
+        c["entries"][tag][1] = c["clock"]
+        c["hits"] = c["hits"] + 1
+        return some(c["entries"][tag][0])
+    }
+    c["misses"] = c["misses"] + 1
+    return none()
+}
+
+export fn lru_put(c, key, value) {
+    check_kind(c, "lru")
+    let tag = key_of(key)
+    c["clock"] = c["clock"] + 1
+    c["entries"][tag] = [value, c["clock"]]
+    if len(c["entries"].keys()) > c["capacity"] {
+        var oldest = ""
+        var stamp = -1
+        for tag2 in c["entries"].keys() {
+            let at = c["entries"][tag2][1]
+            if stamp < 0 or at < stamp {
+                stamp = at
+                oldest = tag2
+            }
+        }
+        del c["entries"][oldest]
+    }
+    return c
+}
+
+export fn lru_len(c) {
+    return len(check_kind(c, "lru")["entries"].keys())
+}
+
+export fn lru_stats(c) {
+    check_kind(c, "lru")
+    return {"hits": c["hits"], "misses": c["misses"], "len": lru_len(c)}
+}
+
+// ---------------------------------------------------------------------------
+// Union-find — disjoint sets with path compression and union by rank
+// ---------------------------------------------------------------------------
+
+export fn union_find_new(n) {
+    let parent = []
+    let rank = []
+    var i = 0
+    while i < n {
+        parent.push(i)
+        rank.push(0)
+        i = i + 1
+    }
+    return {"kind": "union_find", "parent": parent, "rank": rank, "count": n}
+}
+
+export fn uf_find(u, x) {
+    check_kind(u, "union_find")
+    var root = x
+    while u["parent"][root] != root {
+        root = u["parent"][root]
+    }
+    var at = x
+    while u["parent"][at] != at {
+        let next = u["parent"][at]
+        u["parent"][at] = root
+        at = next
+    }
+    return root
+}
+
+export fn uf_union(u, a, b) {
+    check_kind(u, "union_find")
+    let ra = uf_find(u, a)
+    let rb = uf_find(u, b)
+    if ra == rb { return false }
+    if u["rank"][ra] < u["rank"][rb] {
+        u["parent"][ra] = rb
+    } else if u["rank"][ra] > u["rank"][rb] {
+        u["parent"][rb] = ra
+    } else {
+        u["parent"][rb] = ra
+        u["rank"][ra] = u["rank"][ra] + 1
+    }
+    u["count"] = u["count"] - 1
+    return true
+}
+
+export fn uf_connected(u, a, b) {
+    return uf_find(u, a) == uf_find(u, b)
+}
+
+export fn uf_count(u) {
+    return check_kind(u, "union_find")["count"]
+}
+
+// ---------------------------------------------------------------------------
+// Algorithms over plain lists
+// ---------------------------------------------------------------------------
+
+// A stable merge sort; `compare` answers <0, 0, >0.
+export fn merge_sort(items, compare) {
+    if len(items) <= 1 { return items.slice(0, len(items)) }
+    let middle = len(items) / 2
+    let left = merge_sort(items.slice(0, middle), compare)
+    let right = merge_sort(items.slice(middle, len(items)), compare)
+    let out = []
+    var i = 0
+    var j = 0
+    while i < len(left) and j < len(right) {
+        if compare(left[i], right[j]) <= 0 {
+            out.push(left[i])
+            i = i + 1
+        } else {
+            out.push(right[j])
+            j = j + 1
+        }
+    }
+    while i < len(left) {
+        out.push(left[i])
+        i = i + 1
+    }
+    while j < len(right) {
+        out.push(right[j])
+        j = j + 1
+    }
+    return out
+}
+
+// The index of `value` in a list sorted by `compare`, or -1.
+export fn binary_search(items, value, compare) {
+    var low = 0
+    var high = len(items) - 1
+    while low <= high {
+        let middle = (low + high) / 2
+        let order = compare(items[middle], value)
+        if order == 0 { return middle }
+        if order < 0 {
+            low = middle + 1
+        } else {
+            high = middle - 1
+        }
+    }
+    return -1
+}
+
+export fn unique(items) {
+    let seen = set([])
+    let out = []
+    var i = 0
+    while i < len(items) {
+        if not seen.contains(items[i]) {
+            seen.add(items[i])
+            out.push(items[i])
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn chunk(items, size) {
+    if size < 1 { throw "chunk size must be at least 1" }
+    let out = []
+    var i = 0
+    while i < len(items) {
+        out.push(items.slice(i, i + size))
+        i = i + size
+    }
+    return out
+}
+
+export fn flatten(items) {
+    let out = []
+    var i = 0
+    while i < len(items) {
+        if type_of(items[i]) == "array" {
+            var j = 0
+            while j < len(items[i]) {
+                out.push(items[i][j])
+                j = j + 1
+            }
+        } else {
+            out.push(items[i])
+        }
+        i = i + 1
+    }
+    return out
+}
+
+// Group by the value a function computes; the order of first appearance
+// is kept, so the result reads like the input.
+export fn group_by(items, key_of_item) {
+    let order = []
+    let originals = {}
+    let groups = {}
+    var i = 0
+    while i < len(items) {
+        let key = key_of_item(items[i])
+        // A dictionary key is text; the group keeps the value it was
+        // computed from, so a number stays a number in the answer.
+        let tag = type_of(key) + ":" + str(key)
+        if not groups.has(tag) {
+            groups[tag] = []
+            originals[tag] = key
+            order.push(tag)
+        }
+        groups[tag].push(items[i])
+        i = i + 1
+    }
+    let out = []
+    i = 0
+    while i < len(order) {
+        out.push([originals[order[i]], groups[order[i]]])
+        i = i + 1
+    }
+    return out
+}

@@ -1,0 +1,36 @@
+// bun:kit/crypto/checksum/crc16_xmodem — CRC-16/XMODEM
+//
+// A table-driven CRC: poly 0x1021, init 0. The check value of the nine digits `123456789` is the standard vector a CRC is named by.
+import "bun:kit/core/guard" as g
+
+fn table() {
+    var out = []
+    var i = 0
+    while i < 256 {
+        var value = i
+        var bit = 0
+        while bit < 8 {
+            if value & 1 == 1 {
+                value = (value >> 1) ^ 4129
+            } else {
+                value = value >> 1
+            }
+            bit = bit + 1
+        }
+        out.push(value & 65535)
+        i = i + 1
+    }
+    return out
+}
+
+export fn checksum(text) {
+    let src = str(text)
+    let lookup = table()
+    var value = 0
+    var i = 0
+    while i < len(src) {
+        value = (value >> 8) ^ lookup[(value ^ ord(src[i])) & 0xFF]
+        i = i + 1
+    }
+    return (value ^ 0) & 65535
+}

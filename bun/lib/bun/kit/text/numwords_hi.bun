@@ -1,0 +1,44 @@
+// bun:kit/text/numwords_hi — an integer in Hindi words
+//
+// Hindi does not compose its tens the way English does: 21 is इक्कीस, not twenty-one. The table holds the forms up to ninety-nine, and the scale words follow.
+import "bun:kit/core/guard" as g
+
+let ONES = ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस", "बीस", "इक्कीस", "बाईस", "तेईस", "चौबीस", "पच्चीस", "छब्बीस", "सत्ताईस", "अट्ठाईस", "उनतीस", "तीस", "इकतीस", "बत्तीस", "तैंतीस", "चौंतीस", "पैंतीस", "छत्तीस", "सैंतीस", "अड़तीस", "उनतालीस", "चालीस", "इकतालीस", "बयालीस", "तैंतालीस", "चवालीस", "पैंतालीस", "छियालीस", "सैंतालीस", "अड़तालीस", "उनचास", "पचास", "इक्यावन", "बावन", "तिरपन", "चौवन", "पचपन", "छप्पन", "सत्तावन", "अट्ठावन", "उनसठ", "साठ", "इकसठ", "बासठ", "तिरसठ", "चौंसठ", "पैंसठ", "छियासठ", "सड़सठ", "अड़सठ", "उनहत्तर", "सत्तर", "इकहत्तर", "बहत्तर", "तिहत्तर", "चौहत्तर", "पचहत्तर", "छिहत्तर", "सतहत्तर", "अठहत्तर", "उनासी", "अस्सी", "इक्यासी", "बयासी", "तिरासी", "चौरासी", "पचासी", "छियासी", "सत्तासी", "अट्ठासी", "नवासी", "नब्बे", "इक्यानवे", "बानवे", "तिरानवे", "चौरानवे", "पंचानवे", "छियानवे", "सत्तानवे", "अट्ठानवे", "निन्यानवे"]
+let SCALES = ["", "हज़ार", "लाख", "करोड़"]
+
+fn under_hundred(value) {
+    return ONES[value]
+}
+
+export fn of(value) {
+    g.need_int("numwords_hi", "value", value)
+    if value == 0 { return ONES[0] }
+    var v = value
+    var sign = ""
+    if v < 0 { sign = "ऋण "; v = 0 - v }
+    var groups = []
+    groups.push(v % 1000)
+    v = int(v / 1000)
+    while v > 0 {
+        groups.push(v % 100)
+        v = int(v / 100)
+    }
+    var out = []
+    var i = len(groups) - 1
+    while i >= 0 {
+        let group = groups[i]
+        if group != 0 {
+            var part = ""
+            if group >= 100 {
+                part = ONES[int(group / 100)] + " सौ"
+                if group % 100 != 0 { part = part + " " + under_hundred(group % 100) }
+            } else {
+                part = under_hundred(group)
+            }
+            if len(SCALES[i]) > 0 { part = part + " " + SCALES[i] }
+            out.push(part)
+        }
+        i = i - 1
+    }
+    return sign + join(out, " ")
+}

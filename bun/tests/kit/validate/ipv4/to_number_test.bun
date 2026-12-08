@@ -1,0 +1,10 @@
+// tests/kit/validate/ipv4/to_number_test.bun — the to_number cases for bun:kit/validate/ipv4
+
+import "bun:kit/test" as t
+import "bun:kit/validate/ipv4" as m
+
+t.suite("validate/ipv4 / to_number")
+
+t.test("ipv4 packs an address", fn() {
+    t.eq(m.to_number("1.0.0.0"), 16777216)
+})

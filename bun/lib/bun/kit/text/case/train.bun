@@ -1,0 +1,17 @@
+// bun:kit/text/case/train — Train-Case from any spelling
+//
+// Every word starts with a capital, joined by one hyphen: the shape
+// of an HTTP header name written the way people read it.
+import "bun:kit/text/words" as w
+
+export fn train(text) {
+    let parts = w.lower_words(text)
+    var out = []
+    var i = 0
+    while i < len(parts) {
+        let part = parts[i]
+        out.push(part[0].upper() + part.slice(1, len(part)))
+        i = i + 1
+    }
+    return join(out, "-")
+}

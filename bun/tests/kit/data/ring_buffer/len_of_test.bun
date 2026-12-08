@@ -1,0 +1,10 @@
+// tests/kit/data/ring_buffer/len_of_test.bun — the len_of cases for bun:kit/data/ring_buffer
+
+import "bun:kit/test" as t
+import "bun:kit/data/ring_buffer" as m
+
+t.suite("data/ring_buffer / len_of")
+
+t.test("ring counts its values", fn() {
+    t.eq(m.len_of(m.write(m.new(3), 1)), 1)
+})

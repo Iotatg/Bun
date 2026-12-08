@@ -1,0 +1,14 @@
+// tests/kit/mime/rar/matches_test.bun — the matches cases for bun:kit/mime/rar
+
+import "bun:kit/test" as t
+import "bun:kit/mime/rar" as m
+
+t.suite("mime/rar / matches")
+
+t.test("rar matches a path", fn() {
+    t.is_true(m.matches("file.rar"))
+})
+
+t.test("rar rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

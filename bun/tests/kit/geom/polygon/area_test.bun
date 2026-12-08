@@ -1,0 +1,10 @@
+// tests/kit/geom/polygon/area_test.bun — the area cases for bun:kit/geom/polygon
+
+import "bun:kit/test" as t
+import "bun:kit/geom/polygon" as m
+
+t.suite("geom/polygon / area")
+
+t.test("polygon measures a square", fn() {
+    t.near(m.area([[0, 0], [2, 0], [2, 2], [0, 2]]), 4.0, 1e-9)
+})

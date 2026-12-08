@@ -1,0 +1,40 @@
+// bun:kit/crypto/checksum/isbn13 — ISBN-13 check digit
+//
+// Thirteen digits, weights 1 and 3 alternating, total divisible by ten.
+import "bun:kit/core/guard" as g
+
+
+fn digits_of(text) {
+    var out = []
+    var i = 0
+    let src = str(text)
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" { out.push(ord(ch) - 48) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn checksum(text) {
+    let digits = digits_of(text)
+    var total = 0
+    var i = 0
+    while i < len(digits) {
+        if i % 2 == 0 { total = total + digits[i] } else { total = total + digits[i] * 3 }
+        i = i + 1
+    }
+    return (10 - (total % 10)) % 10
+}
+
+export fn valid(text) {
+    let digits = digits_of(text)
+    if len(digits) != 13 { return false }
+    var total = 0
+    var i = 0
+    while i < len(digits) {
+        if i % 2 == 0 { total = total + digits[i] } else { total = total + digits[i] * 3 }
+        i = i + 1
+    }
+    return total % 10 == 0
+}

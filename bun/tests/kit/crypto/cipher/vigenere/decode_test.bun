@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/vigenere/decode_test.bun — the decode cases for bun:kit/crypto/cipher/vigenere
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/vigenere" as m
+
+t.suite("crypto/cipher/vigenere / decode")
+
+t.test("vigenere decodes with the key", fn() {
+    t.eq(m.decode("LXFOPV", "LEMON"), "ATTACK")
+})

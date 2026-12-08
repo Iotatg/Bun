@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/tree/all.bun — imports every case for bun:kit/algo/sort/tree
+
+import "./sort_test" as sort_cases

@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/gurmukhi/size_test.bun — the size cases for bun:kit/unicode/blocks/gurmukhi
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/gurmukhi" as m
+
+t.suite("unicode/blocks/gurmukhi / size")
+
+t.test("Gurmukhi counts its points", fn() {
+    t.eq(m.size(), 128)
+})

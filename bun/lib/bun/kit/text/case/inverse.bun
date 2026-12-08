@@ -1,0 +1,23 @@
+// bun:kit/text/case/inverse — the other case of every letter
+//
+// Every upper-case letter becomes lower case and every lower-case
+// letter becomes upper case; everything else is copied.
+import "bun:kit/text/words" as w
+
+export fn inverse(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if w.is_upper(ch) {
+            out = out + ch.lower()
+        } else if w.is_lower(ch) {
+            out = out + ch.upper()
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}

@@ -1,0 +1,14 @@
+// bun:kit/finance/npv — net present value
+//
+// Each cash flow is discounted by one plus the rate raised to its period; the first flow is at period zero and is not discounted.
+import "bun:kit/core/guard" as g
+
+export fn of(rate, flows) {
+    var total = 0.0
+    var i = 0
+    while i < len(flows) {
+        total = total + flows[i] / ((1.0 + rate) ** i)
+        i = i + 1
+    }
+    return total
+}

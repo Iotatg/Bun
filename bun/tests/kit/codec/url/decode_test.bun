@@ -1,0 +1,14 @@
+// tests/kit/codec/url/decode_test.bun — the decode cases for bun:kit/codec/url
+
+import "bun:kit/test" as t
+import "bun:kit/codec/url" as m
+
+t.suite("codec/url / decode")
+
+t.test("url decodes an escape", fn() {
+    t.eq(m.decode("a%20b"), "a b")
+})
+
+t.test("url round-trips", fn() {
+    t.eq(m.decode(m.encode("a+b&c")), "a+b&c")
+})

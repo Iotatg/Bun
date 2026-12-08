@@ -1,0 +1,36 @@
+// bun:kit/algo/search/fibonacci — Fibonacci search
+//
+// Binary search whose split points are Fibonacci numbers.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    let n = len(values)
+    var fib2 = 0
+    var fib1 = 1
+    var fib = fib2 + fib1
+    while fib < n {
+        fib2 = fib1
+        fib1 = fib
+        fib = fib2 + fib1
+    }
+    var offset = -1
+    while fib > 1 {
+        var at = offset + fib2
+        if at >= n { at = n - 1 }
+        if values[at] < target {
+            fib = fib1
+            fib1 = fib2
+            fib2 = fib - fib1
+            offset = at
+        } else if target < values[at] {
+            fib = fib2
+            fib1 = fib1 - fib2
+            fib2 = fib - fib1
+        } else {
+            return at
+        }
+    }
+    if fib1 == 1 and offset + 1 < n and values[offset + 1] == target { return offset + 1 }
+    return -1
+}

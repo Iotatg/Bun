@@ -1,0 +1,10 @@
+// tests/kit/units/volume/quart_uk/from_base_test.bun — the from_base cases for bun:kit/units/volume/quart_uk
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/quart_uk" as m
+
+t.suite("units/volume/quart_uk / from_base")
+
+t.test("quart_uk comes back from the base unit", fn() {
+    t.near(m.from_base(1.1365225), 1.0, 1e-9)
+})

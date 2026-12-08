@@ -1,0 +1,22 @@
+// tests/kit/elements/y/misc_test.bun — the misc cases for bun:kit/elements/y
+
+import "bun:kit/test" as t
+import "bun:kit/elements/y" as m
+
+t.suite("elements/y / misc")
+
+t.test("Yttrium has its atomic number", fn() {
+    t.eq(m.number, 39)
+})
+
+t.test("Yttrium has its symbol", fn() {
+    t.eq(m.symbol, "Y")
+})
+
+t.test("Yttrium has its atomic mass", fn() {
+    t.near(m.mass, 88.906, 1e-6)
+})
+
+t.test("Yttrium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

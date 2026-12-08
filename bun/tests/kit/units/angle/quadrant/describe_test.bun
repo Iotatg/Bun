@@ -1,0 +1,10 @@
+// tests/kit/units/angle/quadrant/describe_test.bun — the describe cases for bun:kit/units/angle/quadrant
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/quadrant" as m
+
+t.suite("units/angle/quadrant / describe")
+
+t.test("quadrant describes a value", fn() {
+    t.eq(m.describe(3), "3 quad")
+})

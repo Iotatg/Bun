@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/gurmukhi/contains_test.bun — the contains cases for bun:kit/unicode/blocks/gurmukhi
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/gurmukhi" as m
+
+t.suite("unicode/blocks/gurmukhi / contains")
+
+t.test("Gurmukhi contains its first point", fn() {
+    t.eq(m.contains(2560), true)
+})
+
+t.test("Gurmukhi contains its last point", fn() {
+    t.eq(m.contains(2687), true)
+})
+
+t.test("Gurmukhi rejects the point after", fn() {
+    t.eq(m.contains(2688), false)
+})

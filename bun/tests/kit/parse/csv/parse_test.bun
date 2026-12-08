@@ -1,0 +1,18 @@
+// tests/kit/parse/csv/parse_test.bun — the parse cases for bun:kit/parse/csv
+
+import "bun:kit/test" as t
+import "bun:kit/parse/csv" as m
+
+t.suite("parse/csv / parse")
+
+t.test("csv parses two rows", fn() {
+    t.eq(m.parse("a,b\nc,d"), [["a", "b"], ["c", "d"]])
+})
+
+t.test("csv keeps a quoted comma", fn() {
+    t.eq(m.parse("\"a,b\",c"), [["a,b", "c"]])
+})
+
+t.test("csv unescapes a quote", fn() {
+    t.eq(m.parse("\"a\"\"b\""), [["a\"b"]])
+})

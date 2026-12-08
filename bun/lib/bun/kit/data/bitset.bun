@@ -1,0 +1,72 @@
+// bun:kit/data/bitset — a fixed set of small integers
+//
+// A list of booleans with the operations a set wants: `set`, `clear`,
+// `get`, `count`, `union`, `intersection`. It is not a packed word; it is
+// the readable version, and the one a test can print.
+import "bun:kit/core/guard" as g
+
+export fn new(size) {
+    g.need_int("bitset", "size", size)
+    var bits = []
+    var i = 0
+    while i < size { bits.push(false); i = i + 1 }
+    return {"kind": "bitset", "bits": bits}
+}
+
+fn check(b) {
+    if type_of(b) != "dict" or b["kind"] != "bitset" { g.fail("bitset", "expected a bitset") }
+    return b
+}
+
+export fn set(b, at) {
+    let state = check(b)
+    state["bits"][at] = true
+    return state
+}
+
+export fn clear(b, at) {
+    let state = check(b)
+    state["bits"][at] = false
+    return state
+}
+
+export fn get(b, at) {
+    return check(b)["bits"][at]
+}
+
+export fn count(b) {
+    let bits = check(b)["bits"]
+    var total = 0
+    var i = 0
+    while i < len(bits) {
+        if bits[i] { total = total + 1 }
+        i = i + 1
+    }
+    return total
+}
+
+export fn union(left, right) {
+    let a = check(left)["bits"]
+    let b = check(right)["bits"]
+    let size = len(a)
+    var out = new(size)
+    var i = 0
+    while i < size {
+        if a[i] or b[i] { set(out, i) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn intersection(left, right) {
+    let a = check(left)["bits"]
+    let b = check(right)["bits"]
+    let size = len(a)
+    var out = new(size)
+    var i = 0
+    while i < size {
+        if a[i] and b[i] { set(out, i) }
+        i = i + 1
+    }
+    return out
+}

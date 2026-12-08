@@ -1,0 +1,31 @@
+// bun:kit/cli/columns — lay items out in columns
+//
+// The number of columns is chosen so the widest item still fits; each cell is padded to the column width.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/pad" as pad
+
+export fn render(items, width) {
+    if len(items) == 0 { return "" }
+    var widest = 0
+    var i = 0
+    while i < len(items) {
+        if widest < len(str(items[i])) { widest = len(str(items[i])) }
+        i = i + 1
+    }
+    var count = int(width / (widest + 2))
+    if count < 1 { count = 1 }
+    var out = []
+    var at = 0
+    while at < len(items) {
+        var row = []
+        var k = 0
+        while k < count and at + k < len(items) {
+            row.push(pad.pad_right(str(items[at + k]), widest + 2))
+            k = k + 1
+        }
+        out.push(join(row, "").trim())
+        at = at + count
+    }
+    return join(out, "\n")
+}

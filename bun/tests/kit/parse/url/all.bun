@@ -1,0 +1,3 @@
+// tests/kit/parse/url/all.bun — imports every case for bun:kit/parse/url
+
+import "./parse_test" as parse_cases

@@ -1,0 +1,14 @@
+// tests/kit/currencies/jod/misc_test.bun — the misc cases for bun:kit/currencies/jod
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/jod" as m
+
+t.suite("currencies/jod / misc")
+
+t.test("JOD has its code", fn() {
+    t.eq(m.code, "JOD")
+})
+
+t.test("JOD knows its decimals", fn() {
+    t.eq(m.decimals, 3)
+})

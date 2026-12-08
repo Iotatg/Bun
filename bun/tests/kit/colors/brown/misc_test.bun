@@ -1,0 +1,10 @@
+// tests/kit/colors/brown/misc_test.bun — the misc cases for bun:kit/colors/brown
+
+import "bun:kit/test" as t
+import "bun:kit/colors/brown" as m
+
+t.suite("colors/brown / misc")
+
+t.test("brown keeps its hex", fn() {
+    t.eq(m.hex, "A52A2A")
+})

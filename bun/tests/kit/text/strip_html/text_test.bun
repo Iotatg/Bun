@@ -1,0 +1,18 @@
+// tests/kit/text/strip_html/text_test.bun — the text cases for bun:kit/text/strip_html
+
+import "bun:kit/test" as t
+import "bun:kit/text/strip_html" as m
+
+t.suite("text/strip_html / text")
+
+t.test("strip_html removes a tag", fn() {
+    t.eq(m.text("<b>hi</b>"), "hi")
+})
+
+t.test("strip_html decodes an entity", fn() {
+    t.eq(m.text("a &amp; b"), "a & b")
+})
+
+t.test("strip_html keeps plain text", fn() {
+    t.eq(m.text("plain"), "plain")
+})

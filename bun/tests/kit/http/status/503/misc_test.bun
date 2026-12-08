@@ -1,0 +1,14 @@
+// tests/kit/http/status/503/misc_test.bun — the misc cases for bun:kit/http/status/503
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/503" as m
+
+t.suite("http/status/503 / misc")
+
+t.test("503 carries its reason", fn() {
+    t.eq(m.reason, "Service Unavailable")
+})
+
+t.test("503 is in class 5", fn() {
+    t.eq(m.klass, 5)
+})

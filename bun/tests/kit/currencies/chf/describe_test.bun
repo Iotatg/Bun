@@ -1,0 +1,10 @@
+// tests/kit/currencies/chf/describe_test.bun — the describe cases for bun:kit/currencies/chf
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/chf" as m
+
+t.suite("currencies/chf / describe")
+
+t.test("CHF describes itself", fn() {
+    t.is_true(m.describe().contains("CHF"))
+})

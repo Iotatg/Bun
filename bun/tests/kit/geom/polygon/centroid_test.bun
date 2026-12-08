@@ -1,0 +1,10 @@
+// tests/kit/geom/polygon/centroid_test.bun — the centroid cases for bun:kit/geom/polygon
+
+import "bun:kit/test" as t
+import "bun:kit/geom/polygon" as m
+
+t.suite("geom/polygon / centroid")
+
+t.test("polygon finds its centroid", fn() {
+    t.eq(m.centroid([[0, 0], [2, 0], [2, 2], [0, 2]]), [1.0, 1.0])
+})

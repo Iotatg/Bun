@@ -1,0 +1,10 @@
+// tests/kit/http/status/203/describe_test.bun — the describe cases for bun:kit/http/status/203
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/203" as m
+
+t.suite("http/status/203 / describe")
+
+t.test("203 describes itself", fn() {
+    t.is_true(m.describe().starts_with("203 "))
+})

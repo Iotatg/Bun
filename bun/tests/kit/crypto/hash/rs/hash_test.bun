@@ -1,0 +1,22 @@
+// tests/kit/crypto/hash/rs/hash_test.bun — the hash cases for bun:kit/crypto/hash/rs
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/hash/rs" as m
+
+t.suite("crypto/hash/rs / hash")
+
+t.test("rs hashes the empty string", fn() {
+    t.eq(type_of(m.hash("")), "int")
+})
+
+t.test("rs is stable", fn() {
+    t.eq(m.hash("hello"), m.hash("hello"))
+})
+
+t.test("rs separates two words", fn() {
+    t.is_true(m.hash("hello") != m.hash("world"))
+})
+
+t.test("rs reads a longer string", fn() {
+    t.is_true(m.hash("the quick brown fox") != m.hash("the quick brown fix"))
+})

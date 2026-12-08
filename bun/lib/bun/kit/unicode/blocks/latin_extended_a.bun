@@ -1,0 +1,35 @@
+// bun:kit/unicode/blocks/latin_extended_a — the Unicode block Latin Extended-A
+//
+// One Unicode block: its name and its inclusive code point range.
+// `contains` is the whole test a tokenizer needs to ask which script a
+// character belongs to.
+import "bun:kit/core/guard" as g
+
+export let name = "Latin Extended-A"
+export let start = 256
+export let end = 383
+
+export fn contains(codepoint) {
+    g.need_int("unicode", "codepoint", codepoint)
+    return codepoint >= start and codepoint <= end
+}
+
+export fn size() {
+    return end - start + 1
+}
+
+fn hex4(value) {
+    let digits = "0123456789ABCDEF"
+    var out = ""
+    var v = value
+    while v > 0 {
+        out = digits[v % 16] + out
+        v = int(v / 16)
+    }
+    while len(out) < 4 { out = "0" + out }
+    return out
+}
+
+export fn describe() {
+    return name + " U+" + hex4(start) + "..U+" + hex4(end)
+}

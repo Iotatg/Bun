@@ -1,0 +1,15 @@
+// bun:kit/validate/latitude — a latitude in degrees
+//
+// Between minus ninety and ninety, with an optional fraction. `hemisphere` names the half.
+import "bun:kit/core/guard" as g
+
+export fn is_valid(value) {
+    let number = float(value)
+    return number >= -90.0 and number <= 90.0
+}
+
+export fn hemisphere(value) {
+    if not is_valid(value) { g.fail("latitude", "not a latitude") }
+    if float(value) < 0.0 { return "S" }
+    return "N"
+}

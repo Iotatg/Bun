@@ -1,0 +1,10 @@
+// tests/kit/codec/base32/encode_test.bun — the encode cases for bun:kit/codec/base32
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base32" as m
+
+t.suite("codec/base32 / encode")
+
+t.test("base32 encodes", fn() {
+    t.eq(m.encode("hi"), "NBUQ====")
+})

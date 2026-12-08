@@ -1,0 +1,22 @@
+// tests/kit/elements/k/misc_test.bun — the misc cases for bun:kit/elements/k
+
+import "bun:kit/test" as t
+import "bun:kit/elements/k" as m
+
+t.suite("elements/k / misc")
+
+t.test("Potassium has its atomic number", fn() {
+    t.eq(m.number, 19)
+})
+
+t.test("Potassium has its symbol", fn() {
+    t.eq(m.symbol, "K")
+})
+
+t.test("Potassium has its atomic mass", fn() {
+    t.near(m.mass, 39.098, 1e-6)
+})
+
+t.test("Potassium knows its category", fn() {
+    t.eq(m.category, "alkali metal")
+})

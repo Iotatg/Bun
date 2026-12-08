@@ -1,0 +1,10 @@
+// tests/kit/countries/kr/describe_test.bun — the describe cases for bun:kit/countries/kr
+
+import "bun:kit/test" as t
+import "bun:kit/countries/kr" as m
+
+t.suite("countries/kr / describe")
+
+t.test("South Korea describes itself", fn() {
+    t.is_true(m.describe().contains("South Korea"))
+})

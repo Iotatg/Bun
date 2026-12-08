@@ -1,0 +1,14 @@
+// tests/kit/cli/completion/suggest_test.bun — the suggest cases for bun:kit/cli/completion
+
+import "bun:kit/test" as t
+import "bun:kit/cli/completion" as m
+
+t.suite("cli/completion / suggest")
+
+t.test("completion suggests by prefix", fn() {
+    t.eq(m.suggest(["add", "apply", "remove"], "ap"), ["apply"])
+})
+
+t.test("completion ignores case", fn() {
+    t.eq(m.suggest(["Add"], "a"), ["Add"])
+})

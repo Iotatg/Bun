@@ -1,0 +1,10 @@
+// tests/kit/validate/url/scheme_test.bun — the scheme cases for bun:kit/validate/url
+
+import "bun:kit/test" as t
+import "bun:kit/validate/url" as m
+
+t.suite("validate/url / scheme")
+
+t.test("url reads the scheme", fn() {
+    t.eq(m.scheme("https://a.b/c"), "https")
+})

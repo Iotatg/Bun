@@ -1,0 +1,22 @@
+// tests/kit/validate/cron/is_valid_test.bun — the is_valid cases for bun:kit/validate/cron
+
+import "bun:kit/test" as t
+import "bun:kit/validate/cron" as m
+
+t.suite("validate/cron / is_valid")
+
+t.test("cron accepts a schedule", fn() {
+    t.eq(m.is_valid("*/5 * * * *"), true)
+})
+
+t.test("cron accepts a range", fn() {
+    t.eq(m.is_valid("0 9-17 * * 1-5"), true)
+})
+
+t.test("cron rejects four fields", fn() {
+    t.eq(m.is_valid("* * * *"), false)
+})
+
+t.test("cron rejects minute 60", fn() {
+    t.eq(m.is_valid("60 * * * *"), false)
+})

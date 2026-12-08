@@ -1,0 +1,4 @@
+// tests/kit/time/julian_day/all.bun — imports every case for bun:kit/time/julian_day
+
+import "./date_of_test" as date_of_cases
+import "./of_test" as of_cases

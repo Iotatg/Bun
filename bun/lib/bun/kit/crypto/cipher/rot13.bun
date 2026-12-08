@@ -1,0 +1,28 @@
+// bun:kit/crypto/cipher/rot13 — ROT13
+//
+// The Caesar shift by thirteen, which is its own inverse: encoding twice returns the text.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        let lower = ch.lower()
+        if lower >= "a" and lower <= "z" {
+            let at = (ord(lower) - ord("a") + 13) % 26
+            let next = chr(ord("a") + at)
+            if ch != lower { out = out + next.upper() } else { out = out + next }
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text) {
+    return encode(text)
+}

@@ -1,0 +1,14 @@
+// tests/kit/text/vowels/count_test.bun — the count cases for bun:kit/text/vowels
+
+import "bun:kit/test" as t
+import "bun:kit/text/vowels" as m
+
+t.suite("text/vowels / count")
+
+t.test("vowels counts them", fn() {
+    t.eq(m.count("hello"), 2)
+})
+
+t.test("vowels ignores case", fn() {
+    t.eq(m.count("AEIOU"), 5)
+})

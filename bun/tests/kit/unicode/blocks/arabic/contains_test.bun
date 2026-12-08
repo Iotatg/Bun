@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/arabic/contains_test.bun — the contains cases for bun:kit/unicode/blocks/arabic
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/arabic" as m
+
+t.suite("unicode/blocks/arabic / contains")
+
+t.test("Arabic contains its first point", fn() {
+    t.eq(m.contains(1536), true)
+})
+
+t.test("Arabic contains its last point", fn() {
+    t.eq(m.contains(1791), true)
+})
+
+t.test("Arabic rejects the point after", fn() {
+    t.eq(m.contains(1792), false)
+})

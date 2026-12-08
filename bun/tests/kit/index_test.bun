@@ -1,0 +1,105 @@
+// tests/kit/index_test.bun — the index and the directory must agree.
+//
+// `lib/bun/kit.bun` is what `bun kit` prints and what a program reads when
+// it asks what the toolkit holds. A list like that drifts from the files
+// the moment someone adds a module, so the suite walks the directory and
+// compares the two: every family the index names is on disk with the
+// number of files it claims, every directory on disk is a family the index
+// names, and the total is the number of `.bun` files below `lib/bun/kit`.
+
+import "bun:kit/test" as t
+import "bun:kit" as kit
+import "bun:kit/fs" as fs
+import "bun:kit/path" as path
+
+// The suite is run from the repository root, but a person may run one
+// directory from anywhere; the marker file finds the root either way.
+let marker = fs.find_up("pyproject.toml", ".")
+var root = "."
+if len(marker) > 0 { root = path.dirname(marker) }
+let directory = path.join_paths(root, "lib/bun/kit")
+
+fn counted(family) {
+    let files = fs.walk(path.join_paths(directory, family), 8)
+    var total = 0
+    var i = 0
+    while i < len(files) {
+        if files[i].ends_with(".bun") { total = total + 1 }
+        i = i + 1
+    }
+    return total
+}
+
+t.suite("kit / index")
+
+t.test("index lists the eighteen named modules", fn() {
+    t.eq(kit.count(), 18)
+    t.eq(len(kit.names()), 18)
+})
+
+t.test("index has no duplicate names", fn() {
+    let seen = {}
+    var i = 0
+    while i < len(kit.names()) {
+        let name = kit.names()[i]
+        t.is_false(seen.keys().contains(name), name + " appears twice")
+        seen[name] = true
+        i = i + 1
+    }
+})
+
+t.test("every named module has a file", fn() {
+    let stems = []
+    let names = fs.list(directory)
+    var i = 0
+    while i < len(names) {
+        if names[i].ends_with(".bun") { stems.push(names[i].slice(0, len(names[i]) - 4)) }
+        i = i + 1
+    }
+    t.eq(kit.missing(stems), [])
+})
+
+t.test("every family in the index is on disk", fn() {
+    let found = {}
+    var i = 0
+    while i < len(kit.family_names()) {
+        let name = kit.family_names()[i]
+        found[name] = counted(name)
+        i = i + 1
+    }
+    t.eq(kit.families_off(found), [])
+})
+
+t.test("every directory on disk is a family in the index", fn() {
+    let listed = kit.family_names()
+    let on_disk = []
+    let names = fs.list(directory)
+    var i = 0
+    while i < len(names) {
+        if fs.is_dir(path.join_paths(directory, names[i])) { on_disk.push(names[i]) }
+        i = i + 1
+    }
+    t.eq(on_disk, sorted(listed))
+})
+
+t.test("the total is the number of module files", fn() {
+    var files = 0
+    var i = 0
+    while i < len(kit.family_names()) {
+        files = files + counted(kit.family_names()[i])
+        i = i + 1
+    }
+    t.eq(kit.total(), kit.count() + files)
+})
+
+t.test("a family carries its one sentence", fn() {
+    let item = kit.family("geom")
+    t.is_false(is_none(item))
+    t.is_true(len(kit.family("geom")["summary"]) > 10)
+    t.is_true(is_none(kit.family("no_such_family")))
+})
+
+t.test("an unknown module has no summary", fn() {
+    t.eq(kit.summary("no_such_module"), "")
+    t.is_false(kit.summary("path") == "")
+})

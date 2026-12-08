@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/verhoeff/valid_test.bun — the valid cases for bun:kit/crypto/checksum/verhoeff
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/verhoeff" as m
+
+t.suite("crypto/checksum/verhoeff / valid")
+
+t.test("verhoeff accepts a valid number", fn() {
+    t.eq(m.valid("2363"), true)
+})
+
+t.test("verhoeff rejects a bad digit", fn() {
+    t.eq(m.valid("2364"), false)
+})

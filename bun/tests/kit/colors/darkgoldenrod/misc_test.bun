@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgoldenrod/misc_test.bun — the misc cases for bun:kit/colors/darkgoldenrod
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkgoldenrod" as m
+
+t.suite("colors/darkgoldenrod / misc")
+
+t.test("darkgoldenrod keeps its hex", fn() {
+    t.eq(m.hex, "B8860B")
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/mask/email_test.bun — the email cases for bun:kit/text/mask
+
+import "bun:kit/test" as t
+import "bun:kit/text/mask" as m
+
+t.suite("text/mask / email")
+
+t.test("mask keeps an email domain", fn() {
+    t.eq(m.email("alice@example.com"), "a****@example.com")
+})

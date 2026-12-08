@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/millibar/from_base_test.bun — the from_base cases for bun:kit/units/pressure/millibar
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/millibar" as m
+
+t.suite("units/pressure/millibar / from_base")
+
+t.test("millibar comes back from the base unit", fn() {
+    t.near(m.from_base(100.0), 1.0, 1e-9)
+})

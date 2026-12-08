@@ -1,0 +1,10 @@
+// tests/kit/colors/crimson/css_test.bun — the css cases for bun:kit/colors/crimson
+
+import "bun:kit/test" as t
+import "bun:kit/colors/crimson" as m
+
+t.suite("colors/crimson / css")
+
+t.test("crimson writes css", fn() {
+    t.eq(m.css(), "#dc143c")
+})

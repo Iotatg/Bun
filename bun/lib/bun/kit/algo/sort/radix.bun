@@ -1,0 +1,43 @@
+// bun:kit/algo/sort/radix — radix sort (LSD)
+//
+// Sort by each decimal digit, least significant first. Non-negative integers only.
+import "bun:kit/core/guard" as g
+
+
+fn pass(items, place) {
+    var buckets = []
+    var b = 0
+    while b < 10 { buckets.push([]); b = b + 1 }
+    var i = 0
+    while i < len(items) {
+        let digit = int(items[i] / place) % 10
+        buckets[digit].push(items[i])
+        i = i + 1
+    }
+    var out = []
+    b = 0
+    while b < 10 {
+        var j = 0
+        while j < len(buckets[b]) { out.push(buckets[b][j]); j = j + 1 }
+        b = b + 1
+    }
+    return out
+}
+
+export fn sort(values) {
+    if len(values) == 0 { return [] }
+    var high = values[0]
+    var i = 0
+    while i < len(values) {
+        if high < values[i] { high = values[i] }
+        if values[i] < 0 { g.fail("radix", "radix sort takes non-negative integers") }
+        i = i + 1
+    }
+    var out = values.slice(0, len(values))
+    var place = 1
+    while int(high / place) > 0 {
+        out = pass(out, place)
+        place = place * 10
+    }
+    return out
+}

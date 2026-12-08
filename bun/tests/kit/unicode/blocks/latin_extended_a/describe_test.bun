@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/latin_extended_a/describe_test.bun — the describe cases for bun:kit/unicode/blocks/latin_extended_a
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/latin_extended_a" as m
+
+t.suite("unicode/blocks/latin_extended_a / describe")
+
+t.test("Latin Extended-A describes its range", fn() {
+    t.is_true(m.describe().contains("0100"))
+})

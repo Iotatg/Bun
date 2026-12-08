@@ -1,0 +1,10 @@
+// tests/kit/num/gcd_lcm/lcm_of_test.bun — the lcm_of cases for bun:kit/num/gcd_lcm
+
+import "bun:kit/test" as t
+import "bun:kit/num/gcd_lcm" as m
+
+t.suite("num/gcd_lcm / lcm_of")
+
+t.test("lcm finds the multiple", fn() {
+    t.eq(m.lcm_of(4, 6), 12)
+})

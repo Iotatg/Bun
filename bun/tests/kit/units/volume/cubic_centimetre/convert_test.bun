@@ -1,0 +1,10 @@
+// tests/kit/units/volume/cubic_centimetre/convert_test.bun — the convert cases for bun:kit/units/volume/cubic_centimetre
+
+import "bun:kit/test" as t
+import "bun:kit/units/volume/cubic_centimetre" as m
+
+t.suite("units/volume/cubic_centimetre / convert")
+
+t.test("cubic_centimetre converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

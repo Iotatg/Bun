@@ -1,0 +1,10 @@
+// tests/kit/units/data/word/to_base_test.bun — the to_base cases for bun:kit/units/data/word
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/word" as m
+
+t.suite("units/data/word / to_base")
+
+t.test("word is 2.0 in the base unit", fn() {
+    t.near(m.to_base(1), 2.0, 1e-9)
+})

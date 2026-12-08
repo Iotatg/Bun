@@ -1,0 +1,56 @@
+// bun:kit/codec/base64 — base64 (RFC 4648)
+//
+// Six bits per character from `A-Za-z0-9+/`, padded with `=` to a multiple of four.
+import "bun:kit/core/guard" as g
+
+
+let ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+export fn encode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i + 2 < len(src) {
+        let a = ord(src[i])
+        let b = ord(src[i + 1])
+        let c = ord(src[i + 2])
+        out = out + ALPHABET[a >> 2]
+        out = out + ALPHABET[((a & 3) << 4) | (b >> 4)]
+        out = out + ALPHABET[((b & 15) << 2) | (c >> 6)]
+        out = out + ALPHABET[c & 63]
+        i = i + 3
+    }
+    let left = len(src) - i
+    if left == 1 {
+        let a = ord(src[i])
+        out = out + ALPHABET[a >> 2] + ALPHABET[(a & 3) << 4] + "=="
+    } else if left == 2 {
+        let a = ord(src[i])
+        let b = ord(src[i + 1])
+        out = out + ALPHABET[a >> 2] + ALPHABET[((a & 3) << 4) | (b >> 4)] + ALPHABET[(b & 15) << 2] + "="
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text).replace("\n", "").replace("\r", "")
+    var out = ""
+    var buffer = 0
+    var bits = 0
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch == "=" { i = i + 1; continue }
+        let at = ALPHABET.index_of(ch)
+        if at < 0 { g.fail("base64", "not a base64 digit") }
+        buffer = (buffer << 6) | at
+        bits = bits + 6
+        if bits >= 8 {
+            bits = bits - 8
+            out = out + chr((buffer >> bits) & 255)
+            buffer = buffer & ((1 << bits) - 1)
+        }
+        i = i + 1
+    }
+    return out
+}

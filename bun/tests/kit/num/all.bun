@@ -1,0 +1,27 @@
+// tests/kit/num/all.bun — everything below this directory.
+
+import "./bases/all" as num_bases_tree
+import "./armstrong/all" as num_armstrong_mod
+import "./bits/all" as num_bits_mod
+import "./catalan/all" as num_catalan_mod
+import "./collatz/all" as num_collatz_mod
+import "./combinatorics/all" as num_combinatorics_mod
+import "./digit_product/all" as num_digit_product_mod
+import "./digit_sum/all" as num_digit_sum_mod
+import "./digits/all" as num_digits_mod
+import "./divisors/all" as num_divisors_mod
+import "./fibonacci/all" as num_fibonacci_mod
+import "./gcd_lcm/all" as num_gcd_lcm_mod
+import "./gray_code/all" as num_gray_code_mod
+import "./integer_roots/all" as num_integer_roots_mod
+import "./mobius/all" as num_mobius_mod
+import "./modular/all" as num_modular_mod
+import "./parity/all" as num_parity_mod
+import "./percent/all" as num_percent_mod
+import "./perfect_numbers/all" as num_perfect_numbers_mod
+import "./prime_factors/all" as num_prime_factors_mod
+import "./primes/all" as num_primes_mod
+import "./ratio/all" as num_ratio_mod
+import "./reverse_digits/all" as num_reverse_digits_mod
+import "./rounding/all" as num_rounding_mod
+import "./totient/all" as num_totient_mod

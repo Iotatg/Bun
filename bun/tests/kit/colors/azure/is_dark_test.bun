@@ -1,0 +1,10 @@
+// tests/kit/colors/azure/is_dark_test.bun — the is_dark cases for bun:kit/colors/azure
+
+import "bun:kit/test" as t
+import "bun:kit/colors/azure" as m
+
+t.suite("colors/azure / is_dark")
+
+t.test("azure knows whether it is dark", fn() {
+    t.eq(m.is_dark(), false)
+})

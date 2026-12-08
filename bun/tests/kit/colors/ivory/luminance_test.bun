@@ -1,0 +1,10 @@
+// tests/kit/colors/ivory/luminance_test.bun — the luminance cases for bun:kit/colors/ivory
+
+import "bun:kit/test" as t
+import "bun:kit/colors/ivory" as m
+
+t.suite("colors/ivory / luminance")
+
+t.test("ivory has a luminance", fn() {
+    t.near(m.luminance(), 0.9957529411764705, 1e-6)
+})

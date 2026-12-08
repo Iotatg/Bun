@@ -1,0 +1,10 @@
+// tests/kit/currencies/jpy/format_test.bun — the format cases for bun:kit/currencies/jpy
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/jpy" as m
+
+t.suite("currencies/jpy / format")
+
+t.test("JPY formats an amount", fn() {
+    t.eq(m.format(1234.5), "¥1235")
+})

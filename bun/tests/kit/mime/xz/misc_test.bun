@@ -1,0 +1,10 @@
+// tests/kit/mime/xz/misc_test.bun — the misc cases for bun:kit/mime/xz
+
+import "bun:kit/test" as t
+import "bun:kit/mime/xz" as m
+
+t.suite("mime/xz / misc")
+
+t.test("xz carries its type", fn() {
+    t.eq(m.type, "application/x-xz")
+})

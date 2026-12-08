@@ -1,0 +1,22 @@
+// bun:kit/timezones/utc_minus_11 — the fixed offset UTC-11:00
+//
+// A fixed offset from UTC, in minutes. This is not a time zone with
+// daylight saving; it is the arithmetic part, which is the part a program
+// can do without a database.
+import "bun:kit/core/guard" as g
+
+export let label = "UTC-11:00"
+export let offset_minutes = -660
+
+export fn offset_hours() {
+    return offset_minutes / 60.0
+}
+
+export fn apply(minutes) {
+    g.need_number("timezones", "minutes", minutes)
+    return minutes + offset_minutes
+}
+
+export fn describe() {
+    return label
+}

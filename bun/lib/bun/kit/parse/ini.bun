@@ -1,0 +1,44 @@
+// bun:kit/parse/ini — sections of key and value
+//
+// A line in brackets starts a section; a line with an equals sign sets a key; a hash or semicolon starts a comment. Values are strings, never guessed.
+import "bun:kit/core/guard" as g
+
+export fn parse(text) {
+    let lines = str(text).split("\n")
+    var out = {}
+    var section = ""
+    var i = 0
+    while i < len(lines) {
+        var line = lines[i].trim()
+        if len(line) == 0 or line.starts_with(";") or line.starts_with("#") {
+            i = i + 1
+            continue
+        }
+        if line.starts_with("[") and line.ends_with("]") {
+            section = line.slice(1, len(line) - 1)
+            if not out.has(section) { out.set(section, {}) }
+        } else {
+            let eq = line.index_of("=")
+            if eq > 0 {
+                let key = line.slice(0, eq).trim()
+                let value = line.slice(eq + 1, len(line)).trim()
+                if len(section) == 0 {
+                    out.set(key, value)
+                } else {
+                    out.get(section).set(key, value)
+                }
+            }
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn get(data, section, key, fallback = null) {
+    if len(section) == 0 {
+        if data.has(key) { return data.get(key) }
+        return fallback
+    }
+    if data.has(section) and data.get(section).has(key) { return data.get(section).get(key) }
+    return fallback
+}

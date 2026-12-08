@@ -1,0 +1,15 @@
+// tests/kit/countries/be/misc_test.bun — the misc cases for bun:kit/countries/be
+
+import "bun:kit/test" as t
+import "bun:kit/countries/be" as m
+
+t.suite("countries/be / misc")
+
+t.test("Belgium carries its ISO codes", fn() {
+    t.eq(m.code, "BE")
+    t.eq(m.code3, "BEL")
+})
+
+t.test("Belgium knows its capital", fn() {
+    t.eq(m.capital, "Brussels")
+})

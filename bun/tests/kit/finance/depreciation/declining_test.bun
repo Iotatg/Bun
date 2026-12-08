@@ -1,0 +1,10 @@
+// tests/kit/finance/depreciation/declining_test.bun — the declining cases for bun:kit/finance/depreciation
+
+import "bun:kit/test" as t
+import "bun:kit/finance/depreciation" as m
+
+t.suite("finance/depreciation / declining")
+
+t.test("depreciation declining", fn() {
+    t.near(m.declining(10000, 0.2, 1), 8000.0, 1e-9)
+})

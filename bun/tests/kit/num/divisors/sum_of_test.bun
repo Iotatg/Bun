@@ -1,0 +1,10 @@
+// tests/kit/num/divisors/sum_of_test.bun — the sum_of cases for bun:kit/num/divisors
+
+import "bun:kit/test" as t
+import "bun:kit/num/divisors" as m
+
+t.suite("num/divisors / sum_of")
+
+t.test("divisors sums 12", fn() {
+    t.eq(m.sum_of(12), 28)
+})

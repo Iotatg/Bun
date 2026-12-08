@@ -1,0 +1,10 @@
+// tests/kit/currencies/omr/describe_test.bun — the describe cases for bun:kit/currencies/omr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/omr" as m
+
+t.suite("currencies/omr / describe")
+
+t.test("OMR describes itself", fn() {
+    t.is_true(m.describe().contains("OMR"))
+})

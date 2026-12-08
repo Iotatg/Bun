@@ -1,0 +1,84 @@
+// bun:kit/data/graph_adjacency — a graph as neighbour lists
+//
+// Nodes are keys and edges are values in a dictionary of lists. `bfs` and
+// `dfs` return the order they reached the nodes; `has_path` stops as soon as
+// it finds one.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "graph", "edges": {}, "directed": false}
+}
+
+fn check(g) {
+    if type_of(g) != "dict" or g["kind"] != "graph" { g.fail("graph_adjacency", "expected a graph") }
+    return g
+}
+
+export fn add_node(g, node) {
+    let state = check(g)
+    if not state["edges"].has(node) { state["edges"].set(node, []) }
+    return state
+}
+
+export fn add_edge(g, left, right) {
+    let state = check(g)
+    add_node(state, left)
+    add_node(state, right)
+    if not state["edges"].get(left).contains(right) { state["edges"].get(left).push(right) }
+    if not state["directed"] and not state["edges"].get(right).contains(left) {
+        state["edges"].get(right).push(left)
+    }
+    return state
+}
+
+export fn neighbors(g, node) {
+    let state = check(g)
+    if not state["edges"].has(node) { return [] }
+    return state["edges"].get(node).slice(0, len(state["edges"].get(node)))
+}
+
+export fn bfs(g, start) {
+    let state = check(g)
+    var seen = {}
+    var order = []
+    var queue = [start]
+    seen.set(start, true)
+    var at = 0
+    while at < len(queue) {
+        let node = queue[at]
+        at = at + 1
+        order.push(node)
+        let next = neighbors(state, node)
+        var i = 0
+        while i < len(next) {
+            if not seen.has(next[i]) {
+                seen.set(next[i], true)
+                queue.push(next[i])
+            }
+            i = i + 1
+        }
+    }
+    return order
+}
+
+fn visit(g, node, seen, order) {
+    if seen.has(node) { return order }
+    seen.set(node, true)
+    order.push(node)
+    let next = neighbors(g, node)
+    var i = 0
+    while i < len(next) {
+        visit(g, next[i], seen, order)
+        i = i + 1
+    }
+    return order
+}
+
+export fn dfs(g, start) {
+    return visit(check(g), start, {}, [])
+}
+
+export fn has_path(g, start, goal) {
+    let order = bfs(g, start)
+    return order.contains(goal)
+}

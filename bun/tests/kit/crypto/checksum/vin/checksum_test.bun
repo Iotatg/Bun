@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/vin/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/vin
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/vin" as m
+
+t.suite("crypto/checksum/vin / checksum")
+
+t.test("vin computes a check digit", fn() {
+    t.eq(m.checksum("1M8GDM9AXKP042788"), "X")
+})

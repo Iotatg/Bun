@@ -1,0 +1,14 @@
+// tests/kit/currencies/try/misc_test.bun — the misc cases for bun:kit/currencies/try
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/try" as m
+
+t.suite("currencies/try / misc")
+
+t.test("TRY has its code", fn() {
+    t.eq(m.code, "TRY")
+})
+
+t.test("TRY knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

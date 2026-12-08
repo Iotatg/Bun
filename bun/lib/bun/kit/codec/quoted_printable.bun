@@ -1,0 +1,42 @@
+// bun:kit/codec/quoted_printable — quoted-printable
+//
+// Bytes outside the printable range become `=XX`; decode reverses it. Lines are not folded here, which keeps the module a pure byte map.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text) {
+    let src = str(text)
+    let digits = "0123456789ABCDEF"
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let value = ord(src[i])
+        if value == 61 or value < 32 or value > 126 {
+            out = out + "=" + digits[int(value / 16)] + digits[value % 16]
+        } else {
+            out = out + src[i]
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if src[i] == "=" {
+            if i + 2 >= len(src) { g.fail("quoted_printable", "an escape needs two digits") }
+            let high = "0123456789ABCDEF".index_of(src[i + 1].upper())
+            let low = "0123456789ABCDEF".index_of(src[i + 2].upper())
+            if high < 0 or low < 0 { g.fail("quoted_printable", "not a quoted-printable escape") }
+            out = out + chr(high * 16 + low)
+            i = i + 3
+        } else {
+            out = out + src[i]
+            i = i + 1
+        }
+    }
+    return out
+}

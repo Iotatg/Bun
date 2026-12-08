@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/ean13/valid_test.bun — the valid cases for bun:kit/crypto/checksum/ean13
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/ean13" as m
+
+t.suite("crypto/checksum/ean13 / valid")
+
+t.test("ean13 accepts a valid number", fn() {
+    t.eq(m.valid("4006381333931"), true)
+})
+
+t.test("ean13 rejects a bad digit", fn() {
+    t.eq(m.valid("4006381333932"), false)
+})

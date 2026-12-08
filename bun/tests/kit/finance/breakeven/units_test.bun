@@ -1,0 +1,14 @@
+// tests/kit/finance/breakeven/units_test.bun — the units cases for bun:kit/finance/breakeven
+
+import "bun:kit/test" as t
+import "bun:kit/finance/breakeven" as m
+
+t.suite("finance/breakeven / units")
+
+t.test("breakeven counts units", fn() {
+    t.eq(m.units(1000, 10, 6), 250)
+})
+
+t.test("breakeven refuses a loss", fn() {
+    t.raises(fn() { m.units(1000, 5, 5) })
+})

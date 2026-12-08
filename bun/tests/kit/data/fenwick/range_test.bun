@@ -1,0 +1,10 @@
+// tests/kit/data/fenwick/range_test.bun — the range cases for bun:kit/data/fenwick
+
+import "bun:kit/test" as t
+import "bun:kit/data/fenwick" as m
+
+t.suite("data/fenwick / range")
+
+t.test("fenwick sums a range", fn() {
+    t.eq(m.range(m.from_list([1, 2, 3, 4]), 1, 4), 9)
+})

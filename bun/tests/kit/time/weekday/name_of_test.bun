@@ -1,0 +1,10 @@
+// tests/kit/time/weekday/name_of_test.bun — the name_of cases for bun:kit/time/weekday
+
+import "bun:kit/test" as t
+import "bun:kit/time/weekday" as m
+
+t.suite("time/weekday / name_of")
+
+t.test("weekday names a day", fn() {
+    t.eq(m.name_of(2024, 1, 1), "Monday")
+})

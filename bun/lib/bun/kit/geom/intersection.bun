@@ -1,0 +1,14 @@
+// bun:kit/geom/intersection — where two lines cross
+//
+// The determinant of the two direction vectors; zero means parallel, which is refused rather than answered with infinity.
+import "bun:kit/core/guard" as g
+
+export fn lines(x1, y1, x2, y2, x3, y3, x4, y4) {
+    let denominator = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+    if denominator == 0.0 { g.fail("intersection", "the lines are parallel") }
+    let a = x1 * y2 - y1 * x2
+    let b = x3 * y4 - y3 * x4
+    let x = (a * (x3 - x4) - (x1 - x2) * b) / denominator
+    let y = (a * (y3 - y4) - (y1 - y2) * b) / denominator
+    return [x, y]
+}

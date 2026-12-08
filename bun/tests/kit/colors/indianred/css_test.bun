@@ -1,0 +1,10 @@
+// tests/kit/colors/indianred/css_test.bun — the css cases for bun:kit/colors/indianred
+
+import "bun:kit/test" as t
+import "bun:kit/colors/indianred" as m
+
+t.suite("colors/indianred / css")
+
+t.test("indianred writes css", fn() {
+    t.eq(m.css(), "#cd5c5c")
+})

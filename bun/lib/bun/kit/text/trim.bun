@@ -1,0 +1,71 @@
+// bun:kit/text/trim — take space off one end or both
+//
+// Whitespace means the four characters a line can carry: space, tab,
+// carriage return and newline. Nothing here consults a locale.
+import "bun:kit/core/guard" as g
+
+export fn trim(text) {
+    let src = g.need_string("trim", "text", text)
+    var start = 0
+    var end = len(src)
+    while start < end and is_space(src[start]) { start = start + 1 }
+    while end > start and is_space(src[end - 1]) { end = end - 1 }
+    return src.slice(start, end)
+}
+
+fn is_space(ch) {
+    return ch == " " or ch == "\t" or ch == "\n" or ch == "\r"
+}
+
+export fn trim_start(text) {
+    let src = g.need_string("trim", "text", text)
+    var start = 0
+    while start < len(src) and is_space(src[start]) { start = start + 1 }
+    return src.slice(start, len(src))
+}
+
+export fn trim_end(text) {
+    let src = g.need_string("trim", "text", text)
+    var end = len(src)
+    while end > 0 and is_space(src[end - 1]) { end = end - 1 }
+    return src.slice(0, end)
+}
+
+export fn trim_chars(text, chars) {
+    let src = g.need_string("trim", "text", text)
+    let cut = g.need_string("trim", "chars", chars)
+    var start = 0
+    var end = len(src)
+    while start < end and cut.contains(src[start]) { start = start + 1 }
+    while end > start and cut.contains(src[end - 1]) { end = end - 1 }
+    return src.slice(start, end)
+}
+
+export fn trim_lines(text) {
+    let lines = g.need_string("trim", "text", text).split("\n")
+    var out = []
+    var i = 0
+    while i < len(lines) {
+        out.push(trim_end(lines[i]))
+        i = i + 1
+    }
+    return join(out, "\n")
+}
+
+export fn normalize_space(text) {
+    let src = g.need_string("normalize_space", "text", text)
+    var out = ""
+    var pending = false
+    var i = 0
+    while i < len(src) {
+        if is_space(src[i]) {
+            pending = true
+        } else {
+            if pending and len(out) > 0 { out = out + " " }
+            out = out + src[i]
+            pending = false
+        }
+        i = i + 1
+    }
+    return out
+}

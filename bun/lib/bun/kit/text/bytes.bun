@@ -1,0 +1,38 @@
+// bun:kit/text/bytes — a byte count a person can read
+//
+// Binary units (KiB, MiB) and decimal units (kB, MB) are both offered, because a disk vendor and an operating system disagree about the word.
+import "bun:kit/core/guard" as g
+
+export fn binary(count) {
+    let units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"]
+    var value = float(count)
+    var at = 0
+    while value >= 1024.0 and at < len(units) - 1 {
+        value = value / 1024.0
+        at = at + 1
+    }
+    return fixed(value, 1) + " " + units[at]
+}
+
+export fn decimal(count) {
+    let units = ["B", "kB", "MB", "GB", "TB", "PB"]
+    var value = float(count)
+    var at = 0
+    while value >= 1000.0 and at < len(units) - 1 {
+        value = value / 1000.0
+        at = at + 1
+    }
+    return fixed(value, 1) + " " + units[at]
+}
+
+fn fixed(value, digits) {
+    var scale = 1
+    var i = 0
+    while i < digits { scale = scale * 10; i = i + 1 }
+    let units = int(value * scale + 0.5)
+    let whole = int(units / scale)
+    let part = units % scale
+    var frac = str(part)
+    while len(frac) < digits { frac = "0" + frac }
+    return str(whole) + "." + frac
+}

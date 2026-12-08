@@ -1,0 +1,10 @@
+// tests/kit/text/indent/hanging_test.bun — the hanging cases for bun:kit/text/indent
+
+import "bun:kit/test" as t
+import "bun:kit/text/indent" as m
+
+t.suite("text/indent / hanging")
+
+t.test("indent hangs the rest", fn() {
+    t.eq(m.hanging("a\nb", "  "), "a\n  b")
+})

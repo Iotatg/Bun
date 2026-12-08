@@ -1,0 +1,14 @@
+// tests/kit/time/day_of_year/of_test.bun — the of cases for bun:kit/time/day_of_year
+
+import "bun:kit/test" as t
+import "bun:kit/time/day_of_year" as m
+
+t.suite("time/day_of_year / of")
+
+t.test("day_of_year counts January", fn() {
+    t.eq(m.of(2024, 1, 1), 1)
+})
+
+t.test("day_of_year counts December", fn() {
+    t.eq(m.of(2023, 12, 31), 365)
+})

@@ -1,0 +1,14 @@
+// tests/kit/validate/ipv4_cidr/is_valid_test.bun — the is_valid cases for bun:kit/validate/ipv4_cidr
+
+import "bun:kit/test" as t
+import "bun:kit/validate/ipv4_cidr" as m
+
+t.suite("validate/ipv4_cidr / is_valid")
+
+t.test("ipv4_cidr accepts a network", fn() {
+    t.eq(m.is_valid("192.168.1.0/24"), true)
+})
+
+t.test("ipv4_cidr rejects prefix 33", fn() {
+    t.eq(m.is_valid("1.2.3.4/33"), false)
+})

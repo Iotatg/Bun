@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_minus_6/describe_test.bun — the describe cases for bun:kit/timezones/utc_minus_6
+
+import "bun:kit/test" as t
+import "bun:kit/timezones/utc_minus_6" as m
+
+t.suite("timezones/utc_minus_6 / describe")
+
+t.test("utc_minus_6 describes itself", fn() {
+    t.eq(m.describe(), "UTC-06:00")
+})

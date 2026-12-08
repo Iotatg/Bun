@@ -1,0 +1,22 @@
+// tests/kit/elements/i/misc_test.bun — the misc cases for bun:kit/elements/i
+
+import "bun:kit/test" as t
+import "bun:kit/elements/i" as m
+
+t.suite("elements/i / misc")
+
+t.test("Iodine has its atomic number", fn() {
+    t.eq(m.number, 53)
+})
+
+t.test("Iodine has its symbol", fn() {
+    t.eq(m.symbol, "I")
+})
+
+t.test("Iodine has its atomic mass", fn() {
+    t.near(m.mass, 126.9, 1e-6)
+})
+
+t.test("Iodine knows its category", fn() {
+    t.eq(m.category, "halogen")
+})

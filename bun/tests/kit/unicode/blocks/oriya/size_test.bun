@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/oriya/size_test.bun — the size cases for bun:kit/unicode/blocks/oriya
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/oriya" as m
+
+t.suite("unicode/blocks/oriya / size")
+
+t.test("Oriya counts its points", fn() {
+    t.eq(m.size(), 128)
+})

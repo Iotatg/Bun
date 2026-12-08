@@ -1,0 +1,5 @@
+// tests/kit/num/collatz/all.bun — imports every case for bun:kit/num/collatz
+
+import "./length_of_test" as length_of_cases
+import "./peak_test" as peak_cases
+import "./sequence_test" as sequence_cases

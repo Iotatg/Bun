@@ -1,0 +1,18 @@
+// tests/kit/validate/slug/is_valid_test.bun — the is_valid cases for bun:kit/validate/slug
+
+import "bun:kit/test" as t
+import "bun:kit/validate/slug" as m
+
+t.suite("validate/slug / is_valid")
+
+t.test("slug accepts a slug", fn() {
+    t.eq(m.is_valid("hello-world"), true)
+})
+
+t.test("slug rejects a double hyphen", fn() {
+    t.eq(m.is_valid("a--b"), false)
+})
+
+t.test("slug rejects a capital", fn() {
+    t.eq(m.is_valid("Hello"), false)
+})

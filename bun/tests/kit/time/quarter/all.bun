@@ -1,0 +1,5 @@
+// tests/kit/time/quarter/all.bun — imports every case for bun:kit/time/quarter
+
+import "./end_test" as end_cases
+import "./of_test" as of_cases
+import "./start_test" as start_cases

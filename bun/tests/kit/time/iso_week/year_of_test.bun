@@ -1,0 +1,10 @@
+// tests/kit/time/iso_week/year_of_test.bun — the year_of cases for bun:kit/time/iso_week
+
+import "bun:kit/test" as t
+import "bun:kit/time/iso_week" as m
+
+t.suite("time/iso_week / year_of")
+
+t.test("iso_week crosses into the next year", fn() {
+    t.eq(m.year_of(2023, 12, 31), 2023)
+})

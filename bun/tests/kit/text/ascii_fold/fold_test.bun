@@ -1,0 +1,18 @@
+// tests/kit/text/ascii_fold/fold_test.bun — the fold cases for bun:kit/text/ascii_fold
+
+import "bun:kit/test" as t
+import "bun:kit/text/ascii_fold" as m
+
+t.suite("text/ascii_fold / fold")
+
+t.test("ascii_fold removes an accent", fn() {
+    t.eq(m.fold("café"), "cafe")
+})
+
+t.test("ascii_fold expands a ligature", fn() {
+    t.eq(m.fold("Straße"), "Strasse")
+})
+
+t.test("ascii_fold keeps ascii", fn() {
+    t.eq(m.fold("plain"), "plain")
+})

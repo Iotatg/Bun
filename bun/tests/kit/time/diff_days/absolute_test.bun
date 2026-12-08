@@ -1,0 +1,10 @@
+// tests/kit/time/diff_days/absolute_test.bun — the absolute cases for bun:kit/time/diff_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/diff_days" as m
+
+t.suite("time/diff_days / absolute")
+
+t.test("diff_days is absolute", fn() {
+    t.eq(m.absolute(2024, 1, 2, 2024, 1, 1), 1)
+})

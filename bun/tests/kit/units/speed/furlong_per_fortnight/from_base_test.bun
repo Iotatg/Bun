@@ -1,0 +1,10 @@
+// tests/kit/units/speed/furlong_per_fortnight/from_base_test.bun — the from_base cases for bun:kit/units/speed/furlong_per_fortnight
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/furlong_per_fortnight" as m
+
+t.suite("units/speed/furlong_per_fortnight / from_base")
+
+t.test("furlong_per_fortnight comes back from the base unit", fn() {
+    t.near(m.from_base(0.0001663095238095238), 1.0, 1e-9)
+})

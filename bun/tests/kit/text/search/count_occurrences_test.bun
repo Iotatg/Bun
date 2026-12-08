@@ -1,0 +1,10 @@
+// tests/kit/text/search/count_occurrences_test.bun — the count_occurrences cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / count_occurrences")
+
+t.test("count_occurrences counts without overlap", fn() {
+    t.eq(m.count_occurrences("aaaa", "aa"), 2)
+})

@@ -1,0 +1,16 @@
+// bun:kit/algo/search/binary_last — last equal in a sorted range
+//
+// Find the rightmost occurrence of the target.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    var low = 0
+    var high = len(values)
+    while low < high {
+        let mid = low + int((high - low) / 2)
+        if values[mid] <= target { low = mid + 1 } else { high = mid }
+    }
+    if low > 0 and values[low - 1] == target { return low - 1 }
+    return -1
+}

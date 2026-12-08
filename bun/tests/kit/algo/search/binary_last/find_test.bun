@@ -1,0 +1,22 @@
+// tests/kit/algo/search/binary_last/find_test.bun — the find cases for bun:kit/algo/search/binary_last
+
+import "bun:kit/test" as t
+import "bun:kit/algo/search/binary_last" as m
+
+t.suite("algo/search/binary_last / find")
+
+t.test("binary_last finds a value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 5), 2)
+})
+
+t.test("binary_last reports a miss", fn() {
+    t.eq(m.find([1, 3, 5, 7], 4), -1)
+})
+
+t.test("binary_last finds the first value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 1), 0)
+})
+
+t.test("binary_last handles an empty list", fn() {
+    t.eq(m.find([], 1), -1)
+})

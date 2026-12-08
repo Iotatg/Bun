@@ -1,0 +1,50 @@
+// bun:kit/text/affix — put a prefix or suffix on, or take one off
+//
+// `ensure_` is idempotent: calling it twice adds one prefix, not two.
+// `strip_` removes one occurrence from the named end and leaves the text
+// alone when it is not there.
+import "bun:kit/core/guard" as g
+
+export fn ensure_prefix(text, prefix) {
+    let src = str(text)
+    let part = str(prefix)
+    if src.starts_with(part) { return src }
+    return part + src
+}
+
+export fn ensure_suffix(text, suffix) {
+    let src = str(text)
+    let part = str(suffix)
+    if src.ends_with(part) { return src }
+    return src + part
+}
+
+export fn strip_prefix(text, prefix) {
+    let src = str(text)
+    let part = str(prefix)
+    if len(part) > 0 and src.starts_with(part) { return src.slice(len(part), len(src)) }
+    return src
+}
+
+export fn strip_suffix(text, suffix) {
+    let src = str(text)
+    let part = str(suffix)
+    if len(part) > 0 and src.ends_with(part) { return src.slice(0, len(src) - len(part)) }
+    return src
+}
+
+export fn wrap(text, left, right) {
+    return str(left) + str(text) + str(right)
+}
+
+export fn unwrap(text, left, right) {
+    let src = str(text)
+    var body = src
+    if len(str(left)) > 0 and body.starts_with(str(left)) {
+        body = body.slice(len(str(left)), len(body))
+    }
+    if len(str(right)) > 0 and body.ends_with(str(right)) {
+        body = body.slice(0, len(body) - len(str(right)))
+    }
+    return body
+}

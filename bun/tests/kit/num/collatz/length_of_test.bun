@@ -1,0 +1,10 @@
+// tests/kit/num/collatz/length_of_test.bun — the length_of cases for bun:kit/num/collatz
+
+import "bun:kit/test" as t
+import "bun:kit/num/collatz" as m
+
+t.suite("num/collatz / length_of")
+
+t.test("collatz counts its steps", fn() {
+    t.eq(m.length_of(6), 8)
+})

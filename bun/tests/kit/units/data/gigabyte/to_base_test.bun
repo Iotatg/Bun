@@ -1,0 +1,10 @@
+// tests/kit/units/data/gigabyte/to_base_test.bun — the to_base cases for bun:kit/units/data/gigabyte
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/gigabyte" as m
+
+t.suite("units/data/gigabyte / to_base")
+
+t.test("gigabyte is 1000000000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1000000000.0, 1e-9)
+})

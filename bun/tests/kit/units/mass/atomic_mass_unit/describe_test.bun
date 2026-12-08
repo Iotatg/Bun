@@ -1,0 +1,10 @@
+// tests/kit/units/mass/atomic_mass_unit/describe_test.bun — the describe cases for bun:kit/units/mass/atomic_mass_unit
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/atomic_mass_unit" as m
+
+t.suite("units/mass/atomic_mass_unit / describe")
+
+t.test("atomic_mass_unit describes a value", fn() {
+    t.eq(m.describe(3), "3 u")
+})

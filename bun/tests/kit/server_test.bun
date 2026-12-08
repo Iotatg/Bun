@@ -1,0 +1,80 @@
+import "bun:kit/test" as t
+import "bun:web" as web
+import "bun:kit/server" as server
+import "bun:kit/fs" as fs
+
+t.suite("server")
+
+fn call(app, method, path, body, headers) {
+    return web.handle(app["router"], method, path, body, headers)
+}
+
+t.test("a route answers json", fn() {
+    let app = server.app()
+    server.get(app, "/health", fn(req) { return web.json({"ok": true}) })
+    let response = call(app, "GET", "/health", "", {})
+    t.eq(response["status"], 200)
+    t.eq(response["body"], "{\"ok\": true}")
+})
+
+t.test("a parameter reaches the handler", fn() {
+    let app = server.app()
+    server.get(app, "/user/:id", fn(req) { return web.json({"id": req["params"]["id"]}) })
+    let response = call(app, "GET", "/user/7", "", {})
+    t.eq(response["body"], "{\"id\": \"7\"}")
+})
+
+t.test("a middleware can stop the chain", fn() {
+    let app = server.app()
+    server.use(app, fn(req) {
+        if server.header(req, "x-block") == "1" { return server.bad_request("blocked") }
+        return null
+    })
+    server.get(app, "/x", fn(req) { return web.text("through") })
+    t.eq(call(app, "GET", "/x", "", {})["status"], 200)
+    t.eq(call(app, "GET", "/x", "", {"x-block": "1"})["status"], 400)
+})
+
+t.test("a json body is parsed", fn() {
+    let app = server.app()
+    server.post(app, "/echo", fn(req) { return web.json(server.json_body(req)) })
+    let response = call(app, "POST", "/echo", "{\"a\": 1}", {})
+    t.eq(response["body"], "{\"a\": 1}")
+})
+
+t.test("a body that is not json is a refusal", fn() {
+    let app = server.app()
+    server.post(app, "/echo", fn(req) { return web.json(server.json_body(req)) })
+    let message = t.raises(fn() { call(app, "POST", "/echo", "nope", {}) })
+    t.contains(message, "not JSON")
+})
+
+t.test("the query is a dictionary", fn() {
+    let app = server.app()
+    server.get(app, "/q", fn(req) { return web.json(server.query(req)) })
+    t.eq(call(app, "GET", "/q?a=1&b=2", "", {})["body"], "{\"a\": \"1\", \"b\": \"2\"}")
+})
+
+t.test("a static file is served from the root", fn() {
+    let dir = fs.temp_dir("static")
+    fs.write_text(dir + "/index.html", "<h1>hi</h1>")
+    let app = server.app()
+    server.static(app, "/assets", dir)
+    let response = call(app, "GET", "/assets/index.html", "", {})
+    t.eq(response["status"], 200)
+    t.eq(response["body"], "<h1>hi</h1>")
+})
+
+t.test("a missing static file is a 404", fn() {
+    let dir = fs.temp_dir("static")
+    let app = server.app()
+    server.static(app, "/assets", dir)
+    t.eq(call(app, "GET", "/assets/nope.html", "", {})["status"], 404)
+})
+
+t.test("a path outside the root is refused", fn() {
+    let dir = fs.temp_dir("static")
+    let app = server.app()
+    server.static(app, "/assets", dir)
+    t.eq(call(app, "GET", "/assets/../../etc/passwd", "", {})["status"], 404)
+})

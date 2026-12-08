@@ -1,0 +1,14 @@
+// tests/kit/codec/uuencode/decode_test.bun — the decode cases for bun:kit/codec/uuencode
+
+import "bun:kit/test" as t
+import "bun:kit/codec/uuencode" as m
+
+t.suite("codec/uuencode / decode")
+
+t.test("uuencode decodes", fn() {
+    t.eq(m.decode("#0V%T"), "Cat")
+})
+
+t.test("uuencode round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

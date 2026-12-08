@@ -1,0 +1,10 @@
+// tests/kit/units/energy/ton_of_tnt/describe_test.bun — the describe cases for bun:kit/units/energy/ton_of_tnt
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/ton_of_tnt" as m
+
+t.suite("units/energy/ton_of_tnt / describe")
+
+t.test("ton_of_tnt describes a value", fn() {
+    t.eq(m.describe(3), "3 tTNT")
+})

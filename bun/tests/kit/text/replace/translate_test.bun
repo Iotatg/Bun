@@ -1,0 +1,14 @@
+// tests/kit/text/replace/translate_test.bun — the translate cases for bun:kit/text/replace
+
+import "bun:kit/test" as t
+import "bun:kit/text/replace" as m
+
+t.suite("text/replace / translate")
+
+t.test("translate maps letters", fn() {
+    t.eq(m.translate("abc", "abc", "bcd"), "bcd")
+})
+
+t.test("translate refuses unequal alphabets", fn() {
+    t.raises(fn() { m.translate("a", "ab", "c") })
+})

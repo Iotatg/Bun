@@ -1,0 +1,14 @@
+// tests/kit/http/status/511/misc_test.bun — the misc cases for bun:kit/http/status/511
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/511" as m
+
+t.suite("http/status/511 / misc")
+
+t.test("511 carries its reason", fn() {
+    t.eq(m.reason, "Network Authentication Required")
+})
+
+t.test("511 is in class 5", fn() {
+    t.eq(m.klass, 5)
+})

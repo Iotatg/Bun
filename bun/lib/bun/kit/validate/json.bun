@@ -1,0 +1,21 @@
+// bun:kit/validate/json — text that parses as JSON
+//
+// The host's own parser is the judge: `parse` returns the value, `is_valid` answers the boolean, and a failure is not swallowed into a guess.
+import "bun:kit/core/guard" as g
+
+export fn is_valid(value) {
+    try {
+        json_parse(str(value))
+        return true
+    } catch e {
+        return false
+    }
+}
+
+export fn parse(value) {
+    return json_parse(str(value))
+}
+
+export fn type_of_value(value) {
+    return type_of(parse(value))
+}

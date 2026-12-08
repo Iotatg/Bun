@@ -1,0 +1,18 @@
+// bun:kit/text/case/sentence — Sentence case from any spelling
+//
+// The first word starts with a capital, every other word is lower
+// case, and the words are joined by one space.
+import "bun:kit/text/words" as w
+
+export fn sentence(text) {
+    let parts = w.lower_words(text)
+    if len(parts) == 0 { return "" }
+    var out = parts[0]
+    out = out[0].upper() + out.slice(1, len(out))
+    var i = 1
+    while i < len(parts) {
+        out = out + " " + parts[i]
+        i = i + 1
+    }
+    return out
+}

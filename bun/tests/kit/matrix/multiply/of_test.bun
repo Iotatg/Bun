@@ -1,0 +1,18 @@
+// tests/kit/matrix/multiply/of_test.bun — the of cases for bun:kit/matrix/multiply
+
+import "bun:kit/test" as t
+import "bun:kit/matrix/multiply" as m
+
+t.suite("matrix/multiply / of")
+
+t.test("multiply by the identity", fn() {
+    t.eq(m.of([[1, 2], [3, 4]], [[1, 0], [0, 1]]), [[1, 2], [3, 4]])
+})
+
+t.test("multiply two matrices", fn() {
+    t.eq(m.of([[1, 2]], [[3], [4]]), [[11]])
+})
+
+t.test("multiply refuses a mismatch", fn() {
+    t.raises(fn() { m.of([[1, 2]], [[1, 2]]) })
+})

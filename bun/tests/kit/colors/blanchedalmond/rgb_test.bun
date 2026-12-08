@@ -1,0 +1,10 @@
+// tests/kit/colors/blanchedalmond/rgb_test.bun — the rgb cases for bun:kit/colors/blanchedalmond
+
+import "bun:kit/test" as t
+import "bun:kit/colors/blanchedalmond" as m
+
+t.suite("colors/blanchedalmond / rgb")
+
+t.test("blanchedalmond splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 235, 205])
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/energy/kilojoule/to_base_test.bun — the to_base cases for bun:kit/units/energy/kilojoule
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/kilojoule" as m
+
+t.suite("units/energy/kilojoule / to_base")
+
+t.test("kilojoule is 1000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1000.0, 1e-9)
+})

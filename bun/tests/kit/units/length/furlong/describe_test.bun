@@ -1,0 +1,10 @@
+// tests/kit/units/length/furlong/describe_test.bun — the describe cases for bun:kit/units/length/furlong
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/furlong" as m
+
+t.suite("units/length/furlong / describe")
+
+t.test("furlong describes a value", fn() {
+    t.eq(m.describe(3), "3 fur")
+})

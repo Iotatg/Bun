@@ -1,0 +1,10 @@
+// tests/kit/colors/chartreuse/rgb_test.bun — the rgb cases for bun:kit/colors/chartreuse
+
+import "bun:kit/test" as t
+import "bun:kit/colors/chartreuse" as m
+
+t.suite("colors/chartreuse / rgb")
+
+t.test("chartreuse splits into rgb", fn() {
+    t.eq(m.rgb(), [127, 255, 0])
+})

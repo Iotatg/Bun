@@ -1,0 +1,10 @@
+// tests/kit/colors/fuchsia/css_test.bun — the css cases for bun:kit/colors/fuchsia
+
+import "bun:kit/test" as t
+import "bun:kit/colors/fuchsia" as m
+
+t.suite("colors/fuchsia / css")
+
+t.test("fuchsia writes css", fn() {
+    t.eq(m.css(), "#ff00ff")
+})

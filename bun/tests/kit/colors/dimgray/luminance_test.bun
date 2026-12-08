@@ -1,0 +1,10 @@
+// tests/kit/colors/dimgray/luminance_test.bun — the luminance cases for bun:kit/colors/dimgray
+
+import "bun:kit/test" as t
+import "bun:kit/colors/dimgray" as m
+
+t.suite("colors/dimgray / luminance")
+
+t.test("dimgray has a luminance", fn() {
+    t.near(m.luminance(), 0.41176470588235287, 1e-6)
+})

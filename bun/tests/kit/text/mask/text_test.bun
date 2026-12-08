@@ -1,0 +1,14 @@
+// tests/kit/text/mask/text_test.bun — the text cases for bun:kit/text/mask
+
+import "bun:kit/test" as t
+import "bun:kit/text/mask" as m
+
+t.suite("text/mask / text")
+
+t.test("mask hides the middle", fn() {
+    t.eq(m.text("1234567890", 2), "12******90")
+})
+
+t.test("mask hides a short value", fn() {
+    t.eq(m.text("abc", 2), "***")
+})

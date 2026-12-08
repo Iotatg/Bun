@@ -1,0 +1,38 @@
+// bun:kit/text/table — align rows into columns
+//
+// Every column is as wide as its widest cell, and each cell is padded to that width. `render` joins the rows with a newline and a separator.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/pad" as pad
+
+export fn widths(rows) {
+    var out = []
+    var i = 0
+    while i < len(rows) {
+        var j = 0
+        while j < len(rows[i]) {
+            if j >= len(out) { out.push(0) }
+            if out[j] < len(str(rows[i][j])) { out[j] = len(str(rows[i][j])) }
+            j = j + 1
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn render(rows, separator = "  ") {
+    let sizes = widths(rows)
+    var out = []
+    var i = 0
+    while i < len(rows) {
+        var cells = []
+        var j = 0
+        while j < len(rows[i]) {
+            cells.push(pad.pad_right(str(rows[i][j]), sizes[j]))
+            j = j + 1
+        }
+        out.push(join(cells, str(separator)))
+        i = i + 1
+    }
+    return join(out, "\n")
+}

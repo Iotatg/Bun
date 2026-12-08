@@ -1,0 +1,10 @@
+// tests/kit/elements/sr/moles_test.bun — the moles cases for bun:kit/elements/sr
+
+import "bun:kit/test" as t
+import "bun:kit/elements/sr" as m
+
+t.suite("elements/sr / moles")
+
+t.test("Strontium counts moles", fn() {
+    t.near(m.moles(87.62), 1.0, 1e-9)
+})

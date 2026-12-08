@@ -1,0 +1,17 @@
+// tests/kit/units/speed/all.bun — everything below this directory.
+
+import "./centimetre_per_second/all" as units_speed_centimetre_per_second_mod
+import "./foot_per_minute/all" as units_speed_foot_per_minute_mod
+import "./foot_per_second/all" as units_speed_foot_per_second_mod
+import "./furlong_per_fortnight/all" as units_speed_furlong_per_fortnight_mod
+import "./inch_per_second/all" as units_speed_inch_per_second_mod
+import "./kilometre_per_hour/all" as units_speed_kilometre_per_hour_mod
+import "./knot/all" as units_speed_knot_mod
+import "./knot_uk/all" as units_speed_knot_uk_mod
+import "./mach/all" as units_speed_mach_mod
+import "./metre_per_hour/all" as units_speed_metre_per_hour_mod
+import "./metre_per_second/all" as units_speed_metre_per_second_mod
+import "./mile_per_hour/all" as units_speed_mile_per_hour_mod
+import "./mile_per_minute/all" as units_speed_mile_per_minute_mod
+import "./revolution_per_minute/all" as units_speed_revolution_per_minute_mod
+import "./speed_of_light/all" as units_speed_speed_of_light_mod

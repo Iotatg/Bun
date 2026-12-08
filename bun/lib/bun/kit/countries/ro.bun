@@ -1,0 +1,27 @@
+// bun:kit/countries/ro — Romania (RO)
+//
+// The country as data: both ISO codes, the capital, the currency,
+// the calling code and the top-level domain. `matches` accepts either code
+// and is case-insensitive.
+import "bun:kit/core/guard" as g
+
+export let code = "RO"
+export let code3 = "ROU"
+export let name = "Romania"
+export let capital = "Bucharest"
+export let currency = "RON"
+export let calling_code = "40"
+export let tld = ".ro"
+
+export fn matches(value) {
+    let text = str(value).upper()
+    return text == code or text == code3
+}
+
+export fn describe() {
+    return name + " (" + code + "), capital " + capital + ", currency " + currency
+}
+
+export fn phone_prefix() {
+    return "+" + calling_code
+}

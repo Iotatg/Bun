@@ -1,0 +1,5 @@
+// tests/kit/currencies/ghs/all.bun — imports every case for bun:kit/currencies/ghs
+
+import "./describe_test" as describe_cases
+import "./format_test" as format_cases
+import "./misc_test" as misc_cases

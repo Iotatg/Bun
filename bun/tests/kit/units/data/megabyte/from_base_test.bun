@@ -1,0 +1,10 @@
+// tests/kit/units/data/megabyte/from_base_test.bun — the from_base cases for bun:kit/units/data/megabyte
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/megabyte" as m
+
+t.suite("units/data/megabyte / from_base")
+
+t.test("megabyte comes back from the base unit", fn() {
+    t.near(m.from_base(1000000.0), 1.0, 1e-9)
+})

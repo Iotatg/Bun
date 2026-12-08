@@ -1,0 +1,25 @@
+// bun:kit/algo/sort/shell — shell sort
+//
+// Insertion sort with a shrinking gap, so values travel far before the final pass.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    var gap = int(len(out) / 2)
+    while gap > 0 {
+        var i = gap
+        while i < len(out) {
+            let value = out[i]
+            var j = i
+            while j >= gap and value < out[j - gap] {
+                out[j] = out[j - gap]
+                j = j - gap
+            }
+            out[j] = value
+            i = i + 1
+        }
+        gap = int(gap / 2)
+    }
+    return out
+}

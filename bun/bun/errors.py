@@ -1,6 +1,6 @@
 class BunError(Exception):
     def __init__(self, msg, line=0, col=0, filename=None, source=None,
-                 cause=None):
+                 cause=None, value=None):
         super().__init__(msg)
         self.msg = msg
         self.line = line
@@ -8,6 +8,11 @@ class BunError(Exception):
         self.filename = filename
         self.source = source
         self.cause = cause
+        # The value that was thrown. `throw` accepts any value, and a
+        # program that throws a dictionary expects to catch that
+        # dictionary, not its rendering. `msg` stays the sentence that an
+        # uncaught error prints.
+        self.value = value
 
 
 class LexError(BunError):

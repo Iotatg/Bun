@@ -1,0 +1,49 @@
+// bun:kit/codec/url — percent-encoding for a URL component
+//
+// Everything outside the unreserved set becomes `%XX`; decode turns the escapes back into bytes.
+import "bun:kit/core/guard" as g
+
+
+fn safe(ch) {
+    return (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "-" or ch == "_" or ch == "." or ch == "~"
+}
+
+export fn encode(text) {
+    let src = str(text)
+    let digits = "0123456789ABCDEF"
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if safe(ch) {
+            out = out + ch
+        } else if ch == " " {
+            out = out + "%20"
+        } else {
+            let value = ord(ch)
+            out = out + "%" + digits[int(value / 16)] + digits[value % 16]
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text).replace("+", " ")
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if src[i] == "%" {
+            if i + 2 >= len(src) { g.fail("url", "a percent escape needs two digits") }
+            let high = "0123456789ABCDEF".index_of(src[i + 1].upper())
+            let low = "0123456789ABCDEF".index_of(src[i + 2].upper())
+            if high < 0 or low < 0 { g.fail("url", "not a percent escape") }
+            out = out + chr(high * 16 + low)
+            i = i + 3
+        } else {
+            out = out + src[i]
+            i = i + 1
+        }
+    }
+    return out
+}

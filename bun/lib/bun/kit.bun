@@ -1,0 +1,159 @@
+// bun:kit — the index of the toolkit.
+//
+// The modules of `bun:kit` are separate files, because a program that
+// wants `path` should not pay for `server`. This module is the list: the
+// name of each module, one sentence about what it is for, and the names it
+// exports. `bun kit` prints it, and a test can check that the list and the
+// files agree.
+//
+// The list is data, not imports: importing every module to describe it
+// would load the server, the shell and the test runner into a program that
+// asked only what the toolkit contains.
+//
+// Two layers are listed. `MODULES` is the eighteen modules a person
+// imports by hand — `bun:kit/path`, `bun:kit/json`. `FAMILIES` is the
+// reference layer below them, 998 small modules with one idea each
+// — `bun:kit/geom/point`, `bun:kit/finance/npv`, `bun:kit/units/mass/kg`.
+// The count in each family is the number of `.bun` files under it, and the
+// test in `tests/kit/index_test.bun` walks the directory and checks that
+// the numbers are still true.
+
+export let MODULES = [
+    {"name": "args", "summary": "the command line, parsed the way a user types it"},
+    {"name": "collections", "summary": "stack, queue, deque, heap, hash map, lru, union-find, sorts"},
+    {"name": "env", "summary": "the environment, read once and checked once"},
+    {"name": "fs", "summary": "the files a program reads and writes"},
+    {"name": "glob", "summary": "shell patterns over a directory tree"},
+    {"name": "hash", "summary": "digests and encodings, named the way a person asks"},
+    {"name": "inspect", "summary": "a value as a person reads it, and a table"},
+    {"name": "json", "summary": "a JSON reader and writer written in Bun"},
+    {"name": "log", "summary": "one line per event, at a level you can turn down"},
+    {"name": "path", "summary": "POSIX paths, as text"},
+    {"name": "semver", "summary": "versions, compared and constrained"},
+    {"name": "server", "summary": "an HTTP app, assembled instead of hand-wired"},
+    {"name": "shell", "summary": "run a command and read what it said"},
+    {"name": "strings", "summary": "text building and reshaping"},
+    {"name": "test", "summary": "a test runner small enough to read in one sitting"},
+    {"name": "time", "summary": "seconds, milliseconds, and the sentence between them"},
+    {"name": "toml", "summary": "a configuration file, read and reached into"},
+    {"name": "which", "summary": "where a command lives"},
+]
+
+export let FAMILIES = [
+    {"name": "algo", "summary": "searching, sorting and the string algorithms a program reimplements badly", "modules": 51},
+    {"name": "cli", "summary": "the parts of a terminal program: arguments, boxes, colour, prompts", "modules": 10},
+    {"name": "codec", "summary": "bytes to text and back: base16, base32, base58, base64, ascii85", "modules": 13},
+    {"name": "colors", "summary": "the named colours of the web, each with its hex and its rgb", "modules": 59},
+    {"name": "core", "summary": "the checks every other module opens with", "modules": 1},
+    {"name": "countries", "summary": "ISO 3166 countries, two letters at a time", "modules": 59},
+    {"name": "crypto", "summary": "checksums, digests and the classical ciphers", "modules": 52},
+    {"name": "currencies", "summary": "ISO 4217 currencies, with the minor unit each one counts in", "modules": 53},
+    {"name": "data", "summary": "the structures a program builds when a list is not enough", "modules": 23},
+    {"name": "elements", "summary": "the periodic table, one element per file", "modules": 60},
+    {"name": "finance", "summary": "interest, loans and the arithmetic a report needs", "modules": 12},
+    {"name": "geom", "summary": "points, vectors, lines, polygons and the distance between them", "modules": 15},
+    {"name": "http", "summary": "status codes, methods and the header names", "modules": 61},
+    {"name": "languages", "summary": "ISO 639 languages, so a pack can name itself", "modules": 59},
+    {"name": "matrix", "summary": "small matrices: multiply, transpose, determinant, inverse", "modules": 6},
+    {"name": "mime", "summary": "a file extension and the media type it stands for", "modules": 50},
+    {"name": "num", "summary": "the integer arithmetic that is not built in: bases, primes, digits", "modules": 59},
+    {"name": "parse", "summary": "the small formats a program meets: csv, ini, cookies, duration", "modules": 10},
+    {"name": "text", "summary": "text as text: folding, wrapping, counting, comparing", "modules": 60},
+    {"name": "time", "summary": "dates, and the arithmetic between two of them", "modules": 24},
+    {"name": "timezones", "summary": "the fixed offsets a clock can be at", "modules": 38},
+    {"name": "unicode", "summary": "blocks, categories and the names of codepoints", "modules": 30},
+    {"name": "units", "summary": "the units of measurement, and the conversion between two of them", "modules": 173},
+    {"name": "validate", "summary": "a string that has to be one thing: an email, an ipv4, a card", "modules": 20},
+]
+
+export fn names() {
+    let out = []
+    var i = 0
+    while i < len(MODULES) {
+        out.push(MODULES[i]["name"])
+        i = i + 1
+    }
+    return out
+}
+
+export fn count() {
+    return len(MODULES)
+}
+
+export fn find(name) {
+    var i = 0
+    while i < len(MODULES) {
+        if MODULES[i]["name"] == str(name) { return MODULES[i] }
+        i = i + 1
+    }
+    return none()
+}
+
+export fn summary(name) {
+    let item = find(name)
+    if is_none(item) { return "" }
+    return item["summary"]
+}
+
+export fn family_names() {
+    let out = []
+    var i = 0
+    while i < len(FAMILIES) {
+        out.push(FAMILIES[i]["name"])
+        i = i + 1
+    }
+    return out
+}
+
+export fn family(name) {
+    var i = 0
+    while i < len(FAMILIES) {
+        if FAMILIES[i]["name"] == str(name) { return FAMILIES[i] }
+        i = i + 1
+    }
+    return none()
+}
+
+// Every module in the toolkit, counted the way the index counts it: the
+// named modules plus the modules of every family.
+export fn total() {
+    var sum = len(MODULES)
+    var i = 0
+    while i < len(FAMILIES) {
+        sum = sum + FAMILIES[i]["modules"]
+        i = i + 1
+    }
+    return sum
+}
+
+// True when every name in the list has a module file. The caller passes
+// what it found on disk, so this module does not read the filesystem.
+export fn missing(files) {
+    let out = []
+    var i = 0
+    while i < len(MODULES) {
+        if not files.contains(MODULES[i]["name"]) {
+            out.push(MODULES[i]["name"])
+        }
+        i = i + 1
+    }
+    return out
+}
+
+// The families the directory does not have, and the families whose file
+// count has drifted from the index. `found` is what the caller counted on
+// disk: a dictionary from family name to the number of files below it.
+export fn families_off(found) {
+    let out = []
+    var i = 0
+    while i < len(FAMILIES) {
+        let name = FAMILIES[i]["name"]
+        if not found.keys().contains(name) {
+            out.push(name + " (missing)")
+        } else if found[name] != FAMILIES[i]["modules"] {
+            out.push(name + " (index says " + str(FAMILIES[i]["modules"]) + ", disk has " + str(found[name]) + ")")
+        }
+        i = i + 1
+    }
+    return out
+}

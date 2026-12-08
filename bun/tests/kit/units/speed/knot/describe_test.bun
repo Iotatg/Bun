@@ -1,0 +1,10 @@
+// tests/kit/units/speed/knot/describe_test.bun — the describe cases for bun:kit/units/speed/knot
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/knot" as m
+
+t.suite("units/speed/knot / describe")
+
+t.test("knot describes a value", fn() {
+    t.eq(m.describe(3), "3 kn")
+})

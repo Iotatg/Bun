@@ -1,0 +1,10 @@
+// tests/kit/text/similarity/cosine_test.bun — the cosine cases for bun:kit/text/similarity
+
+import "bun:kit/test" as t
+import "bun:kit/text/similarity" as m
+
+t.suite("text/similarity / cosine")
+
+t.test("similarity cosine", fn() {
+    t.near(m.cosine("abc", "abc"), 1.0, 1e-9)
+})

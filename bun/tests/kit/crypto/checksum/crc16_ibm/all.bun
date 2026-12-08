@@ -1,0 +1,3 @@
+// tests/kit/crypto/checksum/crc16_ibm/all.bun — imports every case for bun:kit/crypto/checksum/crc16_ibm
+
+import "./checksum_test" as checksum_cases

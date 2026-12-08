@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/combining_diacritical_marks/describe_test.bun — the describe cases for bun:kit/unicode/blocks/combining_diacritical_marks
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/combining_diacritical_marks" as m
+
+t.suite("unicode/blocks/combining_diacritical_marks / describe")
+
+t.test("Combining Diacritical Marks describes its range", fn() {
+    t.is_true(m.describe().contains("0300"))
+})

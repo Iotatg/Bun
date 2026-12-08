@@ -1,0 +1,4 @@
+// tests/kit/text/pangram/all.bun — imports every case for bun:kit/text/pangram
+
+import "./is_pangram_test" as is_pangram_cases
+import "./missing_test" as missing_cases

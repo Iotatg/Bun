@@ -1,0 +1,4 @@
+// tests/kit/time/diff_days/all.bun — imports every case for bun:kit/time/diff_days
+
+import "./absolute_test" as absolute_cases
+import "./between_test" as between_cases

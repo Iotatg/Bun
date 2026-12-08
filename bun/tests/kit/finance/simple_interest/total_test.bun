@@ -1,0 +1,10 @@
+// tests/kit/finance/simple_interest/total_test.bun — the total cases for bun:kit/finance/simple_interest
+
+import "bun:kit/test" as t
+import "bun:kit/finance/simple_interest" as m
+
+t.suite("finance/simple_interest / total")
+
+t.test("simple_interest totals", fn() {
+    t.near(m.total(1000, 0.05, 3), 1150.0, 1e-9)
+})

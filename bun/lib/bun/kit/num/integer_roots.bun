@@ -1,0 +1,41 @@
+// bun:kit/num/integer_roots — integer square and cube roots
+//
+// A binary search for the largest integer whose power does not exceed the value; no floating point is involved, so large values stay exact.
+import "bun:kit/core/guard" as g
+
+export fn sqrt(value) {
+    g.need_int("integer_roots", "value", value)
+    if value < 0 { g.fail("integer_roots", "value must not be negative") }
+    if value < 2 { return value }
+    var low = 1
+    var high = value
+    while low <= high {
+        let mid = low + int((high - low) / 2)
+        if mid * mid <= value { low = mid + 1 } else { high = mid - 1 }
+    }
+    return high
+}
+
+export fn cbrt(value) {
+    g.need_int("integer_roots", "value", value)
+    if value < 0 { g.fail("integer_roots", "value must not be negative") }
+    var low = 0
+    var high = value
+    while low <= high {
+        let mid = low + int((high - low) / 2)
+        if mid * mid * mid <= value { low = mid + 1 } else { high = mid - 1 }
+    }
+    return high
+}
+
+export fn is_square(value) {
+    if value < 0 { return false }
+    let root = sqrt(value)
+    return root * root == value
+}
+
+export fn is_cube(value) {
+    if value < 0 { return false }
+    let root = cbrt(value)
+    return root * root * root == value
+}

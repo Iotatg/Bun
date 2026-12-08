@@ -1,0 +1,10 @@
+// tests/kit/units/length/yard/to_base_test.bun — the to_base cases for bun:kit/units/length/yard
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/yard" as m
+
+t.suite("units/length/yard / to_base")
+
+t.test("yard is 0.9144 in the base unit", fn() {
+    t.near(m.to_base(1), 0.9144, 1e-9)
+})

@@ -1,0 +1,37 @@
+// bun:kit/validate/hex_color — a CSS colour literal
+//
+// Three or six hex digits after a hash. `parse` returns the channels and `css` writes the six-digit form.
+import "bun:kit/core/guard" as g
+
+export fn is_valid(value) {
+    let src = str(value).trim()
+    if not src.starts_with("#") { return false }
+    let body = src.slice(1, len(src))
+    if len(body) != 3 and len(body) != 6 { return false }
+    var i = 0
+    while i < len(body) {
+        let ch = body[i].lower()
+        if not ((ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")) { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn parse(value) {
+    if not is_valid(value) { g.fail("hex_color", "not a colour") }
+    var body = str(value).trim().slice(1, len(str(value).trim()))
+    if len(body) == 3 { body = body[0] + body[0] + body[1] + body[1] + body[2] + body[2] }
+    return [int(body.slice(0, 2), 16), int(body.slice(2, 4), 16), int(body.slice(4, 6), 16)]
+}
+
+export fn css(value) {
+    let parts = parse(value)
+    var out = "#"
+    var i = 0
+    while i < 3 {
+        let digits = "0123456789abcdef"
+        out = out + digits[int(parts[i] / 16)] + digits[parts[i] % 16]
+        i = i + 1
+    }
+    return out
+}

@@ -1,0 +1,10 @@
+// tests/kit/num/parity/sign_of_test.bun — the sign_of cases for bun:kit/num/parity
+
+import "bun:kit/test" as t
+import "bun:kit/num/parity" as m
+
+t.suite("num/parity / sign_of")
+
+t.test("parity gives a sign", fn() {
+    t.eq(m.sign_of(-7), -1)
+})

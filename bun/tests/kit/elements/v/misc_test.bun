@@ -1,0 +1,22 @@
+// tests/kit/elements/v/misc_test.bun — the misc cases for bun:kit/elements/v
+
+import "bun:kit/test" as t
+import "bun:kit/elements/v" as m
+
+t.suite("elements/v / misc")
+
+t.test("Vanadium has its atomic number", fn() {
+    t.eq(m.number, 23)
+})
+
+t.test("Vanadium has its symbol", fn() {
+    t.eq(m.symbol, "V")
+})
+
+t.test("Vanadium has its atomic mass", fn() {
+    t.near(m.mass, 50.942, 1e-6)
+})
+
+t.test("Vanadium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

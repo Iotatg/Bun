@@ -1,0 +1,14 @@
+// tests/kit/codec/base16/decode_test.bun — the decode cases for bun:kit/codec/base16
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base16" as m
+
+t.suite("codec/base16 / decode")
+
+t.test("base16 decodes bytes", fn() {
+    t.eq(m.decode("4869"), "Hi")
+})
+
+t.test("base16 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

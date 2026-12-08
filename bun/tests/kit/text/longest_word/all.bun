@@ -1,0 +1,5 @@
+// tests/kit/text/longest_word/all.bun — imports every case for bun:kit/text/longest_word
+
+import "./lengths_test" as lengths_cases
+import "./longest_test" as longest_cases
+import "./shortest_test" as shortest_cases

@@ -1,0 +1,27 @@
+// bun:kit/countries/ie — Ireland (IE)
+//
+// The country as data: both ISO codes, the capital, the currency,
+// the calling code and the top-level domain. `matches` accepts either code
+// and is case-insensitive.
+import "bun:kit/core/guard" as g
+
+export let code = "IE"
+export let code3 = "IRL"
+export let name = "Ireland"
+export let capital = "Dublin"
+export let currency = "EUR"
+export let calling_code = "353"
+export let tld = ".ie"
+
+export fn matches(value) {
+    let text = str(value).upper()
+    return text == code or text == code3
+}
+
+export fn describe() {
+    return name + " (" + code + "), capital " + capital + ", currency " + currency
+}
+
+export fn phone_prefix() {
+    return "+" + calling_code
+}

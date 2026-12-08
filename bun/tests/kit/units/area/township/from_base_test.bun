@@ -1,0 +1,10 @@
+// tests/kit/units/area/township/from_base_test.bun — the from_base cases for bun:kit/units/area/township
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/township" as m
+
+t.suite("units/area/township / from_base")
+
+t.test("township comes back from the base unit", fn() {
+    t.near(m.from_base(93239571.9721), 1.0, 1e-9)
+})

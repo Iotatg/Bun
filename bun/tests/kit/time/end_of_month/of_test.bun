@@ -1,0 +1,18 @@
+// tests/kit/time/end_of_month/of_test.bun — the of cases for bun:kit/time/end_of_month
+
+import "bun:kit/test" as t
+import "bun:kit/time/end_of_month" as m
+
+t.suite("time/end_of_month / of")
+
+t.test("end_of_month of February", fn() {
+    t.eq(m.of(2024, 2), [2024, 2, 29])
+})
+
+t.test("end_of_month of April", fn() {
+    t.eq(m.of(2023, 4), [2023, 4, 30])
+})
+
+t.test("end_of_month of December", fn() {
+    t.eq(m.of(2023, 12), [2023, 12, 31])
+})

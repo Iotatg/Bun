@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/basic_latin/size_test.bun — the size cases for bun:kit/unicode/blocks/basic_latin
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/basic_latin" as m
+
+t.suite("unicode/blocks/basic_latin / size")
+
+t.test("Basic Latin counts its points", fn() {
+    t.eq(m.size(), 128)
+})

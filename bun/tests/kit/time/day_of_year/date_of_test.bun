@@ -1,0 +1,14 @@
+// tests/kit/time/day_of_year/date_of_test.bun — the date_of cases for bun:kit/time/day_of_year
+
+import "bun:kit/test" as t
+import "bun:kit/time/day_of_year" as m
+
+t.suite("time/day_of_year / date_of")
+
+t.test("day_of_year reads back", fn() {
+    t.eq(m.date_of(2024, 60), [2024, 2, 29])
+})
+
+t.test("day_of_year refuses 400", fn() {
+    t.raises(fn() { m.date_of(2023, 400) })
+})

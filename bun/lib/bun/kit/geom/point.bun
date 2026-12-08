@@ -1,0 +1,29 @@
+// bun:kit/geom/point — the distance between two points
+//
+// Euclidean, Manhattan and Chebyshev: three answers to how far apart two points are, and the shape each one draws.
+import "bun:kit/core/guard" as g
+
+export fn distance(x1, y1, x2, y2) {
+    let dx = x2 - x1
+    let dy = y2 - y1
+    return sqrt(dx * dx + dy * dy)
+}
+
+export fn manhattan(x1, y1, x2, y2) {
+    return abs(x2 - x1) + abs(y2 - y1)
+}
+
+export fn chebyshev(x1, y1, x2, y2) {
+    let dx = abs(x2 - x1)
+    let dy = abs(y2 - y1)
+    if dx < dy { return dy }
+    return dx
+}
+
+fn sqrt(value) {
+    if value <= 0.0 { return 0.0 }
+    var guess = value
+    var i = 0
+    while i < 40 { guess = (guess + value / guess) / 2.0; i = i + 1 }
+    return guess
+}

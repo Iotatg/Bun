@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/pound_per_square_inch/from_base_test.bun — the from_base cases for bun:kit/units/pressure/pound_per_square_inch
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/pound_per_square_inch" as m
+
+t.suite("units/pressure/pound_per_square_inch / from_base")
+
+t.test("pound_per_square_inch comes back from the base unit", fn() {
+    t.near(m.from_base(6894.757293168), 1.0, 1e-9)
+})

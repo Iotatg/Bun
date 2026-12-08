@@ -1,0 +1,5 @@
+// tests/kit/text/similarity/all.bun — imports every case for bun:kit/text/similarity
+
+import "./cosine_test" as cosine_cases
+import "./dice_test" as dice_cases
+import "./jaccard_test" as jaccard_cases

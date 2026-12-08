@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/sum8/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/sum8
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/sum8" as m
+
+t.suite("crypto/checksum/sum8 / checksum")
+
+t.test("sum8 hashes text", fn() {
+    t.is_true(m.checksum("abc") >= 0)
+})
+
+t.test("sum8 is stable", fn() {
+    t.eq(m.checksum("abc"), m.checksum("abc"))
+})
+
+t.test("sum8 separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

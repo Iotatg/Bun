@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/syriac/contains_test.bun — the contains cases for bun:kit/unicode/blocks/syriac
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/syriac" as m
+
+t.suite("unicode/blocks/syriac / contains")
+
+t.test("Syriac contains its first point", fn() {
+    t.eq(m.contains(1792), true)
+})
+
+t.test("Syriac contains its last point", fn() {
+    t.eq(m.contains(1871), true)
+})
+
+t.test("Syriac rejects the point after", fn() {
+    t.eq(m.contains(1872), false)
+})

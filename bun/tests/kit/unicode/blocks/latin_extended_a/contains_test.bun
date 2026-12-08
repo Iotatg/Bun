@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/latin_extended_a/contains_test.bun — the contains cases for bun:kit/unicode/blocks/latin_extended_a
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/latin_extended_a" as m
+
+t.suite("unicode/blocks/latin_extended_a / contains")
+
+t.test("Latin Extended-A contains its first point", fn() {
+    t.eq(m.contains(256), true)
+})
+
+t.test("Latin Extended-A contains its last point", fn() {
+    t.eq(m.contains(383), true)
+})
+
+t.test("Latin Extended-A rejects the point after", fn() {
+    t.eq(m.contains(384), false)
+})

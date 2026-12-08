@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/crc8/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/crc8
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/crc8" as m
+
+t.suite("crypto/checksum/crc8 / checksum")
+
+t.test("crc8 matches the check vector", fn() {
+    t.eq(m.checksum("123456789"), 2)
+})
+
+t.test("crc8 hashes the empty string", fn() {
+    t.eq(m.checksum(""), 0)
+})
+
+t.test("crc8 separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

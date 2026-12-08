@@ -1,0 +1,42 @@
+// tests/kit/text/replace_test.bun — the cases for bun:kit/text/replace
+
+import "bun:kit/test" as t
+import "bun:kit/text/replace" as m
+
+t.suite("text/replace")
+
+t.test("replace_first changes one", fn() {
+    t.eq(m.replace_first("a-a", "a", "b"), "b-a")
+})
+
+t.test("replace_last changes the last", fn() {
+    t.eq(m.replace_last("a-a", "a", "b"), "a-b")
+})
+
+t.test("replace_all changes every one", fn() {
+    t.eq(m.replace_all("a-a", "a", "b"), "b-b")
+})
+
+t.test("replace_all does not rescan", fn() {
+    t.eq(m.replace_all("aa", "a", "aa"), "aaaa")
+})
+
+t.test("remove deletes", fn() {
+    t.eq(m.remove("a-b", "-"), "ab")
+})
+
+t.test("translate maps letters", fn() {
+    t.eq(m.translate("abc", "abc", "bcd"), "bcd")
+})
+
+t.test("translate refuses unequal alphabets", fn() {
+    t.raises(fn() { m.translate("a", "ab", "c") })
+})
+
+t.test("expand_tabs reaches the stop", fn() {
+    t.eq(m.expand_tabs("a\tb", 4), "a   b")
+})
+
+t.test("squeeze folds runs", fn() {
+    t.eq(m.squeeze("aaab", "a"), "ab")
+})

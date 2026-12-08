@@ -1,0 +1,10 @@
+// tests/kit/units/mass/slug/to_base_test.bun — the to_base cases for bun:kit/units/mass/slug
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/slug" as m
+
+t.suite("units/mass/slug / to_base")
+
+t.test("slug is 14593.90294 in the base unit", fn() {
+    t.near(m.to_base(1), 14593.90294, 1e-9)
+})

@@ -1,0 +1,18 @@
+// tests/kit/text/parse_bool/parse_test.bun — the parse cases for bun:kit/text/parse_bool
+
+import "bun:kit/test" as t
+import "bun:kit/text/parse_bool" as m
+
+t.suite("text/parse_bool / parse")
+
+t.test("parse_bool reads yes", fn() {
+    t.eq(m.parse("yes"), true)
+})
+
+t.test("parse_bool reads off", fn() {
+    t.eq(m.parse("OFF"), false)
+})
+
+t.test("parse_bool refuses a word", fn() {
+    t.raises(fn() { m.parse("maybe") })
+})

@@ -1,0 +1,189 @@
+// bun:kit/fs — the files a program reads and writes.
+//
+// The language gives four primitives: `read_file`, `write_file`,
+// `append_file`, `list_dir` and `make_dir`. This module is the layer a
+// program actually wants: text with the line ending handled, JSON in one
+// call, a directory made with its parents, a tree walked without a
+// symlink loop.
+//
+// There is no `remove` and no `stat`: the language does not expose them,
+// so this module does not pretend to. A program that must delete a file
+// calls `exec(["rm", path])` and says so out loud.
+
+import "bun:kit/path" as path
+import "bun:kit/json" as json
+
+export fn read_text(file) {
+    return read_file(str(file))
+}
+
+export fn read_lines(file) {
+    let text = read_file(str(file))
+    if len(text) == 0 { return [] }
+    var rows = text.split("\n")
+    if len(rows) > 0 and rows[len(rows) - 1] == "" {
+        rows = rows.slice(0, len(rows) - 1)
+    }
+    var out = []
+    var i = 0
+    while i < len(rows) {
+        var row = rows[i]
+        if row.ends_with("\r") { row = row.slice(0, len(row) - 1) }
+        out.push(row)
+        i = i + 1
+    }
+    return out
+}
+
+export fn write_text(file, text) {
+    write_file(str(file), str(text))
+    return str(file)
+}
+
+export fn append_text(file, text) {
+    append_file(str(file), str(text))
+    return str(file)
+}
+
+export fn write_lines(file, rows) {
+    let b = []
+    var i = 0
+    while i < len(rows) {
+        b.push(str(rows[i]))
+        i = i + 1
+    }
+    return write_text(file, join(b, "\n") + "\n")
+}
+
+export fn exists(file) {
+    return file_exists(str(file))
+}
+
+export fn is_dir(directory) {
+    if not file_exists(str(directory)) { return false }
+    try {
+        list_dir(str(directory))
+        return true
+    } catch e {
+        return false
+    }
+}
+
+export fn size(file) {
+    return len(read_bytes(str(file)))
+}
+
+export fn read_json(file) {
+    return json.decode(read_file(str(file)))
+}
+
+export fn write_json(file, value) {
+    return write_text(file, json.encode_pretty(value, 2) + "\n")
+}
+
+// Make a directory and every parent it needs.
+export fn mkdir_p(directory) {
+    let clean = path.normalize(directory)
+    if clean == "." or clean == "/" { return clean }
+    let parts = path.segments(clean)
+    var at = ""
+    if clean.starts_with("/") { at = "/" }
+    var i = 0
+    while i < len(parts) {
+        if len(at) == 0 {
+            at = parts[i]
+        } else if at == "/" {
+            at = "/" + parts[i]
+        } else {
+            at = at + "/" + parts[i]
+        }
+        if not file_exists(at) {
+            make_dir(at)
+        }
+        i = i + 1
+    }
+    return clean
+}
+
+// The names in a directory, sorted, without `.` and `..`.
+export fn list(directory) {
+    let names = list_dir(str(directory))
+    let out = []
+    var i = 0
+    while i < len(names) {
+        if names[i] != "." and names[i] != ".." { out.push(names[i]) }
+        i = i + 1
+    }
+    return sorted(out)
+}
+
+// Every file below `root`, as a path relative to it. `limit` bounds the
+// depth, so a symlink loop ends instead of running forever.
+export fn walk(root, limit) {
+    var depth = limit
+    if depth < 1 { depth = 32 }
+    let out = []
+    walk_into(str(root), "", depth, out)
+    return sorted(out)
+}
+
+fn walk_into(root, prefix, depth, out) {
+    if depth <= 0 { return }
+    var here = root
+    if len(prefix) > 0 { here = root + "/" + prefix }
+    var names = []
+    try {
+        names = list_dir(here)
+    } catch e {
+        return
+    }
+    var i = 0
+    while i < len(names) {
+        let name = names[i]
+        if name != "." and name != ".." {
+            var relative = name
+            if len(prefix) > 0 { relative = prefix + "/" + name }
+            let full = root + "/" + relative
+            var directory = false
+            try {
+                list_dir(full)
+                directory = true
+            } catch e {
+                directory = false
+            }
+            if directory {
+                walk_into(root, relative, depth - 1, out)
+            } else {
+                out.push(relative)
+            }
+        }
+        i = i + 1
+    }
+    return out
+}
+
+// Copy a file byte for byte.
+export fn copy(source, target) {
+    write_bytes(str(target), read_bytes(str(source)))
+    return str(target)
+}
+
+// A fresh directory under /tmp; the caller owns it.
+export fn temp_dir(prefix) {
+    let name = "/tmp/" + path.sanitize(prefix) + "-" + uuid_v4()
+    mkdir_p(name)
+    return name
+}
+
+// Walk up from `start` until a directory holds `name`; "" when none does.
+export fn find_up(name, start) {
+    var here = path.normalize(start)
+    while true {
+        let candidate = path.join_paths(here, name)
+        if file_exists(candidate) { return candidate }
+        let parent = path.dirname(here)
+        if parent == here { return "" }
+        here = parent
+    }
+    return ""
+}

@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/oriya/contains_test.bun — the contains cases for bun:kit/unicode/blocks/oriya
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/oriya" as m
+
+t.suite("unicode/blocks/oriya / contains")
+
+t.test("Oriya contains its first point", fn() {
+    t.eq(m.contains(2816), true)
+})
+
+t.test("Oriya contains its last point", fn() {
+    t.eq(m.contains(2943), true)
+})
+
+t.test("Oriya rejects the point after", fn() {
+    t.eq(m.contains(2944), false)
+})

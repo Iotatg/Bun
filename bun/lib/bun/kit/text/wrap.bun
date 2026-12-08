@@ -1,0 +1,51 @@
+// bun:kit/text/wrap — break text into lines at a width
+//
+// Words are packed greedily; a word longer than the width is split rather than allowed to overflow.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+export fn text(source, width) {
+    g.need_int("wrap", "width", width)
+    if width < 1 { g.fail("wrap", "width must be positive") }
+    let src = str(source)
+    var out = []
+    var line = ""
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch == "\n" {
+            out.push(line)
+            line = ""
+        } else if len(line) >= width {
+            out.push(line)
+            line = ch
+        } else {
+            line = line + ch
+        }
+        i = i + 1
+    }
+    out.push(line)
+    return join(out, "\n")
+}
+
+export fn words(source, width) {
+    let parts = w.words(source)
+    var lines = []
+    var line = ""
+    var i = 0
+    while i < len(parts) {
+        let word = parts[i]
+        if len(line) == 0 {
+            line = word
+        } else if len(line) + 1 + len(word) <= width {
+            line = line + " " + word
+        } else {
+            lines.push(line)
+            line = word
+        }
+        i = i + 1
+    }
+    if len(line) > 0 { lines.push(line) }
+    return join(lines, "\n")
+}

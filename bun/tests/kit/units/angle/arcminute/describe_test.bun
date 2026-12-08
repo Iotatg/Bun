@@ -1,0 +1,10 @@
+// tests/kit/units/angle/arcminute/describe_test.bun — the describe cases for bun:kit/units/angle/arcminute
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/arcminute" as m
+
+t.suite("units/angle/arcminute / describe")
+
+t.test("arcminute describes a value", fn() {
+    t.eq(m.describe(3), "3 arcmin")
+})

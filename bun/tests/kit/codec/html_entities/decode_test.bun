@@ -1,0 +1,14 @@
+// tests/kit/codec/html_entities/decode_test.bun — the decode cases for bun:kit/codec/html_entities
+
+import "bun:kit/test" as t
+import "bun:kit/codec/html_entities" as m
+
+t.suite("codec/html_entities / decode")
+
+t.test("entities decode a tag", fn() {
+    t.eq(m.decode("&lt;a&gt;"), "<a>")
+})
+
+t.test("entities decode a number", fn() {
+    t.eq(m.decode("&#65;"), "A")
+})

@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/tibetan/contains_test.bun — the contains cases for bun:kit/unicode/blocks/tibetan
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/tibetan" as m
+
+t.suite("unicode/blocks/tibetan / contains")
+
+t.test("Tibetan contains its first point", fn() {
+    t.eq(m.contains(3840), true)
+})
+
+t.test("Tibetan contains its last point", fn() {
+    t.eq(m.contains(4095), true)
+})
+
+t.test("Tibetan rejects the point after", fn() {
+    t.eq(m.contains(4096), false)
+})

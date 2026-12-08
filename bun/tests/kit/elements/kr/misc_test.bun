@@ -1,0 +1,22 @@
+// tests/kit/elements/kr/misc_test.bun — the misc cases for bun:kit/elements/kr
+
+import "bun:kit/test" as t
+import "bun:kit/elements/kr" as m
+
+t.suite("elements/kr / misc")
+
+t.test("Krypton has its atomic number", fn() {
+    t.eq(m.number, 36)
+})
+
+t.test("Krypton has its symbol", fn() {
+    t.eq(m.symbol, "Kr")
+})
+
+t.test("Krypton has its atomic mass", fn() {
+    t.near(m.mass, 83.798, 1e-6)
+})
+
+t.test("Krypton knows its category", fn() {
+    t.eq(m.category, "noble gas")
+})

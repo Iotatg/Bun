@@ -1,0 +1,56 @@
+// bun:kit/data/graph_matrix — a graph as a square of booleans
+//
+// A dense graph: `matrix[i][j]` is true when there is an edge. It costs
+// n^2 space and answers an edge question in one index, which is the right
+// trade for a small, dense graph.
+import "bun:kit/core/guard" as g
+
+export fn new(size) {
+    g.need_int("graph_matrix", "size", size)
+    var rows = []
+    var i = 0
+    while i < size {
+        var row = []
+        var j = 0
+        while j < size { row.push(false); j = j + 1 }
+        rows.push(row)
+        i = i + 1
+    }
+    return {"kind": "matrix_graph", "rows": rows, "size": size, "edges": 0}
+}
+
+fn check(g) {
+    if type_of(g) != "dict" or g["kind"] != "matrix_graph" { g.fail("graph_matrix", "expected a matrix graph") }
+    return g
+}
+
+export fn add_edge(g, left, right) {
+    let state = check(g)
+    if not state["rows"][left][right] { state["edges"] = state["edges"] + 1 }
+    state["rows"][left][right] = true
+    state["rows"][right][left] = true
+    return state
+}
+
+export fn has_edge(g, left, right) {
+    return check(g)["rows"][left][right]
+}
+
+export fn neighbors(g, node) {
+    let state = check(g)
+    var out = []
+    var i = 0
+    while i < state["size"] {
+        if state["rows"][node][i] { out.push(i) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn degree(g, node) {
+    return len(neighbors(g, node))
+}
+
+export fn edge_count(g) {
+    return check(g)["edges"]
+}

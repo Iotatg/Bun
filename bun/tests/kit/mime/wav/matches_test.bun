@@ -1,0 +1,14 @@
+// tests/kit/mime/wav/matches_test.bun — the matches cases for bun:kit/mime/wav
+
+import "bun:kit/test" as t
+import "bun:kit/mime/wav" as m
+
+t.suite("mime/wav / matches")
+
+t.test("wav matches a path", fn() {
+    t.is_true(m.matches("file.wav"))
+})
+
+t.test("wav rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/longest_word/shortest_test.bun — the shortest cases for bun:kit/text/longest_word
+
+import "bun:kit/test" as t
+import "bun:kit/text/longest_word" as m
+
+t.suite("text/longest_word / shortest")
+
+t.test("longest_word finds the shortest", fn() {
+    t.eq(m.shortest("ab a abc"), "a")
+})

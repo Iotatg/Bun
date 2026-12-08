@@ -1,0 +1,22 @@
+// tests/kit/time/age/on_test.bun — the on cases for bun:kit/time/age
+
+import "bun:kit/test" as t
+import "bun:kit/time/age" as m
+
+t.suite("time/age / on")
+
+t.test("age counts a birthday", fn() {
+    t.eq(m.on(1990, 6, 15, 2024, 6, 15), 34)
+})
+
+t.test("age before the birthday", fn() {
+    t.eq(m.on(1990, 6, 15, 2024, 6, 14), 33)
+})
+
+t.test("age after the birthday", fn() {
+    t.eq(m.on(1990, 6, 15, 2024, 7, 1), 34)
+})
+
+t.test("age on the day before", fn() {
+    t.eq(m.on(2000, 1, 1, 2024, 12, 31), 24)
+})

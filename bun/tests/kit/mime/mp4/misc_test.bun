@@ -1,0 +1,10 @@
+// tests/kit/mime/mp4/misc_test.bun — the misc cases for bun:kit/mime/mp4
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mp4" as m
+
+t.suite("mime/mp4 / misc")
+
+t.test("mp4 carries its type", fn() {
+    t.eq(m.type, "video/mp4")
+})

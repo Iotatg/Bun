@@ -1,0 +1,10 @@
+// tests/kit/units/area/hectare/to_base_test.bun — the to_base cases for bun:kit/units/area/hectare
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/hectare" as m
+
+t.suite("units/area/hectare / to_base")
+
+t.test("hectare is 10000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 10000.0, 1e-9)
+})

@@ -1,0 +1,18 @@
+// tests/kit/text/case/kebab_test.bun — the cases for bun:kit/text/case/kebab
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/kebab" as m
+
+t.suite("text/case/kebab")
+
+t.test("kebab joins two words", fn() {
+    t.eq(m.kebab("hello world"), "hello-world")
+})
+
+t.test("kebab splits pascal", fn() {
+    t.eq(m.kebab("HelloWorld"), "hello-world")
+})
+
+t.test("kebab of one word", fn() {
+    t.eq(m.kebab("Hello"), "hello")
+})

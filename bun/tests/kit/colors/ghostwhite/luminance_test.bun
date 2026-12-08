@@ -1,0 +1,10 @@
+// tests/kit/colors/ghostwhite/luminance_test.bun — the luminance cases for bun:kit/colors/ghostwhite
+
+import "bun:kit/test" as t
+import "bun:kit/colors/ghostwhite" as m
+
+t.suite("colors/ghostwhite / luminance")
+
+t.test("ghostwhite has a luminance", fn() {
+    t.near(m.luminance(), 0.9745309803921569, 1e-6)
+})

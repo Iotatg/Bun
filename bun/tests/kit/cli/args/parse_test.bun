@@ -1,0 +1,22 @@
+// tests/kit/cli/args/parse_test.bun — the parse cases for bun:kit/cli/args
+
+import "bun:kit/test" as t
+import "bun:kit/cli/args" as m
+
+t.suite("cli/args / parse")
+
+t.test("args reads a flag", fn() {
+    t.eq(m.parse(["--verbose"], {"verbose": "flag"})["options"]["verbose"], true)
+})
+
+t.test("args reads a value", fn() {
+    t.eq(m.parse(["--out", "x"], {"out": "value"})["options"]["out"], "x")
+})
+
+t.test("args reads an inline value", fn() {
+    t.eq(m.parse(["--out=x"], {"out": "value"})["options"]["out"], "x")
+})
+
+t.test("args refuses an unknown option", fn() {
+    t.raises(fn() { m.parse(["--x"], {}) })
+})

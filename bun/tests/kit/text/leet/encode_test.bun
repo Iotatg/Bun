@@ -1,0 +1,14 @@
+// tests/kit/text/leet/encode_test.bun — the encode cases for bun:kit/text/leet
+
+import "bun:kit/test" as t
+import "bun:kit/text/leet" as m
+
+t.suite("text/leet / encode")
+
+t.test("leet encodes a word", fn() {
+    t.eq(m.encode("elite"), "3l173")
+})
+
+t.test("leet leaves other letters", fn() {
+    t.eq(m.encode("xyz"), "xyz")
+})

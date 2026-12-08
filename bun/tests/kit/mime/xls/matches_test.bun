@@ -1,0 +1,14 @@
+// tests/kit/mime/xls/matches_test.bun — the matches cases for bun:kit/mime/xls
+
+import "bun:kit/test" as t
+import "bun:kit/mime/xls" as m
+
+t.suite("mime/xls / matches")
+
+t.test("xls matches a path", fn() {
+    t.is_true(m.matches("file.xls"))
+})
+
+t.test("xls rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

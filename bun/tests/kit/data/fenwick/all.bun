@@ -1,0 +1,4 @@
+// tests/kit/data/fenwick/all.bun — imports every case for bun:kit/data/fenwick
+
+import "./prefix_test" as prefix_cases
+import "./range_test" as range_cases

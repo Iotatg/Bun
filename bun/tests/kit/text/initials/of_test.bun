@@ -1,0 +1,14 @@
+// tests/kit/text/initials/of_test.bun — the of cases for bun:kit/text/initials
+
+import "bun:kit/test" as t
+import "bun:kit/text/initials" as m
+
+t.suite("text/initials / of")
+
+t.test("initials takes first letters", fn() {
+    t.eq(m.of("Ada Lovelace"), "AL")
+})
+
+t.test("initials ignores punctuation", fn() {
+    t.eq(m.of("Jean-Luc Picard"), "JLP")
+})

@@ -1,0 +1,10 @@
+// tests/kit/data/monotonic_stack/previous_greater_test.bun — the previous_greater cases for bun:kit/data/monotonic_stack
+
+import "bun:kit/test" as t
+import "bun:kit/data/monotonic_stack" as m
+
+t.suite("data/monotonic_stack / previous_greater")
+
+t.test("previous_greater finds the earlier larger index", fn() {
+    t.eq(m.previous_greater([2, 1, 3]), [-1, 0, -1])
+})

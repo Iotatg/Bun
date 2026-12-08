@@ -1,0 +1,10 @@
+// tests/kit/units/area/are/describe_test.bun — the describe cases for bun:kit/units/area/are
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/are" as m
+
+t.suite("units/area/are / describe")
+
+t.test("are describes a value", fn() {
+    t.eq(m.describe(3), "3 a")
+})

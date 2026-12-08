@@ -1,0 +1,10 @@
+// tests/kit/text/indent/dedent_test.bun — the dedent cases for bun:kit/text/indent
+
+import "bun:kit/test" as t
+import "bun:kit/text/indent" as m
+
+t.suite("text/indent / dedent")
+
+t.test("indent removes common space", fn() {
+    t.eq(m.dedent("  a\n  b"), "a\nb")
+})

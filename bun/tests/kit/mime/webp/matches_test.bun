@@ -1,0 +1,14 @@
+// tests/kit/mime/webp/matches_test.bun — the matches cases for bun:kit/mime/webp
+
+import "bun:kit/test" as t
+import "bun:kit/mime/webp" as m
+
+t.suite("mime/webp / matches")
+
+t.test("webp matches a path", fn() {
+    t.is_true(m.matches("file.webp"))
+})
+
+t.test("webp rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

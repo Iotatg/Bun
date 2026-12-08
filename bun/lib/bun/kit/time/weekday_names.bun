@@ -1,0 +1,25 @@
+// bun:kit/time/weekday_names — the names of the days
+//
+// ISO order, Monday first, with three-letter forms and a lookup that accepts either.
+import "bun:kit/core/guard" as g
+
+let NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+export fn of(index) {
+    if index < 1 or index > 7 { g.fail("weekday_names", "index must be 1..7") }
+    return NAMES[index - 1]
+}
+
+export fn short(index) {
+    return of(index).slice(0, 3)
+}
+
+export fn from_name(text) {
+    let src = str(text).lower()
+    var i = 0
+    while i < 7 {
+        if NAMES[i].lower() == src or NAMES[i].slice(0, 3).lower() == src { return i + 1 }
+        i = i + 1
+    }
+    return 0
+}

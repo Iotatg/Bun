@@ -1,0 +1,22 @@
+// tests/kit/text/numwords_hi/of_test.bun — the of cases for bun:kit/text/numwords_hi
+
+import "bun:kit/test" as t
+import "bun:kit/text/numwords_hi" as m
+
+t.suite("text/numwords_hi / of")
+
+t.test("numwords_hi writes zero", fn() {
+    t.eq(m.of(0), "शून्य")
+})
+
+t.test("numwords_hi writes a teen", fn() {
+    t.eq(m.of(21), "इक्कीस")
+})
+
+t.test("numwords_hi writes hundreds", fn() {
+    t.eq(m.of(250), "दो सौ पचास")
+})
+
+t.test("numwords_hi writes thousands", fn() {
+    t.eq(m.of(1200), "एक हज़ार दो सौ")
+})

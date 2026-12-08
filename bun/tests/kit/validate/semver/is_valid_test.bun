@@ -1,0 +1,18 @@
+// tests/kit/validate/semver/is_valid_test.bun — the is_valid cases for bun:kit/validate/semver
+
+import "bun:kit/test" as t
+import "bun:kit/validate/semver" as m
+
+t.suite("validate/semver / is_valid")
+
+t.test("semver accepts a version", fn() {
+    t.eq(m.is_valid("1.2.3"), true)
+})
+
+t.test("semver accepts a pre-release", fn() {
+    t.eq(m.is_valid("1.2.3-rc.1+build.5"), true)
+})
+
+t.test("semver rejects a leading zero", fn() {
+    t.eq(m.is_valid("01.2.3"), false)
+})

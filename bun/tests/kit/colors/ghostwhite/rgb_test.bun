@@ -1,0 +1,10 @@
+// tests/kit/colors/ghostwhite/rgb_test.bun — the rgb cases for bun:kit/colors/ghostwhite
+
+import "bun:kit/test" as t
+import "bun:kit/colors/ghostwhite" as m
+
+t.suite("colors/ghostwhite / rgb")
+
+t.test("ghostwhite splits into rgb", fn() {
+    t.eq(m.rgb(), [248, 248, 255])
+})

@@ -1,0 +1,22 @@
+// tests/kit/time/days_in_month/of_test.bun — the of cases for bun:kit/time/days_in_month
+
+import "bun:kit/test" as t
+import "bun:kit/time/days_in_month" as m
+
+t.suite("time/days_in_month / of")
+
+t.test("days_in_month knows February", fn() {
+    t.eq(m.of(2024, 2), 29)
+})
+
+t.test("days_in_month knows April", fn() {
+    t.eq(m.of(2023, 4), 30)
+})
+
+t.test("days_in_month knows January", fn() {
+    t.eq(m.of(2023, 1), 31)
+})
+
+t.test("days_in_month refuses month thirteen", fn() {
+    t.raises(fn() { m.of(2023, 13) })
+})

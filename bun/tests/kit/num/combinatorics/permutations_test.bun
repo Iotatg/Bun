@@ -1,0 +1,10 @@
+// tests/kit/num/combinatorics/permutations_test.bun — the permutations cases for bun:kit/num/combinatorics
+
+import "bun:kit/test" as t
+import "bun:kit/num/combinatorics" as m
+
+t.suite("num/combinatorics / permutations")
+
+t.test("combinatorics computes permutations", fn() {
+    t.eq(m.permutations(5, 2), 20)
+})

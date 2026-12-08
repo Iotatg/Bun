@@ -1,0 +1,5 @@
+// tests/kit/finance/tip/all.bun — imports every case for bun:kit/finance/tip
+
+import "./amount_test" as amount_cases
+import "./split_test" as split_cases
+import "./total_test" as total_cases

@@ -1,0 +1,16 @@
+// bun:kit/crypto/checksum/sum8 — sum modulo 256
+//
+// Add every byte and keep the low eight bits.
+import "bun:kit/core/guard" as g
+
+
+export fn checksum(text) {
+    let src = str(text)
+    var value = 0
+    var i = 0
+    while i < len(src) {
+        value = (value + ord(src[i])) & 0xFF
+        i = i + 1
+    }
+    return value
+}

@@ -1,0 +1,5 @@
+// tests/kit/cli/color/all.bun — imports every case for bun:kit/cli/color
+
+import "./paint_test" as paint_cases
+import "./rgb_test" as rgb_cases
+import "./strip_test" as strip_cases

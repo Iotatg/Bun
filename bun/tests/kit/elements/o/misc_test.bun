@@ -1,0 +1,22 @@
+// tests/kit/elements/o/misc_test.bun — the misc cases for bun:kit/elements/o
+
+import "bun:kit/test" as t
+import "bun:kit/elements/o" as m
+
+t.suite("elements/o / misc")
+
+t.test("Oxygen has its atomic number", fn() {
+    t.eq(m.number, 8)
+})
+
+t.test("Oxygen has its symbol", fn() {
+    t.eq(m.symbol, "O")
+})
+
+t.test("Oxygen has its atomic mass", fn() {
+    t.near(m.mass, 15.999, 1e-6)
+})
+
+t.test("Oxygen knows its category", fn() {
+    t.eq(m.category, "nonmetal")
+})

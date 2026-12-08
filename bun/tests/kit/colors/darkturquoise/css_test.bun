@@ -1,0 +1,10 @@
+// tests/kit/colors/darkturquoise/css_test.bun — the css cases for bun:kit/colors/darkturquoise
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkturquoise" as m
+
+t.suite("colors/darkturquoise / css")
+
+t.test("darkturquoise writes css", fn() {
+    t.eq(m.css(), "#00ced1")
+})

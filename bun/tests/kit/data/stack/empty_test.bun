@@ -1,0 +1,10 @@
+// tests/kit/data/stack/empty_test.bun — the empty cases for bun:kit/data/stack
+
+import "bun:kit/test" as t
+import "bun:kit/data/stack" as m
+
+t.suite("data/stack / empty")
+
+t.test("stack reports empty", fn() {
+    t.eq(m.empty(m.new()), true)
+})

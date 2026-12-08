@@ -1,0 +1,4 @@
+// tests/kit/data/bitset/all.bun — imports every case for bun:kit/data/bitset
+
+import "./count_test" as count_cases
+import "./get_test" as get_cases

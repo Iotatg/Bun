@@ -1,0 +1,18 @@
+// bun:kit/geom/bezier — quadratic and cubic Bezier curves
+//
+// The Bernstein form, written out: a weighted average of the control points at parameter t.
+import "bun:kit/core/guard" as g
+
+export fn quadratic(p0, p1, p2, t) {
+    let u = 1.0 - t
+    return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]
+}
+
+export fn cubic(p0, p1, p2, p3, t) {
+    let u = 1.0 - t
+    let a = u * u * u
+    let b = 3 * u * u * t
+    let c = 3 * u * t * t
+    let d = t * t * t
+    return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]
+}

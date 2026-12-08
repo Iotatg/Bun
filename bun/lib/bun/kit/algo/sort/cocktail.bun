@@ -1,0 +1,40 @@
+// bun:kit/algo/sort/cocktail — cocktail shaker sort
+//
+// Bubble sort in both directions: one pass right, one pass left.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    var start = 0
+    var end = len(out) - 1
+    var swapped = true
+    while swapped {
+        swapped = false
+        var i = start
+        while i < end {
+            if out[i + 1] < out[i] {
+                let tmp = out[i]
+                out[i] = out[i + 1]
+                out[i + 1] = tmp
+                swapped = true
+            }
+            i = i + 1
+        }
+        if not swapped { break }
+        swapped = false
+        end = end - 1
+        var j = end
+        while j > start {
+            if out[j] < out[j - 1] {
+                let tmp = out[j]
+                out[j] = out[j - 1]
+                out[j - 1] = tmp
+                swapped = true
+            }
+            j = j - 1
+        }
+        start = start + 1
+    }
+    return out
+}

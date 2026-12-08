@@ -1,0 +1,10 @@
+// tests/kit/colors/aquamarine/rgb_test.bun — the rgb cases for bun:kit/colors/aquamarine
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aquamarine" as m
+
+t.suite("colors/aquamarine / rgb")
+
+t.test("aquamarine splits into rgb", fn() {
+    t.eq(m.rgb(), [127, 255, 212])
+})

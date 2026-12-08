@@ -1,0 +1,14 @@
+// tests/kit/text/case/train_test.bun — the cases for bun:kit/text/case/train
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/train" as m
+
+t.suite("text/case/train")
+
+t.test("train capitalizes and joins", fn() {
+    t.eq(m.train("hello world"), "Hello-World")
+})
+
+t.test("train of snake", fn() {
+    t.eq(m.train("hello_world"), "Hello-World")
+})

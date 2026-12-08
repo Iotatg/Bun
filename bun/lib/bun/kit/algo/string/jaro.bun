@@ -1,0 +1,55 @@
+// bun:kit/algo/string/jaro — Jaro similarity
+//
+// Two characters match when they are equal and at most half the length
+// apart; the score is the mean of the matching fraction in each string and
+// the fraction of transpositions.
+import "bun:kit/core/guard" as g
+
+export fn similarity(left, right) {
+    let a = str(left)
+    let b = str(right)
+    if len(a) == 0 and len(b) == 0 { return 1.0 }
+    if len(a) == 0 or len(b) == 0 { return 0.0 }
+    let window = int(max([len(a), len(b)]) / 2) - 1
+    if window < 0 { window = 0 }
+    var a_match = []
+    var b_match = []
+    var i = 0
+    while i < len(a) { a_match.push(false); i = i + 1 }
+    i = 0
+    while i < len(b) { b_match.push(false); i = i + 1 }
+    var matches = 0
+    i = 0
+    while i < len(a) {
+        var j = i - window
+        if j < 0 { j = 0 }
+        var stop = i + window
+        if stop >= len(b) { stop = len(b) - 1 }
+        while j <= stop {
+            if not b_match[j] and a[i] == b[j] {
+                a_match[i] = true
+                b_match[j] = true
+                matches = matches + 1
+                j = stop + 1
+            } else {
+                j = j + 1
+            }
+        }
+        i = i + 1
+    }
+    if matches == 0 { return 0.0 }
+    var half = 0
+    var k = 0
+    i = 0
+    while i < len(a) {
+        if a_match[i] {
+            while not b_match[k] { k = k + 1 }
+            if a[i] != b[k] { half = half + 1 }
+            k = k + 1
+        }
+        i = i + 1
+    }
+    let transpositions = half / 2.0
+    let m = float(matches)
+    return (m / len(a) + m / len(b) + (m - transpositions) / m) / 3.0
+}

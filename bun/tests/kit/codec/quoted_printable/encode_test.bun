@@ -1,0 +1,14 @@
+// tests/kit/codec/quoted_printable/encode_test.bun — the encode cases for bun:kit/codec/quoted_printable
+
+import "bun:kit/test" as t
+import "bun:kit/codec/quoted_printable" as m
+
+t.suite("codec/quoted_printable / encode")
+
+t.test("quoted_printable encodes an equals", fn() {
+    t.eq(m.encode("a=b"), "a=3Db")
+})
+
+t.test("quoted_printable keeps printable text", fn() {
+    t.eq(m.encode("hello"), "hello")
+})

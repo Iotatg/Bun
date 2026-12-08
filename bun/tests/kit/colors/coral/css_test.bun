@@ -1,0 +1,10 @@
+// tests/kit/colors/coral/css_test.bun — the css cases for bun:kit/colors/coral
+
+import "bun:kit/test" as t
+import "bun:kit/colors/coral" as m
+
+t.suite("colors/coral / css")
+
+t.test("coral writes css", fn() {
+    t.eq(m.css(), "#ff7f50")
+})

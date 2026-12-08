@@ -1,0 +1,14 @@
+// tests/kit/geom/bezier/quadratic_test.bun — the quadratic cases for bun:kit/geom/bezier
+
+import "bun:kit/test" as t
+import "bun:kit/geom/bezier" as m
+
+t.suite("geom/bezier / quadratic")
+
+t.test("bezier starts at the first point", fn() {
+    t.eq(m.quadratic([0, 0], [1, 1], [2, 0], 0.0), [0.0, 0.0])
+})
+
+t.test("bezier ends at the last point", fn() {
+    t.eq(m.quadratic([0, 0], [1, 1], [2, 0], 1.0), [2.0, 0.0])
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/mass/short_ton/convert_test.bun — the convert cases for bun:kit/units/mass/short_ton
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/short_ton" as m
+
+t.suite("units/mass/short_ton / convert")
+
+t.test("short_ton converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

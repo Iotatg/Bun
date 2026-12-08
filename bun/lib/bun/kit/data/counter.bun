@@ -1,0 +1,51 @@
+// bun:kit/data/counter — count how often each value appears
+//
+// A dictionary from value to count, plus the questions a frequency table
+// gets asked: the total, the distinct values, and the most common ones in
+// order.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "counter", "counts": {}, "total": 0}
+}
+
+fn check(c) {
+    if type_of(c) != "dict" or c["kind"] != "counter" { g.fail("counter", "expected a counter") }
+    return c
+}
+
+export fn add(c, value, times = 1) {
+    let state = check(c)
+    if state["counts"].has(value) {
+        state["counts"].set(value, state["counts"].get(value) + times)
+    } else {
+        state["counts"].set(value, times)
+    }
+    state["total"] = state["total"] + times
+    return state
+}
+
+export fn count_of(c, value) {
+    let state = check(c)
+    if not state["counts"].has(value) { return 0 }
+    return state["counts"].get(value)
+}
+
+export fn total(c) {
+    return check(c)["total"]
+}
+
+export fn distinct(c) {
+    return len(check(c)["counts"])
+}
+
+export fn most_common(c, limit) {
+    let state = check(c)
+    var pairs = []
+    for key in state["counts"] {
+        pairs.push([key, state["counts"].get(key)])
+    }
+    pairs.sort_by(fn(pair) { return 0 - pair[1] })
+    if limit < len(pairs) { return pairs.slice(0, limit) }
+    return pairs
+}

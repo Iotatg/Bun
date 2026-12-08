@@ -1,0 +1,30 @@
+// bun:kit/validate/file_extension — the suffix after the last dot
+//
+// One to ten letters or digits, and not the whole name. `of` returns the extension of a path, empty when there is none.
+import "bun:kit/core/guard" as g
+
+export fn is_valid(value) {
+    let src = str(value)
+    if len(src) < 1 or len(src) > 10 { return false }
+    var i = 0
+    while i < len(src) {
+        let ch = src[i].lower()
+        if not ((ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9")) { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn of(path) {
+    let src = str(path)
+    let dot = src.index_of(".")
+    if dot < 0 { return "" }
+    var last = -1
+    var i = 0
+    while i < len(src) {
+        if src[i] == "." { last = i }
+        i = i + 1
+    }
+    if last <= 0 or last == len(src) - 1 { return "" }
+    return src.slice(last + 1, len(src))
+}

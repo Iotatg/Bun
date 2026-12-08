@@ -1,0 +1,10 @@
+// tests/kit/colors/fuchsia/luminance_test.bun — the luminance cases for bun:kit/colors/fuchsia
+
+import "bun:kit/test" as t
+import "bun:kit/colors/fuchsia" as m
+
+t.suite("colors/fuchsia / luminance")
+
+t.test("fuchsia has a luminance", fn() {
+    t.near(m.luminance(), 0.2848, 1e-6)
+})

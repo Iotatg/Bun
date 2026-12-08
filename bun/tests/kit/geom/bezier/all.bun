@@ -1,0 +1,4 @@
+// tests/kit/geom/bezier/all.bun — imports every case for bun:kit/geom/bezier
+
+import "./cubic_test" as cubic_cases
+import "./quadratic_test" as quadratic_cases

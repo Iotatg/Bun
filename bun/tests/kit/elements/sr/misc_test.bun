@@ -1,0 +1,22 @@
+// tests/kit/elements/sr/misc_test.bun — the misc cases for bun:kit/elements/sr
+
+import "bun:kit/test" as t
+import "bun:kit/elements/sr" as m
+
+t.suite("elements/sr / misc")
+
+t.test("Strontium has its atomic number", fn() {
+    t.eq(m.number, 38)
+})
+
+t.test("Strontium has its symbol", fn() {
+    t.eq(m.symbol, "Sr")
+})
+
+t.test("Strontium has its atomic mass", fn() {
+    t.near(m.mass, 87.62, 1e-6)
+})
+
+t.test("Strontium knows its category", fn() {
+    t.eq(m.category, "alkaline earth metal")
+})

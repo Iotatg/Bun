@@ -1,0 +1,10 @@
+// tests/kit/colors/ivory/css_test.bun — the css cases for bun:kit/colors/ivory
+
+import "bun:kit/test" as t
+import "bun:kit/colors/ivory" as m
+
+t.suite("colors/ivory / css")
+
+t.test("ivory writes css", fn() {
+    t.eq(m.css(), "#fffff0")
+})

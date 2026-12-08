@@ -1,0 +1,10 @@
+// tests/kit/text/affix/unwrap_test.bun — the unwrap cases for bun:kit/text/affix
+
+import "bun:kit/test" as t
+import "bun:kit/text/affix" as m
+
+t.suite("text/affix / unwrap")
+
+t.test("unwrap takes both ends", fn() {
+    t.eq(m.unwrap("[x]", "[", "]"), "x")
+})

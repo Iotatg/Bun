@@ -1,0 +1,30 @@
+// bun:kit/text/reverse_words — the words in the other order
+//
+// The separators are normalised to single spaces; `lines` reverses the order of lines instead.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+import "bun:kit/text/words" as w
+
+export fn of(source) {
+    let parts = w.words(source)
+    var out = []
+    var i = len(parts) - 1
+    while i >= 0 {
+        out.push(parts[i])
+        i = i - 1
+    }
+    return join(out, " ")
+}
+
+export fn lines(source) {
+    let parts = str(source).split("\n")
+    var out = []
+    var i = len(parts) - 1
+    while i >= 0 {
+        out.push(parts[i])
+        i = i - 1
+    }
+    return join(out, "\n")
+}

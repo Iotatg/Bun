@@ -1,0 +1,39 @@
+// bun:kit/crypto/checksum/isbn10 — ISBN-10 check digit
+//
+// Ten digits, weights 10 down to 1, total divisible by eleven; the tenth digit may be X for ten.
+import "bun:kit/core/guard" as g
+
+
+export fn checksum(text) {
+    let src = str(text).upper()
+    var total = 0
+    var weight = 10
+    var i = 0
+    while i < len(src) and weight > 1 {
+        let ch = src[i]
+        if ch >= "0" and ch <= "9" { total = total + (ord(ch) - 48) * weight; weight = weight - 1 }
+        i = i + 1
+    }
+    let remainder = total % 11
+    let check = (11 - remainder) % 11
+    if check == 10 { return 10 }
+    return check
+}
+
+export fn valid(text) {
+    let src = str(text).upper()
+    var total = 0
+    var weight = 10
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        var value = 0
+        if ch == "X" { value = 10 }
+        else if ch >= "0" and ch <= "9" { value = ord(ch) - 48 }
+        else { return false }
+        total = total + value * weight
+        weight = weight - 1
+        i = i + 1
+    }
+    return len(src) == 10 and total % 11 == 0
+}

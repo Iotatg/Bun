@@ -1,0 +1,10 @@
+// tests/kit/num/modular/power_test.bun — the power cases for bun:kit/num/modular
+
+import "bun:kit/test" as t
+import "bun:kit/num/modular" as m
+
+t.suite("num/modular / power")
+
+t.test("modular power", fn() {
+    t.eq(m.power(2, 10, 1000), 24)
+})

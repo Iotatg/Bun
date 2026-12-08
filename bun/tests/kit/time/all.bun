@@ -1,0 +1,26 @@
+// tests/kit/time/all.bun — everything below this directory.
+
+import "./add_days/all" as time_add_days_mod
+import "./add_months/all" as time_add_months_mod
+import "./age/all" as time_age_mod
+import "./business_days/all" as time_business_days_mod
+import "./civil_days/all" as time_civil_days_mod
+import "./date_parse/all" as time_date_parse_mod
+import "./day_of_year/all" as time_day_of_year_mod
+import "./days_in_month/all" as time_days_in_month_mod
+import "./diff_days/all" as time_diff_days_mod
+import "./duration_between/all" as time_duration_between_mod
+import "./easter/all" as time_easter_mod
+import "./end_of_month/all" as time_end_of_month_mod
+import "./iso_week/all" as time_iso_week_mod
+import "./julian_day/all" as time_julian_day_mod
+import "./leap_year/all" as time_leap_year_mod
+import "./month_names/all" as time_month_names_mod
+import "./quarter/all" as time_quarter_mod
+import "./relative_time/all" as time_relative_time_mod
+import "./season/all" as time_season_mod
+import "./start_of_week/all" as time_start_of_week_mod
+import "./time_parse/all" as time_time_parse_mod
+import "./timestamp/all" as time_timestamp_mod
+import "./weekday/all" as time_weekday_mod
+import "./weekday_names/all" as time_weekday_names_mod

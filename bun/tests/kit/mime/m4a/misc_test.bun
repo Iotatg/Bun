@@ -1,0 +1,10 @@
+// tests/kit/mime/m4a/misc_test.bun — the misc cases for bun:kit/mime/m4a
+
+import "bun:kit/test" as t
+import "bun:kit/mime/m4a" as m
+
+t.suite("mime/m4a / misc")
+
+t.test("m4a carries its type", fn() {
+    t.eq(m.type, "audio/mp4")
+})

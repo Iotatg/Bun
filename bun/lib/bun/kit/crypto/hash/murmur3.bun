@@ -1,0 +1,53 @@
+// bun:kit/crypto/hash/murmur3 — MurmurHash3, 32 bits
+//
+// Four-byte blocks are mixed with two constants and rotated; the tail and the length finish the avalanche.
+import "bun:kit/core/guard" as g
+
+
+fn rotl(value, bits) {
+    return ((value << bits) | (value >> (32 - bits))) & 0xFFFFFFFF
+}
+
+fn mul32(left, right) {
+    let a_low = left & 0xFFFF
+    let a_high = left >> 16
+    let b_low = right & 0xFFFF
+    let b_high = right >> 16
+    let low = a_low * b_low
+    let mid = (a_low * b_high + a_high * b_low) & 0xFFFF
+    return (low + (mid << 16)) & 0xFFFFFFFF
+}
+
+export fn hash(text) {
+    let src = str(text)
+    var h = 0
+    var i = 0
+    while i + 4 <= len(src) {
+        var k = ord(src[i]) | (ord(src[i + 1]) << 8) | (ord(src[i + 2]) << 16) | (ord(src[i + 3]) << 24)
+        k = mul32(k, 0xCC9E2D51)
+        k = rotl(k, 15)
+        k = mul32(k, 0x1B873593)
+        h = h ^ k
+        h = rotl(h, 13)
+        h = (h * 5 + 0xE6546B64) & 0xFFFFFFFF
+        i = i + 4
+    }
+    var tail = 0
+    let left = len(src) - i
+    if left == 3 { tail = tail ^ (ord(src[i + 2]) << 16) }
+    if left >= 2 { tail = tail ^ (ord(src[i + 1]) << 8) }
+    if left >= 1 {
+        tail = tail ^ ord(src[i])
+        tail = mul32(tail, 0xCC9E2D51)
+        tail = rotl(tail, 15)
+        tail = mul32(tail, 0x1B873593)
+        h = h ^ tail
+    }
+    h = h ^ len(src)
+    h = h ^ (h >> 16)
+    h = mul32(h, 0x85EBCA6B)
+    h = h ^ (h >> 13)
+    h = mul32(h, 0xC2B2AE35)
+    h = h ^ (h >> 16)
+    return h & 0xFFFFFFFF
+}

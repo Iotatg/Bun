@@ -1,0 +1,9 @@
+// tests/kit/text/replace/all.bun — imports every case for bun:kit/text/replace
+
+import "./expand_tabs_test" as expand_tabs_cases
+import "./remove_test" as remove_cases
+import "./replace_all_test" as replace_all_cases
+import "./replace_first_test" as replace_first_cases
+import "./replace_last_test" as replace_last_cases
+import "./squeeze_test" as squeeze_cases
+import "./translate_test" as translate_cases

@@ -1,0 +1,10 @@
+// tests/kit/units/mass/kilogram/to_base_test.bun — the to_base cases for bun:kit/units/mass/kilogram
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/kilogram" as m
+
+t.suite("units/mass/kilogram / to_base")
+
+t.test("kilogram is 1000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1000.0, 1e-9)
+})

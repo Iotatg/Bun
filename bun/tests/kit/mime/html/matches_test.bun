@@ -1,0 +1,14 @@
+// tests/kit/mime/html/matches_test.bun — the matches cases for bun:kit/mime/html
+
+import "bun:kit/test" as t
+import "bun:kit/mime/html" as m
+
+t.suite("mime/html / matches")
+
+t.test("html matches a path", fn() {
+    t.is_true(m.matches("file.html"))
+})
+
+t.test("html rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

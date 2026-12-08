@@ -1,0 +1,17 @@
+// tests/kit/units/area/all.bun — everything below this directory.
+
+import "./acre/all" as units_area_acre_mod
+import "./are/all" as units_area_are_mod
+import "./barn/all" as units_area_barn_mod
+import "./hectare/all" as units_area_hectare_mod
+import "./rood/all" as units_area_rood_mod
+import "./square_centimetre/all" as units_area_square_centimetre_mod
+import "./square_foot/all" as units_area_square_foot_mod
+import "./square_inch/all" as units_area_square_inch_mod
+import "./square_kilometre/all" as units_area_square_kilometre_mod
+import "./square_metre/all" as units_area_square_metre_mod
+import "./square_mile/all" as units_area_square_mile_mod
+import "./square_millimetre/all" as units_area_square_millimetre_mod
+import "./square_rod/all" as units_area_square_rod_mod
+import "./square_yard/all" as units_area_square_yard_mod
+import "./township/all" as units_area_township_mod

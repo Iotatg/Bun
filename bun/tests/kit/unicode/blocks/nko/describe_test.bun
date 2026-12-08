@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/nko/describe_test.bun — the describe cases for bun:kit/unicode/blocks/nko
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/nko" as m
+
+t.suite("unicode/blocks/nko / describe")
+
+t.test("NKo describes its range", fn() {
+    t.is_true(m.describe().contains("07C0"))
+})

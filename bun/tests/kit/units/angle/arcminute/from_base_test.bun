@@ -1,0 +1,10 @@
+// tests/kit/units/angle/arcminute/from_base_test.bun — the from_base cases for bun:kit/units/angle/arcminute
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/arcminute" as m
+
+t.suite("units/angle/arcminute / from_base")
+
+t.test("arcminute comes back from the base unit", fn() {
+    t.near(m.from_base(0.0002908882086657216), 1.0, 1e-9)
+})

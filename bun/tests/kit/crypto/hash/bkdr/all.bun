@@ -1,0 +1,3 @@
+// tests/kit/crypto/hash/bkdr/all.bun — imports every case for bun:kit/crypto/hash/bkdr
+
+import "./hash_test" as hash_cases

@@ -1,0 +1,10 @@
+// tests/kit/units/power/metric_horsepower/describe_test.bun — the describe cases for bun:kit/units/power/metric_horsepower
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/metric_horsepower" as m
+
+t.suite("units/power/metric_horsepower / describe")
+
+t.test("metric_horsepower describes a value", fn() {
+    t.eq(m.describe(3), "3 PS")
+})

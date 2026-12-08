@@ -1,0 +1,29 @@
+// bun:kit/algo/sort/merge — merge sort
+//
+// Split in half, sort each half, merge the two runs. Stable and O(n log n) in the worst case.
+import "bun:kit/core/guard" as g
+
+
+fn merge(left, right) {
+    var out = []
+    var i = 0
+    var j = 0
+    while i < len(left) and j < len(right) {
+        if right[j] < left[i] {
+            out.push(right[j])
+            j = j + 1
+        } else {
+            out.push(left[i])
+            i = i + 1
+        }
+    }
+    while i < len(left) { out.push(left[i]); i = i + 1 }
+    while j < len(right) { out.push(right[j]); j = j + 1 }
+    return out
+}
+
+export fn sort(values) {
+    if len(values) <= 1 { return values.slice(0, len(values)) }
+    let mid = int(len(values) / 2)
+    return merge(sort(values.slice(0, mid)), sort(values.slice(mid, len(values))))
+}

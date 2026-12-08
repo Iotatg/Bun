@@ -1,0 +1,50 @@
+// bun:kit/crypto/cipher/morse — Morse code
+//
+// Dots and dashes with one space between letters and three between words; the table is the international one.
+import "bun:kit/core/guard" as g
+
+
+let TABLE = {"a": ".-", "b": "-...", "c": "-.-.", "d": "-..", "e": ".", "f": "..-.", "g": "--.", "h": "....", "i": "..", "j": ".---", "k": "-.-", "l": ".-..", "m": "--", "n": "-.", "o": "---", "p": ".--.", "q": "--.-", "r": ".-.", "s": "...", "t": "-", "u": "..-", "v": "...-", "w": ".--", "x": "-..-", "y": "-.--", "z": "--..", "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----."}
+
+export fn encode(text) {
+    let src = str(text).lower()
+    var words = src.split(" ")
+    var out = []
+    var w = 0
+    while w < len(words) {
+        var letters = []
+        var i = 0
+        while i < len(words[w]) {
+            let ch = words[w][i]
+            if TABLE.has(ch) { letters.push(TABLE.get(ch)) }
+            i = i + 1
+        }
+        out.push(join(letters, " "))
+        w = w + 1
+    }
+    return join(out, " / ")
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var words = src.split("/")
+    var out = []
+    var w = 0
+    while w < len(words) {
+        var letters = words[w].trim().split(" ")
+        var word = ""
+        var i = 0
+        while i < len(letters) {
+            let code = letters[i]
+            if len(code) > 0 {
+                for ch in TABLE {
+                    if TABLE.get(ch) == code { word = word + ch }
+                }
+            }
+            i = i + 1
+        }
+        out.push(word)
+        w = w + 1
+    }
+    return join(out, " ").trim()
+}

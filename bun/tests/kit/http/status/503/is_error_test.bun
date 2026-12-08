@@ -1,0 +1,10 @@
+// tests/kit/http/status/503/is_error_test.bun — the is_error cases for bun:kit/http/status/503
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/503" as m
+
+t.suite("http/status/503 / is_error")
+
+t.test("503 knows errors", fn() {
+    t.eq(m.is_error(), true)
+})

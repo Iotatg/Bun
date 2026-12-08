@@ -1,0 +1,22 @@
+// tests/kit/algo/search/count_sorted/find_test.bun — the find cases for bun:kit/algo/search/count_sorted
+
+import "bun:kit/test" as t
+import "bun:kit/algo/search/count_sorted" as m
+
+t.suite("algo/search/count_sorted / find")
+
+t.test("count_sorted finds a value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 5), 2)
+})
+
+t.test("count_sorted reports a miss", fn() {
+    t.eq(m.find([1, 3, 5, 7], 4), -1)
+})
+
+t.test("count_sorted finds the first value", fn() {
+    t.eq(m.find([1, 3, 5, 7], 1), 0)
+})
+
+t.test("count_sorted handles an empty list", fn() {
+    t.eq(m.find([], 1), -1)
+})

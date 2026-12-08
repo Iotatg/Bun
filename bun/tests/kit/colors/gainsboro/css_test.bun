@@ -1,0 +1,10 @@
+// tests/kit/colors/gainsboro/css_test.bun — the css cases for bun:kit/colors/gainsboro
+
+import "bun:kit/test" as t
+import "bun:kit/colors/gainsboro" as m
+
+t.suite("colors/gainsboro / css")
+
+t.test("gainsboro writes css", fn() {
+    t.eq(m.css(), "#dcdcdc")
+})

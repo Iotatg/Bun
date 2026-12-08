@@ -1,0 +1,18 @@
+// tests/kit/text/duration/text_test.bun — the text cases for bun:kit/text/duration
+
+import "bun:kit/test" as t
+import "bun:kit/text/duration" as m
+
+t.suite("text/duration / text")
+
+t.test("duration writes hours and minutes", fn() {
+    t.eq(m.text(3725), "1h 2m 5s")
+})
+
+t.test("duration writes seconds", fn() {
+    t.eq(m.text(45), "45s")
+})
+
+t.test("duration writes zero", fn() {
+    t.eq(m.text(0), "0s")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/data/bit/convert_test.bun — the convert cases for bun:kit/units/data/bit
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/bit" as m
+
+t.suite("units/data/bit / convert")
+
+t.test("bit converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

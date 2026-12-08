@@ -1,0 +1,14 @@
+// tests/kit/time/civil_days/from_number_test.bun — the from_number cases for bun:kit/time/civil_days
+
+import "bun:kit/test" as t
+import "bun:kit/time/civil_days" as m
+
+t.suite("time/civil_days / from_number")
+
+t.test("civil_days reads a date back", fn() {
+    t.eq(m.from_number(0), [1970, 1, 1])
+})
+
+t.test("civil_days round-trips", fn() {
+    t.eq(m.from_number(m.to_number(2024, 2, 29)), [2024, 2, 29])
+})

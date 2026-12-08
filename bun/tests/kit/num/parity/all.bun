@@ -1,0 +1,6 @@
+// tests/kit/num/parity/all.bun — imports every case for bun:kit/num/parity
+
+import "./abs_of_test" as abs_of_cases
+import "./is_even_test" as is_even_cases
+import "./is_odd_test" as is_odd_cases
+import "./sign_of_test" as sign_of_cases

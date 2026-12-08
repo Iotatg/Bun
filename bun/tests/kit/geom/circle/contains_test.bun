@@ -1,0 +1,14 @@
+// tests/kit/geom/circle/contains_test.bun — the contains cases for bun:kit/geom/circle
+
+import "bun:kit/test" as t
+import "bun:kit/geom/circle" as m
+
+t.suite("geom/circle / contains")
+
+t.test("circle contains a point", fn() {
+    t.eq(m.contains(0, 0, 5, 3, 4), true)
+})
+
+t.test("circle rejects a point", fn() {
+    t.eq(m.contains(0, 0, 5, 4, 4), false)
+})

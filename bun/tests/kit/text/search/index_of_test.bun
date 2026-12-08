@@ -1,0 +1,10 @@
+// tests/kit/text/search/index_of_test.bun — the index_of cases for bun:kit/text/search
+
+import "bun:kit/test" as t
+import "bun:kit/text/search" as m
+
+t.suite("text/search / index_of")
+
+t.test("index_of finds a position", fn() {
+    t.eq(m.index_of("banana", "na"), 2)
+})

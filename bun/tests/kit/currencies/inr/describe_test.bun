@@ -1,0 +1,10 @@
+// tests/kit/currencies/inr/describe_test.bun — the describe cases for bun:kit/currencies/inr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/inr" as m
+
+t.suite("currencies/inr / describe")
+
+t.test("INR describes itself", fn() {
+    t.is_true(m.describe().contains("INR"))
+})

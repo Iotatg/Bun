@@ -1,0 +1,33 @@
+// bun:kit/codec/base16 — base16 (hex)
+//
+// Two characters per byte from `0-9a-f`; decode accepts either case.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text) {
+    let src = str(text)
+    let digits = "0123456789abcdef"
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let value = ord(src[i])
+        out = out + digits[int(value / 16)] + digits[value % 16]
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text).lower()
+    if len(src) % 2 != 0 { g.fail("base16", "odd number of digits") }
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let high = "0123456789abcdef".index_of(src[i])
+        let low = "0123456789abcdef".index_of(src[i + 1])
+        if high < 0 or low < 0 { g.fail("base16", "not a hex digit") }
+        out = out + chr(high * 16 + low)
+        i = i + 2
+    }
+    return out
+}

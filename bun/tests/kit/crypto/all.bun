@@ -1,0 +1,5 @@
+// tests/kit/crypto/all.bun — everything below this directory.
+
+import "./checksum/all" as crypto_checksum_tree
+import "./cipher/all" as crypto_cipher_tree
+import "./hash/all" as crypto_hash_tree

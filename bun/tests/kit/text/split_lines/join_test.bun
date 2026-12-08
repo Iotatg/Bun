@@ -1,0 +1,10 @@
+// tests/kit/text/split_lines/join_test.bun — the join cases for bun:kit/text/split_lines
+
+import "bun:kit/test" as t
+import "bun:kit/text/split_lines" as m
+
+t.suite("text/split_lines / join")
+
+t.test("split_lines joins", fn() {
+    t.eq(m.join(["a", "b"]), "a\nb")
+})

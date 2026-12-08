@@ -1,0 +1,14 @@
+// tests/kit/http/status/402/misc_test.bun — the misc cases for bun:kit/http/status/402
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/402" as m
+
+t.suite("http/status/402 / misc")
+
+t.test("402 carries its reason", fn() {
+    t.eq(m.reason, "Payment Required")
+})
+
+t.test("402 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

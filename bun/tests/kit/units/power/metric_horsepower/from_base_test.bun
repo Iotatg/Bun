@@ -1,0 +1,10 @@
+// tests/kit/units/power/metric_horsepower/from_base_test.bun — the from_base cases for bun:kit/units/power/metric_horsepower
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/metric_horsepower" as m
+
+t.suite("units/power/metric_horsepower / from_base")
+
+t.test("metric_horsepower comes back from the base unit", fn() {
+    t.near(m.from_base(735.49875), 1.0, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/chartreuse/luminance_test.bun — the luminance cases for bun:kit/colors/chartreuse
+
+import "bun:kit/test" as t
+import "bun:kit/colors/chartreuse" as m
+
+t.suite("colors/chartreuse / luminance")
+
+t.test("chartreuse has a luminance", fn() {
+    t.near(m.luminance(), 0.8210831372549019, 1e-6)
+})

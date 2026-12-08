@@ -1,0 +1,10 @@
+// tests/kit/time/weekday_names/short_test.bun — the short cases for bun:kit/time/weekday_names
+
+import "bun:kit/test" as t
+import "bun:kit/time/weekday_names" as m
+
+t.suite("time/weekday_names / short")
+
+t.test("weekday_names shortens Sunday", fn() {
+    t.eq(m.short(7), "Sun")
+})

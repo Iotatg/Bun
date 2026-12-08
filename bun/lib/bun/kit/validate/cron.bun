@@ -1,0 +1,49 @@
+// bun:kit/validate/cron — a five-field cron expression
+//
+// Minute, hour, day of month, month and day of week, each a number, a range, a list or a star. The validator checks the ranges, not the schedule.
+import "bun:kit/core/guard" as g
+
+fn field_ok(text, low, high) {
+    let parts = text.split(",")
+    var i = 0
+    while i < len(parts) {
+        let part = parts[i]
+        if part == "*" { i = i + 1; continue }
+        var body = part
+        let slash = part.index_of("/")
+        if slash >= 0 {
+            body = part.slice(0, slash)
+            let step = part.slice(slash + 1, len(part))
+            if len(step) == 0 { return false }
+            var k = 0
+            while k < len(step) { if step[k] < "0" or step[k] > "9" { return false }; k = k + 1 }
+        }
+        let dash = body.index_of("-")
+        if dash >= 0 {
+            let a = body.slice(0, dash)
+            let b = body.slice(dash + 1, len(body))
+            if not number_in(a, low, high) or not number_in(b, low, high) { return false }
+        } else {
+            if body != "*" and not number_in(body, low, high) { return false }
+        }
+        i = i + 1
+    }
+    return true
+}
+
+fn number_in(text, low, high) {
+    if len(text) == 0 { return false }
+    var i = 0
+    while i < len(text) { if text[i] < "0" or text[i] > "9" { return false }; i = i + 1 }
+    let value = int(text)
+    return value >= low and value <= high
+}
+
+export fn is_valid(value) {
+    let parts = str(value).trim().split(" ")
+    var fields = []
+    var i = 0
+    while i < len(parts) { if len(parts[i]) > 0 { fields.push(parts[i]) }; i = i + 1 }
+    if len(fields) != 5 { return false }
+    return field_ok(fields[0], 0, 59) and field_ok(fields[1], 0, 23) and field_ok(fields[2], 1, 31) and field_ok(fields[3], 1, 12) and field_ok(fields[4], 0, 7)
+}

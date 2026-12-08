@@ -1,0 +1,10 @@
+// tests/kit/num/parity/abs_of_test.bun — the abs_of cases for bun:kit/num/parity
+
+import "bun:kit/test" as t
+import "bun:kit/num/parity" as m
+
+t.suite("num/parity / abs_of")
+
+t.test("parity takes an absolute value", fn() {
+    t.eq(m.abs_of(-7), 7)
+})

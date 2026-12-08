@@ -1,0 +1,26 @@
+// bun:kit/time/relative_time — a distance in words
+//
+// Seconds become a phrase: just now, five minutes ago, in two days. The sign decides whether the phrase points back or forward.
+import "bun:kit/core/guard" as g
+
+export fn of(seconds) {
+    var gap = int(seconds)
+    var past = true
+    if gap < 0 { past = false; gap = 0 - gap }
+    var amount = 0
+    var unit = ""
+    if gap < 45 { return "just now" }
+    if gap < 90 { amount = 1; unit = "minute" }
+    else if gap < 2700 { amount = int((gap + 30) / 60); unit = "minute" }
+    else if gap < 5400 { amount = 1; unit = "hour" }
+    else if gap < 79200 { amount = int((gap + 1800) / 3600); unit = "hour" }
+    else if gap < 129600 { amount = 1; unit = "day" }
+    else if gap < 2160000 { amount = int((gap + 43200) / 86400); unit = "day" }
+    else if gap < 3888000 { amount = 1; unit = "month" }
+    else if gap < 29808000 { amount = int((gap + 1296000) / 2592000); unit = "month" }
+    else { amount = int((gap + 15552000) / 31104000); unit = "year" }
+    var phrase = str(amount) + " " + unit
+    if amount != 1 { phrase = phrase + "s" }
+    if past { return phrase + " ago" }
+    return "in " + phrase
+}

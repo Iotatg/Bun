@@ -1,0 +1,22 @@
+// tests/kit/parse/env/parse_test.bun — the parse cases for bun:kit/parse/env
+
+import "bun:kit/test" as t
+import "bun:kit/parse/env" as m
+
+t.suite("parse/env / parse")
+
+t.test("env parses a pair", fn() {
+    t.eq(m.parse("A=1")["A"], "1")
+})
+
+t.test("env strips quotes", fn() {
+    t.eq(m.parse("A=\"a b\"")["A"], "a b")
+})
+
+t.test("env strips a comment", fn() {
+    t.eq(m.parse("A=1 # note")["A"], "1")
+})
+
+t.test("env skips export", fn() {
+    t.eq(m.parse("export A=1")["A"], "1")
+})

@@ -1,0 +1,5 @@
+// tests/kit/num/gcd_lcm/all.bun — imports every case for bun:kit/num/gcd_lcm
+
+import "./gcd_all_test" as gcd_all_cases
+import "./gcd_of_test" as gcd_of_cases
+import "./lcm_of_test" as lcm_of_cases

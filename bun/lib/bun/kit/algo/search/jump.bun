@@ -1,0 +1,25 @@
+// bun:kit/algo/search/jump — jump search
+//
+// Skip in blocks of sqrt(n), then scan the block that may hold the target.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    let n = len(values)
+    if n == 0 { return -1 }
+    var step = 1
+    while step * step < n { step = step + 1 }
+    var prev = 0
+    var at = 0
+    while at < n and values[at] < target {
+        prev = at
+        at = at + step
+    }
+    if at >= n { at = n - 1 }
+    var i = prev
+    while i <= at {
+        if values[i] == target { return i }
+        i = i + 1
+    }
+    return -1
+}

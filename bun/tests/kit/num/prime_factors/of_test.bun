@@ -1,0 +1,14 @@
+// tests/kit/num/prime_factors/of_test.bun — the of cases for bun:kit/num/prime_factors
+
+import "bun:kit/test" as t
+import "bun:kit/num/prime_factors" as m
+
+t.suite("num/prime_factors / of")
+
+t.test("prime_factors splits 12", fn() {
+    t.eq(m.of(12), [2, 2, 3])
+})
+
+t.test("prime_factors of a prime", fn() {
+    t.eq(m.of(97), [97])
+})

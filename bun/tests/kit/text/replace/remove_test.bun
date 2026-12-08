@@ -1,0 +1,10 @@
+// tests/kit/text/replace/remove_test.bun — the remove cases for bun:kit/text/replace
+
+import "bun:kit/test" as t
+import "bun:kit/text/replace" as m
+
+t.suite("text/replace / remove")
+
+t.test("remove deletes", fn() {
+    t.eq(m.remove("a-b", "-"), "ab")
+})

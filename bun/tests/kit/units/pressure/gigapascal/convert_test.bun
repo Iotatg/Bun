@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/gigapascal/convert_test.bun — the convert cases for bun:kit/units/pressure/gigapascal
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/gigapascal" as m
+
+t.suite("units/pressure/gigapascal / convert")
+
+t.test("gigapascal converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

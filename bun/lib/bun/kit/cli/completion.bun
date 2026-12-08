@@ -1,0 +1,32 @@
+// bun:kit/cli/completion — suggest from a list by prefix
+//
+// Case-insensitive prefix matches, sorted, with the exact match first if it is there. That is the order a completion menu shows.
+import "bun:kit/core/guard" as g
+
+export fn suggest(items, prefix) {
+    let text = str(prefix).lower()
+    var out = []
+    var i = 0
+    while i < len(items) {
+        let item = str(items[i])
+        if item.lower().starts_with(text) { out.push(item) }
+        i = i + 1
+    }
+    out.sort_by(fn(item) { return item.lower() })
+    return out
+}
+
+export fn complete(items, prefix) {
+    let matches = suggest(items, prefix)
+    if len(matches) == 1 { return matches[0] }
+    if len(matches) == 0 { return str(prefix) }
+    var common = matches[0]
+    var i = 1
+    while i < len(matches) {
+        var at = 0
+        while at < len(common) and at < len(matches[i]) and common[at] == matches[i][at] { at = at + 1 }
+        common = common.slice(0, at)
+        i = i + 1
+    }
+    return common
+}

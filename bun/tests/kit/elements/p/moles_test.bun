@@ -1,0 +1,10 @@
+// tests/kit/elements/p/moles_test.bun — the moles cases for bun:kit/elements/p
+
+import "bun:kit/test" as t
+import "bun:kit/elements/p" as m
+
+t.suite("elements/p / moles")
+
+t.test("Phosphorus counts moles", fn() {
+    t.near(m.moles(30.974), 1.0, 1e-9)
+})

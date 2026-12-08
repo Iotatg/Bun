@@ -1,0 +1,10 @@
+// tests/kit/colors/darkkhaki/luminance_test.bun — the luminance cases for bun:kit/colors/darkkhaki
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkkhaki" as m
+
+t.suite("colors/darkkhaki / luminance")
+
+t.test("darkkhaki has a luminance", fn() {
+    t.near(m.luminance(), 0.7011309803921568, 1e-6)
+})

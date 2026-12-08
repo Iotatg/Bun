@@ -1,0 +1,10 @@
+// tests/kit/currencies/bhd/format_test.bun — the format cases for bun:kit/currencies/bhd
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/bhd" as m
+
+t.suite("currencies/bhd / format")
+
+t.test("BHD formats an amount", fn() {
+    t.eq(m.format(1.2345), ".د.ب1.235")
+})

@@ -1,0 +1,47 @@
+// bun:kit/validate/url — an absolute http, https or file URL
+//
+// A scheme, a host, an optional port and an optional path. The validator does not fetch anything; it only says the shape is right.
+import "bun:kit/core/guard" as g
+
+fn scheme_ok(scheme) {
+    return scheme == "http" or scheme == "https" or scheme == "ftp" or scheme == "file" or scheme == "ws" or scheme == "wss"
+}
+
+export fn is_valid(value) {
+    let src = str(value).trim()
+    let mark = src.index_of("://")
+    if mark <= 0 { return false }
+    let scheme = src.slice(0, mark).lower()
+    if not scheme_ok(scheme) { return false }
+    var rest = src.slice(mark + 3, len(src))
+    if len(rest) == 0 { return false }
+    var stop = len(rest)
+    var i = 0
+    while i < len(rest) {
+        if rest[i] == "/" or rest[i] == "?" or rest[i] == "#" { stop = i; i = len(rest) } else { i = i + 1 }
+    }
+    let host = rest.slice(0, stop)
+    if len(host) == 0 { return false }
+    if host.contains(" ") { return false }
+    return true
+}
+
+export fn scheme(value) {
+    let src = str(value)
+    let mark = src.index_of("://")
+    if mark <= 0 { return "" }
+    return src.slice(0, mark).lower()
+}
+
+export fn host(value) {
+    let src = str(value)
+    let mark = src.index_of("://")
+    if mark <= 0 { return "" }
+    var rest = src.slice(mark + 3, len(src))
+    var stop = len(rest)
+    var i = 0
+    while i < len(rest) {
+        if rest[i] == "/" or rest[i] == "?" or rest[i] == "#" { stop = i; i = len(rest) } else { i = i + 1 }
+    }
+    return rest.slice(0, stop)
+}

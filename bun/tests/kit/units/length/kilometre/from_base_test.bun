@@ -1,0 +1,10 @@
+// tests/kit/units/length/kilometre/from_base_test.bun — the from_base cases for bun:kit/units/length/kilometre
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/kilometre" as m
+
+t.suite("units/length/kilometre / from_base")
+
+t.test("kilometre comes back from the base unit", fn() {
+    t.near(m.from_base(1000.0), 1.0, 1e-9)
+})

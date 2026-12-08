@@ -1,0 +1,22 @@
+// tests/kit/elements/ar/misc_test.bun — the misc cases for bun:kit/elements/ar
+
+import "bun:kit/test" as t
+import "bun:kit/elements/ar" as m
+
+t.suite("elements/ar / misc")
+
+t.test("Argon has its atomic number", fn() {
+    t.eq(m.number, 18)
+})
+
+t.test("Argon has its symbol", fn() {
+    t.eq(m.symbol, "Ar")
+})
+
+t.test("Argon has its atomic mass", fn() {
+    t.near(m.mass, 39.948, 1e-6)
+})
+
+t.test("Argon knows its category", fn() {
+    t.eq(m.category, "noble gas")
+})

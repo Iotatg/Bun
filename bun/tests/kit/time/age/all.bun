@@ -1,0 +1,3 @@
+// tests/kit/time/age/all.bun — imports every case for bun:kit/time/age
+
+import "./on_test" as on_cases

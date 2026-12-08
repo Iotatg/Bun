@@ -1,0 +1,14 @@
+// tests/kit/currencies/aud/misc_test.bun — the misc cases for bun:kit/currencies/aud
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/aud" as m
+
+t.suite("currencies/aud / misc")
+
+t.test("AUD has its code", fn() {
+    t.eq(m.code, "AUD")
+})
+
+t.test("AUD knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

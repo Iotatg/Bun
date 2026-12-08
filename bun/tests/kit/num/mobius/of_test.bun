@@ -1,0 +1,22 @@
+// tests/kit/num/mobius/of_test.bun — the of cases for bun:kit/num/mobius
+
+import "bun:kit/test" as t
+import "bun:kit/num/mobius" as m
+
+t.suite("num/mobius / of")
+
+t.test("mobius of a square is zero", fn() {
+    t.eq(m.of(12), 0)
+})
+
+t.test("mobius of a prime is minus one", fn() {
+    t.eq(m.of(7), -1)
+})
+
+t.test("mobius of 30 is minus one", fn() {
+    t.eq(m.of(30), -1)
+})
+
+t.test("mobius of 210 is plus one", fn() {
+    t.eq(m.of(210), 1)
+})

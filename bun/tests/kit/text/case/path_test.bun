@@ -1,0 +1,14 @@
+// tests/kit/text/case/path_test.bun — the cases for bun:kit/text/case/path
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/path" as m
+
+t.suite("text/case/path")
+
+t.test("path joins two words", fn() {
+    t.eq(m.path("hello world"), "hello/world")
+})
+
+t.test("path of kebab", fn() {
+    t.eq(m.path("hello-world"), "hello/world")
+})

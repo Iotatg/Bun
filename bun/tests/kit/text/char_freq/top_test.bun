@@ -1,0 +1,10 @@
+// tests/kit/text/char_freq/top_test.bun — the top cases for bun:kit/text/char_freq
+
+import "bun:kit/test" as t
+import "bun:kit/text/char_freq" as m
+
+t.suite("text/char_freq / top")
+
+t.test("char_freq ranks the top", fn() {
+    t.eq(m.top("abb", 1), [["b", 2]])
+})

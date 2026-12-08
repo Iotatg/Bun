@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/rot13/encode_test.bun — the encode cases for bun:kit/crypto/cipher/rot13
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/rot13" as m
+
+t.suite("crypto/cipher/rot13 / encode")
+
+t.test("rot13 shifts letters", fn() {
+    t.eq(m.encode("hello"), "uryyb")
+})
+
+t.test("rot13 keeps digits", fn() {
+    t.eq(m.encode("a1"), "n1")
+})

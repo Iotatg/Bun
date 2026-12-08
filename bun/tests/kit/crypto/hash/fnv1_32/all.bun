@@ -1,0 +1,3 @@
+// tests/kit/crypto/hash/fnv1_32/all.bun — imports every case for bun:kit/crypto/hash/fnv1_32
+
+import "./hash_test" as hash_cases

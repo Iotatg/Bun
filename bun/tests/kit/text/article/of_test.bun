@@ -1,0 +1,22 @@
+// tests/kit/text/article/of_test.bun — the of cases for bun:kit/text/article
+
+import "bun:kit/test" as t
+import "bun:kit/text/article" as m
+
+t.suite("text/article / of")
+
+t.test("article before a consonant", fn() {
+    t.eq(m.of("cat"), "a")
+})
+
+t.test("article before a vowel", fn() {
+    t.eq(m.of("apple"), "an")
+})
+
+t.test("article before a silent h", fn() {
+    t.eq(m.of("hour"), "an")
+})
+
+t.test("article before a you sound", fn() {
+    t.eq(m.of("university"), "a")
+})

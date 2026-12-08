@@ -1,0 +1,10 @@
+// tests/kit/units/speed/furlong_per_fortnight/to_base_test.bun — the to_base cases for bun:kit/units/speed/furlong_per_fortnight
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/furlong_per_fortnight" as m
+
+t.suite("units/speed/furlong_per_fortnight / to_base")
+
+t.test("furlong_per_fortnight is 0.0001663095238095238 in the base unit", fn() {
+    t.near(m.to_base(1), 0.0001663095238095238, 1e-9)
+})

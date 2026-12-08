@@ -1,0 +1,10 @@
+// tests/kit/algo/string/kmp/find_all_test.bun — the find_all cases for bun:kit/algo/string/kmp
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/kmp" as m
+
+t.suite("algo/string/kmp / find_all")
+
+t.test("kmp finds every occurrence", fn() {
+    t.eq(m.find_all("aaaa", "aa"), [0, 1, 2])
+})

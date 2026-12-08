@@ -1,0 +1,10 @@
+// tests/kit/num/percent/apply_test.bun — the apply cases for bun:kit/num/percent
+
+import "bun:kit/test" as t
+import "bun:kit/num/percent" as m
+
+t.suite("num/percent / apply")
+
+t.test("percent applies a rate", fn() {
+    t.near(m.apply(200, 10), 220.0, 1e-9)
+})

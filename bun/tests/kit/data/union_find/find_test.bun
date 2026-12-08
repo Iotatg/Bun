@@ -1,0 +1,10 @@
+// tests/kit/data/union_find/find_test.bun — the find cases for bun:kit/data/union_find
+
+import "bun:kit/test" as t
+import "bun:kit/data/union_find" as m
+
+t.suite("data/union_find / find")
+
+t.test("union_find finds a root", fn() {
+    t.eq(m.find(m.new(3), 2), 2)
+})

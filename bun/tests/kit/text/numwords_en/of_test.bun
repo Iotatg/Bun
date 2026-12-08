@@ -1,0 +1,30 @@
+// tests/kit/text/numwords_en/of_test.bun — the of cases for bun:kit/text/numwords_en
+
+import "bun:kit/test" as t
+import "bun:kit/text/numwords_en" as m
+
+t.suite("text/numwords_en / of")
+
+t.test("numwords_en writes zero", fn() {
+    t.eq(m.of(0), "zero")
+})
+
+t.test("numwords_en writes a teen", fn() {
+    t.eq(m.of(13), "thirteen")
+})
+
+t.test("numwords_en writes tens and ones", fn() {
+    t.eq(m.of(42), "forty-two")
+})
+
+t.test("numwords_en writes hundreds", fn() {
+    t.eq(m.of(365), "three hundred sixty-five")
+})
+
+t.test("numwords_en writes thousands", fn() {
+    t.eq(m.of(1200), "one thousand two hundred")
+})
+
+t.test("numwords_en writes a negative", fn() {
+    t.eq(m.of(-5), "minus five")
+})

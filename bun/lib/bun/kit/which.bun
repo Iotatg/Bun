@@ -1,0 +1,62 @@
+// bun:kit/which — where a command lives.
+//
+// The answer is a path, or "". The search is `PATH` in order, and a
+// candidate counts only when it exists and `test -x` agrees it can run,
+// so a directory with the right name is not mistaken for a program.
+//
+// This is a separate module because a program that shells out should
+// check first: an error from `exec` is a string about a missing file,
+// and a missing dependency deserves a sentence that names the command.
+
+import "bun:kit/path" as path
+
+export fn find(command) {
+    let name = str(command)
+    if name.index_of("/") >= 0 {
+        if is_executable(name) { return name }
+        return ""
+    }
+    let raw = getenv_or("PATH", "")
+    let directories = str(raw).split(":")
+    var i = 0
+    while i < len(directories) {
+        if len(directories[i]) > 0 {
+            let candidate = path.join_paths(directories[i], name)
+            if is_executable(candidate) { return candidate }
+        }
+        i = i + 1
+    }
+    return ""
+}
+
+export fn exists(command) {
+    return len(find(command)) > 0
+}
+
+export fn is_executable(file) {
+    if not file_exists(str(file)) { return false }
+    let result = exec(["test", "-x", str(file)])
+    return result["status"] == 0
+}
+
+// The command, or a refusal that names it.
+export fn require(command) {
+    let found = find(command)
+    if len(found) == 0 {
+        throw {"kind": "which", "msg": "the command '" + str(command) + "' is not on PATH"}
+    }
+    return found
+}
+
+// Every directory on PATH that exists, in order.
+export fn directories() {
+    let raw = getenv_or("PATH", "")
+    let pieces = str(raw).split(":")
+    let out = []
+    var i = 0
+    while i < len(pieces) {
+        if len(pieces[i]) > 0 and file_exists(pieces[i]) { out.push(pieces[i]) }
+        i = i + 1
+    }
+    return out
+}

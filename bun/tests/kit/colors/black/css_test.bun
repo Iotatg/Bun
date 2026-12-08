@@ -1,0 +1,10 @@
+// tests/kit/colors/black/css_test.bun — the css cases for bun:kit/colors/black
+
+import "bun:kit/test" as t
+import "bun:kit/colors/black" as m
+
+t.suite("colors/black / css")
+
+t.test("black writes css", fn() {
+    t.eq(m.css(), "#000000")
+})

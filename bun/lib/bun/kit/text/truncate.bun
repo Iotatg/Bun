@@ -1,0 +1,36 @@
+// bun:kit/text/truncate — shorten text to a width
+//
+// The suffix is counted inside the width, so the result is never longer than asked. `middle` keeps both ends and drops the centre.
+import "bun:kit/core/guard" as g
+
+export fn text(source, width, suffix = "...") {
+    let src = str(source)
+    let tail = str(suffix)
+    if width <= 0 { return "" }
+    if len(src) <= width { return src }
+    if len(tail) >= width { return src.slice(0, width) }
+    return src.slice(0, width - len(tail)) + tail
+}
+
+export fn words(source, width, suffix = "...") {
+    let src = str(source)
+    let tail = str(suffix)
+    if len(src) <= width { return src }
+    if width <= len(tail) { return text(src, width, tail) }
+    let cut = src.slice(0, width - len(tail))
+    var at = len(cut)
+    while at > 0 and cut[at - 1] != " " { at = at - 1 }
+    if at == 0 { return text(src, width, tail) }
+    return cut.slice(0, at - 1) + tail
+}
+
+export fn middle(source, width, marker = "...") {
+    let src = str(source)
+    let mark = str(marker)
+    if len(src) <= width { return src }
+    if width <= len(mark) { return src.slice(0, width) }
+    let keep = width - len(mark)
+    let left = int(keep / 2)
+    let right = keep - left
+    return src.slice(0, left) + mark + src.slice(len(src) - right, len(src))
+}

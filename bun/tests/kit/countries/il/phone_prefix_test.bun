@@ -1,0 +1,10 @@
+// tests/kit/countries/il/phone_prefix_test.bun — the phone_prefix cases for bun:kit/countries/il
+
+import "bun:kit/test" as t
+import "bun:kit/countries/il" as m
+
+t.suite("countries/il / phone_prefix")
+
+t.test("Israel builds a phone prefix", fn() {
+    t.eq(m.phone_prefix(), "+972")
+})

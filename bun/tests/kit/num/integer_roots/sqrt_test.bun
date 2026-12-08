@@ -1,0 +1,14 @@
+// tests/kit/num/integer_roots/sqrt_test.bun — the sqrt cases for bun:kit/num/integer_roots
+
+import "bun:kit/test" as t
+import "bun:kit/num/integer_roots" as m
+
+t.suite("num/integer_roots / sqrt")
+
+t.test("integer_roots takes a square root", fn() {
+    t.eq(m.sqrt(99), 9)
+})
+
+t.test("integer_roots rejects a negative", fn() {
+    t.raises(fn() { m.sqrt(-1) })
+})

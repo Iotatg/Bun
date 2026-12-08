@@ -1,0 +1,10 @@
+// tests/kit/text/truncate/middle_test.bun — the middle cases for bun:kit/text/truncate
+
+import "bun:kit/test" as t
+import "bun:kit/text/truncate" as m
+
+t.suite("text/truncate / middle")
+
+t.test("truncate keeps both ends", fn() {
+    t.eq(m.middle("abcdefgh", 5), "a...h")
+})

@@ -1,0 +1,10 @@
+// tests/kit/num/digit_sum/root_test.bun — the root cases for bun:kit/num/digit_sum
+
+import "bun:kit/test" as t
+import "bun:kit/num/digit_sum" as m
+
+t.suite("num/digit_sum / root")
+
+t.test("digit_sum reduces to a root", fn() {
+    t.eq(m.root(9875), 2)
+})

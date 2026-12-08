@@ -1,0 +1,10 @@
+// tests/kit/colors/azure/misc_test.bun — the misc cases for bun:kit/colors/azure
+
+import "bun:kit/test" as t
+import "bun:kit/colors/azure" as m
+
+t.suite("colors/azure / misc")
+
+t.test("azure keeps its hex", fn() {
+    t.eq(m.hex, "F0FFFF")
+})

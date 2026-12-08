@@ -1,0 +1,14 @@
+// tests/kit/http/status/424/misc_test.bun — the misc cases for bun:kit/http/status/424
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/424" as m
+
+t.suite("http/status/424 / misc")
+
+t.test("424 carries its reason", fn() {
+    t.eq(m.reason, "Failed Dependency")
+})
+
+t.test("424 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

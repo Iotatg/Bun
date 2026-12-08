@@ -1,0 +1,20 @@
+// bun:kit/text/excerpt — the opening of a text
+//
+// The first sentences up to a length, cut at a sentence end when one is near, otherwise at a word.
+import "bun:kit/core/guard" as g
+
+export fn of(source, width) {
+    let src = str(source).trim()
+    if len(src) <= width { return src }
+    let cut = src.slice(0, width)
+    var at = len(cut)
+    while at > 0 {
+        let ch = cut[at - 1]
+        if ch == "." or ch == "!" or ch == "?" { return cut.slice(0, at) }
+        at = at - 1
+    }
+    at = len(cut)
+    while at > 0 and cut[at - 1] != " " { at = at - 1 }
+    if at == 0 { return cut }
+    return cut.slice(0, at - 1) + "..."
+}

@@ -1,0 +1,47 @@
+// bun:kit/geom/convex_hull — the convex hull by Andrew's monotone chain
+//
+// Sort the points, build the lower hull and the upper hull with a cross-product turn test, and join them. Collinear points are dropped.
+import "bun:kit/core/guard" as g
+
+fn cross(o, a, b) {
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+}
+
+export fn of(points) {
+    if len(points) < 3 { return points.slice(0, len(points)) }
+    var sorted = points.slice(0, len(points))
+    var a = 1
+    while a < len(sorted) {
+        let item = sorted[a]
+        var b = a - 1
+        while b >= 0 and before(item, sorted[b]) {
+            sorted[b + 1] = sorted[b]
+            b = b - 1
+        }
+        sorted[b + 1] = item
+        a = a + 1
+    }
+    var lower = []
+    var i = 0
+    while i < len(sorted) {
+        while len(lower) >= 2 and cross(lower[len(lower) - 2], lower[len(lower) - 1], sorted[i]) <= 0 { lower.pop() }
+        lower.push(sorted[i])
+        i = i + 1
+    }
+    var upper = []
+    i = len(sorted) - 1
+    while i >= 0 {
+        while len(upper) >= 2 and cross(upper[len(upper) - 2], upper[len(upper) - 1], sorted[i]) <= 0 { upper.pop() }
+        upper.push(sorted[i])
+        i = i - 1
+    }
+    lower.pop()
+    upper.pop()
+    return lower + upper
+}
+
+fn before(a, b) {
+    if a[0] < b[0] { return true }
+    if a[0] > b[0] { return false }
+    return a[1] < b[1]
+}

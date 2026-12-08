@@ -1,0 +1,10 @@
+// tests/kit/units/data/kilobyte/describe_test.bun — the describe cases for bun:kit/units/data/kilobyte
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/kilobyte" as m
+
+t.suite("units/data/kilobyte / describe")
+
+t.test("kilobyte describes a value", fn() {
+    t.eq(m.describe(3), "3 kB")
+})

@@ -1,0 +1,22 @@
+// tests/kit/algo/string/wildcard/match_test.bun — the match cases for bun:kit/algo/string/wildcard
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/wildcard" as m
+
+t.suite("algo/string/wildcard / match")
+
+t.test("wildcard matches a star", fn() {
+    t.eq(m.match("abc", "a*"), true)
+})
+
+t.test("wildcard matches a question mark", fn() {
+    t.eq(m.match("abc", "a?c"), true)
+})
+
+t.test("wildcard rejects a longer pattern", fn() {
+    t.eq(m.match("abc", "a?"), false)
+})
+
+t.test("wildcard matches everything", fn() {
+    t.eq(m.match("anything", "*"), true)
+})

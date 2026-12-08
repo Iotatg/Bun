@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc/offset_hours_test.bun — the offset_hours cases for bun:kit/timezones/utc
+
+import "bun:kit/test" as t
+import "bun:kit/timezones/utc" as m
+
+t.suite("timezones/utc / offset_hours")
+
+t.test("utc has hours", fn() {
+    t.near(m.offset_hours(), 0.0, 1e-9)
+})

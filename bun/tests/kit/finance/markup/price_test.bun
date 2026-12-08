@@ -1,0 +1,10 @@
+// tests/kit/finance/markup/price_test.bun — the price cases for bun:kit/finance/markup
+
+import "bun:kit/test" as t
+import "bun:kit/finance/markup" as m
+
+t.suite("finance/markup / price")
+
+t.test("markup computes a price", fn() {
+    t.near(m.price(100, 0.25), 125.0, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/angle/radian/from_base_test.bun — the from_base cases for bun:kit/units/angle/radian
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/radian" as m
+
+t.suite("units/angle/radian / from_base")
+
+t.test("radian comes back from the base unit", fn() {
+    t.near(m.from_base(1.0), 1.0, 1e-9)
+})

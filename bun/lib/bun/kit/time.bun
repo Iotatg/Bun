@@ -1,0 +1,102 @@
+// bun:kit/time — seconds, milliseconds, and the sentence between them.
+//
+// The language measures time as a float of seconds since the epoch
+// (`now`), and offers `time_iso`, `time_format`, `time_parse_iso` and
+// `time_epoch_ms` around it. The trap is that the three units are easy to
+// mix: a timeout in milliseconds passed to a function that wants seconds
+// is a hundredth of what was meant. This module names the unit in every
+// function, and `duration` turns a number of milliseconds into the phrase
+// a person would say.
+
+export fn now_seconds() {
+    return now()
+}
+
+export fn now_ms() {
+    return time_epoch_ms(now())
+}
+
+export fn iso(seconds) {
+    var at = seconds
+    if at == null { at = now() }
+    return time_iso(at)
+}
+
+export fn format(seconds, pattern) {
+    return time_format(seconds, str(pattern))
+}
+
+export fn parse(text) {
+    return time_parse_iso(str(text))
+}
+
+export fn sleep_ms(milliseconds) {
+    sleep(float(milliseconds) / 1000.0)
+    return milliseconds
+}
+
+// ---------------------------------------------------------------------------
+// A stopwatch
+// ---------------------------------------------------------------------------
+
+export fn stopwatch() {
+    return {"kind": "stopwatch", "started": now(), "marks": []}
+}
+
+export fn elapsed_ms(watch) {
+    return int((now() - watch["started"]) * 1000.0)
+}
+
+export fn restart(watch) {
+    watch["started"] = now()
+    watch["marks"] = []
+    return watch
+}
+
+// Record a lap and answer the milliseconds since the previous mark (or
+// since the start, for the first lap).
+export fn lap(watch) {
+    let at = now()
+    var previous = watch["started"]
+    if len(watch["marks"]) > 0 { previous = watch["marks"][len(watch["marks"]) - 1] }
+    watch["marks"].push(at)
+    return int((at - previous) * 1000.0)
+}
+
+// ---------------------------------------------------------------------------
+// A duration as a sentence
+// ---------------------------------------------------------------------------
+
+export fn duration(milliseconds) {
+    var ms = milliseconds
+    if ms < 0.0 { ms = 0.0 - ms }
+    if ms < 1.0 { return "<1 ms" }
+    if ms < 1000.0 { return str(int(ms)) + " ms" }
+    let seconds = ms / 1000.0
+    if seconds < 60.0 {
+        let rounded = int(seconds * 10.0) / 10.0
+        return str(rounded) + " s"
+    }
+    let total = int(seconds)
+    let minutes = total / 60
+    let rest = total % 60
+    if minutes < 60 {
+        if rest == 0 { return str(minutes) + "m" }
+        return str(minutes) + "m " + str(rest) + "s"
+    }
+    let hours = minutes / 60
+    let minutes_left = minutes % 60
+    if minutes_left == 0 { return str(hours) + "h" }
+    return str(hours) + "h " + str(minutes_left) + "m"
+}
+
+// The time between two epoch values, as a sentence.
+export fn between(start, end) {
+    return duration((end - start) * 1000.0)
+}
+
+// Midnight of the day that `seconds` falls in, as an epoch.
+export fn start_of_day(seconds) {
+    let text = time_format(seconds, "%Y-%m-%d 00:00:00")
+    return time_parse_iso(text.replace(" ", "T") + "Z")
+}

@@ -1,0 +1,59 @@
+// bun:kit/crypto/cipher/autokey — the autokey cipher
+//
+// The key starts with a primer and then continues with the plaintext itself, so the key stream does not repeat.
+import "bun:kit/core/guard" as g
+
+
+fn shift_of(ch, amount) {
+    let lower = ch.lower()
+    if lower < "a" or lower > "z" { return ch }
+    let at = (ord(lower) - ord("a") + amount) % 26
+    let out = chr(ord("a") + at)
+    if ch != lower { return out.upper() }
+    return out
+}
+
+export fn encode(text, primer) {
+    let src = str(text)
+    let key = str(primer).lower()
+    if len(key) == 0 { g.fail("autokey", "the primer must not be empty") }
+    var stream = key
+    var out = ""
+    var at = 0
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch.lower() >= "a" and ch.lower() <= "z" {
+            out = out + shift_of(ch, ord(stream[at]) - ord("a"))
+            stream = stream + ch.lower()
+            at = at + 1
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn decode(text, primer) {
+    let src = str(text)
+    let key = str(primer).lower()
+    if len(key) == 0 { g.fail("autokey", "the primer must not be empty") }
+    var stream = key
+    var out = ""
+    var at = 0
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch.lower() >= "a" and ch.lower() <= "z" {
+            let plain = shift_of(ch, 0 - (ord(stream[at]) - ord("a")))
+            out = out + plain
+            stream = stream + plain.lower()
+            at = at + 1
+        } else {
+            out = out + ch
+        }
+        i = i + 1
+    }
+    return out
+}

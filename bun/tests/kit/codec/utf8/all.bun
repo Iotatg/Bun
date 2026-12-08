@@ -1,0 +1,4 @@
+// tests/kit/codec/utf8/all.bun — imports every case for bun:kit/codec/utf8
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases

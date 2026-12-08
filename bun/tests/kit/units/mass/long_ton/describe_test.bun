@@ -1,0 +1,10 @@
+// tests/kit/units/mass/long_ton/describe_test.bun — the describe cases for bun:kit/units/mass/long_ton
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/long_ton" as m
+
+t.suite("units/mass/long_ton / describe")
+
+t.test("long_ton describes a value", fn() {
+    t.eq(m.describe(3), "3 ton_uk")
+})

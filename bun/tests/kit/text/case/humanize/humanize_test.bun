@@ -1,0 +1,14 @@
+// tests/kit/text/case/humanize/humanize_test.bun — the humanize cases for bun:kit/text/case/humanize
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/humanize" as m
+
+t.suite("text/case/humanize / humanize")
+
+t.test("humanize reads a snake name", fn() {
+    t.eq(m.humanize("max_retries"), "Max retries")
+})
+
+t.test("humanize reads a camel name", fn() {
+    t.eq(m.humanize("maxRetries"), "Max retries")
+})

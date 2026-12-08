@@ -1,0 +1,10 @@
+// tests/kit/parse/csv/stringify_test.bun — the stringify cases for bun:kit/parse/csv
+
+import "bun:kit/test" as t
+import "bun:kit/parse/csv" as m
+
+t.suite("parse/csv / stringify")
+
+t.test("csv writes a row", fn() {
+    t.eq(m.stringify([["a", "b"]]), "a,b")
+})

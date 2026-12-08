@@ -1,0 +1,4 @@
+// tests/kit/text/duration/all.bun — imports every case for bun:kit/text/duration
+
+import "./clock_test" as clock_cases
+import "./text_test" as text_cases

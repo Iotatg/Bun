@@ -1,0 +1,5 @@
+// tests/kit/num/bases/base_16/all.bun — imports every case for bun:kit/num/bases/base_16
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases
+import "./is_valid_test" as is_valid_cases

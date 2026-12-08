@@ -1,0 +1,10 @@
+// tests/kit/mime/xml/misc_test.bun — the misc cases for bun:kit/mime/xml
+
+import "bun:kit/test" as t
+import "bun:kit/mime/xml" as m
+
+t.suite("mime/xml / misc")
+
+t.test("xml carries its type", fn() {
+    t.eq(m.type, "application/xml")
+})

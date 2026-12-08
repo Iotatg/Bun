@@ -1,0 +1,40 @@
+// bun:kit/text/pluralize — one noun or many
+//
+// English rules in the order they apply: irregulars first, then the sibilant endings, then consonant plus y, then the default s. `singular` runs the other way.
+import "bun:kit/core/guard" as g
+
+let IRREGULAR = {"child": "children", "person": "people", "man": "men", "woman": "women", "tooth": "teeth", "foot": "feet", "mouse": "mice", "goose": "geese", "ox": "oxen", "sheep": "sheep", "fish": "fish", "deer": "deer"}
+let BACK = {"children": "child", "people": "person", "men": "man", "women": "woman", "teeth": "tooth", "feet": "foot", "mice": "mouse", "geese": "goose", "oxen": "ox"}
+
+export fn plural(word, count = 2) {
+    let text = str(word)
+    if count == 1 { return text }
+    let lower = text.lower()
+    if IRREGULAR.has(lower) {
+        let out = IRREGULAR.get(lower)
+        if text[0] != lower[0] { return out[0].upper() + out.slice(1, len(out)) }
+        return out
+    }
+    if lower.ends_with("s") or lower.ends_with("x") or lower.ends_with("z") or lower.ends_with("ch") or lower.ends_with("sh") {
+        return text + "es"
+    }
+    if len(lower) > 1 and lower.ends_with("y") {
+        let before = lower[len(lower) - 2]
+        if before != "a" and before != "e" and before != "i" and before != "o" and before != "u" {
+            return text.slice(0, len(text) - 1) + "ies"
+        }
+    }
+    return text + "s"
+}
+
+export fn singular(word) {
+    let text = str(word)
+    let lower = text.lower()
+    if BACK.has(lower) { return BACK.get(lower) }
+    if lower.ends_with("ies") { return text.slice(0, len(text) - 3) + "y" }
+    if lower.ends_with("ses") or lower.ends_with("xes") or lower.ends_with("zes") or lower.ends_with("ches") or lower.ends_with("shes") {
+        return text.slice(0, len(text) - 2)
+    }
+    if lower.ends_with("s") and not lower.ends_with("ss") { return text.slice(0, len(text) - 1) }
+    return text
+}

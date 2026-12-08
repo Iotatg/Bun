@@ -1,0 +1,109 @@
+// bun:kit/log — one line per event, at a level you can turn down.
+//
+// A logger is a policy, not a printer: `debug` in development, `info` in
+// production, `error` always. The policy is one dictionary, and every
+// function reads it, so `configure` changes the whole program.
+//
+// The line is stable: a timestamp, the level in five columns, the
+// message, then the fields as `key=value`. A field whose value has a
+// space is quoted, so the line stays parseable without being JSON. Set
+// `json` to true and the line becomes one JSON object instead, which is
+// what a log collector wants.
+
+import "bun:kit/time" as time
+import "bun:kit/strings" as strings
+import "bun:kit/json" as json
+
+var CONFIG = {"level": "info", "json": false, "color": false}
+
+let RANK = {"debug": 10, "info": 20, "warn": 30, "error": 40}
+
+export fn configure(options) {
+    for key in options.keys() {
+        CONFIG[key] = options[key]
+    }
+    return CONFIG
+}
+
+export fn level() {
+    return CONFIG["level"]
+}
+
+fn enabled(level_name) {
+    let wanted = RANK[CONFIG["level"]]
+    let asked = RANK[level_name]
+    return asked >= wanted
+}
+
+fn field_text(key, value) {
+    let kind = type_of(value)
+    if kind == "string" {
+        if value.index_of(" ") >= 0 or value.index_of("=") >= 0 {
+            return key + "=" + strings.quote(value)
+        }
+        return key + "=" + value
+    }
+    return key + "=" + str(value)
+}
+
+fn emit(level_name, message, fields) {
+    if not enabled(level_name) { return false }
+    let stamp = time.iso(null)
+    let text = str(message)
+    if CONFIG["json"] {
+        let record = {"time": stamp, "level": level_name, "message": text}
+        if fields != null {
+            for key in fields.keys() {
+                record[key] = fields[key]
+            }
+        }
+        print(json.encode(record))
+        return true
+    }
+    var line = stamp + " " + pad_right(level_name.upper(), 5, " ") + " " + text
+    if fields != null and len(fields.keys()) > 0 {
+        let parts = []
+        for key in sorted(fields.keys()) {
+            parts.push(field_text(key, fields[key]))
+        }
+        line = line + " " + join(parts, " ")
+    }
+    print(line)
+    return true
+}
+
+export fn debug(message, fields = null) {
+    return emit("debug", message, fields)
+}
+
+export fn info(message, fields = null) {
+    return emit("info", message, fields)
+}
+
+export fn warn(message, fields = null) {
+    return emit("warn", message, fields)
+}
+
+export fn error(message, fields = null) {
+    return emit("error", message, fields)
+}
+
+// A logger with a fixed set of fields, for a request id or a service
+// name that every line should carry.
+export fn with_fields(base) {
+    return {
+        "debug": fn(message, fields = null) { return emit("debug", message, merge(base, fields)) },
+        "info": fn(message, fields = null) { return emit("info", message, merge(base, fields)) },
+        "warn": fn(message, fields = null) { return emit("warn", message, merge(base, fields)) },
+        "error": fn(message, fields = null) { return emit("error", message, merge(base, fields)) },
+    }
+}
+
+fn merge(base, fields) {
+    let out = {}
+    for key in base.keys() { out[key] = base[key] }
+    if fields != null {
+        for key in fields.keys() { out[key] = fields[key] }
+    }
+    return out
+}

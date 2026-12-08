@@ -1,0 +1,10 @@
+// tests/kit/data/counter/count_of_test.bun — the count_of cases for bun:kit/data/counter
+
+import "bun:kit/test" as t
+import "bun:kit/data/counter" as m
+
+t.suite("data/counter / count_of")
+
+t.test("counter counts repeats", fn() {
+    t.eq(m.count_of(m.add(m.add(m.new(), "a"), "a"), "a"), 2)
+})

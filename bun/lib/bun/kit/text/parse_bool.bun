@@ -1,0 +1,27 @@
+// bun:kit/text/parse_bool — read a yes or a no
+//
+// The words a configuration file uses, in either case: yes, true, on, one and their negatives. Anything else is refused, not guessed.
+import "bun:kit/core/guard" as g
+
+let TRUE = ["1", "true", "yes", "y", "on", "t"]
+let FALSE = ["0", "false", "no", "n", "off", "f"]
+
+export fn parse(value) {
+    let text = str(value).trim().lower()
+    if TRUE.contains(text) { return true }
+    if FALSE.contains(text) { return false }
+    g.fail("parse_bool", "not a boolean: " + str(value))
+}
+
+export fn try_parse(value, fallback) {
+    try {
+        return parse(value)
+    } catch e {
+        return fallback
+    }
+}
+
+export fn text(value) {
+    if value { return "true" }
+    return "false"
+}

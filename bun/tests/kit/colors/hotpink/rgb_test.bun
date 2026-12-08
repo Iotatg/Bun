@@ -1,0 +1,10 @@
+// tests/kit/colors/hotpink/rgb_test.bun — the rgb cases for bun:kit/colors/hotpink
+
+import "bun:kit/test" as t
+import "bun:kit/colors/hotpink" as m
+
+t.suite("colors/hotpink / rgb")
+
+t.test("hotpink splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 105, 180])
+})

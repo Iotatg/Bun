@@ -1,0 +1,10 @@
+// tests/kit/languages/sl/is_rtl_test.bun — the is_rtl cases for bun:kit/languages/sl
+
+import "bun:kit/test" as t
+import "bun:kit/languages/sl" as m
+
+t.suite("languages/sl / is_rtl")
+
+t.test("Slovenian has a direction", fn() {
+    t.eq(m.is_rtl(), false)
+})

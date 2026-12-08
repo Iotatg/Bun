@@ -1,0 +1,10 @@
+// tests/kit/num/digits/from_digits_test.bun — the from_digits cases for bun:kit/num/digits
+
+import "bun:kit/test" as t
+import "bun:kit/num/digits" as m
+
+t.suite("num/digits / from_digits")
+
+t.test("digits rebuilds a number", fn() {
+    t.eq(m.from_digits([1, 2, 3]), 123)
+})

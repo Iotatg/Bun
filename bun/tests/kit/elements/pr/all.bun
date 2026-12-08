@@ -1,0 +1,4 @@
+// tests/kit/elements/pr/all.bun — imports every case for bun:kit/elements/pr
+
+import "./misc_test" as misc_cases
+import "./moles_test" as moles_cases

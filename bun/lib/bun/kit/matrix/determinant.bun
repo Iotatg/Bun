@@ -1,0 +1,17 @@
+// bun:kit/matrix/determinant — the determinant of a square matrix
+//
+// Two by two is ad minus bc; three by three is the rule of Sarrus written as cofactors. Larger matrices are refused rather than expanded.
+import "bun:kit/core/guard" as g
+
+export fn of(matrix) {
+    let n = len(matrix)
+    if n == 1 { return matrix[0][0] }
+    if n == 2 { return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0] }
+    if n == 3 {
+        let a = matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1])
+        let b = matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0])
+        let c = matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0])
+        return a - b + c
+    }
+    g.fail("matrix", "determinant is written for 1, 2 and 3")
+}

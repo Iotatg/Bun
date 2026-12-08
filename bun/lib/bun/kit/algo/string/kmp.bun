@@ -1,0 +1,61 @@
+// bun:kit/algo/string/kmp — Knuth-Morris-Pratt search
+//
+// The pattern is compiled into a table of proper prefixes that are also
+// suffixes; a mismatch then moves the pattern by what the table allows
+// instead of by one. The text is read once.
+import "bun:kit/core/guard" as g
+
+fn table(pattern) {
+    var out = [0]
+    var length = 0
+    var i = 1
+    while i < len(pattern) {
+        if pattern[i] == pattern[length] {
+            length = length + 1
+            out.push(length)
+            i = i + 1
+        } else if length > 0 {
+            length = out[length - 1]
+        } else {
+            out.push(0)
+            i = i + 1
+        }
+    }
+    return out
+}
+
+export fn find(text, pattern) {
+    let src = str(text)
+    let part = str(pattern)
+    if len(part) == 0 { return 0 }
+    let lps = table(part)
+    var i = 0
+    var j = 0
+    while i < len(src) {
+        if src[i] == part[j] {
+            i = i + 1
+            j = j + 1
+            if j == len(part) { return i - j }
+        } else if j > 0 {
+            j = lps[j - 1]
+        } else {
+            i = i + 1
+        }
+    }
+    return -1
+}
+
+export fn find_all(text, pattern) {
+    let src = str(text)
+    let part = str(pattern)
+    var out = []
+    if len(part) == 0 { return out }
+    var start = 0
+    while start <= len(src) - len(part) {
+        let at = find(src.slice(start, len(src)), part)
+        if at < 0 { return out }
+        out.push(start + at)
+        start = start + at + 1
+    }
+    return out
+}

@@ -1,0 +1,10 @@
+// tests/kit/colors/dodgerblue/luminance_test.bun — the luminance cases for bun:kit/colors/dodgerblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/dodgerblue" as m
+
+t.suite("colors/dodgerblue / luminance")
+
+t.test("dodgerblue has a luminance", fn() {
+    t.near(m.luminance(), 0.5010894117647059, 1e-6)
+})

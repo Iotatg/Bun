@@ -1,0 +1,4 @@
+// tests/kit/text/strip_punctuation/all.bun — imports every case for bun:kit/text/strip_punctuation
+
+import "./keep_space_test" as keep_space_cases
+import "./text_test" as text_cases

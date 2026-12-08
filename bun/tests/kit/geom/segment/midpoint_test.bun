@@ -1,0 +1,10 @@
+// tests/kit/geom/segment/midpoint_test.bun — the midpoint cases for bun:kit/geom/segment
+
+import "bun:kit/test" as t
+import "bun:kit/geom/segment" as m
+
+t.suite("geom/segment / midpoint")
+
+t.test("segment finds the midpoint", fn() {
+    t.eq(m.midpoint(0, 0, 4, 6), [2.0, 3.0])
+})

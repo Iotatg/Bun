@@ -1,0 +1,10 @@
+// tests/kit/parse/cookies/parse_test.bun — the parse cases for bun:kit/parse/cookies
+
+import "bun:kit/test" as t
+import "bun:kit/parse/cookies" as m
+
+t.suite("parse/cookies / parse")
+
+t.test("cookies parse two", fn() {
+    t.eq(m.parse("a=1; b=2")["b"], "2")
+})

@@ -1,0 +1,10 @@
+// tests/kit/data/skip_list/to_list_test.bun — the to_list cases for bun:kit/data/skip_list
+
+import "bun:kit/test" as t
+import "bun:kit/data/skip_list" as m
+
+t.suite("data/skip_list / to_list")
+
+t.test("skip list stays sorted", fn() {
+    t.eq(m.to_list(m.insert(m.insert(m.new(), 3), 1)), [1, 3])
+})

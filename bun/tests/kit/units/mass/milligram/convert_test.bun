@@ -1,0 +1,10 @@
+// tests/kit/units/mass/milligram/convert_test.bun — the convert cases for bun:kit/units/mass/milligram
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/milligram" as m
+
+t.suite("units/mass/milligram / convert")
+
+t.test("milligram converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

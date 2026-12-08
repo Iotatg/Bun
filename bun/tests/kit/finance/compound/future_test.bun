@@ -1,0 +1,14 @@
+// tests/kit/finance/compound/future_test.bun — the future cases for bun:kit/finance/compound
+
+import "bun:kit/test" as t
+import "bun:kit/finance/compound" as m
+
+t.suite("finance/compound / future")
+
+t.test("compound doubles at ten percent", fn() {
+    t.near(m.future(1000, 0.1, 1), 1100.0, 1e-9)
+})
+
+t.test("compound adds contributions", fn() {
+    t.near(m.future(1000, 0.1, 2, 100), 1420.0, 1e-9)
+})

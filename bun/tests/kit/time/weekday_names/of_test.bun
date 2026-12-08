@@ -1,0 +1,14 @@
+// tests/kit/time/weekday_names/of_test.bun — the of cases for bun:kit/time/weekday_names
+
+import "bun:kit/test" as t
+import "bun:kit/time/weekday_names" as m
+
+t.suite("time/weekday_names / of")
+
+t.test("weekday_names names Monday", fn() {
+    t.eq(m.of(1), "Monday")
+})
+
+t.test("weekday_names refuses eight", fn() {
+    t.raises(fn() { m.of(8) })
+})

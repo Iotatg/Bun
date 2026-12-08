@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/arabic_supplement/contains_test.bun — the contains cases for bun:kit/unicode/blocks/arabic_supplement
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/arabic_supplement" as m
+
+t.suite("unicode/blocks/arabic_supplement / contains")
+
+t.test("Arabic Supplement contains its first point", fn() {
+    t.eq(m.contains(1872), true)
+})
+
+t.test("Arabic Supplement contains its last point", fn() {
+    t.eq(m.contains(1919), true)
+})
+
+t.test("Arabic Supplement rejects the point after", fn() {
+    t.eq(m.contains(1920), false)
+})

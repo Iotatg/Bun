@@ -1,0 +1,5 @@
+// tests/kit/time/weekday_names/all.bun — imports every case for bun:kit/time/weekday_names
+
+import "./from_name_test" as from_name_cases
+import "./of_test" as of_cases
+import "./short_test" as short_cases

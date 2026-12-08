@@ -1,0 +1,22 @@
+// tests/kit/elements/ag/misc_test.bun — the misc cases for bun:kit/elements/ag
+
+import "bun:kit/test" as t
+import "bun:kit/elements/ag" as m
+
+t.suite("elements/ag / misc")
+
+t.test("Silver has its atomic number", fn() {
+    t.eq(m.number, 47)
+})
+
+t.test("Silver has its symbol", fn() {
+    t.eq(m.symbol, "Ag")
+})
+
+t.test("Silver has its atomic mass", fn() {
+    t.near(m.mass, 107.87, 1e-6)
+})
+
+t.test("Silver knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

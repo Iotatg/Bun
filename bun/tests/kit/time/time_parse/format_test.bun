@@ -1,0 +1,10 @@
+// tests/kit/time/time_parse/format_test.bun — the format cases for bun:kit/time/time_parse
+
+import "bun:kit/test" as t
+import "bun:kit/time/time_parse" as m
+
+t.suite("time/time_parse / format")
+
+t.test("time_parse writes a time", fn() {
+    t.eq(m.format(9, 5, 0), "09:05:00")
+})

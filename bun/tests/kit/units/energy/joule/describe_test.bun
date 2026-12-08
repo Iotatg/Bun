@@ -1,0 +1,10 @@
+// tests/kit/units/energy/joule/describe_test.bun — the describe cases for bun:kit/units/energy/joule
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/joule" as m
+
+t.suite("units/energy/joule / describe")
+
+t.test("joule describes a value", fn() {
+    t.eq(m.describe(3), "3 J")
+})

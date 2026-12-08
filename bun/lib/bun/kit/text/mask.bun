@@ -1,0 +1,29 @@
+// bun:kit/text/mask — hide the middle of a secret
+//
+// The first and last `keep` characters stay, the rest becomes the mask character. A value shorter than twice the keep is masked whole.
+import "bun:kit/core/guard" as g
+
+export fn text(value, keep = 4, mask = "*") {
+    let src = str(value)
+    let ch = str(mask)
+    if len(src) <= keep * 2 {
+        var out = ""
+        var i = 0
+        while i < len(src) { out = out + ch; i = i + 1 }
+        return out
+    }
+    var hidden = ""
+    var i = 0
+    while i < len(src) - keep * 2 { hidden = hidden + ch; i = i + 1 }
+    return src.slice(0, keep) + hidden + src.slice(len(src) - keep, len(src))
+}
+
+export fn email(value) {
+    let src = str(value)
+    let at = src.index_of("@")
+    if at <= 0 { return text(src) }
+    var hidden = ""
+    var i = 1
+    while i < at { hidden = hidden + "*"; i = i + 1 }
+    return src[0] + hidden + src.slice(at, len(src))
+}

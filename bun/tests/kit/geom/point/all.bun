@@ -1,0 +1,5 @@
+// tests/kit/geom/point/all.bun — imports every case for bun:kit/geom/point
+
+import "./chebyshev_test" as chebyshev_cases
+import "./distance_test" as distance_cases
+import "./manhattan_test" as manhattan_cases

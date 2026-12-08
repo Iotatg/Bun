@@ -1,0 +1,32 @@
+// bun:kit/text/syllables — an estimate of the spoken syllables
+//
+// Count a run of vowels as one syllable, drop a silent final e, and make sure a word has at least one. An estimate, and it says so.
+import "bun:kit/core/guard" as g
+
+fn is_vowel(ch) {
+    return ch == "a" or ch == "e" or ch == "i" or ch == "o" or ch == "u" or ch == "y"
+}
+
+export fn count(source) {
+    let src = str(source).lower()
+    var total = 0
+    var in_run = false
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch >= "a" and ch <= "z" {
+            if is_vowel(ch) {
+                if not in_run { total = total + 1 }
+                in_run = true
+            } else {
+                in_run = false
+            }
+        } else {
+            in_run = false
+        }
+        i = i + 1
+    }
+    if len(src) > 1 and src[len(src) - 1] == "e" and not src.ends_with("le") { total = total - 1 }
+    if total < 1 { total = 1 }
+    return total
+}

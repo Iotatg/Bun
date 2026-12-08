@@ -1,0 +1,18 @@
+// tests/kit/validate/credit_card/is_valid_test.bun — the is_valid cases for bun:kit/validate/credit_card
+
+import "bun:kit/test" as t
+import "bun:kit/validate/credit_card" as m
+
+t.suite("validate/credit_card / is_valid")
+
+t.test("credit_card accepts a visa test number", fn() {
+    t.eq(m.is_valid("4111111111111111"), true)
+})
+
+t.test("credit_card rejects a bad digit", fn() {
+    t.eq(m.is_valid("4111111111111112"), false)
+})
+
+t.test("credit_card rejects letters", fn() {
+    t.eq(m.is_valid("4111abcd11111111"), false)
+})

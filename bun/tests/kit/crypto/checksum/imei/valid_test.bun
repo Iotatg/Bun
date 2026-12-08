@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/imei/valid_test.bun — the valid cases for bun:kit/crypto/checksum/imei
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/imei" as m
+
+t.suite("crypto/checksum/imei / valid")
+
+t.test("imei accepts a valid number", fn() {
+    t.eq(m.valid("490154203237518"), true)
+})
+
+t.test("imei rejects a bad digit", fn() {
+    t.eq(m.valid("490154203237519"), false)
+})

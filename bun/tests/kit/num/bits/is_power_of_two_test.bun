@@ -1,0 +1,10 @@
+// tests/kit/num/bits/is_power_of_two_test.bun — the is_power_of_two cases for bun:kit/num/bits
+
+import "bun:kit/test" as t
+import "bun:kit/num/bits" as m
+
+t.suite("num/bits / is_power_of_two")
+
+t.test("bits recognises a power of two", fn() {
+    t.eq(m.is_power_of_two(16), true)
+})

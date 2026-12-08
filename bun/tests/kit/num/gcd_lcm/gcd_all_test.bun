@@ -1,0 +1,10 @@
+// tests/kit/num/gcd_lcm/gcd_all_test.bun — the gcd_all cases for bun:kit/num/gcd_lcm
+
+import "bun:kit/test" as t
+import "bun:kit/num/gcd_lcm" as m
+
+t.suite("num/gcd_lcm / gcd_all")
+
+t.test("gcd folds a list", fn() {
+    t.eq(m.gcd_all([12, 18, 24]), 6)
+})

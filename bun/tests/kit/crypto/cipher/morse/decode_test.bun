@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/morse/decode_test.bun — the decode cases for bun:kit/crypto/cipher/morse
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/morse" as m
+
+t.suite("crypto/cipher/morse / decode")
+
+t.test("morse decodes SOS", fn() {
+    t.eq(m.decode("... --- ..."), "sos")
+})

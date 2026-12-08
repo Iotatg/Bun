@@ -1,0 +1,40 @@
+// bun:kit/text/longest_word — the longest and shortest word
+//
+// Ties go to the first word in reading order, so the answer is deterministic.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/words" as w
+
+import "bun:kit/text/words" as w
+
+export fn longest(source) {
+    let parts = w.words(source)
+    if len(parts) == 0 { return "" }
+    var best = parts[0]
+    var i = 1
+    while i < len(parts) {
+        if len(best) < len(parts[i]) { best = parts[i] }
+        i = i + 1
+    }
+    return best
+}
+
+export fn shortest(source) {
+    let parts = w.words(source)
+    if len(parts) == 0 { return "" }
+    var best = parts[0]
+    var i = 1
+    while i < len(parts) {
+        if len(parts[i]) < len(best) { best = parts[i] }
+        i = i + 1
+    }
+    return best
+}
+
+export fn lengths(source) {
+    let parts = w.words(source)
+    var out = []
+    var i = 0
+    while i < len(parts) { out.push(len(parts[i])); i = i + 1 }
+    return out
+}

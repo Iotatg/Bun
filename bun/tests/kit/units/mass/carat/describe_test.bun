@@ -1,0 +1,10 @@
+// tests/kit/units/mass/carat/describe_test.bun — the describe cases for bun:kit/units/mass/carat
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/carat" as m
+
+t.suite("units/mass/carat / describe")
+
+t.test("carat describes a value", fn() {
+    t.eq(m.describe(3), "3 ct")
+})

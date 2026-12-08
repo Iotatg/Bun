@@ -1,0 +1,10 @@
+// tests/kit/units/length/millimetre/convert_test.bun — the convert cases for bun:kit/units/length/millimetre
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/millimetre" as m
+
+t.suite("units/length/millimetre / convert")
+
+t.test("millimetre converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

@@ -1,0 +1,14 @@
+// tests/kit/algo/string/lcs/of_test.bun — the of cases for bun:kit/algo/string/lcs
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/lcs" as m
+
+t.suite("algo/string/lcs / of")
+
+t.test("lcs reads the subsequence", fn() {
+    t.eq(m.of("abcde", "ace"), "ace")
+})
+
+t.test("lcs of strangers is empty", fn() {
+    t.eq(m.of("abc", "xyz"), "")
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/ghostwhite/misc_test.bun — the misc cases for bun:kit/colors/ghostwhite
+
+import "bun:kit/test" as t
+import "bun:kit/colors/ghostwhite" as m
+
+t.suite("colors/ghostwhite / misc")
+
+t.test("ghostwhite keeps its hex", fn() {
+    t.eq(m.hex, "F8F8FF")
+})

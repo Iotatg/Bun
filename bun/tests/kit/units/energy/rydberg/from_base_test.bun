@@ -1,0 +1,10 @@
+// tests/kit/units/energy/rydberg/from_base_test.bun — the from_base cases for bun:kit/units/energy/rydberg
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/rydberg" as m
+
+t.suite("units/energy/rydberg / from_base")
+
+t.test("rydberg comes back from the base unit", fn() {
+    t.near(m.from_base(2.1798723611035e-18), 1.0, 1e-9)
+})

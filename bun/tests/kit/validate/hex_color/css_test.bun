@@ -1,0 +1,10 @@
+// tests/kit/validate/hex_color/css_test.bun — the css cases for bun:kit/validate/hex_color
+
+import "bun:kit/test" as t
+import "bun:kit/validate/hex_color" as m
+
+t.suite("validate/hex_color / css")
+
+t.test("hex_color writes css", fn() {
+    t.eq(m.css("#abc"), "#aabbcc")
+})

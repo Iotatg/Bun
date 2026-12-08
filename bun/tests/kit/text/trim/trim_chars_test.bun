@@ -1,0 +1,10 @@
+// tests/kit/text/trim/trim_chars_test.bun — the trim_chars cases for bun:kit/text/trim
+
+import "bun:kit/test" as t
+import "bun:kit/text/trim" as m
+
+t.suite("text/trim / trim_chars")
+
+t.test("trim_chars takes a set", fn() {
+    t.eq(m.trim_chars("xxhixx", "x"), "hi")
+})

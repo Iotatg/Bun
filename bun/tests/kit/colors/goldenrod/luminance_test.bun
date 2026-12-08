@@ -1,0 +1,10 @@
+// tests/kit/colors/goldenrod/luminance_test.bun — the luminance cases for bun:kit/colors/goldenrod
+
+import "bun:kit/test" as t
+import "bun:kit/colors/goldenrod" as m
+
+t.suite("colors/goldenrod / luminance")
+
+t.test("goldenrod has a luminance", fn() {
+    t.near(m.luminance(), 0.6535890196078431, 1e-6)
+})

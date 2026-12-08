@@ -1,0 +1,22 @@
+// bun:kit/mime/gz — the gz media type
+//
+// One extension and the media type it maps to, plus whether the
+// bytes are text. `matches` looks only at the final suffix, case-insensitively.
+import "bun:kit/core/guard" as g
+
+export let extension = "gz"
+export let type = "application/gzip"
+export let binary = true
+
+export fn matches(path) {
+    let text = str(path).lower()
+    return text.ends_with("." + extension)
+}
+
+export fn is_text() {
+    return not binary
+}
+
+export fn describe() {
+    return "." + extension + " is " + type
+}

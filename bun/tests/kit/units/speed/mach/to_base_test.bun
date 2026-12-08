@@ -1,0 +1,10 @@
+// tests/kit/units/speed/mach/to_base_test.bun — the to_base cases for bun:kit/units/speed/mach
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/mach" as m
+
+t.suite("units/speed/mach / to_base")
+
+t.test("mach is 340.29 in the base unit", fn() {
+    t.near(m.to_base(1), 340.29, 1e-9)
+})

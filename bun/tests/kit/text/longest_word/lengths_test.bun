@@ -1,0 +1,10 @@
+// tests/kit/text/longest_word/lengths_test.bun — the lengths cases for bun:kit/text/longest_word
+
+import "bun:kit/test" as t
+import "bun:kit/text/longest_word" as m
+
+t.suite("text/longest_word / lengths")
+
+t.test("longest_word lists lengths", fn() {
+    t.eq(m.lengths("a bb"), [1, 2])
+})

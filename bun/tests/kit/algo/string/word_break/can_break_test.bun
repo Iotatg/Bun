@@ -1,0 +1,18 @@
+// tests/kit/algo/string/word_break/can_break_test.bun — the can_break cases for bun:kit/algo/string/word_break
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/word_break" as m
+
+t.suite("algo/string/word_break / can_break")
+
+t.test("word_break cuts a sentence", fn() {
+    t.eq(m.can_break("leetcode", ["leet", "code"]), true)
+})
+
+t.test("word_break refuses a bad cut", fn() {
+    t.eq(m.can_break("catsandog", ["cats", "dog", "sand", "and", "cat"]), false)
+})
+
+t.test("word_break accepts the empty string", fn() {
+    t.eq(m.can_break("", []), true)
+})

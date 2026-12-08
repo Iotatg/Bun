@@ -1,0 +1,14 @@
+// tests/kit/codec/utf8/encode_test.bun — the encode cases for bun:kit/codec/utf8
+
+import "bun:kit/test" as t
+import "bun:kit/codec/utf8" as m
+
+t.suite("codec/utf8 / encode")
+
+t.test("utf8 encodes ascii", fn() {
+    t.eq(m.encode("Hi"), [72, 105])
+})
+
+t.test("utf8 encodes two bytes", fn() {
+    t.eq(m.encode("é"), [195, 169])
+})

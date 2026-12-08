@@ -1,0 +1,22 @@
+// tests/kit/elements/rh/misc_test.bun — the misc cases for bun:kit/elements/rh
+
+import "bun:kit/test" as t
+import "bun:kit/elements/rh" as m
+
+t.suite("elements/rh / misc")
+
+t.test("Rhodium has its atomic number", fn() {
+    t.eq(m.number, 45)
+})
+
+t.test("Rhodium has its symbol", fn() {
+    t.eq(m.symbol, "Rh")
+})
+
+t.test("Rhodium has its atomic mass", fn() {
+    t.near(m.mass, 102.91, 1e-6)
+})
+
+t.test("Rhodium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

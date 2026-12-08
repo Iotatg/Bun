@@ -1,0 +1,14 @@
+// tests/kit/time/weekday/is_weekend_test.bun — the is_weekend cases for bun:kit/time/weekday
+
+import "bun:kit/test" as t
+import "bun:kit/time/weekday" as m
+
+t.suite("time/weekday / is_weekend")
+
+t.test("weekday sees a weekend", fn() {
+    t.eq(m.is_weekend(2024, 1, 6), true)
+})
+
+t.test("weekday sees a weekday", fn() {
+    t.eq(m.is_weekend(2024, 1, 8), false)
+})

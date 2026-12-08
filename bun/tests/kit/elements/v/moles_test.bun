@@ -1,0 +1,10 @@
+// tests/kit/elements/v/moles_test.bun — the moles cases for bun:kit/elements/v
+
+import "bun:kit/test" as t
+import "bun:kit/elements/v" as m
+
+t.suite("elements/v / moles")
+
+t.test("Vanadium counts moles", fn() {
+    t.near(m.moles(50.942), 1.0, 1e-9)
+})

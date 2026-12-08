@@ -1,0 +1,3 @@
+// tests/kit/algo/string/rabin_karp/all.bun — imports every case for bun:kit/algo/string/rabin_karp
+
+import "./find_all_test" as find_all_cases

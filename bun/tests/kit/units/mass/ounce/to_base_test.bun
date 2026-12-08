@@ -1,0 +1,10 @@
+// tests/kit/units/mass/ounce/to_base_test.bun — the to_base cases for bun:kit/units/mass/ounce
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/ounce" as m
+
+t.suite("units/mass/ounce / to_base")
+
+t.test("ounce is 28.349523125 in the base unit", fn() {
+    t.near(m.to_base(1), 28.349523125, 1e-9)
+})

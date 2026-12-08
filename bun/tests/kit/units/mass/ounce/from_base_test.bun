@@ -1,0 +1,10 @@
+// tests/kit/units/mass/ounce/from_base_test.bun — the from_base cases for bun:kit/units/mass/ounce
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/ounce" as m
+
+t.suite("units/mass/ounce / from_base")
+
+t.test("ounce comes back from the base unit", fn() {
+    t.near(m.from_base(28.349523125), 1.0, 1e-9)
+})

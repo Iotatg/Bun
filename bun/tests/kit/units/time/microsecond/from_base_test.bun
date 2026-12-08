@@ -1,0 +1,10 @@
+// tests/kit/units/time/microsecond/from_base_test.bun — the from_base cases for bun:kit/units/time/microsecond
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/microsecond" as m
+
+t.suite("units/time/microsecond / from_base")
+
+t.test("microsecond comes back from the base unit", fn() {
+    t.near(m.from_base(1e-06), 1.0, 1e-9)
+})

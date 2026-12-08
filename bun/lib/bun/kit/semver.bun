@@ -1,0 +1,114 @@
+// bun:kit/semver — versions, compared and constrained.
+//
+// The comparison and the constraint language are builtins
+// (`semver_compare`, `semver_satisfies`); this module is the part a
+// program needs around them: a version split into its fields, a bump that
+// follows the rules, a sort that is stable, and a range check that says
+// which range failed.
+//
+// A version is `MAJOR.MINOR.PATCH`, then optionally `-prerelease`, then
+// optionally `+build`. The build metadata does not take part in
+// precedence, which is the rule of the specification and the reason a
+// `+build` suffix can change without changing an order.
+
+import "bun:kit/collections" as collections
+
+fn fail(message) {
+    throw {"kind": "semver", "msg": message}
+}
+
+export fn parse(text) {
+    var body = str(text).trim()
+    if body.starts_with("v") { body = body.slice(1, len(body)) }
+    var build = ""
+    let plus = body.index_of("+")
+    if plus >= 0 {
+        build = body.slice(plus + 1, len(body))
+        body = body.slice(0, plus)
+    }
+    var prerelease = ""
+    let dash = body.index_of("-")
+    if dash >= 0 {
+        prerelease = body.slice(dash + 1, len(body))
+        body = body.slice(0, dash)
+    }
+    let parts = body.split(".")
+    if len(parts) != 3 {
+        fail("'" + str(text) + "' is not a version: expected MAJOR.MINOR.PATCH")
+    }
+    var numbers = []
+    var i = 0
+    while i < 3 {
+        try {
+            numbers.push(int(parts[i]))
+        } catch e {
+            fail("'" + str(text) + "' has a non-numeric part '" + parts[i] + "'")
+        }
+        i = i + 1
+    }
+    return {
+        "major": numbers[0],
+        "minor": numbers[1],
+        "patch": numbers[2],
+        "prerelease": prerelease,
+        "build": build,
+        "text": str(text),
+    }
+}
+
+export fn compare(a, b) {
+    return semver_compare(str(a), str(b))
+}
+
+export fn is_valid(text) {
+    try {
+        parse(text)
+        return true
+    } catch e {
+        return false
+    }
+}
+
+export fn satisfies(version, range) {
+    return semver_satisfies(str(version), str(range))
+}
+
+// The first range in the list that the version satisfies, or "".
+export fn matching(version, ranges) {
+    var i = 0
+    while i < len(ranges) {
+        if satisfies(version, ranges[i]) { return str(ranges[i]) }
+        i = i + 1
+    }
+    return ""
+}
+
+export fn bump_major(text) {
+    let v = parse(text)
+    return str(v["major"] + 1) + ".0.0"
+}
+
+export fn bump_minor(text) {
+    let v = parse(text)
+    return str(v["major"]) + "." + str(v["minor"] + 1) + ".0"
+}
+
+export fn bump_patch(text) {
+    let v = parse(text)
+    return str(v["major"]) + "." + str(v["minor"]) + "." + str(v["patch"] + 1)
+}
+
+// `sort_by` takes a key, not a comparator, and a version has three
+// numbers, so the order comes from the merge sort in `collections`.
+export fn sort(versions) {
+    return collections.merge_sort(versions, fn(a, b) {
+        return semver_compare(str(a), str(b))
+    })
+}
+
+// The highest version in a list, or "" for an empty one.
+export fn highest(versions) {
+    if len(versions) == 0 { return "" }
+    let ordered = sort(versions)
+    return str(ordered[len(ordered) - 1])
+}

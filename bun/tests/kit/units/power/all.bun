@@ -1,0 +1,17 @@
+// tests/kit/units/power/all.bun — everything below this directory.
+
+import "./btu_per_hour/all" as units_power_btu_per_hour_mod
+import "./calorie_per_second/all" as units_power_calorie_per_second_mod
+import "./erg_per_second/all" as units_power_erg_per_second_mod
+import "./foot_pound_per_second/all" as units_power_foot_pound_per_second_mod
+import "./gigawatt/all" as units_power_gigawatt_mod
+import "./horsepower/all" as units_power_horsepower_mod
+import "./horsepower_electric/all" as units_power_horsepower_electric_mod
+import "./kilocalorie_per_hour/all" as units_power_kilocalorie_per_hour_mod
+import "./kilowatt/all" as units_power_kilowatt_mod
+import "./megawatt/all" as units_power_megawatt_mod
+import "./metric_horsepower/all" as units_power_metric_horsepower_mod
+import "./ton_of_refrigeration/all" as units_power_ton_of_refrigeration_mod
+import "./volt_ampere/all" as units_power_volt_ampere_mod
+import "./volt_ampere_reactive/all" as units_power_volt_ampere_reactive_mod
+import "./watt/all" as units_power_watt_mod

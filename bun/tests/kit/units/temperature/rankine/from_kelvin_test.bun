@@ -1,0 +1,10 @@
+// tests/kit/units/temperature/rankine/from_kelvin_test.bun — the from_kelvin cases for bun:kit/units/temperature/rankine
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/rankine" as m
+
+t.suite("units/temperature/rankine / from_kelvin")
+
+t.test("rankine returns from kelvin", fn() {
+    t.near(m.from_kelvin(0), 0, 1e-9)
+})

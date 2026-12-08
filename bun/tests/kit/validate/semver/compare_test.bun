@@ -1,0 +1,10 @@
+// tests/kit/validate/semver/compare_test.bun — the compare cases for bun:kit/validate/semver
+
+import "bun:kit/test" as t
+import "bun:kit/validate/semver" as m
+
+t.suite("validate/semver / compare")
+
+t.test("semver compares versions", fn() {
+    t.eq(m.compare("1.2.3", "1.10.0"), -1)
+})

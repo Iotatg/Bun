@@ -1,0 +1,14 @@
+// tests/kit/mime/json/matches_test.bun — the matches cases for bun:kit/mime/json
+
+import "bun:kit/test" as t
+import "bun:kit/mime/json" as m
+
+t.suite("mime/json / matches")
+
+t.test("json matches a path", fn() {
+    t.is_true(m.matches("file.json"))
+})
+
+t.test("json rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

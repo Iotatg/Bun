@@ -1,0 +1,10 @@
+// tests/kit/data/queue/len_of_test.bun — the len_of cases for bun:kit/data/queue
+
+import "bun:kit/test" as t
+import "bun:kit/data/queue" as m
+
+t.suite("data/queue / len_of")
+
+t.test("queue counts what is left", fn() {
+    t.eq(m.len_of(m.enqueue(m.new(), 1)), 1)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/torr/from_base_test.bun — the from_base cases for bun:kit/units/pressure/torr
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/torr" as m
+
+t.suite("units/pressure/torr / from_base")
+
+t.test("torr comes back from the base unit", fn() {
+    t.near(m.from_base(133.32236842105263), 1.0, 1e-9)
+})

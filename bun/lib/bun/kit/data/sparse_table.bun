@@ -1,0 +1,50 @@
+// bun:kit/data/sparse_table — range minima in O(1) after O(n log n) work
+//
+// `table[k][i]` is the minimum of the 2^k values starting at `i`. A range
+// minimum is the smaller of the two blocks that cover the range, which is
+// why the query needs no loop.
+import "bun:kit/core/guard" as g
+
+export fn build(values) {
+    let n = len(values)
+    var table = [values.slice(0, n)]
+    var width = 1
+    while width * 2 <= n {
+        let prev = table[len(table) - 1]
+        var row = []
+        var i = 0
+        while i + width * 2 <= n {
+            let left = prev[i]
+            let right = prev[i + width]
+            if right < left { row.push(right) } else { row.push(left) }
+            i = i + 1
+        }
+        table.push(row)
+        width = width * 2
+    }
+    return {"kind": "sparse", "table": table, "size": n}
+}
+
+fn check(s) {
+    if type_of(s) != "dict" or s["kind"] != "sparse" { g.fail("sparse_table", "expected a sparse table") }
+    return s
+}
+
+fn log2(value) {
+    var power = 0
+    var v = value
+    while v > 1 { v = int(v / 2); power = power + 1 }
+    return power
+}
+
+export fn query(s, left, right) {
+    let state = check(s)
+    let width = right - left
+    if width <= 0 { g.fail("sparse_table", "the range must not be empty") }
+    let k = log2(width)
+    let row = state["table"][k]
+    let a = row[left]
+    let b = row[right - (1 << k)]
+    if b < a { return b }
+    return a
+}

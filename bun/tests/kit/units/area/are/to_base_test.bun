@@ -1,0 +1,10 @@
+// tests/kit/units/area/are/to_base_test.bun — the to_base cases for bun:kit/units/area/are
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/are" as m
+
+t.suite("units/area/are / to_base")
+
+t.test("are is 100.0 in the base unit", fn() {
+    t.near(m.to_base(1), 100.0, 1e-9)
+})

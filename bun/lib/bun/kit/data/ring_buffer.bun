@@ -1,0 +1,50 @@
+// bun:kit/data/ring_buffer — a fixed buffer that overwrites the oldest value
+//
+// A ring of `capacity` slots. `write` always succeeds: when the ring is
+// full it overwrites the oldest value. `read` returns the values in the order
+// they were written, oldest first.
+import "bun:kit/core/guard" as g
+
+export fn new(capacity) {
+    g.need_int("ring_buffer", "capacity", capacity)
+    if capacity < 1 { g.fail("ring_buffer", "capacity must be positive") }
+    return {"kind": "ring", "slots": [], "capacity": capacity, "next": 0, "count": 0}
+}
+
+fn check(r) {
+    if type_of(r) != "dict" or r["kind"] != "ring" { g.fail("ring_buffer", "expected a ring buffer") }
+    return r
+}
+
+export fn write(r, value) {
+    let state = check(r)
+    if len(state["slots"]) < state["capacity"] {
+        state["slots"].push(value)
+    } else {
+        state["slots"][state["next"]] = value
+    }
+    state["next"] = (state["next"] + 1) % state["capacity"]
+    if state["count"] < state["capacity"] { state["count"] = state["count"] + 1 }
+    return state
+}
+
+export fn to_list(r) {
+    let state = check(r)
+    var out = []
+    var i = 0
+    let start = (state["next"] - state["count"] + state["capacity"] * 2) % state["capacity"]
+    while i < state["count"] {
+        out.push(state["slots"][(start + i) % state["capacity"]])
+        i = i + 1
+    }
+    return out
+}
+
+export fn len_of(r) {
+    return check(r)["count"]
+}
+
+export fn full(r) {
+    let state = check(r)
+    return state["count"] == state["capacity"]
+}

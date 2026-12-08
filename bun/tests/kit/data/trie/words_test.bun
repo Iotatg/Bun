@@ -1,0 +1,10 @@
+// tests/kit/data/trie/words_test.bun — the words cases for bun:kit/data/trie
+
+import "bun:kit/test" as t
+import "bun:kit/data/trie" as m
+
+t.suite("data/trie / words")
+
+t.test("trie lists its words", fn() {
+    t.eq(m.words(m.insert(m.insert(m.new(), "a"), "ab")), ["a", "ab"])
+})

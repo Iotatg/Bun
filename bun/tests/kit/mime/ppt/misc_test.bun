@@ -1,0 +1,10 @@
+// tests/kit/mime/ppt/misc_test.bun — the misc cases for bun:kit/mime/ppt
+
+import "bun:kit/test" as t
+import "bun:kit/mime/ppt" as m
+
+t.suite("mime/ppt / misc")
+
+t.test("ppt carries its type", fn() {
+    t.eq(m.type, "application/vnd.ms-powerpoint")
+})

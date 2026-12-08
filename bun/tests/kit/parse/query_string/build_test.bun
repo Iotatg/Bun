@@ -1,0 +1,10 @@
+// tests/kit/parse/query_string/build_test.bun — the build cases for bun:kit/parse/query_string
+
+import "bun:kit/test" as t
+import "bun:kit/parse/query_string" as m
+
+t.suite("parse/query_string / build")
+
+t.test("query_string builds a query", fn() {
+    t.eq(m.build({"a": "1"}), "a=1")
+})

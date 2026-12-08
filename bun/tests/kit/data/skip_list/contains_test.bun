@@ -1,0 +1,14 @@
+// tests/kit/data/skip_list/contains_test.bun — the contains cases for bun:kit/data/skip_list
+
+import "bun:kit/test" as t
+import "bun:kit/data/skip_list" as m
+
+t.suite("data/skip_list / contains")
+
+t.test("skip list finds a key", fn() {
+    t.eq(m.contains(m.insert(m.new(), 5), 5), true)
+})
+
+t.test("skip list misses a key", fn() {
+    t.eq(m.contains(m.insert(m.new(), 5), 4), false)
+})

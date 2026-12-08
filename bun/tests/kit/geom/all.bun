@@ -1,0 +1,17 @@
+// tests/kit/geom/all.bun — everything below this directory.
+
+import "./angle/all" as geom_angle_mod
+import "./bezier/all" as geom_bezier_mod
+import "./circle/all" as geom_circle_mod
+import "./convex_hull/all" as geom_convex_hull_mod
+import "./intersection/all" as geom_intersection_mod
+import "./line/all" as geom_line_mod
+import "./point/all" as geom_point_mod
+import "./point_in_polygon/all" as geom_point_in_polygon_mod
+import "./polygon/all" as geom_polygon_mod
+import "./rect/all" as geom_rect_mod
+import "./rotate/all" as geom_rotate_mod
+import "./segment/all" as geom_segment_mod
+import "./triangle/all" as geom_triangle_mod
+import "./vector2/all" as geom_vector2_mod
+import "./vector3/all" as geom_vector3_mod

@@ -1,0 +1,14 @@
+// tests/kit/codec/url/encode_test.bun — the encode cases for bun:kit/codec/url
+
+import "bun:kit/test" as t
+import "bun:kit/codec/url" as m
+
+t.suite("codec/url / encode")
+
+t.test("url encodes a space", fn() {
+    t.eq(m.encode("a b"), "a%20b")
+})
+
+t.test("url encodes a slash", fn() {
+    t.eq(m.encode("a/b"), "a%2Fb")
+})

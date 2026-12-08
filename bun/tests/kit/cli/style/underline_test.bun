@@ -1,0 +1,10 @@
+// tests/kit/cli/style/underline_test.bun — the underline cases for bun:kit/cli/style
+
+import "bun:kit/test" as t
+import "bun:kit/cli/style" as m
+
+t.suite("cli/style / underline")
+
+t.test("style underlines", fn() {
+    t.is_true(m.underline("x").contains("[4m"))
+})

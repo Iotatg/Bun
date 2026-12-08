@@ -1,0 +1,5 @@
+// tests/kit/num/modular/all.bun — imports every case for bun:kit/num/modular
+
+import "./crt_test" as crt_cases
+import "./inverse_test" as inverse_cases
+import "./power_test" as power_cases

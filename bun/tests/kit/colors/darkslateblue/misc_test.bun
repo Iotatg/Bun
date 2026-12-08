@@ -1,0 +1,10 @@
+// tests/kit/colors/darkslateblue/misc_test.bun — the misc cases for bun:kit/colors/darkslateblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkslateblue" as m
+
+t.suite("colors/darkslateblue / misc")
+
+t.test("darkslateblue keeps its hex", fn() {
+    t.eq(m.hex, "483D8B")
+})

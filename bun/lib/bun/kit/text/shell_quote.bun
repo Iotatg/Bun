@@ -1,0 +1,32 @@
+// bun:kit/text/shell_quote — one argument, safe to paste into a shell
+//
+// Single quotes around the whole value, with an embedded single quote closed, escaped and reopened: the POSIX-safe form.
+import "bun:kit/core/guard" as g
+
+export fn quote(value) {
+    let text = str(value)
+    if len(text) == 0 { return "''" }
+    var safe = true
+    var i = 0
+    while i < len(text) {
+        let ch = text[i]
+        let ok = (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-" or ch == "." or ch == "/" or ch == ":" or ch == "@" or ch == "%" or ch == "+" or ch == "="
+        if not ok { safe = false }
+        i = i + 1
+    }
+    if safe { return text }
+    var out = "'"
+    i = 0
+    while i < len(text) {
+        if text[i] == "'" { out = out + "'\\''" } else { out = out + text[i] }
+        i = i + 1
+    }
+    return out + "'"
+}
+
+export fn join_all(values) {
+    var out = []
+    var i = 0
+    while i < len(values) { out.push(quote(values[i])); i = i + 1 }
+    return join(out, " ")
+}

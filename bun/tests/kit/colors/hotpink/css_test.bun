@@ -1,0 +1,10 @@
+// tests/kit/colors/hotpink/css_test.bun — the css cases for bun:kit/colors/hotpink
+
+import "bun:kit/test" as t
+import "bun:kit/colors/hotpink" as m
+
+t.suite("colors/hotpink / css")
+
+t.test("hotpink writes css", fn() {
+    t.eq(m.css(), "#ff69b4")
+})

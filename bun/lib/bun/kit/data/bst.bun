@@ -1,0 +1,73 @@
+// bun:kit/data/bst — a binary search tree
+//
+// Keys smaller than a node go left, the rest go right. The tree is a dict
+// with `key`, `left` and `right`; a missing child is `null`. `in_order` reads
+// the keys in sorted order, which is the test that the tree is a search tree.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "bst", "root": null, "size": 0}
+}
+
+fn check(t) {
+    if type_of(t) != "dict" or t["kind"] != "bst" { g.fail("bst", "expected a bst") }
+    return t
+}
+
+fn node(key) {
+    return {"key": key, "left": null, "right": null}
+}
+
+fn insert_at(current, key) {
+    if current == null { return node(key) }
+    if key < current["key"] {
+        current["left"] = insert_at(current["left"], key)
+    } else if current["key"] < key {
+        current["right"] = insert_at(current["right"], key)
+    }
+    return current
+}
+
+export fn insert(t, key) {
+    let state = check(t)
+    let before = state["size"]
+    state["root"] = insert_at(state["root"], key)
+    if contains(t, key) and before == state["size"] { return state }
+    state["size"] = state["size"] + 1
+    return state
+}
+
+fn find_at(current, key) {
+    if current == null { return false }
+    if key == current["key"] { return true }
+    if key < current["key"] { return find_at(current["left"], key) }
+    return find_at(current["right"], key)
+}
+
+export fn contains(t, key) {
+    return find_at(check(t)["root"], key)
+}
+
+fn walk(current, out) {
+    if current == null { return out }
+    walk(current["left"], out)
+    out.push(current["key"])
+    walk(current["right"], out)
+    return out
+}
+
+export fn in_order(t) {
+    return walk(check(t)["root"], [])
+}
+
+export fn height(t) {
+    return height_at(check(t)["root"])
+}
+
+fn height_at(current) {
+    if current == null { return 0 }
+    let left = height_at(current["left"])
+    let right = height_at(current["right"])
+    if right < left { return left + 1 }
+    return right + 1
+}

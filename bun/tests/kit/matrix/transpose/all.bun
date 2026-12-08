@@ -1,0 +1,3 @@
+// tests/kit/matrix/transpose/all.bun — imports every case for bun:kit/matrix/transpose
+
+import "./of_test" as of_cases

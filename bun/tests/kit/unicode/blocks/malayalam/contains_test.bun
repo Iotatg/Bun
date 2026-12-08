@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/malayalam/contains_test.bun — the contains cases for bun:kit/unicode/blocks/malayalam
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/malayalam" as m
+
+t.suite("unicode/blocks/malayalam / contains")
+
+t.test("Malayalam contains its first point", fn() {
+    t.eq(m.contains(3328), true)
+})
+
+t.test("Malayalam contains its last point", fn() {
+    t.eq(m.contains(3455), true)
+})
+
+t.test("Malayalam rejects the point after", fn() {
+    t.eq(m.contains(3456), false)
+})

@@ -1,0 +1,33 @@
+// bun:kit/validate/uuid — the 8-4-4-4-12 form
+//
+// Thirty-six characters, hyphens in four places, hex everywhere else. `version` reads the version nibble and `variant` the clock sequence.
+import "bun:kit/core/guard" as g
+
+fn hex_ok(text) {
+    var i = 0
+    while i < len(text) {
+        let ch = text[i].lower()
+        if not ((ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")) { return false }
+        i = i + 1
+    }
+    return true
+}
+
+export fn is_valid(value) {
+    let src = str(value).trim()
+    if len(src) != 36 { return false }
+    if src[8] != "-" or src[13] != "-" or src[18] != "-" or src[23] != "-" { return false }
+    return hex_ok(src.slice(0, 8)) and hex_ok(src.slice(9, 13)) and hex_ok(src.slice(14, 18)) and hex_ok(src.slice(19, 23)) and hex_ok(src.slice(24, 36))
+}
+
+export fn version(value) {
+    if not is_valid(value) { return 0 }
+    return int(str(value)[14])
+}
+
+export fn variant(value) {
+    if not is_valid(value) { return "" }
+    let ch = str(value)[19].lower()
+    if ch == "8" or ch == "9" or ch == "a" or ch == "b" { return "rfc4122" }
+    return "other"
+}

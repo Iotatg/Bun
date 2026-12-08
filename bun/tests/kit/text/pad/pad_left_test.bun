@@ -1,0 +1,18 @@
+// tests/kit/text/pad/pad_left_test.bun — the pad_left cases for bun:kit/text/pad
+
+import "bun:kit/test" as t
+import "bun:kit/text/pad" as m
+
+t.suite("text/pad / pad_left")
+
+t.test("pad_left fills the left", fn() {
+    t.eq(m.pad_left("7", 3, "0"), "007")
+})
+
+t.test("pad leaves a wide string alone", fn() {
+    t.eq(m.pad_left("abcd", 2), "abcd")
+})
+
+t.test("pad refuses a long fill", fn() {
+    t.raises(fn() { m.pad_left("a", 3, "xx") })
+})

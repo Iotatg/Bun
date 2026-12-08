@@ -4,6 +4,63 @@ All notable changes to the Bun language are recorded here.  The version
 number is the one `bun version` prints; a release is only made after the
 full test suite passes and the maturity probe has written a real receipt.
 
+## 0.11.0 — 2026-12-08
+
+The toolkit wave.  It adds **Sangrah** (संग्रह, "collection"): `bun:kit`, a
+standard library of **1016 modules, 3188 exports, 34,872 lines** and
+**4404 cases** that run on the virtual machine in about thirty seconds.
+The question it answers is the one every earlier wave left to the user —
+*do I have to write the date arithmetic myself?*  **No keyword was added**:
+the toolkit is modules, not syntax, so all 118 packs can use it on the day
+it ships.
+
+- **Two layers, one import path.**  Eighteen named modules a program
+  imports by hand — `path`, `json`, `fs`, `glob`, `server`, `strings`,
+  `toml`, `collections`, `test`, `time`, `args`, `env`, `hash`, `inspect`,
+  `log`, `semver`, `shell`, `which` — and twenty-four families of
+  one-idea-per-file modules below them: `geom`, `finance`, `units` (173
+  modules), `time`, `crypto`, `validate`, `colors`, `countries`,
+  `elements`, `mime`, `timezones`, `unicode`, `data`, `algo` and the rest.
+  `bun:kit/time` is a file and `bun:kit/time/add_days` is a module in a
+  directory; the import path decides and the two do not collide.
+- **The index is data.**  `lib/bun/kit.bun` lists the modules with one
+  sentence each and the number of files in each family, and imports
+  nothing: a program that asks what the toolkit holds does not load the
+  server, the shell or the test runner.  `bun kit` prints both tables,
+  `bun kit geom` lists a family, `bun kit geom/point` shows one module,
+  `bun kit test` runs the suite, `bun kit demo` runs the example.
+- **996 of the 1016 are generated.**  `tools/kitgen` writes a module, its
+  test file, the `all.bun` that imports a directory and the `run.bun` that
+  runs it, from seventeen family scripts.  The output is committed, so a
+  clone needs no generator; `python3 tools/kitgen/gen.py --check` is what
+  keeps the two from drifting.
+- **The suite now runs the hand-written tests too.**  Before this wave
+  `bun kit test` imported only the generated tree, so the 123 cases for
+  `strings`, `json`, `path`, `server`, `fs`, `glob`, `collections` and the
+  tools were in the repository and not in the suite.  The aggregator
+  imports every top-level `*_test.bun`, so those 123 cases run now, and
+  the two modules that had no test at all (`core/guard` and the word
+  splitter) got 24 of their own: 4257 cases became 4404.
+- **An index test that walks the directory.**  `tests/kit/index_test.bun`
+  compares the declared family sizes with the files, checks that every
+  directory on disk is a family in the index and that every named module
+  has a file.  `tests/test_kit.py` runs the whole suite and then checks
+  the things a suite cannot check about itself, including that every
+  module opens with `// bun:kit/<path> — <one sentence>`.
+- **A real bug, found by writing the tests.**  `margin(125, 100)`
+  returned `0`, and so did `roi`, `cagr`, `straight_line` and the loan
+  payment at a zero rate: `/` between two integers is integer division in
+  Bun, and the finance modules were written as if it were not.  Every one
+  of them converts with `float(...)` now, and
+  `docs/reference/toolkit.md` §3 states the rule where a module author
+  will read it.
+
+What the toolkit deliberately does **not** have — complete country and
+element registers, daylight saving, decimal money, locale collation,
+constant-time crypto and a package registry — is listed in
+`docs/reference/toolkit.md` §5 rather than left for the first user to
+discover.
+
 ## 0.10.0 — 2026-11-14
 
 The build wave.  It adds **`bun build`**: a program becomes one native

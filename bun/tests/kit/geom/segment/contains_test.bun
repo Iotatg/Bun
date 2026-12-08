@@ -1,0 +1,14 @@
+// tests/kit/geom/segment/contains_test.bun — the contains cases for bun:kit/geom/segment
+
+import "bun:kit/test" as t
+import "bun:kit/geom/segment" as m
+
+t.suite("geom/segment / contains")
+
+t.test("segment contains its middle", fn() {
+    t.eq(m.contains(0, 0, 4, 4, 2, 2), true)
+})
+
+t.test("segment rejects an outside point", fn() {
+    t.eq(m.contains(0, 0, 4, 4, 5, 5), false)
+})

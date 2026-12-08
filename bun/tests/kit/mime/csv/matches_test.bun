@@ -1,0 +1,14 @@
+// tests/kit/mime/csv/matches_test.bun — the matches cases for bun:kit/mime/csv
+
+import "bun:kit/test" as t
+import "bun:kit/mime/csv" as m
+
+t.suite("mime/csv / matches")
+
+t.test("csv matches a path", fn() {
+    t.is_true(m.matches("file.csv"))
+})
+
+t.test("csv rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

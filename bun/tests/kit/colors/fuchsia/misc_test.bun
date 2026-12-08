@@ -1,0 +1,10 @@
+// tests/kit/colors/fuchsia/misc_test.bun — the misc cases for bun:kit/colors/fuchsia
+
+import "bun:kit/test" as t
+import "bun:kit/colors/fuchsia" as m
+
+t.suite("colors/fuchsia / misc")
+
+t.test("fuchsia keeps its hex", fn() {
+    t.eq(m.hex, "FF00FF")
+})

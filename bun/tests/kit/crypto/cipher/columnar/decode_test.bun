@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/columnar/decode_test.bun — the decode cases for bun:kit/crypto/cipher/columnar
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/columnar" as m
+
+t.suite("crypto/cipher/columnar / decode")
+
+t.test("columnar decodes", fn() {
+    t.eq(m.decode(m.encode("HELLOWORLD", "KEY"), "KEY"), "HELLOWORLD")
+})

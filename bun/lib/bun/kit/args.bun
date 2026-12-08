@@ -1,0 +1,179 @@
+// bun:kit/args — the command line, parsed the way a user types it.
+//
+// The rules are the ones every Unix tool follows:
+//
+//   --name value     a flag with a value
+//   --name=value     the same, in one token
+//   --flag           a flag with no value, so `true`
+//   -abc             three short flags, or `-o value` when `o` takes one
+//   --               everything after this is positional
+//
+// A `spec` says which flags take a value and of what type:
+//
+//   {"port": "int", "verbose": "bool", "tag": "list", "name": "string"}
+//
+// A flag that the spec does not name still parses; its value is the text
+// that followed, or `true` when nothing did. An unknown short flag is an
+// error, because `-x` that silently does nothing is worse than a refusal.
+
+fn fail(message) {
+    throw {"kind": "args", "msg": message}
+}
+
+fn convert(name, raw, kind) {
+    if kind == "bool" {
+        if raw == true { return true }
+        if raw == "true" or raw == "1" or raw == "yes" { return true }
+        if raw == "false" or raw == "0" or raw == "no" { return false }
+        fail("flag --" + name + " expects true or false, got '" + str(raw) + "'")
+    }
+    if kind == "int" {
+        try {
+            return int(raw)
+        } catch e {
+            fail("flag --" + name + " expects an integer, got '" + str(raw) + "'")
+        }
+    }
+    if kind == "float" {
+        try {
+            return float(raw)
+        } catch e {
+            fail("flag --" + name + " expects a number, got '" + str(raw) + "'")
+        }
+    }
+    return str(raw)
+}
+
+fn put(flags, name, raw, spec) {
+    var kind = "string"
+    if spec != null and spec.has(name) { kind = spec[name] }
+    let value = convert(name, raw, kind)
+    if kind == "list" {
+        if not flags.has(name) { flags[name] = [] }
+        flags[name].push(str(raw))
+        return flags
+    }
+    flags[name] = value
+    return flags
+}
+
+export fn parse(argv, spec) {
+    let flags = {}
+    let positionals = []
+    let rest = []
+    var i = 0
+    var only_positional = false
+    while i < len(argv) {
+        let token = str(argv[i])
+        if only_positional {
+            positionals.push(token)
+            i = i + 1
+            continue
+        }
+        if token == "--" {
+            only_positional = true
+            i = i + 1
+            continue
+        }
+        if token.starts_with("--") {
+            let body = token.slice(2, len(token))
+            let at = body.index_of("=")
+            if at >= 0 {
+                put(flags, body.slice(0, at), body.slice(at + 1, len(body)), spec)
+                i = i + 1
+                continue
+            }
+            var kind = "bool"
+            if spec != null and spec.has(body) { kind = spec[body] }
+            if kind == "bool" {
+                put(flags, body, true, spec)
+                i = i + 1
+            } else {
+                if i + 1 >= len(argv) {
+                    fail("flag --" + body + " expects a value")
+                }
+                put(flags, body, argv[i + 1], spec)
+                i = i + 2
+            }
+            continue
+        }
+        if token.starts_with("-") and len(token) > 1 {
+            let letters = token.slice(1, len(token))
+            var j = 0
+            while j < len(letters) {
+                let name = letters[j]
+                var kind = "bool"
+                if spec != null and spec.has(name) { kind = spec[name] }
+                if kind == "bool" {
+                    put(flags, name, true, spec)
+                    j = j + 1
+                } else {
+                    // `-p 80` or `-p80`
+                    if j + 1 < len(letters) {
+                        put(flags, name, letters.slice(j + 1, len(letters)), spec)
+                        j = len(letters)
+                    } else if i + 1 < len(argv) {
+                        put(flags, name, argv[i + 1], spec)
+                        i = i + 1
+                        j = len(letters)
+                    } else {
+                        fail("flag -" + name + " expects a value")
+                    }
+                }
+            }
+            i = i + 1
+            continue
+        }
+        positionals.push(token)
+        i = i + 1
+    }
+    return {"flags": flags, "positionals": positionals, "rest": rest}
+}
+
+export fn flag(parsed, name, fallback) {
+    if parsed["flags"].has(name) { return parsed["flags"][name] }
+    return fallback
+}
+
+export fn has_flag(parsed, name) {
+    return parsed["flags"].has(name)
+}
+
+// A usage block that lines the descriptions up, and does not pretend the
+// program has options it never declared.
+export fn usage(program, spec, summary) {
+    let lines = []
+    lines.push("usage: " + program + " [options] [arguments]")
+    if summary != null and len(str(summary)) > 0 {
+        lines.push("")
+        lines.push(str(summary))
+    }
+    if spec != null and len(spec.keys()) > 0 {
+        lines.push("")
+        let names = sorted(spec.keys())
+        var width = 0
+        var i = 0
+        while i < len(names) {
+            if len(names[i]) > width { width = len(names[i]) }
+            i = i + 1
+        }
+        i = 0
+        while i < len(names) {
+            let name = names[i]
+            let kind = spec[name]
+            var left = "  --" + name
+            if kind != "bool" { left = left + " <" + kind + ">" }
+            lines.push(pad_right(left, width + 12, " ") + description(kind))
+            i = i + 1
+        }
+    }
+    return join(lines, "\n")
+}
+
+fn description(kind) {
+    if kind == "int" { return "an integer" }
+    if kind == "float" { return "a number" }
+    if kind == "bool" { return "on" }
+    if kind == "list" { return "repeatable" }
+    return "text"
+}

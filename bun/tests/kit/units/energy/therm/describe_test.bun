@@ -1,0 +1,10 @@
+// tests/kit/units/energy/therm/describe_test.bun — the describe cases for bun:kit/units/energy/therm
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/therm" as m
+
+t.suite("units/energy/therm / describe")
+
+t.test("therm describes a value", fn() {
+    t.eq(m.describe(3), "3 thm")
+})

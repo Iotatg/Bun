@@ -1,0 +1,10 @@
+// tests/kit/units/mass/grain/from_base_test.bun — the from_base cases for bun:kit/units/mass/grain
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/grain" as m
+
+t.suite("units/mass/grain / from_base")
+
+t.test("grain comes back from the base unit", fn() {
+    t.near(m.from_base(0.06479891), 1.0, 1e-9)
+})

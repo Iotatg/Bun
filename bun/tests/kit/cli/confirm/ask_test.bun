@@ -1,0 +1,10 @@
+// tests/kit/cli/confirm/ask_test.bun — the ask cases for bun:kit/cli/confirm
+
+import "bun:kit/test" as t
+import "bun:kit/cli/confirm" as m
+
+t.suite("cli/confirm / ask")
+
+t.test("confirm asks with a default", fn() {
+    t.eq(m.ask("Go?", true), "Go? [Y/n] ")
+})

@@ -1,0 +1,37 @@
+// bun:kit/algo/string/z_algorithm — the Z array
+//
+// `z[i]` is the length of the longest substring that starts at `i` and is
+// also a prefix of the string. The array answers prefix questions about a
+// text in linear time.
+import "bun:kit/core/guard" as g
+
+export fn z_array(text) {
+    let src = str(text)
+    let n = len(src)
+    var z = []
+    var i = 0
+    while i < n { z.push(0); i = i + 1 }
+    if n == 0 { return z }
+    z[0] = n
+    var left = 0
+    var right = 0
+    i = 1
+    while i < n {
+        if i <= right { z[i] = right - i + 1; if z[i] > z[i - left] { z[i] = z[i - left] } }
+        while i + z[i] < n and src[z[i]] == src[i + z[i]] { z[i] = z[i] + 1 }
+        if i + z[i] - 1 > right { left = i; right = i + z[i] - 1 }
+        i = i + 1
+    }
+    return z
+}
+
+export fn count_prefix_matches(text) {
+    let z = z_array(text)
+    var total = 0
+    var i = 1
+    while i < len(z) {
+        if z[i] > 0 { total = total + 1 }
+        i = i + 1
+    }
+    return total
+}

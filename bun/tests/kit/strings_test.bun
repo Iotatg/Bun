@@ -1,0 +1,104 @@
+import "bun:kit/test" as t
+import "bun:kit/strings" as s
+
+t.suite("strings")
+
+t.test("a builder joins what it was given", fn() {
+    let b = s.sb_new()
+    s.sb_add(b, "a")
+    s.sb_add(b, 1)
+    s.sb_add(b, "b")
+    t.eq(s.sb_str(b), "a1b")
+    t.eq(s.sb_len(b), 3)
+})
+
+t.test("an empty piece does not change the length", fn() {
+    let b = s.sb_new()
+    s.sb_add(b, "")
+    t.eq(s.sb_len(b), 0)
+    t.eq(s.sb_str(b), "")
+})
+
+t.test("clear empties the builder", fn() {
+    let b = s.sb_new()
+    s.sb_add(b, "x")
+    s.sb_clear(b)
+    t.eq(s.sb_str(b), "")
+    t.eq(s.sb_len(b), 0)
+})
+
+t.test("lines drop the line ending and keep the empty middle", fn() {
+    t.eq(s.lines("a\r\nb\n\n"), ["a", "b", ""])
+    t.eq(s.lines("a\n"), ["a"])
+})
+
+t.test("words split on any whitespace", fn() {
+    t.eq(s.words("  a  b\tc\nd "), ["a", "b", "c", "d"])
+})
+
+t.test("split_once stops at the first separator", fn() {
+    t.eq(s.split_once("a=b=c", "="), ["a", "b=c"])
+    t.eq(s.split_once("abc", "="), ["abc", ""])
+})
+
+t.test("rsplit_once stops at the last separator", fn() {
+    t.eq(s.rsplit_once("a=b=c", "="), ["a=b", "c"])
+})
+
+t.test("count_of does not overlap", fn() {
+    t.eq(s.count_of("aaaa", "aa"), 2)
+    t.eq(s.count_of("abc", ""), 0)
+})
+
+t.test("find_all answers every start", fn() {
+    t.eq(s.find_all("ababab", "ab"), [0, 2, 4])
+})
+
+t.test("case conversions agree with each other", fn() {
+    t.eq(s.camel_case("hello-world_again"), "helloWorldAgain")
+    t.eq(s.snake_case("helloWorld"), "hello_world")
+    t.eq(s.kebab_case("hello_world"), "hello-world")
+    t.eq(s.pascal_case("hello-world"), "HelloWorld")
+})
+
+t.test("slugify keeps letters and digits", fn() {
+    t.eq(s.slugify("Hello, World! 42"), "hello-world-42")
+    t.eq(s.slugify("  ---  "), "")
+})
+
+t.test("reverse_text walks characters, not bytes", fn() {
+    t.eq(s.reverse_text("नमस्ते"), "ेत्समन")
+    t.eq(s.reverse_text("abc"), "cba")
+})
+
+t.test("indent adds the filler to non-empty lines", fn() {
+    t.eq(s.indent("a\n\nb", 2), "  a\n\n  b")
+})
+
+t.test("dedent removes the common margin", fn() {
+    t.eq(s.dedent("    a\n      b\n"), "a\n  b")
+})
+
+t.test("truncate_middle keeps both ends", fn() {
+    t.eq(s.truncate_middle("abcdefghij", 7, "..."), "ab...ij")
+    t.eq(s.truncate_middle("abc", 10, "..."), "abc")
+})
+
+t.test("escape_html covers the five characters", fn() {
+    t.eq(s.escape_html("<a href=\"x\">&'"), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;")
+    t.eq(s.unescape_html("&lt;b&gt;"), "<b>")
+})
+
+t.test("quote escapes a newline and a quote", fn() {
+    t.eq(s.quote("a\"b\nc"), "\"a\\\"b\\nc\"")
+})
+
+t.test("repeat_text repeats and stops at zero", fn() {
+    t.eq(s.repeat_text("ab", 3), "ababab")
+    t.eq(s.repeat_text("ab", 0), "")
+})
+
+t.test("is_blank ignores whitespace", fn() {
+    t.is_true(s.is_blank(" \t\n"))
+    t.is_false(s.is_blank(" x "))
+})

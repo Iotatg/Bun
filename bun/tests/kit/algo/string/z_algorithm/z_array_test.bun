@@ -1,0 +1,18 @@
+// tests/kit/algo/string/z_algorithm/z_array_test.bun — the z_array cases for bun:kit/algo/string/z_algorithm
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/z_algorithm" as m
+
+t.suite("algo/string/z_algorithm / z_array")
+
+t.test("z_array marks the whole string", fn() {
+    t.eq(m.z_array("aaa")[0], 3)
+})
+
+t.test("z_array finds a repeated prefix", fn() {
+    t.eq(m.z_array("abab")[2], 2)
+})
+
+t.test("z_array is zero on a fresh start", fn() {
+    t.eq(m.z_array("abcd")[1], 0)
+})

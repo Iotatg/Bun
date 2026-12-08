@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/hectopascal/describe_test.bun — the describe cases for bun:kit/units/pressure/hectopascal
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/hectopascal" as m
+
+t.suite("units/pressure/hectopascal / describe")
+
+t.test("hectopascal describes a value", fn() {
+    t.eq(m.describe(3), "3 hPa")
+})

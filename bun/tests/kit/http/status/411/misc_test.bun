@@ -1,0 +1,14 @@
+// tests/kit/http/status/411/misc_test.bun — the misc cases for bun:kit/http/status/411
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/411" as m
+
+t.suite("http/status/411 / misc")
+
+t.test("411 carries its reason", fn() {
+    t.eq(m.reason, "Length Required")
+})
+
+t.test("411 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

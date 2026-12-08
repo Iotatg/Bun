@@ -1,0 +1,10 @@
+// tests/kit/codec/base16/encode_test.bun — the encode cases for bun:kit/codec/base16
+
+import "bun:kit/test" as t
+import "bun:kit/codec/base16" as m
+
+t.suite("codec/base16 / encode")
+
+t.test("base16 encodes bytes", fn() {
+    t.eq(m.encode("Hi"), "4869")
+})

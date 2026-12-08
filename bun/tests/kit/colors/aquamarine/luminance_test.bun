@@ -1,0 +1,10 @@
+// tests/kit/colors/aquamarine/luminance_test.bun — the luminance cases for bun:kit/colors/aquamarine
+
+import "bun:kit/test" as t
+import "bun:kit/colors/aquamarine" as m
+
+t.suite("colors/aquamarine / luminance")
+
+t.test("aquamarine has a luminance", fn() {
+    t.near(m.luminance(), 0.8811082352941175, 1e-6)
+})

@@ -1,0 +1,4 @@
+// tests/kit/text/initials/all.bun — imports every case for bun:kit/text/initials
+
+import "./of_test" as of_cases
+import "./of_name_test" as of_name_cases

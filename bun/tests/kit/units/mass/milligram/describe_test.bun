@@ -1,0 +1,10 @@
+// tests/kit/units/mass/milligram/describe_test.bun — the describe cases for bun:kit/units/mass/milligram
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/milligram" as m
+
+t.suite("units/mass/milligram / describe")
+
+t.test("milligram describes a value", fn() {
+    t.eq(m.describe(3), "3 mg")
+})

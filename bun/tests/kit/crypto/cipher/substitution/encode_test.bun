@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/substitution/encode_test.bun — the encode cases for bun:kit/crypto/cipher/substitution
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/substitution" as m
+
+t.suite("crypto/cipher/substitution / encode")
+
+t.test("substitution encodes with a keyword", fn() {
+    t.eq(m.encode("abc", "zyx"), "zyx")
+})

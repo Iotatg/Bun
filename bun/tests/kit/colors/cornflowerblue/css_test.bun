@@ -1,0 +1,10 @@
+// tests/kit/colors/cornflowerblue/css_test.bun — the css cases for bun:kit/colors/cornflowerblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/cornflowerblue" as m
+
+t.suite("colors/cornflowerblue / css")
+
+t.test("cornflowerblue writes css", fn() {
+    t.eq(m.css(), "#6495ed")
+})

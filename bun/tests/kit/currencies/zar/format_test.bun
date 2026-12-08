@@ -1,0 +1,10 @@
+// tests/kit/currencies/zar/format_test.bun — the format cases for bun:kit/currencies/zar
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/zar" as m
+
+t.suite("currencies/zar / format")
+
+t.test("ZAR formats an amount", fn() {
+    t.eq(m.format(1234.5), "R1234.50")
+})

@@ -1,0 +1,3 @@
+// tests/kit/matrix/multiply/all.bun — imports every case for bun:kit/matrix/multiply
+
+import "./of_test" as of_cases

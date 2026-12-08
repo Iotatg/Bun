@@ -1,0 +1,117 @@
+// bun:kit/text/replace — change the first, the last, or every occurrence
+//
+// A replacement is literal text, not a pattern: the toolkit has no
+// regular expressions of its own, and a function that quietly interpreted
+// `$` would be a different function. `replace_all` scans left to right and
+// does not re-examine what it just wrote.
+import "bun:kit/core/guard" as g
+
+export fn replace_first(text, needle, replacement) {
+    let src = str(text)
+    let part = str(needle)
+    if len(part) == 0 { return src }
+    let at = src.index_of(part)
+    if at < 0 { return src }
+    return src.slice(0, at) + str(replacement) + src.slice(at + len(part), len(src))
+}
+
+export fn replace_last(text, needle, replacement) {
+    let src = str(text)
+    let part = str(needle)
+    if len(part) == 0 { return src }
+    var at = -1
+    var i = 0
+    while i + len(part) <= len(src) {
+        if src.slice(i, i + len(part)) == part { at = i }
+        i = i + 1
+    }
+    if at < 0 { return src }
+    return src.slice(0, at) + str(replacement) + src.slice(at + len(part), len(src))
+}
+
+export fn replace_all(text, needle, replacement) {
+    let src = str(text)
+    let part = str(needle)
+    if len(part) == 0 { return src }
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if i + len(part) <= len(src) and src.slice(i, i + len(part)) == part {
+            out = out + str(replacement)
+            i = i + len(part)
+        } else {
+            out = out + src[i]
+            i = i + 1
+        }
+    }
+    return out
+}
+
+export fn remove(text, needle) {
+    return replace_all(text, needle, "")
+}
+
+export fn remove_all(text, needles) {
+    var out = str(text)
+    var i = 0
+    while i < len(needles) {
+        out = replace_all(out, str(needles[i]), "")
+        i = i + 1
+    }
+    return out
+}
+
+export fn translate(text, before, after) {
+    let src = str(text)
+    let a = str(before)
+    let b = str(after)
+    if len(a) != len(b) { g.fail("translate", "the two alphabets must be the same length") }
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let at = a.index_of(src[i])
+        if at >= 0 { out = out + b[at] } else { out = out + src[i] }
+        i = i + 1
+    }
+    return out
+}
+
+export fn expand_tabs(text, width = 4) {
+    let src = str(text)
+    var out = ""
+    var column = 0
+    var i = 0
+    while i < len(src) {
+        let ch = src[i]
+        if ch == "\t" {
+            let spaces = width - (column % width)
+            var k = 0
+            while k < spaces { out = out + " "; k = k + 1 }
+            column = column + spaces
+        } else if ch == "\n" {
+            out = out + ch
+            column = 0
+        } else {
+            out = out + ch
+            column = column + 1
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn squeeze(text, ch) {
+    let src = str(text)
+    let target = str(ch)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        if src[i] == target and len(out) > 0 and out[len(out) - 1] == target {
+            i = i + 1
+            continue
+        }
+        out = out + src[i]
+        i = i + 1
+    }
+    return out
+}

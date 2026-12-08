@@ -1,0 +1,3 @@
+// tests/kit/matrix/determinant/all.bun — imports every case for bun:kit/matrix/determinant
+
+import "./of_test" as of_cases

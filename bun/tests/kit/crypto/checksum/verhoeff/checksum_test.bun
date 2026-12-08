@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/verhoeff/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/verhoeff
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/verhoeff" as m
+
+t.suite("crypto/checksum/verhoeff / checksum")
+
+t.test("verhoeff computes a check digit", fn() {
+    t.eq(m.checksum("236"), 3)
+})

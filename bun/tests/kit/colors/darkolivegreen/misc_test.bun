@@ -1,0 +1,10 @@
+// tests/kit/colors/darkolivegreen/misc_test.bun — the misc cases for bun:kit/colors/darkolivegreen
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkolivegreen" as m
+
+t.suite("colors/darkolivegreen / misc")
+
+t.test("darkolivegreen keeps its hex", fn() {
+    t.eq(m.hex, "556B2F")
+})

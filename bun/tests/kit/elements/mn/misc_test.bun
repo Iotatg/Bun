@@ -1,0 +1,22 @@
+// tests/kit/elements/mn/misc_test.bun — the misc cases for bun:kit/elements/mn
+
+import "bun:kit/test" as t
+import "bun:kit/elements/mn" as m
+
+t.suite("elements/mn / misc")
+
+t.test("Manganese has its atomic number", fn() {
+    t.eq(m.number, 25)
+})
+
+t.test("Manganese has its symbol", fn() {
+    t.eq(m.symbol, "Mn")
+})
+
+t.test("Manganese has its atomic mass", fn() {
+    t.near(m.mass, 54.938, 1e-6)
+})
+
+t.test("Manganese knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

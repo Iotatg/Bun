@@ -1,0 +1,10 @@
+// tests/kit/text/pad/zero_pad_test.bun — the zero_pad cases for bun:kit/text/pad
+
+import "bun:kit/test" as t
+import "bun:kit/text/pad" as m
+
+t.suite("text/pad / zero_pad")
+
+t.test("zero_pad keeps a sign", fn() {
+    t.eq(m.zero_pad(-42, 5), "-0042")
+})

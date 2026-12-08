@@ -1,0 +1,10 @@
+// tests/kit/time/month_names/short_test.bun — the short cases for bun:kit/time/month_names
+
+import "bun:kit/test" as t
+import "bun:kit/time/month_names" as m
+
+t.suite("time/month_names / short")
+
+t.test("month_names shortens it", fn() {
+    t.eq(m.short(9), "Sep")
+})

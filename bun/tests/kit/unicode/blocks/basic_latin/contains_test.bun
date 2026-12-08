@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/basic_latin/contains_test.bun — the contains cases for bun:kit/unicode/blocks/basic_latin
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/basic_latin" as m
+
+t.suite("unicode/blocks/basic_latin / contains")
+
+t.test("Basic Latin contains its first point", fn() {
+    t.eq(m.contains(0), true)
+})
+
+t.test("Basic Latin contains its last point", fn() {
+    t.eq(m.contains(127), true)
+})
+
+t.test("Basic Latin rejects the point after", fn() {
+    t.eq(m.contains(128), false)
+})

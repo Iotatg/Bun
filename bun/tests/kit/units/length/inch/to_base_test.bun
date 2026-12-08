@@ -1,0 +1,10 @@
+// tests/kit/units/length/inch/to_base_test.bun — the to_base cases for bun:kit/units/length/inch
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/inch" as m
+
+t.suite("units/length/inch / to_base")
+
+t.test("inch is 0.0254 in the base unit", fn() {
+    t.near(m.to_base(1), 0.0254, 1e-9)
+})

@@ -1,0 +1,9 @@
+// bun:kit/text/case/path — path/case from any spelling
+//
+// Words in lower case, joined by a slash: the shape of a route or a
+// directory below a root.
+import "bun:kit/text/words" as w
+
+export fn path(text) {
+    return join(w.lower_words(text), "/")
+}

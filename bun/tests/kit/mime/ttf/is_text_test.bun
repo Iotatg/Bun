@@ -1,0 +1,10 @@
+// tests/kit/mime/ttf/is_text_test.bun — the is_text cases for bun:kit/mime/ttf
+
+import "bun:kit/test" as t
+import "bun:kit/mime/ttf" as m
+
+t.suite("mime/ttf / is_text")
+
+t.test("ttf knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

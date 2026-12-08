@@ -1,0 +1,10 @@
+// tests/kit/units/power/calorie_per_second/describe_test.bun — the describe cases for bun:kit/units/power/calorie_per_second
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/calorie_per_second" as m
+
+t.suite("units/power/calorie_per_second / describe")
+
+t.test("calorie_per_second describes a value", fn() {
+    t.eq(m.describe(3), "3 cal/s")
+})

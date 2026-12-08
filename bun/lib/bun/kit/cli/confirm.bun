@@ -1,0 +1,20 @@
+// bun:kit/cli/confirm — read a yes or a no
+//
+// The words a prompt accepts, plus a default for an empty answer. `ask` is the text a prompt shows, which is the part a test can check.
+import "bun:kit/core/guard" as g
+
+let YES = ["y", "yes", "true", "1", "ok"]
+let NO = ["n", "no", "false", "0", "cancel"]
+
+export fn parse(answer, fallback = false) {
+    let text = str(answer).trim().lower()
+    if len(text) == 0 { return fallback }
+    if YES.contains(text) { return true }
+    if NO.contains(text) { return false }
+    return fallback
+}
+
+export fn ask(question, fallback = false) {
+    if fallback { return str(question) + " [Y/n] " }
+    return str(question) + " [y/N] "
+}

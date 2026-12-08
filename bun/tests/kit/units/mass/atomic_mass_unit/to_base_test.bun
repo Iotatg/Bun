@@ -1,0 +1,10 @@
+// tests/kit/units/mass/atomic_mass_unit/to_base_test.bun — the to_base cases for bun:kit/units/mass/atomic_mass_unit
+
+import "bun:kit/test" as t
+import "bun:kit/units/mass/atomic_mass_unit" as m
+
+t.suite("units/mass/atomic_mass_unit / to_base")
+
+t.test("atomic_mass_unit is 1.6605390666e-24 in the base unit", fn() {
+    t.near(m.to_base(1), 1.6605390666e-24, 1e-9)
+})

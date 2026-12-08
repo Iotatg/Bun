@@ -1,0 +1,47 @@
+// bun:kit/data/queue — a first-in, first-out ring
+//
+// A queue over one list and a head index: `enqueue` appends, `dequeue`
+// reads at the head and advances it, and the list is compacted when the head
+// passes half of it. Both ends are O(1) amortised.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "queue", "items": [], "head": 0}
+}
+
+fn check(q) {
+    if type_of(q) != "dict" or q["kind"] != "queue" { g.fail("queue", "expected a queue") }
+    return q
+}
+
+export fn enqueue(q, value) {
+    check(q)["items"].push(value)
+    return q
+}
+
+export fn dequeue(q) {
+    let state = check(q)
+    if state["head"] >= len(state["items"]) { return none() }
+    let value = state["items"][state["head"]]
+    state["head"] = state["head"] + 1
+    if state["head"] > 32 and state["head"] * 2 > len(state["items"]) {
+        state["items"] = state["items"].slice(state["head"], len(state["items"]))
+        state["head"] = 0
+    }
+    return some(value)
+}
+
+export fn peek(q) {
+    let state = check(q)
+    if state["head"] >= len(state["items"]) { return none() }
+    return some(state["items"][state["head"]])
+}
+
+export fn len_of(q) {
+    let state = check(q)
+    return len(state["items"]) - state["head"]
+}
+
+export fn empty(q) {
+    return len_of(q) == 0
+}

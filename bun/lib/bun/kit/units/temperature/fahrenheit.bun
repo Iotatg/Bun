@@ -1,0 +1,19 @@
+// bun:kit/units/temperature/fahrenheit — temperature in fahrenheit (°F)
+//
+// A temperature scale is an affine map, not a factor: the module
+// therefore exposes `to_kelvin` and `from_kelvin` instead of the factor pair
+// the other unit modules share.
+import "bun:kit/core/guard" as g
+
+export let symbol = "°F"
+export let base_unit = "kelvin"
+
+export fn to_kelvin(value) {
+    g.need_number("units", "value", value)
+    return (value - 32.0) * 5.0 / 9.0 + 273.15
+}
+
+export fn from_kelvin(value) {
+    g.need_number("units", "value", value)
+    return (value - 273.15) * 9.0 / 5.0 + 32.0
+}

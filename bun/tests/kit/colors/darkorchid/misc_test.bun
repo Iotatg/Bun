@@ -1,0 +1,10 @@
+// tests/kit/colors/darkorchid/misc_test.bun — the misc cases for bun:kit/colors/darkorchid
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkorchid" as m
+
+t.suite("colors/darkorchid / misc")
+
+t.test("darkorchid keeps its hex", fn() {
+    t.eq(m.hex, "9932CC")
+})

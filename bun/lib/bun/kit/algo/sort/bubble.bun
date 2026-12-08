@@ -1,0 +1,27 @@
+// bun:kit/algo/sort/bubble — bubble sort
+//
+// Repeatedly swap neighbours that are out of order; the largest value bubbles to the end of each pass.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    let out = values.slice(0, len(values))
+    var n = len(out)
+    var i = 0
+    while i < n {
+        var j = 0
+        var swapped = false
+        while j + 1 < n - i {
+            if out[j + 1] < out[j] {
+                let tmp = out[j]
+                out[j] = out[j + 1]
+                out[j + 1] = tmp
+                swapped = true
+            }
+            j = j + 1
+        }
+        if not swapped { break }
+        i = i + 1
+    }
+    return out
+}

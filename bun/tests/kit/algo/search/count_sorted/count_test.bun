@@ -1,0 +1,18 @@
+// tests/kit/algo/search/count_sorted/count_test.bun — the count cases for bun:kit/algo/search/count_sorted
+
+import "bun:kit/test" as t
+import "bun:kit/algo/search/count_sorted" as m
+
+t.suite("algo/search/count_sorted / count")
+
+t.test("count_sorted counts equal values", fn() {
+    t.eq(m.count([1, 2, 2, 2, 3], 2), 3)
+})
+
+t.test("count_sorted counts a miss", fn() {
+    t.eq(m.count([1, 2, 2, 3], 4), 0)
+})
+
+t.test("count_sorted counts an empty range", fn() {
+    t.eq(m.count([], 1), 0)
+})

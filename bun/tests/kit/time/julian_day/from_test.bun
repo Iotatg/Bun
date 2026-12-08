@@ -1,0 +1,10 @@
+// tests/kit/time/julian_day/from_test.bun — the from cases for bun:kit/time/julian_day
+
+import "bun:kit/test" as t
+import "bun:kit/time/julian_day" as m
+
+t.suite("time/julian_day / from")
+
+t.test("julian_day reads back", fn() {
+    t.eq(m.from(2451545), [2000, 1, 1])
+})

@@ -1,0 +1,25 @@
+// bun:kit/matrix/multiply — multiply two matrices
+//
+// The row of the left against the column of the right; a dimension mismatch is refused, not padded.
+import "bun:kit/core/guard" as g
+
+export fn of(a, b) {
+    if len(a) == 0 or len(b) == 0 { return [] }
+    if len(a[0]) != len(b) { g.fail("matrix", "the inner dimensions must agree") }
+    var rows = []
+    var i = 0
+    while i < len(a) {
+        var row = []
+        var j = 0
+        while j < len(b[0]) {
+            var total = 0
+            var k = 0
+            while k < len(b) { total = total + a[i][k] * b[k][j]; k = k + 1 }
+            row.push(total)
+            j = j + 1
+        }
+        rows.push(row)
+        i = i + 1
+    }
+    return rows
+}

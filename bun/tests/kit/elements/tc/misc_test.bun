@@ -1,0 +1,22 @@
+// tests/kit/elements/tc/misc_test.bun — the misc cases for bun:kit/elements/tc
+
+import "bun:kit/test" as t
+import "bun:kit/elements/tc" as m
+
+t.suite("elements/tc / misc")
+
+t.test("Technetium has its atomic number", fn() {
+    t.eq(m.number, 43)
+})
+
+t.test("Technetium has its symbol", fn() {
+    t.eq(m.symbol, "Tc")
+})
+
+t.test("Technetium has its atomic mass", fn() {
+    t.near(m.mass, 98.0, 1e-6)
+})
+
+t.test("Technetium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

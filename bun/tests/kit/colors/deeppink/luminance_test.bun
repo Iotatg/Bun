@@ -1,0 +1,10 @@
+// tests/kit/colors/deeppink/luminance_test.bun — the luminance cases for bun:kit/colors/deeppink
+
+import "bun:kit/test" as t
+import "bun:kit/colors/deeppink" as m
+
+t.suite("colors/deeppink / luminance")
+
+t.test("deeppink has a luminance", fn() {
+    t.near(m.luminance(), 0.310315294117647, 1e-6)
+})

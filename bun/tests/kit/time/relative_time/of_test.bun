@@ -1,0 +1,22 @@
+// tests/kit/time/relative_time/of_test.bun — the of cases for bun:kit/time/relative_time
+
+import "bun:kit/test" as t
+import "bun:kit/time/relative_time" as m
+
+t.suite("time/relative_time / of")
+
+t.test("relative_time says just now", fn() {
+    t.eq(m.of(10), "just now")
+})
+
+t.test("relative_time counts minutes", fn() {
+    t.eq(m.of(300), "5 minutes ago")
+})
+
+t.test("relative_time points forward", fn() {
+    t.eq(m.of(-7200), "in 2 hours")
+})
+
+t.test("relative_time counts days", fn() {
+    t.eq(m.of(172800), "2 days ago")
+})

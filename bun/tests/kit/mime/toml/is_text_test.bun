@@ -1,0 +1,10 @@
+// tests/kit/mime/toml/is_text_test.bun — the is_text cases for bun:kit/mime/toml
+
+import "bun:kit/test" as t
+import "bun:kit/mime/toml" as m
+
+t.suite("mime/toml / is_text")
+
+t.test("toml knows whether it is text", fn() {
+    t.eq(m.is_text(), true)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/speed/mach/describe_test.bun — the describe cases for bun:kit/units/speed/mach
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/mach" as m
+
+t.suite("units/speed/mach / describe")
+
+t.test("mach describes a value", fn() {
+    t.eq(m.describe(3), "3 Ma")
+})

@@ -1,0 +1,14 @@
+// tests/kit/mime/mp3/matches_test.bun — the matches cases for bun:kit/mime/mp3
+
+import "bun:kit/test" as t
+import "bun:kit/mime/mp3" as m
+
+t.suite("mime/mp3 / matches")
+
+t.test("mp3 matches a path", fn() {
+    t.is_true(m.matches("file.mp3"))
+})
+
+t.test("mp3 rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

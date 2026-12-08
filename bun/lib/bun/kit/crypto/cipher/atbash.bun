@@ -1,0 +1,26 @@
+// bun:kit/crypto/cipher/atbash — the Atbash substitution
+//
+// The alphabet is mirrored: a becomes z, b becomes y, and the operation is its own inverse.
+import "bun:kit/core/guard" as g
+
+
+fn swap(ch) {
+    let lower = ch.lower()
+    if lower < "a" or lower > "z" { return ch }
+    let at = 25 - (ord(lower) - ord("a"))
+    let out = chr(ord("a") + at)
+    if ch != lower { return out.upper() }
+    return out
+}
+
+export fn encode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) { out = out + swap(src[i]); i = i + 1 }
+    return out
+}
+
+export fn decode(text) {
+    return encode(text)
+}

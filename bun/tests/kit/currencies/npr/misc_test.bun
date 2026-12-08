@@ -1,0 +1,14 @@
+// tests/kit/currencies/npr/misc_test.bun — the misc cases for bun:kit/currencies/npr
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/npr" as m
+
+t.suite("currencies/npr / misc")
+
+t.test("NPR has its code", fn() {
+    t.eq(m.code, "NPR")
+})
+
+t.test("NPR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

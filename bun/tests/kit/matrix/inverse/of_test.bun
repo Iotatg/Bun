@@ -1,0 +1,18 @@
+// tests/kit/matrix/inverse/of_test.bun — the of cases for bun:kit/matrix/inverse
+
+import "bun:kit/test" as t
+import "bun:kit/matrix/inverse" as m
+
+t.suite("matrix/inverse / of")
+
+t.test("inverse of the identity", fn() {
+    t.eq(m.of([[1, 0], [0, 1]]), [[1.0, 0.0], [0.0, 1.0]])
+})
+
+t.test("inverse of a simple matrix", fn() {
+    t.eq(m.of([[4, 7], [2, 6]]), [[0.6, -0.7], [-0.2, 0.4]])
+})
+
+t.test("inverse refuses a singular matrix", fn() {
+    t.raises(fn() { m.of([[1, 2], [2, 4]]) })
+})

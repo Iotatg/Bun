@@ -1,0 +1,10 @@
+// tests/kit/data/avl/contains_test.bun — the contains cases for bun:kit/data/avl
+
+import "bun:kit/test" as t
+import "bun:kit/data/avl" as m
+
+t.suite("data/avl / contains")
+
+t.test("avl finds a key", fn() {
+    t.eq(m.contains(m.insert(m.new(), 4), 4), true)
+})

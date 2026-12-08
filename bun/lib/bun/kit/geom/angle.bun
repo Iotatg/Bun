@@ -1,0 +1,57 @@
+// bun:kit/geom/angle — degrees and radians
+//
+// The two units and the angle between two vectors, which is the cosine rule written with a dot product.
+import "bun:kit/core/guard" as g
+
+let PI = 3.141592653589793
+
+export fn to_radians(degrees) {
+    return degrees * PI / 180.0
+}
+
+export fn to_degrees(radians) {
+    return radians * 180.0 / PI
+}
+
+export fn between(ax, ay, bx, by) {
+    let dot = ax * bx + ay * by
+    let la = sqrt(ax * ax + ay * ay)
+    let lb = sqrt(bx * bx + by * by)
+    if la == 0.0 or lb == 0.0 { return 0.0 }
+    var ratio = dot / (la * lb)
+    if ratio > 1.0 { ratio = 1.0 }
+    if ratio < -1.0 { ratio = -1.0 }
+    return to_degrees(acos(ratio))
+}
+
+fn sqrt(value) {
+    if value <= 0.0 { return 0.0 }
+    var guess = value
+    var i = 0
+    while i < 40 { guess = (guess + value / guess) / 2.0; i = i + 1 }
+    return guess
+}
+
+fn acos(value) {
+    var low = 0.0
+    var high = PI
+    var i = 0
+    while i < 60 {
+        let mid = (low + high) / 2.0
+        if cos(mid) > value { low = mid } else { high = mid }
+        i = i + 1
+    }
+    return (low + high) / 2.0
+}
+
+fn cos(value) {
+    var term = 1.0
+    var sum = 1.0
+    var i = 1
+    while i < 12 {
+        term = 0.0 - term * value * value / float((2 * i - 1) * (2 * i))
+        sum = sum + term
+        i = i + 1
+    }
+    return sum
+}

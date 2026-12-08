@@ -1,0 +1,10 @@
+// tests/kit/units/energy/quad/from_base_test.bun — the from_base cases for bun:kit/units/energy/quad
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/quad" as m
+
+t.suite("units/energy/quad / from_base")
+
+t.test("quad comes back from the base unit", fn() {
+    t.near(m.from_base(1.05505585262e+18), 1.0, 1e-9)
+})

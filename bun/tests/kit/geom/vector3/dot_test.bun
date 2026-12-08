@@ -1,0 +1,10 @@
+// tests/kit/geom/vector3/dot_test.bun — the dot cases for bun:kit/geom/vector3
+
+import "bun:kit/test" as t
+import "bun:kit/geom/vector3" as m
+
+t.suite("geom/vector3 / dot")
+
+t.test("vector3 takes a dot product", fn() {
+    t.eq(m.dot([1, 2, 3], [4, 5, 6]), 32)
+})

@@ -1,0 +1,10 @@
+// tests/kit/data/ring_buffer/full_test.bun — the full cases for bun:kit/data/ring_buffer
+
+import "bun:kit/test" as t
+import "bun:kit/data/ring_buffer" as m
+
+t.suite("data/ring_buffer / full")
+
+t.test("ring reports fullness", fn() {
+    t.eq(m.full(m.write(m.new(1), 1)), true)
+})

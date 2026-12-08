@@ -1,0 +1,5 @@
+// tests/kit/text/truncate/all.bun — imports every case for bun:kit/text/truncate
+
+import "./middle_test" as middle_cases
+import "./text_test" as text_cases
+import "./words_test" as words_cases

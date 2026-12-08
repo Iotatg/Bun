@@ -1,0 +1,10 @@
+// tests/kit/currencies/kes/format_test.bun — the format cases for bun:kit/currencies/kes
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/kes" as m
+
+t.suite("currencies/kes / format")
+
+t.test("KES formats an amount", fn() {
+    t.eq(m.format(1234.5), "KSh1234.50")
+})

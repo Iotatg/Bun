@@ -1,0 +1,5 @@
+// tests/kit/data/multiset/all.bun — imports every case for bun:kit/data/multiset
+
+import "./count_of_test" as count_of_cases
+import "./len_of_test" as len_of_cases
+import "./unique_test" as unique_cases

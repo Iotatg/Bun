@@ -1,0 +1,10 @@
+// tests/kit/units/energy/kilocalorie/from_base_test.bun — the from_base cases for bun:kit/units/energy/kilocalorie
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/kilocalorie" as m
+
+t.suite("units/energy/kilocalorie / from_base")
+
+t.test("kilocalorie comes back from the base unit", fn() {
+    t.near(m.from_base(4184.0), 1.0, 1e-9)
+})

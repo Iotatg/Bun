@@ -1,0 +1,63 @@
+// bun:kit/data/interval_set — a set of ranges that merges what touches
+//
+// Intervals are `[start, end)` pairs. `add` inserts one and merges every
+// overlap or touch; `contains` asks whether a value is inside any interval.
+// The list stays sorted and disjoint.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "intervals", "items": []}
+}
+
+fn check(s) {
+    if type_of(s) != "dict" or s["kind"] != "intervals" { g.fail("interval_set", "expected an interval set") }
+    return s
+}
+
+export fn add(s, start, end) {
+    let state = check(s)
+    if end <= start { g.fail("interval_set", "an interval must have positive width") }
+    var out = []
+    var low = start
+    var high = end
+    var i = 0
+    while i < len(state["items"]) {
+        let item = state["items"][i]
+        if item[1] < low or high < item[0] {
+            out.push(item)
+        } else {
+            if item[0] < low { low = item[0] }
+            if high < item[1] { high = item[1] }
+        }
+        i = i + 1
+    }
+    out.push([low, high])
+    out.sort_by(fn(item) { return item[0] })
+    state["items"] = out
+    return state
+}
+
+export fn contains(s, value) {
+    let items = check(s)["items"]
+    var i = 0
+    while i < len(items) {
+        if items[i][0] <= value and value < items[i][1] { return true }
+        i = i + 1
+    }
+    return false
+}
+
+export fn to_list(s) {
+    return check(s)["items"].slice(0, len(check(s)["items"]))
+}
+
+export fn total_width(s) {
+    let items = check(s)["items"]
+    var total = 0
+    var i = 0
+    while i < len(items) {
+        total = total + (items[i][1] - items[i][0])
+        i = i + 1
+    }
+    return total
+}

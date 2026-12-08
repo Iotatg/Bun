@@ -1,0 +1,14 @@
+// tests/kit/text/sort_words/sorted_test.bun — the sorted cases for bun:kit/text/sort_words
+
+import "bun:kit/test" as t
+import "bun:kit/text/sort_words" as m
+
+t.suite("text/sort_words / sorted")
+
+t.test("sort_words orders them", fn() {
+    t.eq(m.sorted("b a c"), "a b c")
+})
+
+t.test("sort_words ignores case", fn() {
+    t.eq(m.sorted("B a"), "a B")
+})

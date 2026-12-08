@@ -1,0 +1,18 @@
+// tests/kit/cli/box/draw_test.bun — the draw cases for bun:kit/cli/box
+
+import "bun:kit/test" as t
+import "bun:kit/cli/box" as m
+
+t.suite("cli/box / draw")
+
+t.test("box frames a line", fn() {
+    t.eq(m.draw(["hi"]), "+----+\n| hi |\n+----+")
+})
+
+t.test("box pads to the widest", fn() {
+    t.is_true(m.draw(["a", "bbb"]).contains("| a   |"))
+})
+
+t.test("box puts a title", fn() {
+    t.is_true(m.draw(["hi"], "T").starts_with("+ T "))
+})

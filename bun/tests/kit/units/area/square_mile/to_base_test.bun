@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_mile/to_base_test.bun — the to_base cases for bun:kit/units/area/square_mile
+
+import "bun:kit/test" as t
+import "bun:kit/units/area/square_mile" as m
+
+t.suite("units/area/square_mile / to_base")
+
+t.test("square_mile is 2589988.110336 in the base unit", fn() {
+    t.near(m.to_base(1), 2589988.110336, 1e-9)
+})

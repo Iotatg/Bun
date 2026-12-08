@@ -1,0 +1,3 @@
+// tests/kit/algo/string/hamming/all.bun — imports every case for bun:kit/algo/string/hamming
+
+import "./distance_test" as distance_cases

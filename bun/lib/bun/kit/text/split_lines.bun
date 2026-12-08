@@ -1,0 +1,28 @@
+// bun:kit/text/split_lines — lines without the line ending
+//
+// A trailing newline does not produce an empty last line; `join` puts one back between lines, never after the last.
+import "bun:kit/core/guard" as g
+
+export fn of(source) {
+    let src = str(source)
+    if len(src) == 0 { return [] }
+    var parts = src.split("\n")
+    if len(parts) > 0 and parts[len(parts) - 1] == "" { parts.pop() }
+    var out = []
+    var i = 0
+    while i < len(parts) {
+        var line = parts[i]
+        if line.ends_with("\r") { line = line.slice(0, len(line) - 1) }
+        out.push(line)
+        i = i + 1
+    }
+    return out
+}
+
+export fn join_lines(lines) {
+    return join(lines, "\n")
+}
+
+export fn count(source) {
+    return len(of(source))
+}

@@ -1,0 +1,26 @@
+// bun:kit/geom/triangle — area, perimeter and the triangle inequality
+//
+// Heron's formula for the area; `is_valid` checks that the three sides can actually meet.
+import "bun:kit/core/guard" as g
+
+export fn area(a, b, c) {
+    let s = (a + b + c) / 2.0
+    return sqrt(s * (s - a) * (s - b) * (s - c))
+}
+
+export fn perimeter(a, b, c) {
+    return a + b + c
+}
+
+export fn is_valid(a, b, c) {
+    if a <= 0 or b <= 0 or c <= 0 { return false }
+    return a + b > c and b + c > a and a + c > b
+}
+
+fn sqrt(value) {
+    if value <= 0.0 { return 0.0 }
+    var guess = value
+    var i = 0
+    while i < 40 { guess = (guess + value / guess) / 2.0; i = i + 1 }
+    return guess
+}

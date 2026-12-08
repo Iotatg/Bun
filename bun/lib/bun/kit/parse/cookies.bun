@@ -1,0 +1,37 @@
+// bun:kit/parse/cookies — the Cookie header and Set-Cookie
+//
+// A request cookie is a semicolon-separated list of name and value. A response cookie adds the attributes, which are kept as text.
+import "bun:kit/core/guard" as g
+
+export fn parse(header) {
+    var out = {}
+    let parts = str(header).split(";")
+    var i = 0
+    while i < len(parts) {
+        let part = parts[i].trim()
+        let eq = part.index_of("=")
+        if eq > 0 { out.set(part.slice(0, eq).trim(), part.slice(eq + 1, len(part)).trim()) }
+        i = i + 1
+    }
+    return out
+}
+
+export fn build(values) {
+    var parts = []
+    for name in values { parts.push(name + "=" + str(values.get(name))) }
+    return join(parts, "; ")
+}
+
+export fn attributes(header) {
+    let parts = str(header).split(";")
+    var out = {}
+    var i = 1
+    while i < len(parts) {
+        let part = parts[i].trim()
+        let eq = part.index_of("=")
+        if eq > 0 { out.set(part.slice(0, eq).trim().lower(), part.slice(eq + 1, len(part)).trim()) }
+        else if len(part) > 0 { out.set(part.lower(), true) }
+        i = i + 1
+    }
+    return out
+}

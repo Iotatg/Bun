@@ -1,0 +1,20 @@
+// bun:kit/algo/search/interpolation — interpolation search
+//
+// Guess the position from the value, not the middle; good on uniform data.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    var low = 0
+    var high = len(values) - 1
+    while low <= high and target >= values[low] and target <= values[high] {
+        if values[high] == values[low] { break }
+        let at = low + int((target - values[low]) * (high - low) / (values[high] - values[low]))
+        if at < low { return -1 }
+        if at > high { return -1 }
+        if values[at] == target { return at }
+        if values[at] < target { low = at + 1 } else { high = at - 1 }
+    }
+    if low < len(values) and values[low] == target { return low }
+    return -1
+}

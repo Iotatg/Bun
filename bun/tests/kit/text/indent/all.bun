@@ -1,0 +1,5 @@
+// tests/kit/text/indent/all.bun — imports every case for bun:kit/text/indent
+
+import "./by_test" as by_cases
+import "./dedent_test" as dedent_cases
+import "./hanging_test" as hanging_cases

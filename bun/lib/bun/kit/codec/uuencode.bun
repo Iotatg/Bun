@@ -1,0 +1,55 @@
+// bun:kit/codec/uuencode — uuencode
+//
+// Three bytes become four characters by adding 32; each line starts with a length character.
+import "bun:kit/core/guard" as g
+
+
+export fn encode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let left = len(src) - i
+        var take = 3
+        if left < take { take = left }
+        var block = 0
+        var k = 0
+        while k < 3 {
+            block = block * 256
+            if k < take { block = block + ord(src[i + k]) }
+            k = k + 1
+        }
+        var chunk = chr(32 + take)
+        k = 3
+        while k >= 0 {
+            chunk = chunk + chr(32 + (int(block / (64 ** k)) % 64))
+            k = k - 1
+        }
+        out = out + chunk
+        i = i + 3
+    }
+    return out
+}
+
+export fn decode(text) {
+    let src = str(text)
+    var out = ""
+    var i = 0
+    while i < len(src) {
+        let count = ord(src[i]) - 32
+        if count <= 0 or count > 3 { i = i + 1; continue }
+        var block = 0
+        var k = 0
+        while k < 4 {
+            block = block * 64 + (ord(src[i + 1 + k]) - 32)
+            k = k + 1
+        }
+        let b0 = int(block / 65536) % 256
+        let b1 = int(block / 256) % 256
+        let b2 = block % 256
+        let chunk = chr(b0) + chr(b1) + chr(b2)
+        out = out + chunk.slice(0, count)
+        i = i + 5
+    }
+    return out
+}

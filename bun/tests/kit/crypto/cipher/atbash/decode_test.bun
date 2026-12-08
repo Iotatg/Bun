@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/atbash/decode_test.bun — the decode cases for bun:kit/crypto/cipher/atbash
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/atbash" as m
+
+t.suite("crypto/cipher/atbash / decode")
+
+t.test("atbash is its own inverse", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

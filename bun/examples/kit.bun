@@ -1,0 +1,135 @@
+// examples/kit.bun — the toolkit, used the way a program uses it.
+//
+// The output is deterministic: no clock, no random id, no directory that
+// depends on where the program was started. `bun kit demo` runs it, and
+// `tools/verify_kit.py` compares the output of the three engines against
+// it, so the example is also a test.
+
+import "bun:kit" as kit
+import "bun:kit/strings" as strings
+import "bun:kit/collections" as collections
+import "bun:kit/json" as json
+import "bun:kit/inspect" as inspect
+import "bun:kit/path" as path
+import "bun:kit/fs" as fs
+import "bun:kit/glob" as glob
+import "bun:kit/semver" as semver
+import "bun:kit/args" as args
+import "bun:web" as web
+import "bun:kit/server" as server
+
+fn heading(text) {
+    print("")
+    print(text)
+    print(strings.repeat_text("=", len(text)))
+}
+
+// ---------------------------------------------------------------------------
+// 1. Text
+// ---------------------------------------------------------------------------
+
+heading("text")
+let b = strings.sb_new()
+strings.sb_add(b, "Bun")
+strings.sb_add(b, " kit")
+print("builder:        " + strings.sb_str(b))
+print("camel_case:     " + strings.camel_case("the quick-brown fox"))
+print("snake_case:     " + strings.snake_case("theQuickBrownFox"))
+print("slugify:        " + strings.slugify("Nirman: Build & Ship (0.11.0)"))
+print("truncate_middle:" + strings.truncate_middle("/very/long/path/to/a/file.bun", 24, "..."))
+
+// ---------------------------------------------------------------------------
+// 2. Collections
+// ---------------------------------------------------------------------------
+
+heading("collections")
+let words = strings.words("the quick brown fox jumps over the lazy dog the fox")
+let counts = collections.map_new()
+var i = 0
+while i < len(words) {
+    collections.map_set(counts, words[i], collections.map_get_or(counts, words[i], 0) + 1)
+    i = i + 1
+}
+let ranked = collections.heap_new(fn(a, b) { return b[1] - a[1] })
+for pair in collections.map_items(counts) {
+    collections.heap_push(ranked, [pair[0], pair[1]])
+}
+let top = []
+i = 0
+while i < 3 {
+    top.push(collections.heap_pop(ranked)["some"])
+    i = i + 1
+}
+print("distinct words: " + str(collections.map_len(counts)))
+print("top three:      " + inspect.show(top))
+print("sorted:         " + inspect.show(collections.merge_sort([5, 2, 9, 1], fn(a, b) { return a - b })))
+print("unique:         " + inspect.show(collections.unique([1, 2, 1, 3, 2])))
+
+// ---------------------------------------------------------------------------
+// 3. JSON, in both directions
+// ---------------------------------------------------------------------------
+
+heading("json")
+let document = {"name": "bun", "version": "0.11.0", "modules": kit.count(), "tags": ["language", "toolkit"]}
+let text = json.encode(document)
+let back = json.decode(text)
+print("encoded:  " + text)
+print("roundtrip:" + str(json_equal(document, back)))
+print("pretty:")
+print(strings.indent(json.encode_pretty({"a": [1, 2]}, 2), 2))
+
+// ---------------------------------------------------------------------------
+// 4. Paths and files
+// ---------------------------------------------------------------------------
+
+heading("path and fs")
+print("join:     " + path.join_all(["lib", "bun", "kit", "json.bun"]))
+print("dirname:  " + path.dirname("/a/b/c.bun"))
+print("relative: " + path.relative("/a/b", "/a/c/d"))
+print("inside:   " + str(path.is_inside("/a/b/c", "/a/b")))
+
+let room = fs.temp_dir("kit-demo")
+fs.write_json(room + "/report.json", {"modules": kit.count()})
+fs.write_text(room + "/notes.txt", "one\ntwo\n")
+print("walk:     " + inspect.show(fs.walk(room, 4)))
+print("glob:     " + inspect.show(glob.glob(room, "*.txt", 4)))
+print("json read:" + inspect.show(fs.read_json(room + "/report.json")))
+
+// ---------------------------------------------------------------------------
+// 5. The module table, from the registry and from the files
+// ---------------------------------------------------------------------------
+
+heading("modules")
+let rows = []
+for item in kit.MODULES {
+    rows.push({"module": item["name"], "summary": item["summary"]})
+}
+print(inspect.table(rows, ["module", "summary"]))
+
+// ---------------------------------------------------------------------------
+// 6. Versions and arguments
+// ---------------------------------------------------------------------------
+
+heading("semver and args")
+print("highest:  " + semver.highest(["1.9.0", "1.10.0", "1.2.3"]))
+print("bump:     " + semver.bump_minor("1.2.3"))
+let parsed = args.parse(["--port", "8080", "-v", "serve"], {"port": "int", "v": "bool"})
+print("flags:    " + inspect.show(parsed["flags"]))
+print("args:     " + inspect.show(parsed["positionals"]))
+
+// ---------------------------------------------------------------------------
+// 7. A server, answered without a socket
+// ---------------------------------------------------------------------------
+
+heading("server")
+let app = server.app()
+server.get(app, "/health", fn(req) { return web.json({"ok": true}) })
+server.get(app, "/user/:id", fn(req) { return web.json({"id": req["params"]["id"]}) })
+let health = web.handle(app["router"], "GET", "/health", "", {})
+let user = web.handle(app["router"], "GET", "/user/42", "", {})
+print("GET /health   " + str(health["status"]) + " " + health["body"])
+print("GET /user/42  " + str(user["status"]) + " " + user["body"])
+
+print("")
+print("bun:kit — " + str(kit.total()) + " modules: " + str(kit.count())
+      + " named, " + str(len(kit.family_names())) + " families")

@@ -1,0 +1,10 @@
+// tests/kit/units/power/ton_of_refrigeration/describe_test.bun — the describe cases for bun:kit/units/power/ton_of_refrigeration
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/ton_of_refrigeration" as m
+
+t.suite("units/power/ton_of_refrigeration / describe")
+
+t.test("ton_of_refrigeration describes a value", fn() {
+    t.eq(m.describe(3), "3 TR")
+})

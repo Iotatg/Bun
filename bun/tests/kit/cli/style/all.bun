@@ -1,0 +1,6 @@
+// tests/kit/cli/style/all.bun — imports every case for bun:kit/cli/style
+
+import "./bold_test" as bold_cases
+import "./dim_test" as dim_cases
+import "./reset_test" as reset_cases
+import "./underline_test" as underline_cases

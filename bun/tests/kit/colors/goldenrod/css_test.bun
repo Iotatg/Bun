@@ -1,0 +1,10 @@
+// tests/kit/colors/goldenrod/css_test.bun — the css cases for bun:kit/colors/goldenrod
+
+import "bun:kit/test" as t
+import "bun:kit/colors/goldenrod" as m
+
+t.suite("colors/goldenrod / css")
+
+t.test("goldenrod writes css", fn() {
+    t.eq(m.css(), "#daa520")
+})

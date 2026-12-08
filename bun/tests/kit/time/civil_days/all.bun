@@ -1,0 +1,5 @@
+// tests/kit/time/civil_days/all.bun — imports every case for bun:kit/time/civil_days
+
+import "./from_number_test" as from_number_cases
+import "./is_valid_test" as is_valid_cases
+import "./to_number_test" as to_number_cases

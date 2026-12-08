@@ -1,0 +1,18 @@
+// tests/kit/text/roman/to_test.bun — the to cases for bun:kit/text/roman
+
+import "bun:kit/test" as t
+import "bun:kit/text/roman" as m
+
+t.suite("text/roman / to")
+
+t.test("roman writes 1994", fn() {
+    t.eq(m.to(1994), "MCMXCIV")
+})
+
+t.test("roman writes 9", fn() {
+    t.eq(m.to(9), "IX")
+})
+
+t.test("roman refuses zero", fn() {
+    t.raises(fn() { m.to(0) })
+})

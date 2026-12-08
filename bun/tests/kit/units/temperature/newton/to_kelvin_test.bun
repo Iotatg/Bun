@@ -1,0 +1,14 @@
+// tests/kit/units/temperature/newton/to_kelvin_test.bun — the to_kelvin cases for bun:kit/units/temperature/newton
+
+import "bun:kit/test" as t
+import "bun:kit/units/temperature/newton" as m
+
+t.suite("units/temperature/newton / to_kelvin")
+
+t.test("newton converts its lower fixed point", fn() {
+    t.near(m.to_kelvin(0), 273.15, 1e-9)
+})
+
+t.test("newton converts its upper fixed point", fn() {
+    t.near(m.to_kelvin(33), 373.15, 1e-9)
+})

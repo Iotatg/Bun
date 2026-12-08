@@ -1,0 +1,14 @@
+// tests/kit/text/strip_punctuation/text_test.bun — the text cases for bun:kit/text/strip_punctuation
+
+import "bun:kit/test" as t
+import "bun:kit/text/strip_punctuation" as m
+
+t.suite("text/strip_punctuation / text")
+
+t.test("strip_punctuation removes a comma", fn() {
+    t.eq(m.text("a,b"), "ab")
+})
+
+t.test("strip_punctuation keeps spaces", fn() {
+    t.eq(m.text("a, b"), "a b")
+})

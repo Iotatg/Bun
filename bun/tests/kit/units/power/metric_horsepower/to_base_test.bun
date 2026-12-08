@@ -1,0 +1,10 @@
+// tests/kit/units/power/metric_horsepower/to_base_test.bun — the to_base cases for bun:kit/units/power/metric_horsepower
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/metric_horsepower" as m
+
+t.suite("units/power/metric_horsepower / to_base")
+
+t.test("metric_horsepower is 735.49875 in the base unit", fn() {
+    t.near(m.to_base(1), 735.49875, 1e-9)
+})

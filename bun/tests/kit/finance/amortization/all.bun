@@ -1,0 +1,3 @@
+// tests/kit/finance/amortization/all.bun — imports every case for bun:kit/finance/amortization
+
+import "./schedule_test" as schedule_cases

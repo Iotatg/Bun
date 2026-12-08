@@ -1,0 +1,22 @@
+// tests/kit/elements/ga/misc_test.bun — the misc cases for bun:kit/elements/ga
+
+import "bun:kit/test" as t
+import "bun:kit/elements/ga" as m
+
+t.suite("elements/ga / misc")
+
+t.test("Gallium has its atomic number", fn() {
+    t.eq(m.number, 31)
+})
+
+t.test("Gallium has its symbol", fn() {
+    t.eq(m.symbol, "Ga")
+})
+
+t.test("Gallium has its atomic mass", fn() {
+    t.near(m.mass, 69.723, 1e-6)
+})
+
+t.test("Gallium knows its category", fn() {
+    t.eq(m.category, "post-transition metal")
+})

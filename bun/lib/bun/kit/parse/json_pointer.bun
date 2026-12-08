@@ -1,0 +1,43 @@
+// bun:kit/parse/json_pointer — the path inside a JSON document
+//
+// A pointer is a sequence of tokens after slashes; `~1` is a slash and `~0` a tilde. `resolve` walks the document and `set` writes one leaf.
+import "bun:kit/core/guard" as g
+
+fn unescape(token) {
+    return token.replace("~1", "/").replace("~0", "~")
+}
+
+export fn resolve(document, pointer) {
+    let path = str(pointer)
+    if len(path) == 0 { return document }
+    if not path.starts_with("/") { g.fail("json_pointer", "a pointer starts with a slash") }
+    let tokens = path.slice(1, len(path)).split("/")
+    var current = document
+    var i = 0
+    while i < len(tokens) {
+        let token = unescape(tokens[i])
+        if type_of(current) == "array" {
+            current = current[int(token)]
+        } else if type_of(current) == "dict" {
+            if not current.has(token) { g.fail("json_pointer", "no such key: " + token) }
+            current = current.get(token)
+        } else {
+            g.fail("json_pointer", "cannot walk into " + type_of(current))
+        }
+        i = i + 1
+    }
+    return current
+}
+
+export fn set(document, pointer, value) {
+    let path = str(pointer)
+    let tokens = path.slice(1, len(path)).split("/")
+    var current = document
+    var i = 0
+    while i < len(tokens) - 1 {
+        current = current.get(unescape(tokens[i]))
+        i = i + 1
+    }
+    current.set(unescape(tokens[len(tokens) - 1]), value)
+    return document
+}

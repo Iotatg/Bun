@@ -1,0 +1,10 @@
+// tests/kit/cli/style/dim_test.bun — the dim cases for bun:kit/cli/style
+
+import "bun:kit/test" as t
+import "bun:kit/cli/style" as m
+
+t.suite("cli/style / dim")
+
+t.test("style dims", fn() {
+    t.is_true(m.dim("x").contains("[2m"))
+})

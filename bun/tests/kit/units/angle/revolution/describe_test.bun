@@ -1,0 +1,10 @@
+// tests/kit/units/angle/revolution/describe_test.bun — the describe cases for bun:kit/units/angle/revolution
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/revolution" as m
+
+t.suite("units/angle/revolution / describe")
+
+t.test("revolution describes a value", fn() {
+    t.eq(m.describe(3), "3 rev")
+})

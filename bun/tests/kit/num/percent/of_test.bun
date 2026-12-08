@@ -1,0 +1,10 @@
+// tests/kit/num/percent/of_test.bun — the of cases for bun:kit/num/percent
+
+import "bun:kit/test" as t
+import "bun:kit/num/percent" as m
+
+t.suite("num/percent / of")
+
+t.test("percent takes a part", fn() {
+    t.near(m.of(200, 15), 30.0, 1e-9)
+})

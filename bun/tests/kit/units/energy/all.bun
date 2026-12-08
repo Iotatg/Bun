@@ -1,0 +1,17 @@
+// tests/kit/units/energy/all.bun — everything below this directory.
+
+import "./british_thermal_unit/all" as units_energy_british_thermal_unit_mod
+import "./calorie/all" as units_energy_calorie_mod
+import "./electronvolt/all" as units_energy_electronvolt_mod
+import "./erg/all" as units_energy_erg_mod
+import "./foot_pound/all" as units_energy_foot_pound_mod
+import "./hartree/all" as units_energy_hartree_mod
+import "./joule/all" as units_energy_joule_mod
+import "./kilocalorie/all" as units_energy_kilocalorie_mod
+import "./kilojoule/all" as units_energy_kilojoule_mod
+import "./kilowatt_hour/all" as units_energy_kilowatt_hour_mod
+import "./quad/all" as units_energy_quad_mod
+import "./rydberg/all" as units_energy_rydberg_mod
+import "./therm/all" as units_energy_therm_mod
+import "./ton_of_tnt/all" as units_energy_ton_of_tnt_mod
+import "./watt_hour/all" as units_energy_watt_hour_mod

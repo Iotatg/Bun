@@ -1,0 +1,18 @@
+// tests/kit/data/bitset/count_test.bun — the count cases for bun:kit/data/bitset
+
+import "bun:kit/test" as t
+import "bun:kit/data/bitset" as m
+
+t.suite("data/bitset / count")
+
+t.test("bitset counts bits", fn() {
+    t.eq(m.count(m.set(m.set(m.new(4), 1), 3)), 2)
+})
+
+t.test("bitset intersects", fn() {
+    t.eq(m.count(m.intersection(m.set(m.new(4), 1), m.set(m.new(4), 1))), 1)
+})
+
+t.test("bitset unions", fn() {
+    t.eq(m.count(m.union(m.set(m.new(4), 1), m.set(m.new(4), 2))), 2)
+})

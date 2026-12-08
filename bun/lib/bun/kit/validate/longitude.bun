@@ -1,0 +1,15 @@
+// bun:kit/validate/longitude — a longitude in degrees
+//
+// Between minus one hundred eighty and one hundred eighty; the antimeridian is the edge.
+import "bun:kit/core/guard" as g
+
+export fn is_valid(value) {
+    let number = float(value)
+    return number >= -180.0 and number <= 180.0
+}
+
+export fn hemisphere(value) {
+    if not is_valid(value) { g.fail("longitude", "not a longitude") }
+    if float(value) < 0.0 { return "W" }
+    return "E"
+}

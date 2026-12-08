@@ -326,8 +326,9 @@ class Interpreter:
             cause = None
             if node.cause is not None:
                 cause = stringify(self.evaluate(node.cause, env))
-            raise BunRuntimeError(stringify(self.evaluate(node.value, env)),
-                                  node.line, node.col, cause=cause)
+            thrown = self.evaluate(node.value, env)
+            raise BunRuntimeError(stringify(thrown), node.line, node.col,
+                                  cause=cause, value=thrown)
         elif isinstance(node, ast.BreakStmt):
             raise BreakSignal(node.line, node.col, node.label)
         elif isinstance(node, ast.ContinueStmt):
@@ -456,8 +457,9 @@ class Interpreter:
                 if node.catch_block is None:
                     raise
                 catch_env = Environment(env)
+                bound = error.value if error.value is not None else error.msg
                 for name in node.catch_params:
-                    catch_env.define(name, error.msg, True)
+                    catch_env.define(name, bound, True)
                 self._execute_block(node.catch_block, catch_env)
         finally:
             if node.finally_body is not None:

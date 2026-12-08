@@ -1,0 +1,71 @@
+// tests/kit/guard_test.bun — the checks every module opens with.
+//
+// The point of `guard` is that the message names the module and the
+// argument, so a caller reads one line and knows what to fix. These tests
+// hold it to that: the throw happens, and the sentence says which module
+// and which name.
+
+import "bun:kit/test" as t
+import "bun:kit/core/guard" as g
+
+fn message_of(body) {
+    var text = ""
+    try {
+        body()
+    } catch err {
+        text = str(err)
+    }
+    return text
+}
+
+t.suite("core / guard")
+
+t.test("fail names the module", fn() {
+    t.eq(message_of(fn() { g.fail("geom", "a point needs two numbers") }),
+         "geom: a point needs two numbers")
+})
+
+t.test("need_string passes a string through", fn() {
+    t.eq(g.need_string("json", "text", "ok"), "ok")
+})
+
+t.test("need_string refuses a number", fn() {
+    let text = message_of(fn() { g.need_string("json", "text", 7) })
+    t.is_true(text.contains("json"))
+    t.is_true(text.contains("text must be a string"))
+    t.is_true(text.contains("int"))
+})
+
+t.test("need_int refuses a float", fn() {
+    t.is_true(message_of(fn() { g.need_int("time", "year", 1.5) }).contains("must be an int"))
+})
+
+t.test("need_number takes both number types", fn() {
+    t.eq(g.need_number("finance", "rate", 2), 2)
+    t.eq(g.need_number("finance", "rate", 2.5), 2.5)
+    t.is_true(message_of(fn() { g.need_number("finance", "rate", "x") }).contains("must be a number"))
+})
+
+t.test("need_list refuses a dict", fn() {
+    t.is_true(message_of(fn() { g.need_list("matrix", "rows", {"a": 1}) }).contains("must be a list"))
+})
+
+t.test("need_dict refuses a list", fn() {
+    t.is_true(message_of(fn() { g.need_dict("toml", "table", [1]) }).contains("must be a dictionary"))
+})
+
+t.test("need_fn refuses a string", fn() {
+    t.is_true(message_of(fn() { g.need_fn("data", "compare", "up") }).contains("must be a function"))
+})
+
+t.test("need_index refuses one past the end", fn() {
+    t.eq(g.need_index("text", "at", 0, 3), 0)
+    let text = message_of(fn() { g.need_index("text", "at", 3, 3) })
+    t.is_true(text.contains("outside"))
+    t.is_true(text.contains("0..2"))
+})
+
+t.test("need_same_length refuses two sizes", fn() {
+    t.eq(g.need_same_length("geom", [1, 2], [3, 4]), [1, 2])
+    t.is_true(message_of(fn() { g.need_same_length("geom", [1], [3, 4]) }).contains("same length"))
+})

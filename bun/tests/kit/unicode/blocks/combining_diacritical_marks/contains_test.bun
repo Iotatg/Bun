@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/combining_diacritical_marks/contains_test.bun — the contains cases for bun:kit/unicode/blocks/combining_diacritical_marks
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/combining_diacritical_marks" as m
+
+t.suite("unicode/blocks/combining_diacritical_marks / contains")
+
+t.test("Combining Diacritical Marks contains its first point", fn() {
+    t.eq(m.contains(768), true)
+})
+
+t.test("Combining Diacritical Marks contains its last point", fn() {
+    t.eq(m.contains(879), true)
+})
+
+t.test("Combining Diacritical Marks rejects the point after", fn() {
+    t.eq(m.contains(880), false)
+})

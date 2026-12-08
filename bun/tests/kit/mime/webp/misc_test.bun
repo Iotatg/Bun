@@ -1,0 +1,10 @@
+// tests/kit/mime/webp/misc_test.bun — the misc cases for bun:kit/mime/webp
+
+import "bun:kit/test" as t
+import "bun:kit/mime/webp" as m
+
+t.suite("mime/webp / misc")
+
+t.test("webp carries its type", fn() {
+    t.eq(m.type, "image/webp")
+})

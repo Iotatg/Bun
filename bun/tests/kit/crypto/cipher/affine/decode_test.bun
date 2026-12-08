@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/affine/decode_test.bun — the decode cases for bun:kit/crypto/cipher/affine
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/affine" as m
+
+t.suite("crypto/cipher/affine / decode")
+
+t.test("affine decodes", fn() {
+    t.eq(m.decode("IHHWVC", 5, 8), "AFFINE")
+})
+
+t.test("affine refuses a bad multiplier", fn() {
+    t.raises(fn() { m.decode("a", 13, 0) })
+})

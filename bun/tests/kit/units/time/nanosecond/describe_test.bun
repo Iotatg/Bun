@@ -1,0 +1,10 @@
+// tests/kit/units/time/nanosecond/describe_test.bun — the describe cases for bun:kit/units/time/nanosecond
+
+import "bun:kit/test" as t
+import "bun:kit/units/time/nanosecond" as m
+
+t.suite("units/time/nanosecond / describe")
+
+t.test("nanosecond describes a value", fn() {
+    t.eq(m.describe(3), "3 ns")
+})

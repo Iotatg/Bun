@@ -1,0 +1,14 @@
+// tests/kit/mime/bin/matches_test.bun — the matches cases for bun:kit/mime/bin
+
+import "bun:kit/test" as t
+import "bun:kit/mime/bin" as m
+
+t.suite("mime/bin / matches")
+
+t.test("bin matches a path", fn() {
+    t.is_true(m.matches("file.bin"))
+})
+
+t.test("bin rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

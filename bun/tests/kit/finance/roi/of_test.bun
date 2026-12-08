@@ -1,0 +1,14 @@
+// tests/kit/finance/roi/of_test.bun — the of cases for bun:kit/finance/roi
+
+import "bun:kit/test" as t
+import "bun:kit/finance/roi" as m
+
+t.suite("finance/roi / of")
+
+t.test("roi of a doubling", fn() {
+    t.near(m.of(200, 100), 1.0, 1e-9)
+})
+
+t.test("roi refuses a zero cost", fn() {
+    t.raises(fn() { m.of(1, 0) })
+})

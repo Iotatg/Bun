@@ -1,0 +1,26 @@
+// bun:kit/finance/amortization — the schedule of a loan
+//
+// Each row is period, payment, interest, principal and the balance left. The last payment is adjusted so the balance lands exactly on zero.
+import "bun:kit/core/guard" as g
+
+export fn schedule(principal, rate, periods) {
+    let payment = monthly(principal, rate, periods)
+    var balance = principal
+    var rows = []
+    var i = 1
+    while i <= periods {
+        let interest = balance * rate
+        var principal_part = payment - interest
+        if i == periods { principal_part = balance }
+        balance = balance - principal_part
+        if balance < 0.0 { balance = 0.0 }
+        rows.push([i, payment, interest, principal_part, balance])
+        i = i + 1
+    }
+    return rows
+}
+
+fn monthly(principal, rate, periods) {
+    if rate == 0.0 { return float(principal) / float(periods) }
+    return float(principal) * rate / (1.0 - (1.0 + rate) ** (0 - periods))
+}

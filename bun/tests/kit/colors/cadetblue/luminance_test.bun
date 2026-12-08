@@ -1,0 +1,10 @@
+// tests/kit/colors/cadetblue/luminance_test.bun — the luminance cases for bun:kit/colors/cadetblue
+
+import "bun:kit/test" as t
+import "bun:kit/colors/cadetblue" as m
+
+t.suite("colors/cadetblue / luminance")
+
+t.test("cadetblue has a luminance", fn() {
+    t.near(m.luminance(), 0.5676494117647058, 1e-6)
+})

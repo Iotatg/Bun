@@ -1,0 +1,10 @@
+// tests/kit/mime/webp/is_text_test.bun — the is_text cases for bun:kit/mime/webp
+
+import "bun:kit/test" as t
+import "bun:kit/mime/webp" as m
+
+t.suite("mime/webp / is_text")
+
+t.test("webp knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

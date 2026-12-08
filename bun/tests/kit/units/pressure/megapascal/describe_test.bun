@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/megapascal/describe_test.bun — the describe cases for bun:kit/units/pressure/megapascal
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/megapascal" as m
+
+t.suite("units/pressure/megapascal / describe")
+
+t.test("megapascal describes a value", fn() {
+    t.eq(m.describe(3), "3 MPa")
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/darkviolet/css_test.bun — the css cases for bun:kit/colors/darkviolet
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkviolet" as m
+
+t.suite("colors/darkviolet / css")
+
+t.test("darkviolet writes css", fn() {
+    t.eq(m.css(), "#9400d3")
+})

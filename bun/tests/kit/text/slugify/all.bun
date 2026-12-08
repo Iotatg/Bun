@@ -1,0 +1,4 @@
+// tests/kit/text/slugify/all.bun — imports every case for bun:kit/text/slugify
+
+import "./equal_test" as equal_cases
+import "./slug_test" as slug_cases

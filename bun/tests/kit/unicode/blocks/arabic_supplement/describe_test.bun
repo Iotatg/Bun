@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/arabic_supplement/describe_test.bun — the describe cases for bun:kit/unicode/blocks/arabic_supplement
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/arabic_supplement" as m
+
+t.suite("unicode/blocks/arabic_supplement / describe")
+
+t.test("Arabic Supplement describes its range", fn() {
+    t.is_true(m.describe().contains("0750"))
+})

@@ -1,0 +1,15 @@
+// bun:kit/algo/search/sentinel — sentinel search
+//
+// Append the target as a sentinel so the inner loop needs one test instead of two.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    if len(values) == 0 { return -1 }
+    var items = values.slice(0, len(values))
+    items.push(target)
+    var i = 0
+    while items[i] != target { i = i + 1 }
+    if i == len(values) { return -1 }
+    return i
+}

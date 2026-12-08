@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/beaufort/encode_test.bun — the encode cases for bun:kit/crypto/cipher/beaufort
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/cipher/beaufort" as m
+
+t.suite("crypto/cipher/beaufort / encode")
+
+t.test("beaufort encodes", fn() {
+    t.eq(m.encode("HELLO", "KEY"), "DANZQ")
+})

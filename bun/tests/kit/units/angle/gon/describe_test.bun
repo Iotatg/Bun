@@ -1,0 +1,10 @@
+// tests/kit/units/angle/gon/describe_test.bun — the describe cases for bun:kit/units/angle/gon
+
+import "bun:kit/test" as t
+import "bun:kit/units/angle/gon" as m
+
+t.suite("units/angle/gon / describe")
+
+t.test("gon describes a value", fn() {
+    t.eq(m.describe(3), "3 gon")
+})

@@ -1,0 +1,18 @@
+// tests/kit/cli/columns/render_test.bun — the render cases for bun:kit/cli/columns
+
+import "bun:kit/test" as t
+import "bun:kit/cli/columns" as m
+
+t.suite("cli/columns / render")
+
+t.test("columns puts one per row", fn() {
+    t.eq(m.render(["a", "b"], 3), "a\nb")
+})
+
+t.test("columns puts two per row", fn() {
+    t.eq(m.render(["a", "b"], 10), "a  b")
+})
+
+t.test("columns of nothing", fn() {
+    t.eq(m.render([], 10), "")
+})

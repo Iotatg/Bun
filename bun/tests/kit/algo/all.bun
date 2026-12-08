@@ -1,0 +1,5 @@
+// tests/kit/algo/all.bun — everything below this directory.
+
+import "./search/all" as algo_search_tree
+import "./sort/all" as algo_sort_tree
+import "./string/all" as algo_string_tree

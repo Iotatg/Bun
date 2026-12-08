@@ -1,0 +1,14 @@
+// tests/kit/currencies/ars/misc_test.bun — the misc cases for bun:kit/currencies/ars
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/ars" as m
+
+t.suite("currencies/ars / misc")
+
+t.test("ARS has its code", fn() {
+    t.eq(m.code, "ARS")
+})
+
+t.test("ARS knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,5 @@
+// tests/kit/text/split_lines/all.bun — imports every case for bun:kit/text/split_lines
+
+import "./count_test" as count_cases
+import "./join_lines_test" as join_lines_cases
+import "./of_test" as of_cases

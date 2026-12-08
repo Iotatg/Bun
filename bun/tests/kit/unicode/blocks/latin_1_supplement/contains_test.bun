@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/latin_1_supplement/contains_test.bun — the contains cases for bun:kit/unicode/blocks/latin_1_supplement
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/latin_1_supplement" as m
+
+t.suite("unicode/blocks/latin_1_supplement / contains")
+
+t.test("Latin-1 Supplement contains its first point", fn() {
+    t.eq(m.contains(128), true)
+})
+
+t.test("Latin-1 Supplement contains its last point", fn() {
+    t.eq(m.contains(255), true)
+})
+
+t.test("Latin-1 Supplement rejects the point after", fn() {
+    t.eq(m.contains(256), false)
+})

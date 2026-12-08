@@ -1,0 +1,10 @@
+// tests/kit/languages/ha/matches_test.bun — the matches cases for bun:kit/languages/ha
+
+import "bun:kit/test" as t
+import "bun:kit/languages/ha" as m
+
+t.suite("languages/ha / matches")
+
+t.test("Hausa matches its code", fn() {
+    t.is_true(m.matches("HA"))
+})

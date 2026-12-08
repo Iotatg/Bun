@@ -1,0 +1,10 @@
+// tests/kit/mime/xls/misc_test.bun — the misc cases for bun:kit/mime/xls
+
+import "bun:kit/test" as t
+import "bun:kit/mime/xls" as m
+
+t.suite("mime/xls / misc")
+
+t.test("xls carries its type", fn() {
+    t.eq(m.type, "application/vnd.ms-excel")
+})

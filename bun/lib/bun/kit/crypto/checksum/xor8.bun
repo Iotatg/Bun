@@ -1,0 +1,16 @@
+// bun:kit/crypto/checksum/xor8 — XOR-8
+//
+// XOR every byte: the smallest checksum there is.
+import "bun:kit/core/guard" as g
+
+
+export fn checksum(text) {
+    let src = str(text)
+    var value = 0
+    var i = 0
+    while i < len(src) {
+        value = value ^ ord(src[i])
+        i = i + 1
+    }
+    return value & 0xFF
+}

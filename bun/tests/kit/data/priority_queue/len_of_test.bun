@@ -1,0 +1,10 @@
+// tests/kit/data/priority_queue/len_of_test.bun — the len_of cases for bun:kit/data/priority_queue
+
+import "bun:kit/test" as t
+import "bun:kit/data/priority_queue" as m
+
+t.suite("data/priority_queue / len_of")
+
+t.test("priority queue keeps the rest", fn() {
+    t.eq(m.len_of(m.push(m.push(m.new(), 1), 2)), 2)
+})

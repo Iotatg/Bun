@@ -1,0 +1,9 @@
+// bun:kit/algo/sort/library — the runtime's own sort
+//
+// A thin wrapper over `sorted`, kept so a caller can swap implementations without changing the call.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    return sorted(values)
+}

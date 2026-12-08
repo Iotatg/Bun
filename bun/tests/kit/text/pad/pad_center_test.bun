@@ -1,0 +1,10 @@
+// tests/kit/text/pad/pad_center_test.bun — the pad_center cases for bun:kit/text/pad
+
+import "bun:kit/test" as t
+import "bun:kit/text/pad" as m
+
+t.suite("text/pad / pad_center")
+
+t.test("pad_center splits the gap", fn() {
+    t.eq(m.pad_center("ab", 6, "-"), "--ab--")
+})

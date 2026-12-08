@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/inch_of_mercury/convert_test.bun — the convert cases for bun:kit/units/pressure/inch_of_mercury
+
+import "bun:kit/test" as t
+import "bun:kit/units/pressure/inch_of_mercury" as m
+
+t.suite("units/pressure/inch_of_mercury / convert")
+
+t.test("inch_of_mercury converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgray/luminance_test.bun — the luminance cases for bun:kit/colors/darkgray
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkgray" as m
+
+t.suite("colors/darkgray / luminance")
+
+t.test("darkgray has a luminance", fn() {
+    t.near(m.luminance(), 0.6627450980392157, 1e-6)
+})

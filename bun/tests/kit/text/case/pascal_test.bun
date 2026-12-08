@@ -1,0 +1,18 @@
+// tests/kit/text/case/pascal_test.bun — the cases for bun:kit/text/case/pascal
+
+import "bun:kit/test" as t
+import "bun:kit/text/case/pascal" as m
+
+t.suite("text/case/pascal")
+
+t.test("pascal capitalizes the first word too", fn() {
+    t.eq(m.pascal("hello world"), "HelloWorld")
+})
+
+t.test("pascal reads a kebab name", fn() {
+    t.eq(m.pascal("hello-world"), "HelloWorld")
+})
+
+t.test("pascal of one word", fn() {
+    t.eq(m.pascal("hello"), "Hello")
+})

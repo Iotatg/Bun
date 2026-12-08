@@ -1,0 +1,10 @@
+// tests/kit/units/data/mebibyte/from_base_test.bun — the from_base cases for bun:kit/units/data/mebibyte
+
+import "bun:kit/test" as t
+import "bun:kit/units/data/mebibyte" as m
+
+t.suite("units/data/mebibyte / from_base")
+
+t.test("mebibyte comes back from the base unit", fn() {
+    t.near(m.from_base(1048576.0), 1.0, 1e-9)
+})

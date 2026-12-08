@@ -1,0 +1,3 @@
+// tests/kit/http/all.bun — everything below this directory.
+
+import "./status/all" as http_status_tree

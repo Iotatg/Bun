@@ -1,0 +1,14 @@
+// tests/kit/algo/string/lcp/of_test.bun — the of cases for bun:kit/algo/string/lcp
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/lcp" as m
+
+t.suite("algo/string/lcp / of")
+
+t.test("lcp finds a shared prefix", fn() {
+    t.eq(m.of("flower", "flow"), "flow")
+})
+
+t.test("lcp of strangers is empty", fn() {
+    t.eq(m.of("abc", "xyz"), "")
+})

@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/greek_and_coptic/describe_test.bun — the describe cases for bun:kit/unicode/blocks/greek_and_coptic
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/greek_and_coptic" as m
+
+t.suite("unicode/blocks/greek_and_coptic / describe")
+
+t.test("Greek and Coptic describes its range", fn() {
+    t.is_true(m.describe().contains("0370"))
+})

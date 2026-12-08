@@ -1,0 +1,10 @@
+// tests/kit/units/power/volt_ampere/to_base_test.bun — the to_base cases for bun:kit/units/power/volt_ampere
+
+import "bun:kit/test" as t
+import "bun:kit/units/power/volt_ampere" as m
+
+t.suite("units/power/volt_ampere / to_base")
+
+t.test("volt_ampere is 1.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1.0, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/speed/mach/from_base_test.bun — the from_base cases for bun:kit/units/speed/mach
+
+import "bun:kit/test" as t
+import "bun:kit/units/speed/mach" as m
+
+t.suite("units/speed/mach / from_base")
+
+t.test("mach comes back from the base unit", fn() {
+    t.near(m.from_base(340.29), 1.0, 1e-9)
+})

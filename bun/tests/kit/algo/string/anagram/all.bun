@@ -1,0 +1,4 @@
+// tests/kit/algo/string/anagram/all.bun — imports every case for bun:kit/algo/string/anagram
+
+import "./is_anagram_test" as is_anagram_cases
+import "./signature_test" as signature_cases

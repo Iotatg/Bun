@@ -1,0 +1,4 @@
+// tests/kit/elements/ti/all.bun — imports every case for bun:kit/elements/ti
+
+import "./misc_test" as misc_cases
+import "./moles_test" as moles_cases

@@ -1,0 +1,10 @@
+// tests/kit/data/graph_adjacency/neighbors_test.bun — the neighbors cases for bun:kit/data/graph_adjacency
+
+import "bun:kit/test" as t
+import "bun:kit/data/graph_adjacency" as m
+
+t.suite("data/graph_adjacency / neighbors")
+
+t.test("graph lists neighbours", fn() {
+    t.eq(m.neighbors(m.add_edge(m.new(), 1, 2), 1), [2])
+})

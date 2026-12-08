@@ -1,0 +1,10 @@
+// tests/kit/http/status/423/is_success_test.bun — the is_success cases for bun:kit/http/status/423
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/423" as m
+
+t.suite("http/status/423 / is_success")
+
+t.test("423 knows success", fn() {
+    t.eq(m.is_success(), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/kannada/size_test.bun — the size cases for bun:kit/unicode/blocks/kannada
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/kannada" as m
+
+t.suite("unicode/blocks/kannada / size")
+
+t.test("Kannada counts its points", fn() {
+    t.eq(m.size(), 128)
+})

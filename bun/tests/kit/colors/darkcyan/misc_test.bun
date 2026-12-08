@@ -1,0 +1,10 @@
+// tests/kit/colors/darkcyan/misc_test.bun — the misc cases for bun:kit/colors/darkcyan
+
+import "bun:kit/test" as t
+import "bun:kit/colors/darkcyan" as m
+
+t.suite("colors/darkcyan / misc")
+
+t.test("darkcyan keeps its hex", fn() {
+    t.eq(m.hex, "008B8B")
+})

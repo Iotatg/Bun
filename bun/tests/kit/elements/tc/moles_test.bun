@@ -1,0 +1,10 @@
+// tests/kit/elements/tc/moles_test.bun — the moles cases for bun:kit/elements/tc
+
+import "bun:kit/test" as t
+import "bun:kit/elements/tc" as m
+
+t.suite("elements/tc / moles")
+
+t.test("Technetium counts moles", fn() {
+    t.near(m.moles(98.0), 1.0, 1e-9)
+})

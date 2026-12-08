@@ -1,0 +1,10 @@
+// tests/kit/units/energy/electronvolt/from_base_test.bun — the from_base cases for bun:kit/units/energy/electronvolt
+
+import "bun:kit/test" as t
+import "bun:kit/units/energy/electronvolt" as m
+
+t.suite("units/energy/electronvolt / from_base")
+
+t.test("electronvolt comes back from the base unit", fn() {
+    t.near(m.from_base(1.602176634e-19), 1.0, 1e-9)
+})

@@ -1,0 +1,14 @@
+// tests/kit/data/bloom_filter/might_contain_test.bun — the might_contain cases for bun:kit/data/bloom_filter
+
+import "bun:kit/test" as t
+import "bun:kit/data/bloom_filter" as m
+
+t.suite("data/bloom_filter / might_contain")
+
+t.test("bloom finds what it added", fn() {
+    t.eq(m.might_contain(m.add(m.new(64, 3), "abc"), "abc"), true)
+})
+
+t.test("bloom rejects a stranger", fn() {
+    t.eq(m.might_contain(m.new(64, 3), "abc"), false)
+})

@@ -1,0 +1,16 @@
+// bun:kit/algo/search/binary — binary search
+//
+// Halve a sorted range until the target is found.
+import "bun:kit/core/guard" as g
+
+
+export fn find(values, target) {
+    var low = 0
+    var high = len(values) - 1
+    while low <= high {
+        let mid = low + int((high - low) / 2)
+        if values[mid] == target { return mid }
+        if values[mid] < target { low = mid + 1 } else { high = mid - 1 }
+    }
+    return -1
+}

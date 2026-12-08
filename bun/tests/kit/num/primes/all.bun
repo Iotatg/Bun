@@ -1,0 +1,5 @@
+// tests/kit/num/primes/all.bun — imports every case for bun:kit/num/primes
+
+import "./below_test" as below_cases
+import "./is_prime_test" as is_prime_cases
+import "./next_prime_test" as next_prime_cases

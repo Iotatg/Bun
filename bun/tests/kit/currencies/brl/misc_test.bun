@@ -1,0 +1,14 @@
+// tests/kit/currencies/brl/misc_test.bun — the misc cases for bun:kit/currencies/brl
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/brl" as m
+
+t.suite("currencies/brl / misc")
+
+t.test("BRL has its code", fn() {
+    t.eq(m.code, "BRL")
+})
+
+t.test("BRL knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

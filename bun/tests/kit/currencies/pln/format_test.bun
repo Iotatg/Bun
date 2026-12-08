@@ -1,0 +1,10 @@
+// tests/kit/currencies/pln/format_test.bun — the format cases for bun:kit/currencies/pln
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/pln" as m
+
+t.suite("currencies/pln / format")
+
+t.test("PLN formats an amount", fn() {
+    t.eq(m.format(1234.5), "zł1234.50")
+})

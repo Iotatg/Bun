@@ -1,0 +1,14 @@
+// tests/kit/num/catalan/at_test.bun — the at cases for bun:kit/num/catalan
+
+import "bun:kit/test" as t
+import "bun:kit/num/catalan" as m
+
+t.suite("num/catalan / at")
+
+t.test("catalan at five", fn() {
+    t.eq(m.at(5), 42)
+})
+
+t.test("catalan at zero", fn() {
+    t.eq(m.at(0), 1)
+})

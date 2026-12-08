@@ -1,0 +1,14 @@
+// tests/kit/mime/rtf/matches_test.bun — the matches cases for bun:kit/mime/rtf
+
+import "bun:kit/test" as t
+import "bun:kit/mime/rtf" as m
+
+t.suite("mime/rtf / matches")
+
+t.test("rtf matches a path", fn() {
+    t.is_true(m.matches("file.rtf"))
+})
+
+t.test("rtf rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

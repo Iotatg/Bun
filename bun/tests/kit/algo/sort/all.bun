@@ -1,0 +1,24 @@
+// tests/kit/algo/sort/all.bun — everything below this directory.
+
+import "./bitonic/all" as algo_sort_bitonic_mod
+import "./bubble/all" as algo_sort_bubble_mod
+import "./bucket/all" as algo_sort_bucket_mod
+import "./cocktail/all" as algo_sort_cocktail_mod
+import "./comb/all" as algo_sort_comb_mod
+import "./counting/all" as algo_sort_counting_mod
+import "./cycle/all" as algo_sort_cycle_mod
+import "./gnome/all" as algo_sort_gnome_mod
+import "./heap/all" as algo_sort_heap_mod
+import "./insertion/all" as algo_sort_insertion_mod
+import "./intro/all" as algo_sort_intro_mod
+import "./library/all" as algo_sort_library_mod
+import "./merge/all" as algo_sort_merge_mod
+import "./pancake/all" as algo_sort_pancake_mod
+import "./patience/all" as algo_sort_patience_mod
+import "./quick/all" as algo_sort_quick_mod
+import "./radix/all" as algo_sort_radix_mod
+import "./selection/all" as algo_sort_selection_mod
+import "./shell/all" as algo_sort_shell_mod
+import "./smooth/all" as algo_sort_smooth_mod
+import "./tim/all" as algo_sort_tim_mod
+import "./tree/all" as algo_sort_tree_mod

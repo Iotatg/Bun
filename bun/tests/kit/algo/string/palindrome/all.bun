@@ -1,0 +1,4 @@
+// tests/kit/algo/string/palindrome/all.bun — imports every case for bun:kit/algo/string/palindrome
+
+import "./is_palindrome_test" as is_palindrome_cases
+import "./longest_test" as longest_cases

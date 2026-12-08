@@ -1,0 +1,14 @@
+// tests/kit/currencies/qar/misc_test.bun — the misc cases for bun:kit/currencies/qar
+
+import "bun:kit/test" as t
+import "bun:kit/currencies/qar" as m
+
+t.suite("currencies/qar / misc")
+
+t.test("QAR has its code", fn() {
+    t.eq(m.code, "QAR")
+})
+
+t.test("QAR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

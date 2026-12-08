@@ -1,0 +1,3 @@
+// tests/kit/data/segment_tree/all.bun — imports every case for bun:kit/data/segment_tree
+
+import "./query_test" as query_cases

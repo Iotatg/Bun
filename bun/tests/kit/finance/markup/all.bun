@@ -1,0 +1,5 @@
+// tests/kit/finance/markup/all.bun — imports every case for bun:kit/finance/markup
+
+import "./from_margin_test" as from_margin_cases
+import "./margin_test" as margin_cases
+import "./price_test" as price_cases

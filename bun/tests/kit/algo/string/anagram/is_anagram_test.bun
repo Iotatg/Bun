@@ -1,0 +1,18 @@
+// tests/kit/algo/string/anagram/is_anagram_test.bun — the is_anagram cases for bun:kit/algo/string/anagram
+
+import "bun:kit/test" as t
+import "bun:kit/algo/string/anagram" as m
+
+t.suite("algo/string/anagram / is_anagram")
+
+t.test("anagram matches reordered letters", fn() {
+    t.eq(m.is_anagram("listen", "silent"), true)
+})
+
+t.test("anagram rejects a missing letter", fn() {
+    t.eq(m.is_anagram("listen", "silence"), false)
+})
+
+t.test("anagram ignores spaces", fn() {
+    t.eq(m.is_anagram("Dormitory", "dirty room"), true)
+})

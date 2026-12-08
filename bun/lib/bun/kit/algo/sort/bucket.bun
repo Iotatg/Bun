@@ -1,0 +1,40 @@
+// bun:kit/algo/sort/bucket — bucket sort
+//
+// Scatter values in [0, 1) into buckets, sort each bucket, concatenate. Floats only.
+import "bun:kit/core/guard" as g
+
+
+export fn sort(values) {
+    var buckets = []
+    var b = 0
+    while b < 10 { buckets.push([]); b = b + 1 }
+    var i = 0
+    while i < len(values) {
+        let v = values[i]
+        if v < 0.0 or v >= 1.0 { g.fail("bucket", "bucket sort takes values in [0, 1)") }
+        var at = int(v * 10.0)
+        if at > 9 { at = 9 }
+        buckets[at].push(v)
+        i = i + 1
+    }
+    var out = []
+    b = 0
+    while b < 10 {
+        let bucket = buckets[b]
+        var j = 1
+        while j < len(bucket) {
+            let value = bucket[j]
+            var k = j - 1
+            while k >= 0 and value < bucket[k] {
+                bucket[k + 1] = bucket[k]
+                k = k - 1
+            }
+            bucket[k + 1] = value
+            j = j + 1
+        }
+        j = 0
+        while j < len(bucket) { out.push(bucket[j]); j = j + 1 }
+        b = b + 1
+    }
+    return out
+}

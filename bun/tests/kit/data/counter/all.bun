@@ -1,0 +1,6 @@
+// tests/kit/data/counter/all.bun — imports every case for bun:kit/data/counter
+
+import "./count_of_test" as count_of_cases
+import "./distinct_test" as distinct_cases
+import "./most_common_test" as most_common_cases
+import "./total_test" as total_cases

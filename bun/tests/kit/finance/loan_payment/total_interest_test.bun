@@ -1,0 +1,10 @@
+// tests/kit/finance/loan_payment/total_interest_test.bun — the total_interest cases for bun:kit/finance/loan_payment
+
+import "bun:kit/test" as t
+import "bun:kit/finance/loan_payment" as m
+
+t.suite("finance/loan_payment / total_interest")
+
+t.test("loan_payment counts interest", fn() {
+    t.near(m.total_interest(1000, 0.01, 12), 66.1854641401002, 1e-6)
+})

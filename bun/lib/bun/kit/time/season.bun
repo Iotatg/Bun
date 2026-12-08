@@ -1,0 +1,20 @@
+// bun:kit/time/season — the meteorological season
+//
+// December to February is winter in the northern hemisphere; `southern` shifts the names by half a year.
+import "bun:kit/core/guard" as g
+
+export fn of(month) {
+    if month < 1 or month > 12 { g.fail("season", "month must be 1..12") }
+    if month == 12 or month <= 2 { return "winter" }
+    if month <= 5 { return "spring" }
+    if month <= 8 { return "summer" }
+    return "autumn"
+}
+
+export fn southern(month) {
+    let north = of(month)
+    if north == "winter" { return "summer" }
+    if north == "summer" { return "winter" }
+    if north == "spring" { return "autumn" }
+    return "spring"
+}

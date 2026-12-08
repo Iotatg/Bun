@@ -1,0 +1,389 @@
+// bun:kit/strings — text building and reshaping, written in Bun.
+//
+// A string in Bun is immutable, so a program that appends in a loop makes
+// a new string per step. `sb_*` is the answer: a list of pieces that is
+// joined once. Everything else here is a pure function of its input, so a
+// caller can test it without a fixture.
+//
+// Naming: a builder is a dictionary with two fields, `parts` and `len`.
+// It is passed to every function and returned by none of them, because
+// Bun has no reference types beyond lists and dictionaries — and both are
+// passed by reference, which is exactly what a builder needs.
+
+// ---------------------------------------------------------------------------
+// The builder
+// ---------------------------------------------------------------------------
+
+export fn sb_new() {
+    return {"parts": [], "len": 0}
+}
+
+export fn sb_add(b, piece) {
+    let text = str(piece)
+    if len(text) == 0 { return b }
+    b["parts"].push(text)
+    b["len"] = b["len"] + len(text)
+    return b
+}
+
+export fn sb_add_line(b, piece) {
+    sb_add(b, piece)
+    sb_add(b, "\n")
+    return b
+}
+
+export fn sb_len(b) {
+    return b["len"]
+}
+
+export fn sb_str(b) {
+    return join(b["parts"], "")
+}
+
+export fn sb_clear(b) {
+    b["parts"] = []
+    b["len"] = 0
+    return b
+}
+
+// ---------------------------------------------------------------------------
+// Repeating and padding
+// ---------------------------------------------------------------------------
+
+export fn repeat_text(text, times) {
+    if times <= 0 { return "" }
+    let b = sb_new()
+    var i = 0
+    while i < times {
+        sb_add(b, text)
+        i = i + 1
+    }
+    return sb_str(b)
+}
+
+export fn pad_start(text, width, filler) {
+    return pad_left(str(text), width, filler)
+}
+
+export fn pad_end(text, width, filler) {
+    return pad_right(str(text), width, filler)
+}
+
+// A column of a table: right-aligned numbers, left-aligned words.
+export fn column(text, width, align) {
+    if align == "right" { return pad_start(text, width, " ") }
+    if align == "center" { return center(str(text), width, " ") }
+    return pad_end(text, width, " ")
+}
+
+// ---------------------------------------------------------------------------
+// Splitting
+// ---------------------------------------------------------------------------
+
+// Lines without the line ending, and without a phantom empty last line.
+export fn lines(text) {
+    let raw = str(text).split("\n")
+    var out = []
+    var i = 0
+    while i < len(raw) {
+        var piece = raw[i]
+        if piece.ends_with("\r") { piece = piece.slice(0, len(piece) - 1) }
+        out.push(piece)
+        i = i + 1
+    }
+    if len(out) > 0 and out[len(out) - 1] == "" and str(text).ends_with("\n") {
+        out = out.slice(0, len(out) - 1)
+    }
+    return out
+}
+
+// Words split on any run of spaces, tabs and newlines.
+export fn words(text) {
+    let flat = str(text).replace("\t", " ").replace("\n", " ").replace("\r", " ")
+    let raw = flat.split(" ")
+    var out = []
+    var i = 0
+    while i < len(raw) {
+        let piece = raw[i].trim()
+        if len(piece) > 0 { out.push(piece) }
+        i = i + 1
+    }
+    return out
+}
+
+// Split once, at the first occurrence; the separator is not kept.
+export fn split_once(text, separator) {
+    let at = str(text).index_of(separator)
+    if at < 0 { return [str(text), ""] }
+    return [str(text).slice(0, at), str(text).slice(at + len(separator), len(str(text)))]
+}
+
+export fn rsplit_once(text, separator) {
+    let source = str(text)
+    var at = -1
+    var i = 0
+    while i + len(separator) <= len(source) {
+        if source.slice(i, i + len(separator)) == separator { at = i }
+        i = i + 1
+    }
+    if at < 0 { return [source, ""] }
+    return [source.slice(0, at), source.slice(at + len(separator), len(source))]
+}
+
+// ---------------------------------------------------------------------------
+// Counting and searching
+// ---------------------------------------------------------------------------
+
+export fn count_of(text, needle) {
+    if len(needle) == 0 { return 0 }
+    let source = str(text)
+    var count = 0
+    var at = 0
+    while at + len(needle) <= len(source) {
+        if source.slice(at, at + len(needle)) == needle {
+            count = count + 1
+            at = at + len(needle)
+        } else {
+            at = at + 1
+        }
+    }
+    return count
+}
+
+export fn find_all(text, needle) {
+    var out = []
+    if len(needle) == 0 { return out }
+    let source = str(text)
+    var at = 0
+    while at + len(needle) <= len(source) {
+        if source.slice(at, at + len(needle)) == needle {
+            out.push(at)
+            at = at + len(needle)
+        } else {
+            at = at + 1
+        }
+    }
+    return out
+}
+
+export fn is_blank(text) {
+    return len(str(text).trim()) == 0
+}
+
+// ---------------------------------------------------------------------------
+// Case
+// ---------------------------------------------------------------------------
+
+fn is_upper_char(ch) {
+    return ch.lower() != ch and ch.upper() == ch
+}
+
+fn is_alpha_char(ch) {
+    return ch.lower() != ch.upper()
+}
+
+export fn capitalize(text) {
+    let source = str(text)
+    if len(source) == 0 { return "" }
+    return source[0].upper() + source.slice(1, len(source))
+}
+
+export fn reverse_text(text) {
+    let source = str(text)
+    let b = sb_new()
+    var i = len(source) - 1
+    while i >= 0 {
+        sb_add(b, source[i])
+        i = i - 1
+    }
+    return sb_str(b)
+}
+
+// Split an identifier on its separators and on the step from a lower-case
+// letter to an upper-case one, so `helloWorld` and `hello_world` name the
+// same two words.
+fn identifier_parts(text) {
+    let base = str(text).replace("-", " ").replace("_", " ")
+    let b = sb_new()
+    var prev_lower = false
+    var i = 0
+    while i < len(base) {
+        let ch = base[i]
+        if ch == " " {
+            sb_add(b, " ")
+            prev_lower = false
+        } else {
+            let upper = ch.upper() == ch and ch.lower() != ch
+            if upper and prev_lower { sb_add(b, " ") }
+            sb_add(b, ch)
+            prev_lower = (ch.lower() == ch and ch.upper() != ch) or (ch >= "0" and ch <= "9")
+        }
+        i = i + 1
+    }
+    return words(sb_str(b))
+}
+
+// camelCase from any mix of separators and case.
+export fn camel_case(text) {
+    let parts = identifier_parts(text)
+    let b = sb_new()
+    var i = 0
+    while i < len(parts) {
+        if i == 0 {
+            sb_add(b, parts[i].lower())
+        } else {
+            sb_add(b, capitalize(parts[i].lower()))
+        }
+        i = i + 1
+    }
+    return sb_str(b)
+}
+
+export fn snake_case(text) {
+    let parts = identifier_parts(text)
+    let b = sb_new()
+    var i = 0
+    while i < len(parts) {
+        if i > 0 { sb_add(b, "_") }
+        sb_add(b, parts[i].lower())
+        i = i + 1
+    }
+    return sb_str(b)
+}
+
+export fn kebab_case(text) {
+    return snake_case(text).replace("_", "-")
+}
+
+export fn pascal_case(text) {
+    let parts = identifier_parts(text)
+    let b = sb_new()
+    var i = 0
+    while i < len(parts) {
+        sb_add(b, capitalize(parts[i].lower()))
+        i = i + 1
+    }
+    return sb_str(b)
+}
+
+// A slug keeps letters and digits, and turns every other run into one `-`.
+export fn slugify(text) {
+    let source = str(text).lower()
+    let b = sb_new()
+    var pending = false
+    var i = 0
+    while i < len(source) {
+        let ch = source[i]
+        let keep = is_alpha_char(ch) or (ch >= "0" and ch <= "9")
+        if keep {
+            if pending and sb_len(b) > 0 { sb_add(b, "-") }
+            pending = false
+            sb_add(b, ch)
+        } else {
+            pending = true
+        }
+        i = i + 1
+    }
+    return sb_str(b)
+}
+
+// ---------------------------------------------------------------------------
+// Layout
+// ---------------------------------------------------------------------------
+
+export fn indent(text, spaces) {
+    let filler = repeat_text(" ", spaces)
+    let rows = lines(text)
+    let b = sb_new()
+    var i = 0
+    while i < len(rows) {
+        if i > 0 { sb_add(b, "\n") }
+        if len(rows[i]) > 0 { sb_add(b, filler) }
+        sb_add(b, rows[i])
+        i = i + 1
+    }
+    return sb_str(b)
+}
+
+// Remove the longest common leading whitespace of the non-blank lines.
+export fn dedent(text) {
+    let rows = lines(text)
+    var common = -1
+    var i = 0
+    while i < len(rows) {
+        if len(rows[i].trim()) > 0 {
+            var width = 0
+            while width < len(rows[i]) and (rows[i][width] == " " or rows[i][width] == "\t") {
+                width = width + 1
+            }
+            if common < 0 or width < common { common = width }
+        }
+        i = i + 1
+    }
+    if common <= 0 { return str(text) }
+    let b = sb_new()
+    i = 0
+    while i < len(rows) {
+        if i > 0 { sb_add(b, "\n") }
+        if len(rows[i]) >= common {
+            sb_add(b, rows[i].slice(common, len(rows[i])))
+        } else {
+            sb_add(b, rows[i].trim())
+        }
+        i = i + 1
+    }
+    return sb_str(b)
+}
+
+// Keep the head and the tail, drop the middle: a path that still reads.
+export fn truncate_middle(text, width, marker) {
+    let source = str(text)
+    if width <= 0 { return "" }
+    if len(source) <= width { return source }
+    if width <= len(marker) { return source.slice(0, width) }
+    let room = width - len(marker)
+    let head = room - room / 2
+    let tail = room / 2
+    return source.slice(0, head) + marker + source.slice(len(source) - tail, len(source))
+}
+
+// ---------------------------------------------------------------------------
+// Escaping
+// ---------------------------------------------------------------------------
+
+export fn escape_html(text) {
+    let source = str(text)
+    var out = source.replace("&", "&amp;")
+    out = out.replace("<", "&lt;")
+    out = out.replace(">", "&gt;")
+    out = out.replace("\"", "&quot;")
+    out = out.replace("'", "&#39;")
+    return out
+}
+
+export fn unescape_html(text) {
+    var out = str(text).replace("&lt;", "<")
+    out = out.replace("&gt;", ">")
+    out = out.replace("&quot;", "\"")
+    out = out.replace("&#39;", "'")
+    out = out.replace("&amp;", "&")
+    return out
+}
+
+// A quoted, escaped rendering for logs and error messages.
+export fn quote(text) {
+    var out = "\""
+    var i = 0
+    let source = str(text)
+    while i < len(source) {
+        let ch = source[i]
+        if ch == "\"" { out = out + "\\\"" }
+        else if ch == "\\" { out = out + "\\\\" }
+        else if ch == "\n" { out = out + "\\n" }
+        else if ch == "\t" { out = out + "\\t" }
+        else if ch == "\r" { out = out + "\\r" }
+        else { out = out + ch }
+        i = i + 1
+    }
+    return out + "\""
+}

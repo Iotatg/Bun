@@ -1,0 +1,10 @@
+// tests/kit/data/stack/pop_test.bun — the pop cases for bun:kit/data/stack
+
+import "bun:kit/test" as t
+import "bun:kit/data/stack" as m
+
+t.suite("data/stack / pop")
+
+t.test("stack pops what it pushed", fn() {
+    t.eq(m.pop(m.push(m.push(m.new(), 1), 2)), {"some": 2})
+})

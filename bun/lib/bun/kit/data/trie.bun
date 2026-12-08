@@ -1,0 +1,77 @@
+// bun:kit/data/trie — a prefix tree over text keys
+//
+// Each node holds a dictionary of children and a flag for the end of a key.
+// `insert` walks the key one character at a time; `starts_with` answers
+// whether any key has the prefix, which is the question a completion box
+// asks.
+import "bun:kit/core/guard" as g
+
+export fn new() {
+    return {"kind": "trie", "root": node(), "size": 0}
+}
+
+fn node() {
+    return {"children": {}, "end": false}
+}
+
+fn check(t) {
+    if type_of(t) != "dict" or t["kind"] != "trie" { g.fail("trie", "expected a trie") }
+    return t
+}
+
+export fn insert(t, key) {
+    let state = check(t)
+    let text = str(key)
+    var current = state["root"]
+    var i = 0
+    while i < len(text) {
+        let ch = text[i]
+        if not current["children"].has(ch) { current["children"].set(ch, node()) }
+        current = current["children"].get(ch)
+        i = i + 1
+    }
+    if not current["end"] {
+        current["end"] = true
+        state["size"] = state["size"] + 1
+    }
+    return state
+}
+
+fn walk_to(t, prefix) {
+    var current = check(t)["root"]
+    var i = 0
+    while i < len(prefix) {
+        let ch = prefix[i]
+        if not current["children"].has(ch) { return null }
+        current = current["children"].get(ch)
+        i = i + 1
+    }
+    return current
+}
+
+export fn contains(t, key) {
+    let node = walk_to(t, str(key))
+    if node == null { return false }
+    return node["end"]
+}
+
+export fn starts_with(t, prefix) {
+    return walk_to(t, str(prefix)) != null
+}
+
+fn collect(node, prefix, out) {
+    if node["end"] { out.push(prefix) }
+    for ch in node["children"] {
+        collect(node["children"].get(ch), prefix + ch, out)
+    }
+    return out
+}
+
+export fn words(t) {
+    let root = check(t)["root"]
+    return collect(root, "", [])
+}
+
+export fn size_of(t) {
+    return check(t)["size"]
+}

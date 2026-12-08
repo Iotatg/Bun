@@ -1,0 +1,18 @@
+// tests/kit/crypto/checksum/crc16_xmodem/checksum_test.bun — the checksum cases for bun:kit/crypto/checksum/crc16_xmodem
+
+import "bun:kit/test" as t
+import "bun:kit/crypto/checksum/crc16_xmodem" as m
+
+t.suite("crypto/checksum/crc16_xmodem / checksum")
+
+t.test("crc16_xmodem matches the check vector", fn() {
+    t.eq(m.checksum("123456789"), 3187)
+})
+
+t.test("crc16_xmodem hashes the empty string", fn() {
+    t.eq(m.checksum(""), 0)
+})
+
+t.test("crc16_xmodem separates two words", fn() {
+    t.is_true(m.checksum("a") != m.checksum("b"))
+})

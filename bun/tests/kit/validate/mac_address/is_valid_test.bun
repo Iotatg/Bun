@@ -1,0 +1,18 @@
+// tests/kit/validate/mac_address/is_valid_test.bun — the is_valid cases for bun:kit/validate/mac_address
+
+import "bun:kit/test" as t
+import "bun:kit/validate/mac_address" as m
+
+t.suite("validate/mac_address / is_valid")
+
+t.test("mac_address accepts colons", fn() {
+    t.eq(m.is_valid("00:1A:2B:3C:4D:5E"), true)
+})
+
+t.test("mac_address accepts hyphens", fn() {
+    t.eq(m.is_valid("00-1a-2b-3c-4d-5e"), true)
+})
+
+t.test("mac_address rejects a short one", fn() {
+    t.eq(m.is_valid("00:1a:2b"), false)
+})

@@ -1,0 +1,18 @@
+// tests/kit/matrix/transpose/of_test.bun — the of cases for bun:kit/matrix/transpose
+
+import "bun:kit/test" as t
+import "bun:kit/matrix/transpose" as m
+
+t.suite("matrix/transpose / of")
+
+t.test("transpose flips a square", fn() {
+    t.eq(m.of([[1, 2], [3, 4]]), [[1, 3], [2, 4]])
+})
+
+t.test("transpose flips a row", fn() {
+    t.eq(m.of([[1, 2, 3]]), [[1], [2], [3]])
+})
+
+t.test("transpose of nothing", fn() {
+    t.eq(m.of([]), [])
+})

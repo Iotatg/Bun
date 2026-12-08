@@ -1,0 +1,14 @@
+// tests/kit/validate/file_extension/of_test.bun — the of cases for bun:kit/validate/file_extension
+
+import "bun:kit/test" as t
+import "bun:kit/validate/file_extension" as m
+
+t.suite("validate/file_extension / of")
+
+t.test("file_extension reads a path", fn() {
+    t.eq(m.of("a/b/c.tar.gz"), "gz")
+})
+
+t.test("file_extension of no dot is empty", fn() {
+    t.eq(m.of("README"), "")
+})

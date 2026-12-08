@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/combining_diacritical_marks/size_test.bun — the size cases for bun:kit/unicode/blocks/combining_diacritical_marks
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/combining_diacritical_marks" as m
+
+t.suite("unicode/blocks/combining_diacritical_marks / size")
+
+t.test("Combining Diacritical Marks counts its points", fn() {
+    t.eq(m.size(), 112)
+})

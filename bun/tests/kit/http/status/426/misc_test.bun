@@ -1,0 +1,14 @@
+// tests/kit/http/status/426/misc_test.bun — the misc cases for bun:kit/http/status/426
+
+import "bun:kit/test" as t
+import "bun:kit/http/status/426" as m
+
+t.suite("http/status/426 / misc")
+
+t.test("426 carries its reason", fn() {
+    t.eq(m.reason, "Upgrade Required")
+})
+
+t.test("426 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

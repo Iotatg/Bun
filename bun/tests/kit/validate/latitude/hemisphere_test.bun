@@ -1,0 +1,10 @@
+// tests/kit/validate/latitude/hemisphere_test.bun — the hemisphere cases for bun:kit/validate/latitude
+
+import "bun:kit/test" as t
+import "bun:kit/validate/latitude" as m
+
+t.suite("validate/latitude / hemisphere")
+
+t.test("latitude names a hemisphere", fn() {
+    t.eq(m.hemisphere(-12.5), "S")
+})

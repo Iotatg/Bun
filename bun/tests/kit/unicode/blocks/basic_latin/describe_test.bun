@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/basic_latin/describe_test.bun — the describe cases for bun:kit/unicode/blocks/basic_latin
+
+import "bun:kit/test" as t
+import "bun:kit/unicode/blocks/basic_latin" as m
+
+t.suite("unicode/blocks/basic_latin / describe")
+
+t.test("Basic Latin describes its range", fn() {
+    t.is_true(m.describe().contains("0000"))
+})

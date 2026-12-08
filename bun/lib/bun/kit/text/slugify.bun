@@ -1,0 +1,30 @@
+// bun:kit/text/slugify — a URL-safe form of a title
+//
+// Accents are folded, words are lower-cased, everything else becomes one hyphen, and leading and trailing hyphens are removed.
+import "bun:kit/core/guard" as g
+
+import "bun:kit/text/ascii_fold" as fold
+
+export fn slug(source) {
+    let text = fold.fold(str(source)).lower()
+    var out = ""
+    var pending = false
+    var i = 0
+    while i < len(text) {
+        let ch = text[i]
+        let keep = (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9")
+        if keep {
+            if pending and len(out) > 0 { out = out + "-" }
+            out = out + ch
+            pending = false
+        } else {
+            pending = true
+        }
+        i = i + 1
+    }
+    return out
+}
+
+export fn equal(left, right) {
+    return slug(left) == slug(right)
+}

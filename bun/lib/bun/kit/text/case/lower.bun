@@ -1,0 +1,9 @@
+// bun:kit/text/case/lower — lower case without a locale
+//
+// A thin name for `lower`, kept so a converter chain reads the same
+// in every direction: lower, upper, capital, inverse.
+import "bun:kit/text/words" as w
+
+export fn lower(text) {
+    return str(text).lower()
+}

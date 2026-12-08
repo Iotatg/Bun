@@ -1,0 +1,10 @@
+// tests/kit/units/length/yard/describe_test.bun — the describe cases for bun:kit/units/length/yard
+
+import "bun:kit/test" as t
+import "bun:kit/units/length/yard" as m
+
+t.suite("units/length/yard / describe")
+
+t.test("yard describes a value", fn() {
+    t.eq(m.describe(3), "3 yd")
+})

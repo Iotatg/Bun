@@ -1,0 +1,22 @@
+// tests/kit/elements/b/misc_test.bun — the misc cases for bun:kit/elements/b
+
+import "bun:kit/test" as t
+import "bun:kit/elements/b" as m
+
+t.suite("elements/b / misc")
+
+t.test("Boron has its atomic number", fn() {
+    t.eq(m.number, 5)
+})
+
+t.test("Boron has its symbol", fn() {
+    t.eq(m.symbol, "B")
+})
+
+t.test("Boron has its atomic mass", fn() {
+    t.near(m.mass, 10.81, 1e-6)
+})
+
+t.test("Boron knows its category", fn() {
+    t.eq(m.category, "metalloid")
+})
