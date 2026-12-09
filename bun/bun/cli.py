@@ -26,6 +26,11 @@ Usage:
                                   engine (default: vm)
   bun build <file.bun> [-o out] [--release]  compile to one native binary
   bun kit [family|module|test|demo]          the toolkit: list, browse, test, demo
+  bun port [list]                            the languages a program can be ported between
+  bun port to <lang> <file> [-o out]         Bun -> Python, Go, Java, Rust, ...
+  bun port from <lang> <file> [-o out]       Python, JavaScript, Go, ... -> Bun
+  bun port repo <dir> --to <lang> [--out d]  a whole project, with a report
+  bun port check <file> [--run]              translate to every target, optionally run it
   bun --engine register --tier <file.bun> run with the superinstructions
   bun antar <file.bun> [--json|--dot|--verify|--stats]  show the control-flow graph
   bun raksha <file.bun> [--json|--dot|--verify|--stats|--explain]  static safety analysis
@@ -1053,6 +1058,9 @@ def main(argv=None):
         return cmd_build(args[1:])
     if args[0] == "kit":
         return cmd_kit(args[1:])
+    if args[0] == "port":
+        from .port.cli import main as port_main
+        return port_main(args[1:])
     if args[0] == "test":
         return cmd_test(args[1:])
     return run_file(args[0], check=check, engine=engine, front_end=front_end,

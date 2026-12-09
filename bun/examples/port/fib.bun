@@ -1,0 +1,13 @@
+// The same program in four languages.  Each file prints ten lines, and
+// `bun port from <language> examples/port/fib.<ext>` turns any of them into
+// this one.
+fn fib(n) {
+    if n < 2 {
+        return n
+    }
+    return fib(n - 1) + fib(n - 2)
+}
+
+for i in range(0, 10) {
+    print(i, fib(i))
+}

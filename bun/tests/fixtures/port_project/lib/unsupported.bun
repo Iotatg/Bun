@@ -1,0 +1,6 @@
+// This file uses a construct the core refuses.
+try {
+    print("x")
+} catch err {
+    print(err)
+}

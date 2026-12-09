@@ -1,0 +1,11 @@
+// A small project the porter is tested against.
+import { double } from "./lib/math.bun"
+import "bun:kit/json" as json
+
+let numbers = [1, 2, 3]
+var total = 0
+for n in numbers {
+    total += double(n)
+}
+print("total", total)
+print(json.encode(1))

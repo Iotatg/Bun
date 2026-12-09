@@ -1,0 +1,194 @@
+"""The IR written back as Bun.  This is the target a port lands on."""
+
+from __future__ import annotations
+
+from ..emit import Backend, module_call, Writer, number, quote
+
+BUILTINS = {"sqrt": "(float({0}) ** 0.5)"}
+
+PREC = {"or": 1, "and": 2, "==": 3, "!=": 3, "<": 4, "<=": 4, ">": 4, ">=": 4,
+        "+": 5, "-": 5, "*": 6, "/": 6, "truediv": 6, "%": 6, "**": 8}
+
+
+class BunBackend(Backend):
+    name = "bun"
+    extension = ".bun"
+    label = "Bun"
+    notes = "the target language; `print`, `len`, `str` are built in"
+
+    def emit(self, program, options=None):
+        options = options or {}
+        writer = Writer()
+        if options.get("header", True):
+            writer.line("// Ported to Bun by `bun port`.")
+            writer.line()
+        for statement in program:
+            self.stmt(writer, statement)
+        return writer.text()
+
+    # ---- statements ---------------------------------------------------
+
+    def stmt(self, writer, node):
+        kind = node["k"]
+        if kind == "let":
+            keyword = "var" if node.get("mutable") else "let"
+            if node.get("exported"):
+                keyword = "export " + keyword
+            writer.line("%s %s = %s" % (keyword, node["name"], self.expr(node["value"])))
+        elif kind == "assign":
+            writer.line("%s = %s" % (self.expr(node["target"]), self.expr(node["value"])))
+        elif kind == "aug":
+            writer.line("%s %s= %s" % (self.expr(node["target"]), node["op"],
+                                       self.expr(node["value"])))
+        elif kind == "if":
+            self.if_chain(writer, node)
+        elif kind == "while":
+            writer.block("while %s {" % self.expr(node["cond"]),
+                         lambda: [self.stmt(writer, s) for s in node["body"]])
+        elif kind == "for":
+            writer.block("for %s in %s {" % (node["var"], self.expr(node["iter"])),
+                         lambda: [self.stmt(writer, s) for s in node["body"]])
+        elif kind == "fn":
+            self.fn(writer, node)
+        elif kind == "return":
+            if node.get("value") is None:
+                writer.line("return")
+            else:
+                writer.line("return %s" % self.expr(node["value"]))
+        elif kind == "break":
+            writer.line("break")
+        elif kind == "continue":
+            writer.line("continue")
+        elif kind == "expr":
+            writer.line(self.expr(node["expr"]))
+        elif kind == "print":
+            writer.line("print(%s)" % ", ".join(self.expr(a) for a in node["args"]))
+        elif kind == "import":
+            self.import_(writer, node)
+        else:
+            raise ValueError("the Bun backend does not know %r" % kind)
+
+    def if_chain(self, writer, node):
+        writer.block("if %s {" % self.expr(node["cond"]),
+                     lambda: [self.stmt(writer, s) for s in node["then"]], closer="}")
+        branch = node.get("else")
+        while branch:
+            if len(branch) == 1 and branch[0]["k"] == "if":
+                inner = branch[0]
+                writer.line("else if %s {" % self.expr(inner["cond"]))
+                writer.push()
+                for statement in inner["then"]:
+                    self.stmt(writer, statement)
+                writer.pop()
+                writer.line("}")
+                branch = inner.get("else")
+                continue
+            writer.line("else {")
+            writer.push()
+            for statement in branch:
+                self.stmt(writer, statement)
+            writer.pop()
+            writer.line("}")
+            branch = None
+
+    def fn(self, writer, node):
+        params = []
+        for item in node["params"]:
+            if item.get("default") is not None:
+                params.append("%s = %s" % (item["name"], self.expr(item["default"])))
+            else:
+                params.append(item["name"])
+        writer.line("fn %s(%s) {" % (node["name"], ", ".join(params)))
+        writer.push()
+        for statement in node["body"]:
+            self.stmt(writer, statement)
+        writer.pop()
+        writer.line("}")
+
+    def import_(self, writer, node):
+        if node.get("alias"):
+            writer.line('import %s as %s' % (quote(node["path"]), node["alias"]))
+        elif node.get("names"):
+            writer.line('import { %s } from %s' % (", ".join(node["names"]),
+                                                   quote(node["path"])))
+        else:
+            writer.line('import %s' % quote(node["path"]))
+
+    # ---- expressions --------------------------------------------------
+
+    def expr(self, node, parent=0, side=""):
+        kind = node["k"]
+        if kind == "int":
+            return str(node["v"])
+        if kind == "float":
+            return number(node["v"])
+        if kind == "str":
+            return quote(node["v"])
+        if kind == "bool":
+            return "true" if node["v"] else "false"
+        if kind == "null":
+            return "null"
+        if kind == "var":
+            return node["name"]
+        if kind == "list":
+            return "[%s]" % ", ".join(self.expr(item) for item in node["items"])
+        if kind == "dict":
+            pairs = []
+            for key, value in node["entries"]:
+                pairs.append("%s: %s" % (self.expr(key), self.expr(value)))
+            return "{%s}" % ", ".join(pairs)
+        if kind == "bin":
+            return self.binary(node, parent)
+        if kind == "un":
+            operand = self.expr(node["e"], 7)
+            if node["op"] == "not":
+                return "not " + operand
+            return "-" + operand
+        if kind == "index":
+            return "%s[%s]" % (self.expr(node["obj"], 9), self.expr(node["idx"]))
+        if kind == "attr":
+            return "%s.%s" % (self.expr(node["obj"], 9), node["name"])
+        if kind == "method":
+            return "%s.%s(%s)" % (self.expr(node["obj"], 9), node["name"],
+                                  ", ".join(self.expr(a) for a in node["args"]))
+        if kind == "call":
+            callee = node["callee"]
+            if callee["k"] == "attr":
+                text = module_call(node, self.name, [self.expr(a) for a in node["args"]])
+                if text is not None:
+                    return text
+            if callee["k"] == "var" and callee["name"] in BUILTINS:
+                return BUILTINS[callee["name"]].format(
+                    *[self.expr(a) for a in node["args"]])
+            return "%s(%s)" % (self.expr(node["callee"], 9),
+                               ", ".join(self.expr(a) for a in node["args"]))
+        if kind == "fstring":
+            return self.fstring(node)
+        raise ValueError("the Bun backend does not know the expression %r" % kind)
+
+    def binary(self, node, parent):
+        op = node["op"]
+        if op == "truediv":
+            return "float(%s) / float(%s)" % (self.expr(node["l"]),
+                                              self.expr(node["r"]))
+        precedence = PREC[op]
+        text = "%s %s %s" % (self.expr(node["l"], precedence),
+                             op,
+                             self.expr(node["r"], precedence + 1))
+        if precedence < parent:
+            return "(" + text + ")"
+        return text
+
+    def fstring(self, node):
+        pieces = []
+        for part in node["parts"]:
+            if part.get("lit"):
+                pieces.append(quote(part["lit"]))
+            else:
+                pieces.append("str(%s)" % self.expr(part["expr"]))
+        if not pieces:
+            return '""'
+        return " + ".join(pieces)
+
+
+BACKEND = BunBackend()

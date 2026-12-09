@@ -1,0 +1,11 @@
+// The same program in four languages; see fib.bun.
+function fib(n) {
+  if (n < 2) {
+    return n;
+  }
+  return fib(n - 1) + fib(n - 2);
+}
+
+for (let i = 0; i < 10; i++) {
+  console.log(i, fib(i));
+}

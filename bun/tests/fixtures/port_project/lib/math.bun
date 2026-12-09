@@ -1,0 +1,4 @@
+// The one function this project exports.
+export fn double(n) {
+    return n * 2
+}

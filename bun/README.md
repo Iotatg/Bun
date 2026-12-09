@@ -7,10 +7,39 @@ corpus. Some surface forms are familiar from other languages; they are
 recorded with attribution in `docs/reference/bun-identity.md`, and they are
 not the definition of the language.
 
-This repository contains the 0.11 implementation, written in Python: a
+This repository contains the 0.12 implementation, written in Python: a
 bytecode compiler and stack VM execute programs by default, with the
 tree-walking interpreter retained as the differential oracle, and a
 native backend that turns a program into one binary.
+
+## Setu — porting in both directions (0.12.0)
+
+`bun port` reads a program in one language, holds it in one small
+representation, and writes it in another. **Eight targets** — Python,
+JavaScript, TypeScript, Ruby, PHP, Lua, Go, Java — and **five source
+languages** — Bun, Python, JavaScript/TypeScript, Go, and JSON/CSV as data.
+One file per language on either side, so the ninth language costs one file,
+not nine translators.
+
+```console
+$ bun port to python examples/hello.bun      # Bun  -> Python
+$ bun port from go examples/port/fib.go      # Go   -> Bun
+$ bun port repo ./project --to go --out ./p  # a whole tree, with a report
+$ bun port check examples/port/fib.bun --run # every target, executed
+```
+
+The last command is the one that matters: it translates the program into
+every target, runs each in its own toolchain, and compares the output with
+Bun's. `examples/port/` holds the same program in four languages, and each
+one becomes a Bun program that prints the same ten lines.
+
+The porter refuses what it cannot hold — `try`, `class`, `match`, a
+comprehension — by name and by line, and the tree report lists every
+refusal instead of dropping a statement. The five places the languages
+disagree (`/`, `%`, truthiness, structural `==`, and how a list prints) are
+answered by a small prelude in each target rather than by a silent
+difference. What is refused, what cannot be fixed, and how to add a
+language are in [`docs/reference/port.md`](docs/reference/port.md).
 
 ## Sangrah — the toolkit (0.11.0)
 

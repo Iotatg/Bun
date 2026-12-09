@@ -4,6 +4,63 @@ All notable changes to the Bun language are recorded here.  The version
 number is the one `bun version` prints; a release is only made after the
 full test suite passes and the maturity probe has written a real receipt.
 
+## 0.12.0 — 2026-12-09
+
+The bridge.  It adds **Setu** (सेतु, "bridge"): `bun port`, which reads a
+program in one language, holds it in one small representation, and writes
+it in another — **eight targets** (Python, JavaScript, TypeScript, Ruby,
+PHP, Lua, Go, Java) and **five source languages** (Bun, Python,
+JavaScript/TypeScript, Go, and JSON/CSV as data).  **No keyword was
+added**; the whole wave is one package, `bun/port/`, and one command.
+
+- **Two translations, one representation.**  `bun/port/ir.py` is the
+  contract: values, bindings, arithmetic, `if`/`while`/`for`, functions,
+  calls, indexing, a formatted string.  A language on either side is one
+  file, so the ninth language costs one file rather than nine translators.
+  The representation is JSON, and `bun port ir app.bun` prints it.
+- **Bun is read by Bun's own parser.**  `bun port to python app.bun` is a
+  translation of the program, not of its text: the AST the checker already
+  built is lowered into the core, so a refusal can point at a line.
+- **Python is read by `ast`, JavaScript and Go by hand.**  The Python front
+  end is the standard library's; JavaScript/TypeScript and Go have a
+  tokenizer and a precedence-climbing parser for the subset a program is
+  written in.  TypeScript is read after the annotations are dropped,
+  because an annotation does not change what the program computes.
+- **The five places the languages disagree are answered, not ignored.**
+  `/` floors in Bun and divides in floating point in JavaScript, PHP and
+  Lua; `%` takes the divisor's sign in Bun and the dividend's in
+  JavaScript and PHP; `[]` is falsy in Bun and truthy in JavaScript; `==`
+  is structural in Bun and identity in JavaScript and Lua; a list prints
+  `[1, a]` in Bun and `[1, 'a']` in Python.  Each target carries a prelude
+  that answers those five questions in that language: ten lines in Ruby,
+  four hundred in Go, whose prelude is also its boxed value type.
+- **A refusal is data.**  `try`, `class`, `match`, a comprehension, a
+  lambda, `with`, `assert` and the bitwise operators are refused by name
+  and by line.  `bun port repo` records the refusal in its report and
+  keeps going, so a migration knows what is left instead of discovering it
+  at runtime.
+- **`bun port check --run` executes the claim.**  It translates a program
+  into every target, runs each one with its own toolchain, and compares
+  the output with Bun's.  On `examples/port/fib.bun` all eight targets
+  print the same ten lines; `tests/test_port.py` asserts it, and skips a
+  target only when its toolchain is absent.
+- **A project, not just a file.**  `bun port repo ./project --to python`
+  walks the tree, translates each file, rewrites relative imports
+  (`./lib/math.bun` becomes `from lib.math import double`), maps
+  `bun:kit/json` to `import json` and `json.encode` to `json.dumps`, and
+  prints a table of what ported and what did not.
+
+Found by writing the tests, and fixed: Go's `} else {` must be on one
+line; Lua has no `+=`, no `continue`, and indexes from 1; PHP needs `.`
+for concatenation and `$` on every name; JavaScript's `__toStr` cannot
+tell `2` from `2.0`; Go's `map` iteration order is random, so a dictionary
+must print in sorted order or the output is not reproducible.
+
+What the porter deliberately does **not** do — idiomatic output, type
+inference, `try`/`catch`, classes, a build system, and the JavaScript
+number type — is listed in `docs/reference/port.md` §6 rather than left
+for the first user to discover.
+
 ## 0.11.0 — 2026-12-08
 
 The toolkit wave.  It adds **Sangrah** (संग्रह, "collection"): `bun:kit`, a
