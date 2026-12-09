@@ -182,6 +182,8 @@ def repo(argv):
         return 2
     if source is None:
         source = "bun" if any(name.endswith(".bun") for name in os.listdir(root)) else "python"
+    if "--lower-async" in argv:
+        frontends.get(source).lower_async(True)
     try:
         report = project.port_tree(root, target, out=out, source=source)
     except KeyError as error:

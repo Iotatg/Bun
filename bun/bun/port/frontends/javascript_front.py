@@ -13,6 +13,8 @@ because the annotations say nothing about what the program computes.
 
 from __future__ import annotations
 
+import json
+import os
 import re
 
 from .. import ir
@@ -24,10 +26,10 @@ KEYWORDS = {"let", "const", "var", "function", "if", "else", "while", "for",
             "throw", "switch", "case", "default", "do", "elseif", "async",
             "await", "yield", "import", "export", "extends", "super", "this"}
 
-PUNCTUATORS = ["===", "!==", "**=", "=>", "==", "!=", "<=", ">=", "&&", "||",
-               "++", "--", "+=", "-=", "*=", "/=", "%=", "**", "?", ":", ";",
-               ",", "(", ")", "{", "}", "[", "]", ".", "+", "-", "*", "/",
-               "%", "<", ">", "=", "!", "&", "|", "^", "~"]
+PUNCTUATORS = ["===", "!==", "**=", "...", "=>", "==", "!=", "<=", ">=", "&&",
+               "||", "??", "?.", "++", "--", "+=", "-=", "*=", "/=", "%=", "**",
+               "?", ":", ";", ",", "(", ")", "{", "}", "[", "]", ".", "+", "-",
+               "*", "/", "%", "<", ">", "=", "!", "&", "|", "^", "~"]
 
 PRECEDENCE = {
     "||": 1, "&&": 2,
@@ -37,6 +39,64 @@ PRECEDENCE = {
     "*": 6, "/": 6, "%": 6,
     "**": 7,
 }
+
+# A method of the JavaScript library, which has no Bun method of that name.
+# A name outside this set is taken to be a method of a struct the file
+# declares, and is written as it is: Bun dispatches on the value's type.
+JS_ONLY_METHODS = {
+    "toString", "toFixed", "toPrecision", "toExponential", "valueOf",
+    "toJSON", "stringify", "parse", "then", "catch", "bind", "call", "apply",
+    "repeat", "padStart", "padEnd", "replaceAll", "flat", "flatMap",
+    "concat", "unshift", "entries", "keys", "values", "has", "add", "clear",
+    "at", "charCodeAt", "codePointAt", "localeCompare", "normalize",
+    "match", "matchAll", "search", "exec", "test", "getTime",
+    "toISOString", "setTimeout", "setInterval", "subscribe", "pipe",
+}
+
+# A global object built with `new`, which has no Bun constructor.
+BUILTIN_OBJECTS = {
+    "Date", "Map", "Set", "WeakMap", "WeakSet", "Error", "TypeError",
+    "RangeError", "Array", "Object", "RegExp", "Promise", "URL",
+    "TextEncoder", "TextDecoder", "Uint8Array", "Int32Array", "Float64Array",
+    "ArrayBuffer", "Buffer", "EventEmitter", "AbortController",
+}
+
+
+# The packages of the project being ported, so that `@scope/pkg` can become
+# the relative path of the ported file that holds it.
+WORKSPACE = {"root": None, "packages": {}}
+
+# Bun has no promise: `await f()` becomes `f()`, and an `async` function is a
+# function.  That is a lowering of the concurrency model, not a translation
+# of it, so it is off unless the port asks for it by name.
+OPTIONS = {"lower_async": False}
+
+
+def lower_async(flag=True):
+    OPTIONS["lower_async"] = bool(flag)
+
+
+def use_workspace(root):
+    """Read the package names below `root`, so an import can find them."""
+    WORKSPACE["root"] = root
+    WORKSPACE["packages"] = {}
+    candidates = [root]
+    nested = os.path.join(root, "packages")
+    if os.path.isdir(nested):
+        candidates.append(nested)
+    for base in candidates:
+        for name in sorted(os.listdir(base)):
+            manifest = os.path.join(base, name, "package.json")
+            if not os.path.isfile(manifest):
+                continue
+            try:
+                with open(manifest, encoding="utf-8") as handle:
+                    data = json.load(handle)
+            except (ValueError, OSError):
+                continue
+            package = data.get("name")
+            if package:
+                WORKSPACE["packages"][package] = os.path.join(base, name)
 
 
 class Token:
@@ -99,6 +159,15 @@ class Lexer:
                     self.at += 1
                 self.tokens.append(Token("ident", text[start:self.at], self.line))
                 continue
+            if char == "/" and self._regex_ahead():
+                raise PortError("a regular expression is not in the port core: "
+                                "Bun has no pattern literal",
+                                line=self.line, construct="regular expression",
+                                source=self.filename)
+            if char == "\\":
+                raise PortError("a backslash outside a string is not in the "
+                                "port core", line=self.line,
+                                construct="character", source=self.filename)
             for punct in PUNCTUATORS:
                 if text.startswith(punct, self.at):
                     self.tokens.append(Token("punct", punct, self.line))
@@ -110,6 +179,25 @@ class Lexer:
                                 source=self.filename)
         self.tokens.append(Token("eof", "", self.line))
         return self.tokens
+
+    def _regex_ahead(self):
+        """Is this `/` the start of a pattern rather than a division?
+
+        A `/` divides only after a value; anywhere else it opens a regular
+        expression, which the core has no node for.
+        """
+        if self.at + 1 < len(self.text) and self.text[self.at + 1] in "=*":
+            return False
+        if not self.tokens:
+            return True
+        previous = self.tokens[-1]
+        if previous.kind in ("num", "str", "template"):
+            return False
+        if previous.kind == "ident":
+            return previous.value in ("return", "typeof", "case", "in", "of")
+        if previous.kind == "punct":
+            return previous.value not in (")", "]", "}")
+        return True
 
     def string(self, quote_char):
         text = self.text
@@ -210,7 +298,7 @@ class Lexer:
         seen_dot = False
         while self.at < len(text):
             char = text[self.at]
-            if char.isdigit():
+            if char.isdigit() or char == "_":
                 self.at += 1
             elif char == "." and not seen_dot:
                 seen_dot = True
@@ -221,7 +309,7 @@ class Lexer:
                     self.at += 1
             else:
                 break
-        raw = text[start:self.at]
+        raw = text[start:self.at].replace("_", "")
         value = float(raw) if ("." in raw or "e" in raw or "E" in raw) else int(raw)
         self.tokens.append(Token("num", value, self.line))
 
@@ -233,6 +321,13 @@ class Parser:
         self.filename = filename
         self.line = line
         self.allow_increment = False
+        self.classes = {}
+        self.hoisted = []
+        self.counter = 0
+        self.top_names = set()
+        self.depth = 0
+        self.in_lambda = 0
+        self.export_names = set()
 
     # ---- token helpers ------------------------------------------------
 
@@ -282,7 +377,17 @@ class Parser:
                 out.extend(statement)
             else:
                 out.append(statement)
-        return out
+        imports = [item for item in out if isinstance(item, dict)
+                   and item.get("k") == "import"]
+        rest = [item for item in out if not (isinstance(item, dict)
+                                             and item.get("k") == "import")]
+        if self.export_names:
+            for item in rest:
+                if isinstance(item, dict) and item.get("k") in ("fn", "let",
+                                                               "class") \
+                        and item.get("name") in self.export_names:
+                    item["exported"] = True
+        return imports + self.hoisted + rest
 
     def statement(self):
         token = self.peek()
@@ -325,9 +430,25 @@ class Parser:
                 self.next()
                 self.accept(";")
                 return ir.continue_()
-            if word in ("class", "try", "switch", "do", "throw", "import",
-                        "export", "async"):
-                self.refuse(token, "a `%s` statement" % word)
+            if word == "import":
+                return self.import_statement()
+            if word == "export":
+                return self.export_statement()
+            if word == "class":
+                return self.class_declaration()
+            if word == "try":
+                return self.try_statement()
+            if word == "throw":
+                return self.throw_statement()
+            if word == "do":
+                return self.do_statement()
+            if word == "switch":
+                return self.switch_statement()
+            if word == "async" and OPTIONS["lower_async"]:
+                self.next()
+                return self.statement()
+            if word in ("async", "enum", "namespace", "interface", "declare"):
+                self.refuse(token, "an `%s` statement" % word)
         if self.at_punct(";"):
             self.next()
             return None
@@ -377,7 +498,324 @@ class Parser:
         if self.at_punct(":"):
             self.refuse(self.peek(), "a TypeScript return type")
         body = self.block()
+        self.top_names.add(name.value)
         return ir.fn(name.value, params, body)
+
+    # ---- modules ------------------------------------------------------
+
+    def module_path(self, raw, token):
+        """A module path Bun can open, or a refusal naming the package."""
+        if raw.startswith("bun:kit/"):
+            return raw
+        if raw.startswith("."):
+            for extension in (".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
+                              ".json"):
+                if raw.endswith(extension):
+                    raw = raw[:-len(extension)]
+                    break
+            return raw + ".bun"
+        if raw in WORKSPACE["packages"]:
+            here = os.path.dirname(os.path.abspath(self.filename))
+            entry = os.path.join(WORKSPACE["packages"][raw], "src", "index.bun")
+            relative = os.path.relpath(entry, here).replace(os.sep, "/")
+            if not relative.startswith("."):
+                relative = "./" + relative
+            return relative
+        raise PortError("the package %r has no Bun module: only relative "
+                        "imports, workspace packages and `bun:kit` are in the "
+                        "port core" % raw,
+                        line=token.line, construct="package import",
+                        source=self.filename)
+
+    def import_statement(self):
+        token = self.next()
+        if self.at_punct("("):
+            self.refuse(token, "a dynamic `import()`")
+        if self.at_word("type"):
+            self.skip_statement()
+            return None
+        if self.peek().kind == "str":
+            path = self.module_path(self.next().value, token)
+            self.accept(";")
+            return ir.import_(path)
+        if self.at_punct("*"):
+            self.next()
+            self.expect("as")
+            alias = self.next()
+            if alias.kind != "ident":
+                self.refuse(alias, "a namespace name")
+            self.expect("from")
+            path = self.module_path(self.next().value, token)
+            self.accept(";")
+            self.top_names.add(alias.value)
+            return ir.import_(path, alias=alias.value)
+        if self.at_punct("{"):
+            self.next()
+            names = []
+            while not self.at_punct("}"):
+                item = self.next()
+                if item.kind != "ident":
+                    self.refuse(item, "a destructured import")
+                if self.accept("as"):
+                    item = self.next()
+                names.append(item.value)
+                if not self.accept(","):
+                    break
+            self.expect("}")
+            self.expect("from")
+            path = self.module_path(self.next().value, token)
+            self.accept(";")
+            self.top_names.update(names)
+            return ir.import_(path, names=names)
+        self.refuse(token, "a default import")
+
+    def export_statement(self):
+        token = self.next()
+        if self.at_word("default"):
+            self.refuse(token, "a default export")
+        if self.at_word("type"):
+            self.skip_statement()
+            return None
+        if self.at_punct("*"):
+            self.refuse(token, "a re-export")
+        if self.at_punct("{"):
+            self.next()
+            names = []
+            while not self.at_punct("}"):
+                item = self.next()
+                if item.kind != "ident":
+                    self.refuse(item, "an exported name")
+                if self.accept("as"):
+                    self.refuse(item, "a renamed export")
+                names.append(item.value)
+                if not self.accept(","):
+                    break
+            self.expect("}")
+            if self.at_word("from"):
+                self.refuse(token, "a re-export")
+            self.accept(";")
+            self.export_names.update(names)
+            return None
+        if self.at_word("function"):
+            node = self.function()
+            node["exported"] = True
+            return node
+        if self.at_word("class"):
+            return self.class_declaration(exported=True)
+        if self.peek().kind == "ident" and self.peek().value in ("let", "const", "var"):
+            node = self.declaration()
+            items = node if isinstance(node, list) else [node]
+            for item in items:
+                item["exported"] = True
+                self.top_names.add(item["name"])
+            return node
+        self.refuse(token, "an exported declaration")
+
+    def skip_statement(self):
+        """Skip the tokens of a declaration the core does not keep.
+
+        A type-only import still names a module path, and the path is the
+        end of it: stopping at a `;` instead would run past an import that
+        is written without one and eat the rest of the file.
+        """
+        depth = 0
+        while self.peek().kind != "eof":
+            token = self.peek()
+            if token.kind == "str" and depth == 0:
+                self.next()
+                self.accept(";")
+                return
+            if token.kind == "punct":
+                if token.value in ("{", "(", "["):
+                    depth += 1
+                elif token.value in ("}", ")", "]"):
+                    depth -= 1
+                    if depth < 0:
+                        return
+                elif token.value == ";" and depth == 0:
+                    self.next()
+                    return
+            self.next()
+
+    # ---- types --------------------------------------------------------
+
+    def class_declaration(self, exported=False):
+        token = self.next()
+        name = self.next()
+        if name.kind != "ident":
+            self.refuse(name, "an anonymous class")
+        if self.at_word("extends"):
+            self.refuse(self.peek(), "class inheritance")
+        if self.at_word("implements"):
+            self.refuse(self.peek(), "an `implements` clause")
+        self.expect("{")
+        fields = []
+        methods = []
+        while not self.at_punct("}"):
+            if self.peek().kind == "eof":
+                self.refuse(token, "an unterminated class")
+            self.class_member(fields, methods)
+        self.expect("}")
+        constructor = next((item for item in methods
+                            if item["name"] == "constructor"), None)
+        if constructor is not None:
+            fields = _fields_from_constructor(constructor, fields)
+        node = ir.class_(name.value, fields, methods, exported)
+        self.classes[name.value] = node
+        return node
+
+    def class_member(self, fields, methods):
+        static = False
+        while self.peek().kind == "ident" and self.peek().value in (
+                "static", "private", "public", "protected", "readonly",
+                "async", "override", "declare", "abstract"):
+            word = self.next().value
+            static = static or word == "static"
+        token = self.peek()
+        if token.kind == "ident" and token.value in ("get", "set") \
+                and self.peek(1).kind == "ident" and self.peek(2).value == "(":
+            self.refuse(token, "an accessor")
+        if self.at_punct("#"):
+            self.refuse(token, "a private field")
+        name = self.next()
+        if name.kind == "punct" and name.value == ";":
+            return
+        if name.kind != "ident":
+            self.refuse(name, "a computed class member")
+        if self.at_punct("("):
+            self.next()
+            params = []
+            while not self.at_punct(")"):
+                item = self.next()
+                if item.kind != "ident":
+                    self.refuse(item, "a destructured parameter")
+                if self.at_punct(":"):
+                    self.refuse(item, "a TypeScript parameter type")
+                default = None
+                if self.accept("="):
+                    default = self.expression()
+                params.append(ir.param(item.value, default))
+                if not self.accept(","):
+                    break
+            self.expect(")")
+            if self.at_punct(":"):
+                self.refuse(self.peek(), "a TypeScript return type")
+            methods.append(ir.method_(name.value, params, self.block(),
+                                      static=static))
+            return
+        if self.at_punct(":"):
+            self.refuse(self.peek(), "a TypeScript field type")
+        default = None
+        if self.accept("="):
+            default = self.expression()
+        self.accept(";")
+        fields.append(ir.field(name.value, default, mutable=not static))
+
+    # ---- statements the core lowers ------------------------------------
+
+    def try_statement(self):
+        token = self.next()
+        body = self.block()
+        name = None
+        handler = []
+        final = None
+        if self.accept("catch"):
+            if self.at_punct("("):
+                self.next()
+                item = self.next()
+                if item.kind != "ident":
+                    self.refuse(item, "a destructured catch binding")
+                name = item.value
+                while not self.at_punct(")") and self.peek().kind != "eof":
+                    self.next()
+                self.expect(")")
+            handler = self.block()
+        if self.accept("finally"):
+            final = self.block()
+        if not handler and final is None:
+            self.refuse(token, "a `try` without `catch` or `finally`")
+        return ir.try_(body, name, handler, final)
+
+    def throw_statement(self):
+        self.next()
+        value = self.expression()
+        self.accept(";")
+        return ir.throw(value)
+
+    def do_statement(self):
+        token = self.next()
+        body = self.body()
+        if not self.accept("while"):
+            self.refuse(token, "a `do` without `while`")
+        self.expect("(")
+        cond = self.expression()
+        self.expect(")")
+        self.accept(";")
+        return ir.while_(ir.bool_(True),
+                         list(body) + [ir.if_(ir.un_("not", cond), [ir.break_()])])
+
+    def switch_statement(self):
+        """A `switch` over literals becomes the `if` chain it already is."""
+        token = self.next()
+        self.expect("(")
+        subject = self.expression()
+        self.expect(")")
+        self.expect("{")
+        cases = []
+        default = None
+        pending = []
+        while not self.at_punct("}"):
+            if self.peek().kind == "eof":
+                self.refuse(token, "an unterminated switch")
+            if self.accept("case"):
+                value = self.expression()
+                self.expect(":")
+                pending.append(value)
+                continue
+            if self.accept("default"):
+                self.expect(":")
+                default = self.block_until_case()
+                continue
+            body = self.block_until_case()
+            if pending:
+                cases.append((pending, body))
+                pending = []
+            else:
+                self.refuse(token, "a statement outside a `case`")
+        self.expect("}")
+        if pending:
+            cases.append((pending, []))
+        if not cases and default is None:
+            self.refuse(token, "an empty `switch`")
+        self.counter += 1
+        subject_name = "__switch_%d" % self.counter
+        chain = default or []
+        for values, body in reversed(cases):
+            test = None
+            for value in values:
+                check = ir.bin_("==", ir.var(subject_name), value)
+                test = check if test is None else ir.bin_("or", test, check)
+            chain = [ir.if_(test, body, chain)]
+        return [ir.let(subject_name, subject, mutable=False)] + chain
+
+    def block_until_case(self):
+        body = []
+        while not (self.at_punct("}") or self.at_word("case")
+                   or self.at_word("default")):
+            if self.peek().kind == "eof":
+                self.refuse(self.peek(), "an unterminated `case`")
+            item = self.statement()
+            if item is None:
+                continue
+            if isinstance(item, list):
+                body.extend(item)
+            else:
+                body.append(item)
+        if body and body[-1].get("k") not in ("break", "return", "throw"):
+            self.refuse(self.peek(), "a `case` that falls through")
+        if body and body[-1].get("k") == "break":
+            body = body[:-1]
+        return body
 
     def block(self):
         self.expect("{")
@@ -395,18 +833,27 @@ class Parser:
         self.expect("}")
         return body
 
+    def body(self):
+        """The body of a control statement: a block, or one statement."""
+        if self.at_punct("{"):
+            return self.block()
+        item = self.statement()
+        if item is None:
+            return []
+        return item if isinstance(item, list) else [item]
+
     def if_(self):
         self.next()
         self.expect("(")
         cond = self.expression()
         self.expect(")")
-        then = self.block()
+        then = self.body()
         otherwise = None
         if self.accept("else"):
             if self.at_word("if"):
                 otherwise = [self.if_()]
             else:
-                otherwise = self.block()
+                otherwise = self.body()
         return ir.if_(cond, then, otherwise)
 
     def while_(self):
@@ -414,7 +861,7 @@ class Parser:
         self.expect("(")
         cond = self.expression()
         self.expect(")")
-        return ir.while_(cond, self.block())
+        return ir.while_(cond, self.body())
 
     def for_(self):
         token = self.next()
@@ -430,7 +877,7 @@ class Parser:
                 self.refuse(token, "a `for ... in` loop over keys")
             iterable = self.expression()
             self.expect(")")
-            return ir.for_(name, iterable, self.block())
+            return ir.for_(name, iterable, self.body())
         # for (let i = 0; i < n; i += 1)
         init = None
         if not self.at_punct(";"):
@@ -442,7 +889,7 @@ class Parser:
         if not self.at_punct(")"):
             step = self.simple_statement()
         self.expect(")")
-        body = self.block()
+        body = self.body()
         if step is not None:
             body = list(body) + [step]
         loop = ir.while_(cond if cond is not None else ir.bool_(True), body)
@@ -476,7 +923,8 @@ class Parser:
 
     def _expression_statement(self, token):
         if (token.kind == "ident" and token.value == "console"
-                and self.peek(1).value == "." and self.peek(2).value == "log"):
+                and self.peek(1).value == "." and self.peek(2).value in
+                ("log", "error", "warn", "info", "debug")):
             self.next()
             self.next()
             self.next()
@@ -523,7 +971,13 @@ class Parser:
             right = self.expression(precedence + 1)
             left = self.binary(token, left, right)
         if minimum == 0 and self.at_punct("?"):
-            self.refuse(self.peek(), "a conditional expression")
+            self.next()
+            when_true = self.expression(0)
+            self.expect(":")
+            when_false = self.expression(0)
+            return ir.cond(left, when_true, when_false)
+        if self.at_punct("??"):
+            self.refuse(self.peek(), "a nullish coalescing `??`")
         return left
 
     def binary(self, token, left, right):
@@ -553,13 +1007,37 @@ class Parser:
         if token.kind == "ident" and token.value == "typeof":
             self.refuse(token, "a `typeof` expression")
         if token.kind == "ident" and token.value == "new":
-            self.refuse(token, "a `new` expression")
+            self.next()
+            target = self.next()
+            if target.kind != "ident":
+                self.refuse(target, "a `new` over an expression")
+            if target.value in BUILTIN_OBJECTS:
+                self.refuse(target, "`new %s`" % target.value)
+            args = []
+            if self.accept("("):
+                while not self.at_punct(")"):
+                    args.append(self.expression())
+                    if not self.accept(","):
+                        break
+                self.expect(")")
+            return self.postfix(ir.new(target.value, args))
         if token.kind == "ident" and token.value == "await":
-            self.refuse(token, "an `await` expression")
+            if not OPTIONS["lower_async"]:
+                self.refuse(token, "an `await` expression")
+            self.next()
+            return self.unary()
+        if token.kind == "ident" and token.value == "async" \
+                and OPTIONS["lower_async"]:
+            self.next()
+            if self.at_word("function"):
+                return self.function_expression()
+            return self.arrow() if self._arrow_ahead() else self.unary()
         return self.postfix(self.primary())
 
     def postfix(self, expr):
         while True:
+            if self.at_punct("?."):
+                self.refuse(self.peek(), "optional chaining `?.`")
             if self.at_punct("("):
                 self.next()
                 args = []
@@ -594,7 +1072,10 @@ class Parser:
                     self.expect(")")
                     expr = self.method(expr, name, args)
                     continue
-                expr = ir.index(expr, ir.str_(name.value))
+                if expr.get("k") == "this":
+                    expr = ir.attr(expr, name.value)
+                else:
+                    expr = ir.index(expr, ir.str_(name.value))
                 continue
             if self.at_punct("++") or self.at_punct("--"):
                 if self.allow_increment:
@@ -608,13 +1089,116 @@ class Parser:
                    "toUpperCase": "upper", "toLowerCase": "lower",
                    "startsWith": "starts_with", "endsWith": "ends_with",
                    "replace": "replace", "includes": "contains",
-                   "indexOf": "index_of", "charAt": "char_at"}
+                   "indexOf": "index_of", "charAt": "char_at",
+                   "map": "map", "filter": "filter", "reduce": "reduce",
+                   "find": "find", "some": "any", "every": "all",
+                   "forEach": "each", "reverse": "reverse", "sort": "sort",
+                   "shift": "shift", "splice": "splice"}
         spelled = mapping.get(name.value)
         if spelled is None:
-            self.refuse(name, "the method `%s`" % name.value)
+            if name.value in JS_ONLY_METHODS:
+                self.refuse(name, "the method `%s`" % name.value)
+            spelled = name.value
         return ir.method(receiver, spelled, args)
 
+    def function_expression(self):
+        """`function (a) { ... }` is a value: the core's lambda.
+
+        A name on the expression is how the function calls itself, so a body
+        that uses it is refused rather than written without its recursion.
+        """
+        token = self.next()
+        name = None
+        if self.peek().kind == "ident":
+            name = self.next().value
+        self.expect("(")
+        params = []
+        while not self.at_punct(")"):
+            item = self.next()
+            if item.kind != "ident":
+                self.refuse(item, "a destructured parameter")
+            if self.at_punct(":"):
+                self.refuse(item, "a TypeScript parameter type")
+            default = None
+            if self.accept("="):
+                default = self.expression()
+            params.append(ir.param(item.value, default))
+            if not self.accept(","):
+                break
+        self.expect(")")
+        if self.at_punct(":"):
+            self.refuse(self.peek(), "a TypeScript return type")
+        self.in_lambda += 1
+        try:
+            body = self.block()
+        finally:
+            self.in_lambda -= 1
+        if name is not None:
+            for node in ir.walk(body):
+                if isinstance(node, dict) and node.get("k") == "var" \
+                        and node["name"] == name:
+                    self.refuse(token, "a recursive function expression")
+        return ir.lambda_(params, body)
+
+    def _arrow_ahead(self):
+        """Is the value at this position the head of an arrow function?"""
+        if self.peek().kind == "ident":
+            following = self.peek(1)
+            return following.kind == "punct" and following.value == "=>"
+        if not self.at_punct("("):
+            return False
+        depth = 0
+        index = 0
+        while True:
+            token = self.peek(index)
+            if token.kind == "eof":
+                return False
+            if token.kind == "punct":
+                if token.value in ("(", "[", "{"):
+                    depth += 1
+                elif token.value in (")", "]", "}"):
+                    depth -= 1
+                    if depth == 0:
+                        following = self.peek(index + 1)
+                        return (following.kind == "punct"
+                                and following.value == "=>")
+            index += 1
+
+    def arrow(self):
+        params = []
+        if self.peek().kind == "ident":
+            params.append(ir.param(self.next().value))
+        else:
+            self.expect("(")
+            while not self.at_punct(")"):
+                item = self.next()
+                if item.kind != "ident":
+                    self.refuse(item, "a destructured parameter")
+                if self.at_punct(":"):
+                    self.refuse(item, "a TypeScript parameter type")
+                default = None
+                if self.accept("="):
+                    default = self.expression()
+                params.append(ir.param(item.value, default))
+                if not self.accept(","):
+                    break
+            self.expect(")")
+        if self.at_punct(":"):
+            self.refuse(self.peek(), "a TypeScript return type")
+        self.expect("=>")
+        self.in_lambda += 1
+        try:
+            if self.at_punct("{"):
+                body = self.block()
+            else:
+                body = [ir.ret(self.expression())]
+        finally:
+            self.in_lambda -= 1
+        return ir.lambda_(params, body)
+
     def primary(self):
+        if self._arrow_ahead():
+            return self.arrow()
         token = self.next()
         if token.kind == "num":
             return ir.literal(token.value)
@@ -639,6 +1223,15 @@ class Parser:
                 self.refuse(token, "`console` outside a `console.log` statement")
             if token.value == "Math":
                 return self.math()
+            if token.value == "JSON":
+                return self.json()
+            if token.value == "Date":
+                return self.date()
+            if token.value == "process":
+                return self.process()
+            if token.value in ("Bun", "Deno", "globalThis", "window",
+                               "document", "require", "module", "exports"):
+                self.refuse(token, "the host object `%s`" % token.value)
             if token.value == "Object":
                 self.expect(".")
                 name = self.next()
@@ -648,8 +1241,14 @@ class Parser:
                 argument = self.expression()
                 self.expect(")")
                 return ir.method(argument, name.value, [])
-            if token.value in ("function", "class", "new", "this"):
+            if token.value in ("function",):
+                return self.function_expression()
+            if token.value in ("class", "new"):
                 self.refuse(token, "a `%s` expression" % token.value)
+            if token.value == "this":
+                if self.in_lambda:
+                    self.refuse(token, "`this` inside a nested function")
+                return ir.this()
             return ir.var(token.value)
         if token.kind == "punct" and token.value == "(":
             expr = self.expression()
@@ -666,9 +1265,16 @@ class Parser:
         if token.kind == "punct" and token.value == "{":
             entries = []
             while not self.at_punct("}"):
+                if self.at_punct("..."):
+                    self.refuse(self.peek(), "a spread property")
                 key = self.next()
                 if key.kind == "ident":
                     key_node = ir.str_(key.value)
+                    if self.at_punct(",") or self.at_punct("}"):
+                        entries.append((key_node, ir.var(key.value)))
+                        if not self.accept(","):
+                            break
+                        continue
                 elif key.kind == "str":
                     key_node = ir.str_(key.value)
                 elif key.kind == "num":
@@ -683,11 +1289,65 @@ class Parser:
             return ir.dict_(entries)
         self.refuse(token, "the token `%s`" % (token.value or "end of file"))
 
+    def json(self):
+        """`JSON.stringify` and `JSON.parse` are Bun's `json_stringify`/`json_parse`."""
+        self.next()  # the dot
+        name = self.next()
+        mapping = {"stringify": "json_stringify", "parse": "json_parse"}
+        spelled = mapping.get(name.value)
+        if spelled is None:
+            self.refuse(name, "`JSON.%s`" % name.value)
+        self.expect("(")
+        args = []
+        while not self.at_punct(")"):
+            args.append(self.expression())
+            if not self.accept(","):
+                break
+        self.expect(")")
+        return ir.call(ir.var(spelled), args)
+
+    def date(self):
+        """`Date.now()` is Bun's `now_ms()`; a Date value is not in the core."""
+        self.next()  # the dot
+        name = self.next()
+        if name.value != "now":
+            self.refuse(name, "`Date.%s`" % name.value)
+        self.expect("(")
+        self.expect(")")
+        return ir.call(ir.var("now_ms"), [])
+
+    def process(self):
+        """`process.env.X` is `getenv("X")`; the rest of the host is not Bun."""
+        self.next()  # the dot
+        name = self.next()
+        if name.value == "env":
+            if self.at_punct("."):
+                self.next()
+                key = self.next()
+                return ir.call(ir.var("getenv"), [ir.str_(key.value)])
+            if self.at_punct("["):
+                self.next()
+                key = self.next()
+                self.expect("]")
+                if key.kind != "str":
+                    self.refuse(key, "a computed environment name")
+                return ir.call(ir.var("getenv"), [ir.str_(key.value)])
+            self.refuse(name, "the whole `process.env` object")
+        if name.value == "exit":
+            self.expect("(")
+            argument = self.expression()
+            self.expect(")")
+            return ir.call(ir.var("exit"), [argument])
+        if name.value == "argv":
+            return ir.call(ir.var("args"), [])
+        self.refuse(name, "`process.%s`" % name.value)
+
     def math(self):
         self.next()  # the dot
         name = self.next()
-        mapping = {"floor": "int", "abs": "abs", "min": "min", "max": "max",
-                   "pow": "pow", "sqrt": "sqrt"}
+        mapping = {"floor": "floor", "abs": "abs", "min": "min", "max": "max",
+                   "pow": "pow", "sqrt": "sqrt", "round": "round",
+                   "ceil": "ceil", "trunc": "trunc", "sign": "sign"}
         spelled = mapping.get(name.value)
         if spelled is None:
             self.refuse(name, "`Math.%s`" % name.value)
@@ -698,7 +1358,30 @@ class Parser:
             if not self.accept(","):
                 break
         self.expect(")")
+        if spelled in ("min", "max"):
+            return ir.call(ir.var(spelled), [ir.list_(args)])
         return ir.call(ir.var(spelled), args)
+
+
+def _fields_from_constructor(constructor, fields):
+    """The fields a constructor writes, in the order it writes them.
+
+    A field the class body declares keeps the place it was declared in; a
+    field that only the constructor mentions joins at the front, because
+    the constructor is what fixes the order the value is built in.
+    """
+    declared = {item["name"] for item in fields}
+    found = []
+    for statement in constructor["body"]:
+        if statement.get("k") != "assign":
+            continue
+        target = statement["target"]
+        if target.get("k") == "attr" and target["obj"].get("k") == "this":
+            name = target["name"]
+            if name not in declared:
+                found.append(ir.field(name))
+                declared.add(name)
+    return found + list(fields)
 
 
 def read(source, filename="<source>"):
@@ -708,32 +1391,120 @@ def read(source, filename="<source>"):
     return Parser(tokens, filename).program()
 
 
+DECLARATION = re.compile(r"^\s*(export\s+)?(declare\s+)?(let|const|var)\s+"
+                         r"[A-Za-z_$][\w$]*\s*:")
+ANNOTATION = re.compile(r":\s*[A-Za-z_$][\w$.<>\[\]|&, ]*?(?=\s*[=,);{]|$)")
+RETURN_TYPE = re.compile(r"\)\s*:\s*[^;{}()\n]*?(?=\s*(?:\{|=>))")
+
+
 def strip_types(source):
     """Drop the annotations TypeScript adds, keeping the program.
 
     `let x: number = 1` becomes `let x = 1`, `function f(a: string): void`
     becomes `function f(a)`, and `interface`/`type` blocks are removed.
-    This is not a type checker; it is the shortest path from TypeScript to
-    the same program the JavaScript backend reads.
+    An `import` or a re-export line is left alone: the `as` in
+    `import * as ns from "x"` is a binding, not a cast, and the braces hold
+    names, not types.
+
+    A colon is not always an annotation: `{ bgBase: slate[900] }` is an
+    entry of an object literal and `a ? b : c` is a choice.  So the colon is
+    only taken as a type inside a declaration, inside a parameter list, or
+    after the `)` that closes one -- and never inside the braces of a value.
     """
+    source = _strip_type_imports(source)
+    source = _strip_in_parens(source)
     lines = []
     skip_depth = 0
+    skipping = False
+    parens = 0
+    braces = 0
+    class_at = None
     for line in source.split("\n"):
         stripped = line.strip()
-        if skip_depth:
+        if skipping:
             skip_depth += line.count("{") - line.count("}")
+            tail = stripped.rstrip()
+            if skip_depth <= 0 and not tail.endswith(("|", ",", "=", "&",
+                                                      "(", "<", "=>")):
+                skipping = False
+                skip_depth = 0
             continue
-        if re.match(r"^(export\s+)?(interface|type)\s+\w+", stripped):
-            if "{" in line and line.count("{") > line.count("}"):
-                skip_depth = line.count("{") - line.count("}")
+        if re.match(r"^(export\s+)?(declare\s+)?(interface|type)\s+\w+", stripped):
+            skip_depth = line.count("{") - line.count("}")
+            tail = stripped.rstrip()
+            skipping = skip_depth > 0 or tail.endswith(("|", ",", "=", "&",
+                                                        "(", "<", "=>"))
             continue
         if re.match(r"^(export\s+)?(const\s+)?enum\s+\w+", stripped):
             raise PortError("an enum is not in the port core", construct="enum",
                             source="<typescript>")
-        line = re.sub(r"(?<=[\w\)\]\}])\s*:\s*[A-Za-z_][\w\.<>\[\]|, ]*?(?=\s*[=,\)\{;])",
-                      "", line)
-        line = re.sub(r"\)\s*:\s*[A-Za-z_][\w\.<>\[\]|, ]*?(?=\s*\{)", ")", line)
-        line = re.sub(r"\bas\s+[A-Za-z_][\w\.<>\[\]|]*", "", line)
-        line = re.sub(r"<[A-Za-z_][\w,\s]*>(?=\()", "", line)
-        lines.append(line)
+        if re.match(r"^import\b", stripped) or (
+                re.match(r"^export\b", stripped) and " from " in line):
+            lines.append(_strip_import_types(line))
+            continue
+        text = line
+        declaration = DECLARATION.match(text) is not None
+        if re.match(r"^(export\s+)?(default\s+)?class\s+\w+", stripped):
+            class_at = braces + line.count("{") - line.count("}")
+        elif class_at is not None and braces < class_at:
+            class_at = None
+        field = (class_at is not None and braces >= class_at
+                 and re.match(r"^\s*(?:(?:static|readonly|private|public|"
+                              r"protected|declare|override|abstract)\s+)*"
+                              r"[A-Za-z_$][\w$]*\s*[?:]\s*", text) is not None)
+        if (braces == 0 and declaration) or field:
+            text = ANNOTATION.sub("", text, count=1)
+        text = RETURN_TYPE.sub(")", text)
+        text = re.sub(r"\bas\s+[A-Za-z_$][\w$.<>\[\]|&]*", "", text)
+        text = re.sub(r"\bsatisfies\s+[A-Za-z_$][\w$.<>\[\]|&]*", "", text)
+        text = re.sub(r"<[A-Za-z_$][\w,\s]*>(?=\()", "", text)
+        lines.append(text)
+        braces += text.count("{") - text.count("}")
+        parens += text.count("(") - text.count(")")
     return "\n".join(lines)
+
+
+def _strip_type_imports(source):
+    """Remove the type-only imports and the `type` marks inside an import.
+
+    `import type { A } from "x"` names nothing at runtime, so the whole
+    statement goes.  `import { type A, B } from "x"` keeps `B`: the mark is
+    on one name, not on the statement.  Both are done over the whole text
+    because an import list is often written one name per line.
+    """
+    source = re.sub(r"^[ \t]*import\s+type\b[^;]*?from\s*[\"'][^\"']*[\"']\s*;?",
+                    "", source, flags=re.MULTILINE)
+    source = re.sub(r"^[ \t]*import\s+type\s*\{[^}]*\}\s*;?",
+                    "", source, flags=re.MULTILINE)
+    source = re.sub(r"\{([^{}]*?)\}",
+                    lambda match: "{" + re.sub(
+                        r"(^|,)\s*type\s+(?=[A-Za-z_$])", r"\1 ", match.group(1)
+                    ) + "}", source)
+    return source
+
+
+def _strip_in_parens(line):
+    """Remove the annotations of a parameter list, and only those.
+
+    `(a: string, b: number)` keeps its two names; `f({ a: 1 })` keeps its
+    object entry, because an annotation is followed by `,`, `)` or `=`
+    and an entry is followed by `}`.
+    """
+
+    def fix(match):
+        inner = re.sub(r":\s*[A-Za-z_$][\w$.<>\[\]|&, ]*(?=\s*[,)=]|$)", "",
+                       match.group(1))
+        return "(" + inner + ")"
+
+    return re.sub(r"\(([^()]*)\)", fix, line)
+
+
+def _strip_import_types(line):
+    """`import { type A, B }` keeps `B`: the `type` keyword is the only type."""
+    if "{" not in line or "}" not in line:
+        return line
+    head, _, rest = line.partition("{")
+    body, _, tail = rest.rpartition("}")
+    body = re.sub(r"(^|,)\s*type\s+(?=[A-Za-z_$])", r"\1 ", body)
+    body = re.sub(r"(^|,)\s*type\s+(?=[A-Za-z_$])", r"\1 ", body)
+    return head + "{" + body + "}" + tail

@@ -18,7 +18,7 @@ SOURCE_EXTENSIONS = {
     "bun": (".bun",),
     "python": (".py",),
     "javascript": (".js", ".mjs", ".cjs"),
-    "typescript": (".ts",),
+    "typescript": (".ts", ".tsx"),
     "go": (".go",),
 }
 
@@ -100,6 +100,9 @@ def port_tree(root, target, out=None, source="bun", dry_run=False,
     """Translate every source file below `root`, and say what happened."""
     backends.get(target)
     frontends.get(source)
+    setup = getattr(frontends.get(source), "use_workspace", None)
+    if setup is not None:
+        setup(root)
     extensions = SOURCE_EXTENSIONS.get(source, (".bun",))
     report = Report(source, target, root)
     for path in _walk(root, extensions, only):
@@ -121,6 +124,16 @@ def port_tree(root, target, out=None, source="bun", dry_run=False,
             output = backends.get(target).emit(program, {"header": True})
         except PortError as error:
             report.add(FileResult(relative, "refused", refusal=error))
+            if not keep_going:
+                raise
+            continue
+        except ValueError as error:
+            # A backend that meets a node it has no branch for says so as a
+            # refusal, not as a traceback: the target is the limit, and the
+            # report is where a limit belongs.
+            report.add(FileResult(relative, "refused",
+                                  refusal=PortError(str(error),
+                                                    construct="target")))
             if not keep_going:
                 raise
             continue
@@ -154,7 +167,8 @@ def _walk(root, extensions, only):
 def _rename(relative, target):
     extension = backends.get(target).extension
     stem = relative
-    for source_extension in (".bun", ".py", ".js", ".ts", ".mjs", ".cjs", ".go"):
+    for source_extension in (".bun", ".py", ".js", ".ts", ".tsx", ".mjs",
+                             ".cjs", ".go"):
         if stem.endswith(source_extension):
             stem = stem[:-len(source_extension)]
             break

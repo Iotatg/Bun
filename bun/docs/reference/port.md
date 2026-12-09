@@ -38,8 +38,10 @@ is wrong in a way nobody notices until a user does.
 ## 2. One representation, two translations
 
 `bun/port/ir.py` is the whole contract. It holds values, bindings,
-arithmetic, the three control-flow forms, functions, calls, indexing and
-a formatted string — and nothing else.
+arithmetic, the three control-flow forms, functions and the function
+values, calls, indexing, a formatted string, a choice (`cond`), a type
+with methods (`class`), and the two exception forms (`try`, `throw`) —
+and nothing else.
 
 ```
    Python ─┐                      ┌─→ Python
@@ -73,7 +75,7 @@ lib/unsupported.bun  refused  -  -  line 2: a `TryStmt` statement is not in the 
 | from | `bun` | Bun's own parser — the port is of the program, not of its text |
 | from | `python` | the `ast` module |
 | from | `javascript` | a tokenizer and a precedence-climbing parser |
-| from | `typescript` | the same, after the annotations are dropped |
+| from | `typescript` | the same, after the annotations are dropped; modules, classes, `try`/`throw`, `switch`, `do`, arrow functions and conditional expressions are read as their own nodes |
 | from | `go` | a hand-written reader for `func`, `var`/`:=`, `if`, `for`, `fmt.Println` |
 | from | `json` | `json.loads`, as one exported binding |
 | from | `csv` | `csv.reader`, as a list of dictionaries |
@@ -128,9 +130,9 @@ The core is deliberately small. These are refused by name, with a line:
 
 | Refused | Why it is not in the core |
 |---|---|
-| `try`/`catch`, `throw` | the exception model is not one model across the targets |
-| `class`, `struct`, `impl`, `protocol` | a type system does not survive a translation to a language without one |
-| comprehensions, generators, lambdas | they hide a loop or a function; a port that guesses where it ends is worse than one that says no |
+| `try`/`catch` **in a target that has no exception** | the exception model is not one model across the targets |
+| `struct`, `impl`, `protocol`, inheritance | a type system does not survive a translation to a language without one; a `class` that only Bun-shaped targets can hold is refused in the others by name |
+| comprehensions, generators | they hide a loop; a port that guesses where it ends is worse than one that says no |
 | `match` | pattern semantics differ in every language that has it |
 | `with`, `defer`, `go`, `select` | resource and concurrency models are the language, not a detail |
 | keyword arguments, default-by-name | call conventions are not shared |
@@ -159,6 +161,25 @@ how a migration loses a day per file.
   before `javac`.
 - **A project is not a build system.** `bun port repo` writes files and a
   report; it does not write a `package.json`, a `go.mod` or a `Makefile`.
+- **A package is not a module.** Bun has no `npm` and no promise. An import
+  of `effect`, `react`, `node:fs` or `bun:test` is refused by name, because
+  there is nothing on the other side to import; a workspace package
+  (`@scope/name`) is the one exception, and becomes the relative path of
+  the ported file that holds it.
+- **A class is a struct, and a struct is not a map.** `this.x` becomes
+  `self.x` because Bun's struct has fields; `obj.x` stays `obj["x"]`
+  because the reader does not know whether `obj` is a struct or a
+  dictionary, and a dictionary has no fields. A class that is exported to
+  another module is refused: Bun's `export` precedes only `fn`, `let` and
+  `var`.
+- **A numeric key is not a string key.** `slate[900]` in JavaScript reads
+  the property `"900"`; in Bun a dictionary is keyed by strings, so the
+  same expression reads nothing. The reader cannot tell a list from a
+  dictionary, so the expression is written as it was written.
+- **`async` is a concurrency model, not a keyword.** `await f()` has no
+  meaning where there is no promise, so the lowering to `f()` is off by
+  default and `--lower-async` turns it on for a migration that has decided
+  the order of effects does not matter.
 
 ## 7. Adding a language
 
@@ -187,7 +208,7 @@ A source language is one file, `bun/port/frontends/<name>_front.py`, with
 
 ## 8. What is verified
 
-`tests/test_port.py` runs 28 checks, and the ones that matter execute
+`tests/test_port.py` runs 41 checks, and the ones that matter execute
 code:
 
 - four source languages (`bun`, `python`, `javascript`, `go`) produce one
@@ -200,7 +221,12 @@ code:
 - a ported project (`tests/fixtures/port_project`) is run with `python3`
   and prints what the Bun original prints;
 - the representation survives JSON unchanged, and Bun → IR → Bun → IR is
-  the same IR.
+  the same IR;
+- a TypeScript module imports what another exports, and the pair runs;
+- a class becomes a `struct` and an `impl`, and its methods run;
+- `try`/`throw`/`finally`, a conditional expression, a `switch` over
+  literals, an arrow function and a name that is a Bun word are each
+  translated and run.
 
 ## 9. At the scale of the toolkit
 
@@ -223,3 +249,62 @@ problems: `g.need_number` (325 files), `g.fail` (113) and `g.need_int`
 (90) — the guard module every generated module opens with. Teaching the
 mapping table those three names is one file and would move the number
 past 800; leaving them refused is what the report is for.
+
+## 10. At the scale of a real project: magnitude
+
+The toolkit is written in Bun, so it is the easy case: every construct in
+it is one the core was built from. The hard case is a project written for
+another ecosystem, and the one this section measures is
+[`magnitudedev/magnitude`](https://github.com/magnitudedev/magnitude) — a
+TypeScript monorepo of 1,878 `.ts`/`.tsx` files across 37 packages, a CLI,
+a desktop app and a web app, with a 1,573-file Rust inference server beside
+it.
+
+```console
+$ bun port repo ~/work/magnitude --from typescript --to bun \
+      --out magnitude-bun --lower-async
+1878 files: 68 ported, 1810 refused, 0 skipped
+171 statements, 2227 nodes in the files that ported
+```
+
+Every one of the 68 outputs is checked with `bun check`: 52 typecheck on
+their own, 16 fail only because a module they import was itself refused,
+and **0 fail on their own text**. A refusal is a line in the report; a
+port that does not compile would be a lie.
+
+Of the 68, 28 are modules that hold only types: their correct port is an
+empty file, and counting them as coverage would be flattery. 40 carry
+statements, and 30 of those carry ten nodes or more.
+
+The 1,810 refusals are not 1,810 problems. They are six:
+
+| Refusal | Files | What it means |
+|---|---:|---|
+| a package import | 1,099 | the file imports `effect` (554), `vitest` (157), `@effect/platform` (76), `bun:test` (46), `node:*` (44) or React — a runtime Bun does not have |
+| a regular expression | 316 | `/…/` has no Bun literal; the core has no pattern node |
+| a re-export | 100 | `export { x } from "./y"` — Bun's `export` precedes a declaration, not a list |
+| a type the stripper could not reach | 30 | an annotation in a position the line-based stripper does not recognise |
+| a destructured binding | 15 | `const { a, b } = x` has no node |
+| the host: `process.platform`, `pid`, `arch` | 39 | Bun has no process table to ask |
+| the rest | ~271 | `??`, `?.`, `new Set`, a default import, `\|` in a type, `repeat`, a syntax the reader does not cover, `pipe` |
+
+That taxonomy is the useful part. Two numbers bound the work:
+
+- **170** files port once the *dependency* is set aside (measured by
+  letting every unresolvable import resolve to a stub). So the language
+  work that remains is worth about a hundred files, and the ceiling of a
+  purely structural port of this repository is ~9%.
+- **68** files port as they stand. The difference between 170 and 68 is
+  the `effect` runtime: 554 files import it directly, and the packages
+  that wrap it (`@magnitudedev/*`) are imported by most of the rest.
+
+This is the finding, and it is not a defect of the porter: a port can
+carry syntax across a language boundary, and cannot carry a runtime. A
+project that is 30% Effect is 30% a program that has no Bun equivalent —
+and saying so, file by file, with the line number, is what makes the other
+70% worth attempting.
+
+What the run did prove is that the constructs a real project is written
+from — modules, classes, `try`, `switch`, arrow functions, template
+strings, optional parameters, `Math`, `JSON`, `Date.now`, `process.env` —
+now cross the boundary, and that each crossing is executed by a test.

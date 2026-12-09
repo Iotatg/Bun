@@ -25,8 +25,12 @@ Node shapes (every node is a dict with a ``k`` key):
                {"k": "un", "op": "-" | "not", "e": ...}
     access     {"k": "index", "obj": ..., "idx": ...}
                {"k": "method", "obj": ..., "name": "len", "args": [...]}
+               {"k": "attr", "obj": ..., "name": "x"}
     call       {"k": "call", "callee": ..., "args": [...]}
+               {"k": "new", "cls": "Point", "args": [...]}
+    choice     {"k": "cond", "cond": ..., "a": ..., "b": ...}
     text       {"k": "fstring", "parts": [{"lit": "a "} | {"expr": ...}]}
+    self       {"k": "this"}
 
     statement  {"k": "let", "name": "x", "value": ..., "mutable": false}
                {"k": "assign", "target": ..., "value": ...}
@@ -41,6 +45,11 @@ Node shapes (every node is a dict with a ``k`` key):
                {"k": "expr", "expr": ...}
                {"k": "print", "args": [...]}
                {"k": "import", "path": "bun:kit/path", "names": [...], "alias": null}
+               {"k": "class", "name": "P", "fields": [...], "methods": [...],
+                "exported": false}
+               {"k": "try", "body": [...], "name": "e", "handler": [...],
+                "final": [...] | null}
+               {"k": "throw", "value": ...}
 
 Operators are spelled as Bun spells them: ``+ - * / % ** == != < <= > >=
 and or``, plus ``truediv`` for the division a source language does in
@@ -197,6 +206,63 @@ def param(name, default=None):
     return {"name": name, "default": default}
 
 
+def class_(name, fields, methods, exported=False):
+    """A type with fields and methods: the class a source language declares.
+
+    The core keeps it as a declaration rather than lowering it here, because
+    a target with classes (Python, JavaScript) writes a class and a target
+    with structs (Bun, Go) writes a struct and its methods.  The lowering
+    belongs to the backend that knows which of the two it is.
+    """
+    return {"k": "class", "name": name,
+            "fields": [dict(item) for item in fields],
+            "methods": [dict(item) for item in methods],
+            "exported": bool(exported)}
+
+
+def field(name, default=None, mutable=True):
+    return {"name": name, "default": default, "mutable": bool(mutable)}
+
+
+def method_(name, params, body, static=False):
+    return {"name": name, "params": [dict(item) for item in params],
+            "body": list(body), "static": bool(static)}
+
+
+def try_(body, name, handler, final=None):
+    """`try` with a catch binding and an optional `finally`."""
+    return {"k": "try", "body": list(body), "name": name,
+            "handler": list(handler), "final": None if final is None else list(final)}
+
+
+def throw(value):
+    return {"k": "throw", "value": value}
+
+
+def cond(cond_node, when_true, when_false):
+    """`a if cond else b`: an expression that chooses, not a statement."""
+    return {"k": "cond", "cond": cond_node, "a": when_true, "b": when_false}
+
+
+def new(class_name, args):
+    return {"k": "new", "cls": class_name, "args": list(args)}
+
+
+def this():
+    return {"k": "this"}
+
+
+def lambda_(params, body):
+    """A function where a value is expected: `(x) => x + 1`.
+
+    The core keeps the body as statements, so a target that only has
+    expression-level lambdas can still take the single-`return` form and
+    refuse the rest by name.
+    """
+    return {"k": "lambda", "params": [dict(item) for item in params],
+            "body": list(body)}
+
+
 def ret(value=None):
     return {"k": "return", "value": value}
 
@@ -224,9 +290,11 @@ def import_(path, names=(), alias=None):
 # ---- reading the tree ------------------------------------------------
 
 EXPR_KINDS = ("int", "float", "str", "bool", "null", "list", "dict", "var",
-              "bin", "un", "index", "method", "call", "fstring", "attr")
+              "bin", "un", "index", "method", "call", "fstring", "attr",
+              "cond", "new", "this", "lambda")
 STMT_KINDS = ("let", "assign", "aug", "if", "while", "for", "fn", "return",
-              "break", "continue", "expr", "print", "import")
+              "break", "continue", "expr", "print", "import", "class",
+              "try", "throw")
 
 
 def is_expr(node):
@@ -263,6 +331,25 @@ def children(node):
         return [node["callee"]] + list(node["args"])
     if kind == "fstring":
         return [part["expr"] for part in node["parts"] if part.get("expr")]
+    if kind == "cond":
+        return [node["cond"], node["a"], node["b"]]
+    if kind == "new":
+        return list(node["args"])
+    if kind == "lambda":
+        out = [p["default"] for p in node["params"] if p.get("default")]
+        return out + list(node["body"])
+    if kind == "class":
+        out = [item["default"] for item in node["fields"] if item.get("default")]
+        for item in node["methods"]:
+            out.extend(p["default"] for p in item["params"] if p.get("default"))
+            out.extend(item["body"])
+        return out
+    if kind == "try":
+        out = list(node["body"]) + list(node["handler"])
+        out += list(node["final"] or [])
+        return out
+    if kind == "throw":
+        return [node["value"]]
     if kind in ("let", "return"):
         return [node["value"]] if node.get("value") else []
     if kind in ("assign", "aug"):
@@ -367,6 +454,12 @@ _REQUIRED = {
     "expr": (("expr", "expr"),),
     "print": (("args", "any"),),
     "import": (("path", "any"),),
+    "cond": (("cond", "expr"), ("a", "expr"), ("b", "expr")),
+    "new": (("cls", "any"), ("args", "any")),
+    "class": (("name", "any"), ("fields", "any"), ("methods", "any")),
+    "try": (("body", "any"), ("handler", "any")),
+    "throw": (("value", "expr"),),
+    "lambda": (("params", "any"), ("body", "any")),
 }
 
 

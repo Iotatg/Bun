@@ -315,3 +315,169 @@ def test_every_target_declares_a_name_and_an_extension():
         assert backend.name == name
         assert backend.extension.startswith(".")
         assert backend.label
+
+
+# ---- the constructs a real project uses -------------------------------
+
+def emit_pair(tmp_path, sources):
+    """Write each (name, TypeScript source) as .bun and return the paths."""
+    written = {}
+    for name, text in sources.items():
+        program = frontends.get("typescript").read(text, name + ".ts")
+        path = tmp_path / (name + ".bun")
+        path.write_text(backends.get("bun").emit(program), encoding="utf-8")
+        written[name] = str(path)
+    return written
+
+
+def test_a_module_imports_what_another_module_exports(tmp_path):
+    """Two files, one import, one export: the port keeps the module shape."""
+    files = emit_pair(tmp_path, {
+        "shape": "export const TAU = 6.283\n"
+                 "export function area(r: number): number {\n"
+                 "  return TAU * r * r\n"
+                 "}\n",
+        "main": 'import { area, TAU } from "./shape"\n'
+                "const r: number = 2\n"
+                "print(area(r))\n"
+                "print(TAU)\n",
+    })
+    assert bun_output(files["main"]) == "25.132\n6.283\n"
+
+
+def test_a_class_becomes_a_struct_and_its_methods(tmp_path):
+    files = emit_pair(tmp_path, {"counter": (
+        "class Counter {\n"
+        "  count: number = 0\n"
+        "  step: number\n"
+        "  constructor(step: number) {\n"
+        "    this.step = step\n"
+        "  }\n"
+        "  bump(): number {\n"
+        "    this.count += this.step\n"
+        "    return this.count\n"
+        "  }\n"
+        "}\n"
+        "const c = new Counter(3)\n"
+        "print(c.bump())\n"
+        "print(c.bump())\n")})
+    text = open(files["counter"], encoding="utf-8").read()
+    assert "struct Counter {" in text
+    assert "impl Counter {" in text
+    assert "fn bump(self)" in text
+    assert bun_output(files["counter"]) == "3\n6\n"
+
+
+def test_a_class_exported_to_another_module_is_refused():
+    """Bun's `export` precedes only `fn`, `let` and `var`: say so."""
+    program = frontends.get("typescript").read("export class A { x = 1 }\n",
+                                               "a.ts")
+    with pytest.raises(PortError) as caught:
+        backends.get("bun").emit(program)
+    assert "exported" in str(caught.value)
+
+
+def test_try_throw_and_finally_keep_their_shape(tmp_path):
+    files = emit_pair(tmp_path, {"guard": (
+        "function check(n: number): number {\n"
+        "  if (n < 0) {\n"
+        "    throw 'negative'\n"
+        "  }\n"
+        "  return n * 2\n"
+        "}\n"
+        "try {\n"
+        "  print(check(-1))\n"
+        "} catch (e) {\n"
+        "  print('caught', e)\n"
+        "} finally {\n"
+        "  print('done')\n"
+        "}\n")})
+    assert bun_output(files["guard"]) == "caught negative\ndone\n"
+
+
+def test_a_conditional_expression_becomes_a_choice(tmp_path):
+    files = emit_pair(tmp_path, {"pick": (
+        "function label(n: number): string {\n"
+        "  return n > 3 ? 'big' : 'small'\n"
+        "}\n"
+        "print(label(5), label(1))\n")})
+    text = open(files["pick"], encoding="utf-8").read()
+    assert "match" in text
+    assert bun_output(files["pick"]) == "big small\n"
+
+
+def test_a_switch_over_literals_becomes_the_chain_it_is(tmp_path):
+    files = emit_pair(tmp_path, {"grade": (
+        "function grade(n: number): string {\n"
+        "  switch (n) {\n"
+        "    case 1:\n"
+        "      return 'one'\n"
+        "    case 2:\n"
+        "      return 'two'\n"
+        "    default:\n"
+        "      return 'many'\n"
+        "  }\n"
+        "}\n"
+        "print(grade(1), grade(2), grade(9))\n")})
+    assert bun_output(files["grade"]) == "one two many\n"
+
+
+def test_an_arrow_function_becomes_an_anonymous_function(tmp_path):
+    files = emit_pair(tmp_path, {"doubles": (
+        "const xs = [1, 2, 3]\n"
+        "const doubled = xs.map((x: number) => x * 2)\n"
+        "print(doubled)\n"
+        "const add = (a: number, b: number) => a + b\n"
+        "print(add(2, 3))\n")})
+    text = open(files["doubles"], encoding="utf-8").read()
+    assert "fn (" in text
+    assert bun_output(files["doubles"]) == "[2, 4, 6]\n5\n"
+
+
+def test_a_name_that_is_a_bun_word_is_written_with_an_underscore(tmp_path):
+    """`from` is a parameter in JavaScript and a word in Bun."""
+    files = emit_pair(tmp_path, {"range": (
+        "function between(from: number, to: number): number {\n"
+        "  return to - from\n"
+        "}\n"
+        "print(between(2, 7))\n")})
+    text = open(files["range"], encoding="utf-8").read()
+    assert "fn between(from_, to)" in text
+    assert bun_output(files["range"]) == "5\n"
+
+
+def test_async_is_refused_unless_the_port_asks_to_lower_it(tmp_path):
+    source = ("async function f(): Promise<number> { return 1 }\n"
+              "const g = async () => 2\n")
+    with pytest.raises(PortError) as caught:
+        frontends.get("typescript").read(source, "a.ts")
+    assert "async" in str(caught.value)
+
+    frontends.get("typescript").lower_async(True)
+    try:
+        program = frontends.get("typescript").read(source, "a.ts")
+    finally:
+        frontends.get("typescript").lower_async(False)
+    text = backends.get("bun").emit(program)
+    assert "async" not in text
+    assert "await" not in text
+
+
+@pytest.mark.parametrize("source,word", [
+    ("const re = /ab+c/\n", "regular expression"),
+    ('import { x } from "effect"\n', "package"),
+    ("class A extends B {}\n", "inheritance"),
+])
+def test_a_construct_the_core_cannot_hold_is_named(source, word):
+    with pytest.raises(PortError) as caught:
+        frontends.get("typescript").read(source, "a.ts")
+    assert word in str(caught.value)
+
+
+def test_a_target_without_the_construct_refuses_it_by_name(tmp_path):
+    """A backend that meets a node it has no branch for says so, not a crash."""
+    (tmp_path / "a.ts").write_text(
+        "class A { x = 1 }\nprint(new A().x)\n", encoding="utf-8")
+    report = project.port_tree(str(tmp_path), "python", source="typescript")
+    assert report.count("refused") == 1
+    assert "does not know" in report.text()
