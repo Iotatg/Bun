@@ -60,6 +60,23 @@ HELPERS = {
                          "    }",
                          "    return out",
                          "}"],
+    "is_integer": ["fn __bun_is_integer(x) {",
+                   "    if type_of(x) == \"int\" { return true }",
+                   "    if type_of(x) == \"float\" { return int(x) == x }",
+                   "    return false",
+                   "}"],
+    "is_safe_integer": ["fn __bun_is_safe_integer(x) {",
+                        "    if not __bun_is_integer(x) { return false }",
+                        "    return x >= -9007199254740991 and x <= 9007199254740991",
+                        "}"],
+    "is_finite": ["fn __bun_is_finite(x) {",
+                  "    if type_of(x) != \"int\" and type_of(x) != \"float\" { return false }",
+                  "    return x == x and x + 1 != x",
+                  "}"],
+    "is_nan": ["fn __bun_is_nan(x) {",
+               "    if type_of(x) != \"float\" { return false }",
+               "    return x != x",
+               "}"],
     "index": ["fn __bun_index(obj, key) {",
               "    if type_of(obj) == \"array\" or type_of(obj) == \"string\" or type_of(obj) == \"bytes\" {",
               "        return obj[key]",
@@ -113,6 +130,9 @@ class BunBackend(Backend):
             writer.line()
         self.classes = {node["name"]: node for node in program
                         if isinstance(node, dict) and node.get("k") == "class"}
+        self.dict_this = 0
+        self.reexport_count = 0
+        self.import_count = 0
         for name in self.helpers(program):
             for line in HELPERS[name]:
                 writer.line(line)
@@ -134,13 +154,23 @@ class BunBackend(Backend):
             if (isinstance(node, dict) and node.get("k") == "index"
                     and node["idx"].get("k") in ("int", "float")):
                 used.add("index")
+            if (isinstance(node, dict) and node.get("k") == "call"
+                    and node["callee"].get("k") == "var"
+                    and node["callee"]["name"] in (
+                        "__bun_is_integer", "__bun_is_safe_integer",
+                        "__bun_is_finite", "__bun_is_nan")):
+                used.add(node["callee"]["name"][6:])
             if (isinstance(node, dict) and node.get("k") == "method"
                     and node["name"] == "toLocaleString"):
                 used.add("to_locale_string")
         if "round" in used:
             used.add("floor")
+        if "is_safe_integer" in used:
+            used.add("is_integer")
         return [name for name in ("floor", "ceil", "round", "index",
-                                  "to_locale_string") if name in used]
+                                  "to_locale_string", "is_integer",
+                                  "is_safe_integer", "is_finite",
+                                  "is_nan") if name in used]
 
     # ---- statements ---------------------------------------------------
 
@@ -188,6 +218,8 @@ class BunBackend(Backend):
             self.try_(writer, node)
         elif kind == "throw":
             writer.line("throw %s" % self.expr(node["value"]))
+        elif kind == "reexport":
+            self.reexport_(writer, node)
         else:
             raise ValueError("the Bun backend does not know %r" % kind)
 
@@ -235,18 +267,40 @@ class BunBackend(Backend):
         return name(item["name"])
 
     def lambda_(self, node):
-        """An anonymous function: Bun spells it `fn (x) { ... }`."""
-        params = ", ".join(self.param(item) for item in node["params"])
+        """An anonymous function: Bun spells it `fn (x) { ... }`.
+
+        An object-literal method is wrapped in `__method(...)`, so a
+        dictionary that holds it calls it with the object as `self`, and
+        `this.field` inside the body reads the dictionary's key.
+        """
+        items = node["params"]
+        method = bool(node.get("method"))
+        if method and items and items[0]["name"] == "self":
+            params = ", ".join(["self"] + [self.param(item)
+                                           for item in items[1:]])
+        else:
+            params = ", ".join(self.param(item) for item in items)
         body = node["body"]
-        if len(body) == 1 and body[0].get("k") == "return" \
-                and body[0].get("value") is not None:
-            return "fn (%s) { return %s }" % (params, self.expr(body[0]["value"]))
-        inner = Writer()
-        for statement in body:
-            self.stmt(inner, statement)
-        text = "\n".join("    " + line if line else line
-                         for line in inner.text().splitlines())
-        return "fn (%s) {\n%s\n}" % (params, text)
+        if method:
+            self.dict_this += 1
+        try:
+            if len(body) == 1 and body[0].get("k") == "return" \
+                    and body[0].get("value") is not None:
+                text = "fn (%s) { return %s }" % (
+                    params, self.expr(body[0]["value"]))
+            else:
+                inner = Writer()
+                for statement in body:
+                    self.stmt(inner, statement)
+                body_text = "\n".join("    " + line if line else line
+                                      for line in inner.text().splitlines())
+                text = "fn (%s) {\n%s\n}" % (params, body_text)
+        finally:
+            if method:
+                self.dict_this -= 1
+        if method:
+            return "__method(%s)" % text
+        return text
 
     def import_(self, writer, node):
         if node.get("alias"):
@@ -255,31 +309,54 @@ class BunBackend(Backend):
             writer.line('import { %s } from %s' % (", ".join(node["names"]),
                                                    quote(node["path"])))
         else:
-            writer.line('import %s' % quote(node["path"]))
+            # Bun's whole-module import always binds a name; a side-effect
+            # import binds one nobody reads.
+            alias = "__import_%d" % self.import_count
+            self.import_count += 1
+            writer.line('import %s as %s' % (quote(node["path"]), alias))
+
+    def reexport_(self, writer, node):
+        """A re-export becomes a namespace import and exported bindings.
+
+        Bun's `export` precedes a declaration, not a list, so the names
+        are bound from the module and exported one by one.  A wildcard
+        needs the names the target module exports; the tree porter fills
+        them in (`node["resolved"]`) before the backend is called.
+        """
+        names = node.get("names")
+        if names is None:
+            names = node.get("resolved")
+        if not names:
+            raise PortError("a wildcard re-export needs the project to know "
+                            "the names of the module it re-exports",
+                            construct="reexport")
+        alias = "__re_%d" % self.reexport_count
+        self.reexport_count += 1
+        writer.line('import %s as %s' % (quote(node["path"]), alias))
+        for imported, exported in names:
+            writer.line("export let %s = %s.%s"
+                        % (name(exported), alias, name(imported)))
 
     # ---- types --------------------------------------------------------
 
     def class_(self, writer, node):
-        """A class becomes a struct and an impl block.
+        """A class becomes a struct, its methods an impl, and a constructor.
 
-        Bun has no classes: a type is a `struct`, its methods are an `impl`,
-        and a value is built by calling the struct's name with the fields in
-        order.  So a constructor that only copies its arguments into fields
-        disappears -- `new P(a, b)` is already `P(a, b)` -- and any other
-        constructor keeps its body in an `__init` method behind a
-        `__new_P` function that builds the value first.
+        Bun has no classes: a type is a `struct` and its methods are an
+        `impl`.  The struct's name is internal (`__cls_Name`) and the
+        class name is a function that builds the value, so a class can be
+        exported and imported like any other value: `new Name(a)` in
+        another module is `Name(a)` there, and the struct's methods are
+        found through the value's type.
         """
-        if node.get("exported"):
-            raise PortError("a class exported to another module is not in the "
-                            "port core: Bun's `export` precedes only `fn`, "
-                            "`let` and `var`", construct="exported class")
         name_ = name(node["name"])
+        internal = "__cls_" + name_
         fields = node["fields"]
         methods = node["methods"]
         constructor = next((item for item in methods
                             if item["name"] == "constructor"), None)
         plain = constructor is not None and _plain_constructor(constructor, fields)
-        writer.line("struct %s {" % name_)
+        writer.line("struct %s {" % internal)
         writer.push()
         for item in fields:
             if item.get("default") is not None:
@@ -295,7 +372,7 @@ class BunBackend(Backend):
             body.insert(0, {"name": "__init", "params": constructor["params"],
                             "body": constructor["body"]})
         if body:
-            writer.line("impl %s {" % name_)
+            writer.line("impl %s {" % internal)
             writer.push()
             for item in body:
                 if item.get("static"):
@@ -306,17 +383,32 @@ class BunBackend(Backend):
             writer.pop()
             writer.line("}")
             writer.line()
-        if constructor is not None and not plain:
+        prefix = "export " if node.get("exported") else ""
+        if constructor is None:
+            writer.line("%sfn %s() {" % (prefix, name_))
+            writer.push()
+            writer.line("return %s()" % internal)
+            writer.pop()
+            writer.line("}")
+        elif plain:
             params = ", ".join(self.param(item) for item in constructor["params"])
             args = ", ".join(name(item["name"]) for item in constructor["params"])
-            writer.line("fn __new_%s(%s) {" % (name_, params))
+            writer.line("%sfn %s(%s) {" % (prefix, name_, params))
             writer.push()
-            writer.line("let self = %s()" % name_)
+            writer.line("return %s(%s)" % (internal, args))
+            writer.pop()
+            writer.line("}")
+        else:
+            params = ", ".join(self.param(item) for item in constructor["params"])
+            args = ", ".join(name(item["name"]) for item in constructor["params"])
+            writer.line("%sfn %s(%s) {" % (prefix, name_, params))
+            writer.push()
+            writer.line("let self = %s()" % internal)
             writer.line("self.__init(%s)" % args)
             writer.line("return self")
             writer.pop()
             writer.line("}")
-            writer.line()
+        writer.line()
 
     def try_(self, writer, node):
         writer.line("try {")
@@ -376,6 +468,9 @@ class BunBackend(Backend):
                                                 self.expr(node["idx"]))
             return "%s[%s]" % (self.expr(node["obj"], 9), self.expr(node["idx"]))
         if kind == "attr":
+            if self.dict_this and node["obj"].get("k") == "this":
+                return "%s[%s]" % (self.expr(node["obj"], 9),
+                                   quote(node["name"]))
             return "%s.%s" % (self.expr(node["obj"], 9), name(node["name"]))
         if kind == "method":
             if node["name"] == "toLocaleString" and len(node["args"]) <= 1:
@@ -395,27 +490,25 @@ class BunBackend(Backend):
                                ", ".join(self.expr(a) for a in node["args"]))
         if kind == "fstring":
             return self.fstring(node)
+        if kind == "yield":
+            if node.get("value") is None:
+                return "yield"
+            return "yield %s" % self.expr(node["value"])
         if kind == "this":
             return "self"
         if kind == "lambda":
             return self.lambda_(node)
         if kind == "cond":
-            return ("(match %s { true => %s, false => %s })"
+            # The arms are parenthesised: an arm that starts with `{` would
+            # otherwise be read as a block, not as a dictionary value.
+            return ("(match %s { true => (%s), false => (%s) })"
                     % (self.expr(node["cond"], 1), self.expr(node["a"]),
                        self.expr(node["b"])))
         if kind == "new":
             cls = node["cls"]
-            declaration = getattr(self, "classes", {}).get(cls)
-            if declaration is None:
-                raise PortError("`new %s` is not a class this file declares; "
-                                "a builtin object has no Bun equivalent"
-                                % cls, construct="new")
-            constructor = next((item for item in declaration["methods"]
-                                if item["name"] == "constructor"), None)
             args = ", ".join(self.expr(item) for item in node["args"])
-            if constructor is not None and not _plain_constructor(
-                    constructor, declaration["fields"]):
-                return "__new_%s(%s)" % (name(cls), args)
+            # Every class is a constructor function now, so `new` is a
+            # call whether the class is declared here or imported.
             return "%s(%s)" % (name(cls), args)
         raise ValueError("the Bun backend does not know the expression %r" % kind)
 

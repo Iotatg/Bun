@@ -105,22 +105,88 @@ def port_tree(root, target, out=None, source="bun", dry_run=False,
         setup(root)
     extensions = SOURCE_EXTENSIONS.get(source, (".bun",))
     report = Report(source, target, root)
+    entries = []
+    by_relative = {}
     for path in _walk(root, extensions, only):
         relative = os.path.relpath(path, root)
         try:
             with open(path, encoding="utf-8") as handle:
                 text = handle.read()
         except UnicodeDecodeError:
-            report.add(FileResult(relative, "skipped"))
+            entries.append((relative, "skipped", None, None))
             continue
         try:
             program = frontends.get(source).read(text, path)
         except PortError as error:
-            report.add(FileResult(relative, "refused", refusal=error))
+            entries.append((relative, "refused", error, None))
             if not keep_going:
                 raise
             continue
+        entry = (relative, "ok", None, program)
+        entries.append(entry)
+        by_relative[relative] = entry
+
+    # The names a file exports, including the ones it re-exports.  A
+    # wildcard re-export (`export * from "./x"`) needs the names of the
+    # target module, and Bun has no wildcard export of its own, so the
+    # tree porter resolves them before the backend writes the file.
+    cache = {}
+
+    def exported_names(relative, stack):
+        if relative in cache:
+            return cache[relative]
+        if relative in stack:
+            return set()
+        entry = by_relative.get(relative)
+        if entry is None and relative.endswith(".bun"):
+            # The front end writes a module path with the target's
+            # extension; the tree is keyed by the source's.
+            stem = relative[:-len(".bun")]
+            for extension in SOURCE_EXTENSIONS.get(source, ()):
+                entry = by_relative.get(stem + extension)
+                if entry is not None:
+                    relative = stem + extension
+                    break
+        if entry is None or entry[1] != "ok":
+            return set()
+        names = set()
+        for node in entry[3]:
+            if not isinstance(node, dict):
+                continue
+            if node.get("k") in ("fn", "let", "class") \
+                    and node.get("exported"):
+                names.add(node["name"])
+            elif node.get("k") == "reexport":
+                if node.get("names"):
+                    names.update(exported for _, exported in node["names"])
+                else:
+                    target_rel = os.path.normpath(os.path.join(
+                        os.path.dirname(relative), node["path"]))
+                    names.update(exported_names(target_rel, stack | {relative}))
+        cache[relative] = names
+        return names
+
+    for relative, status, error, program in entries:
+        if status == "skipped":
+            report.add(FileResult(relative, "skipped"))
+            continue
+        if status == "refused":
+            report.add(FileResult(relative, "refused", refusal=error))
+            continue
         try:
+            for node in program:
+                if (isinstance(node, dict) and node.get("k") == "reexport"
+                        and node.get("names") is None):
+                    target_rel = os.path.normpath(os.path.join(
+                        os.path.dirname(relative), node["path"]))
+                    names = exported_names(target_rel, {relative})
+                    if not names:
+                        raise PortError(
+                            "a wildcard re-export of '%s' cannot be resolved: "
+                            "the module did not port or exports nothing"
+                            % node["path"], construct="reexport")
+                    node["resolved"] = [[item, item]
+                                        for item in sorted(names)]
             output = backends.get(target).emit(program, {"header": True})
         except PortError as error:
             report.add(FileResult(relative, "refused", refusal=error))

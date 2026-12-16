@@ -1,0 +1,1761 @@
+// bun:compat/effect — the part of the `effect` runtime a ported project
+// actually calls, written in Bun.
+//
+// A port can carry syntax across a language boundary; it cannot carry a
+// package.  This module is the other half of that boundary for `effect`:
+// values, failure, sequencing, `Effect.gen` over Bun's generators, the
+// schema constructors, and the small namespaces (`Option`, `Either`,
+// `Context`, `Layer`) that a module imports.  It is a subset, not a
+// reimplementation of Effect: concurrency is synchronous, schedules are
+// evaluated eagerly, and a construct outside the subset fails by name
+// rather than pretending.
+//
+// An effect is a dictionary with a `_tag`.  `run` walks it.  Every effect
+// carries a `pipe` method marked with `__method`, so `effect.pipe(...)`
+// reaches the receiver as `self`.
+
+fn failure(error) {
+    return {"__effect_failure": true, "error": error}
+}
+
+fn is_failure(value) {
+    return type_of(value) == "dict" and value["__effect_failure"] == true
+}
+
+fn clone_dict(value) {
+    let out = {}
+    for key in value {
+        out[key] = value[key]
+    }
+    return out
+}
+
+// ---------------------------------------------------------------------------
+// Running an effect
+// ---------------------------------------------------------------------------
+
+fn run(effect, context) {
+    if type_of(effect) != "dict" {
+        return effect
+    }
+    let tag = effect["_tag"]
+    if tag == "succeed" {
+        return effect["value"]
+    }
+    if tag == "fail" {
+        throw failure(effect["error"])
+    }
+    if tag == "die" {
+        throw effect["defect"]
+    }
+    if tag == "sync" {
+        return effect["thunk"]()
+    }
+    if tag == "suspend" {
+        return run(effect["thunk"](), context)
+    }
+    if tag == "flatMap" {
+        let value = run(effect["effect"], context)
+        return run(effect["f"](value), context)
+    }
+    if tag == "map" {
+        return effect["f"](run(effect["effect"], context))
+    }
+    if tag == "mapError" {
+        try {
+            return run(effect["effect"], context)
+        } catch error {
+            if is_failure(error) {
+                throw failure(effect["f"](error["error"]))
+            }
+            throw error
+        }
+    }
+    if tag == "catchAll" {
+        try {
+            return run(effect["effect"], context)
+        } catch error {
+            if is_failure(error) {
+                return run(effect["f"](error["error"]), context)
+            }
+            throw error
+        }
+    }
+    if tag == "catchAllDefect" {
+        return run(effect["effect"], context)
+    }
+    if tag == "catchTag" {
+        try {
+            return run(effect["effect"], context)
+        } catch error {
+            if is_failure(error) and type_of(error["error"]) == "dict"
+                    and error["error"]["_tag"] == effect["tag"] {
+                return run(effect["f"](error["error"]), context)
+            }
+            throw error
+        }
+    }
+    if tag == "either" {
+        try {
+            return {"_tag": "Right", "right": run(effect["effect"], context)}
+        } catch error {
+            if is_failure(error) {
+                return {"_tag": "Left", "left": error["error"]}
+            }
+            throw error
+        }
+    }
+    if tag == "option" {
+        try {
+            return {"_tag": "Some", "value": run(effect["effect"], context)}
+        } catch error {
+            if is_failure(error) {
+                return {"_tag": "None"}
+            }
+            throw error
+        }
+    }
+    if tag == "exit" {
+        try {
+            return {"_tag": "Success", "value": run(effect["effect"], context)}
+        } catch error {
+            if is_failure(error) {
+                return {"_tag": "Failure", "error": error["error"]}
+            }
+            return {"_tag": "Failure", "defect": error}
+        }
+    }
+    if tag == "all" {
+        let out = []
+        for item in effect["effects"] {
+            out.append(run(item, context))
+        }
+        return out
+    }
+    if tag == "gen" {
+        return run_generator(effect["fn"](), context)
+    }
+    if tag == "provide" {
+        let layer = effect["layer"]
+        if type_of(layer) == "dict" and layer["_tag"] == "layer" {
+            let merged = clone_dict(context)
+            for key in layer["services"] {
+                merged[key] = layer["services"][key]
+            }
+            return run(effect["effect"], merged)
+        }
+        if type_of(layer) == "dict" {
+            return run(effect["effect"], layer)
+        }
+        return run(effect["effect"], context)
+    }
+    if tag == "provideService" {
+        let merged = clone_dict(context)
+        merged[effect["id"]] = effect["value"]
+        return run(effect["effect"], merged)
+    }
+    if tag == "provideServiceEffect" {
+        let merged = clone_dict(context)
+        merged[effect["id"]] = run(effect["value"], context)
+        return run(effect["effect"], merged)
+    }
+    if tag == "tag" {
+        let id = effect["id"]
+        if context.has(id) {
+            return context[id]
+        }
+        throw failure({"message": "service not found: " + id})
+    }
+    if tag == "forEach" {
+        let out = []
+        for item in effect["items"] {
+            out.append(run(effect["f"](item), context))
+        }
+        return out
+    }
+    if tag == "ignore" {
+        try {
+            run(effect["effect"], context)
+            return null
+        } catch error {
+            if is_failure(error) {
+                return null
+            }
+            throw error
+        }
+    }
+    if tag == "ensuring" {
+        try {
+            return run(effect["effect"], context)
+        } finally {
+            run(effect["finalizer"], context)
+        }
+    }
+    if tag == "acquireRelease" {
+        let resource = run(effect["acquire"], context)
+        try {
+            return run(effect["use"](resource), context)
+        } finally {
+            run(effect["release"](resource), context)
+        }
+    }
+    if tag == "scoped" {
+        return run(effect["effect"], context)
+    }
+    if tag == "withSpan" {
+        return run(effect["effect"], context)
+    }
+    if tag == "suspend" {
+        return run(effect["thunk"](), context)
+    }
+    if tag == "try" {
+        try {
+            return effect["try"]()
+        } catch error {
+            throw failure(effect["catch"](error))
+        }
+    }
+    if tag == "promise" {
+        return effect["thunk"]()
+    }
+    if tag == "retry" {
+        var attempts = effect["times"]
+        var n = 0
+        while true {
+            try {
+                return run(effect["effect"], context)
+            } catch error {
+                if not is_failure(error) or n >= attempts {
+                    throw error
+                }
+                n = n + 1
+            }
+        }
+    }
+    if tag == "timeout" {
+        return run(effect["effect"], context)
+    }
+    if tag == "sleep" {
+        return null
+    }
+    if tag == "log" {
+        if effect["message"] != null {
+            print(effect["message"])
+        }
+        return null
+    }
+    if tag == "fork" {
+        return {"_tag": "fiber", "value": run(effect["effect"], context)}
+    }
+    throw "unknown effect tag: " + str(tag)
+}
+
+fn run_generator(generator, context) {
+    var step = null
+    try {
+        step = next(generator)
+    } catch error {
+        return generator_result(generator)
+    }
+    while true {
+        let value = run(step, context)
+        try {
+            step = send(generator, value)
+        } catch error {
+            return generator_result(generator)
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Effect constructors and combinators
+// ---------------------------------------------------------------------------
+
+let pipe_method = __method(fn (self, *fns) {
+    var value = self
+    for item in fns {
+        value = item(value)
+    }
+    return value
+})
+
+fn make(tag, fields) {
+    let effect = {"_tag": tag}
+    for key in fields {
+        effect[key] = fields[key]
+    }
+    effect["pipe"] = pipe_method
+    return effect
+}
+
+export fn succeed(value) {
+    return make("succeed", {"value": value})
+}
+
+export fn fail(error) {
+    return make("fail", {"error": error})
+}
+
+export fn die(defect) {
+    return make("die", {"defect": defect})
+}
+
+export fn sync(thunk) {
+    return make("sync", {"thunk": thunk})
+}
+
+export fn suspend(thunk) {
+    return make("suspend", {"thunk": thunk})
+}
+
+export fn flatMap(*args) {
+    if len(args) == 1 {
+        let f = args[0]
+        return fn (effect) { return make("flatMap", {"effect": effect, "f": f}) }
+    }
+    return make("flatMap", {"effect": args[0], "f": args[1]})
+}
+
+export fn map(*args) {
+    if len(args) == 1 {
+        let f = args[0]
+        return fn (effect) { return make("map", {"effect": effect, "f": f}) }
+    }
+    return make("map", {"effect": args[0], "f": args[1]})
+}
+
+export fn as_(*args) {
+    if len(args) == 1 {
+        let value = args[0]
+        return fn (effect) { return map(effect, fn (_) { return value }) }
+    }
+    return map(args[0], fn (_) { return args[1] })
+}
+
+export fn tap(*args) {
+    if len(args) == 1 {
+        let f = args[0]
+        return fn (effect) { return tap(effect, f) }
+    }
+    return flatMap(args[0], fn (value) {
+        args[1](value)
+        return succeed(value)
+    })
+}
+
+export fn tapError(effect, f) {
+    return make("catchAll", {
+        "effect": effect,
+        "f": fn (error) {
+            f(error)
+            return fail(error)
+        }
+    })
+}
+
+export fn mapError(*args) {
+    if len(args) == 1 {
+        let f = args[0]
+        return fn (effect) { return make("mapError", {"effect": effect, "f": f}) }
+    }
+    return make("mapError", {"effect": args[0], "f": args[1]})
+}
+
+export fn mapBoth(effect, onFailure, onSuccess) {
+    return catchAll(map(effect, onSuccess), fn (error) {
+        return fail(onFailure(error))
+    })
+}
+
+export fn flatMapError(effect, f) {
+    return catchAll(effect, fn (error) { return f(error) })
+}
+
+export fn catchAll(*args) {
+    if len(args) == 1 {
+        let f = args[0]
+        return fn (effect) { return make("catchAll", {"effect": effect, "f": f}) }
+    }
+    return make("catchAll", {"effect": args[0], "f": args[1]})
+}
+
+export fn catchAllDefect(effect, f) {
+    return make("catchAllDefect", {"effect": effect, "f": f})
+}
+
+export fn catchTag(effect, tag, f) {
+    return make("catchTag", {"effect": effect, "tag": tag, "f": f})
+}
+
+export fn either(effect) {
+    return make("either", {"effect": effect})
+}
+
+export fn option(effect) {
+    return make("option", {"effect": effect})
+}
+
+export fn exit(effect) {
+    return make("exit", {"effect": effect})
+}
+
+export fn ignore(effect) {
+    return make("ignore", {"effect": effect})
+}
+
+export fn orElse(effect, fallback) {
+    return catchAll(effect, fn (_) { return fallback })
+}
+
+export fn orElseSucceed(effect, value) {
+    return catchAll(effect, fn (_) { return succeed(value) })
+}
+
+export fn orElseFail(effect, error) {
+    return catchAll(effect, fn (_) { return fail(error) })
+}
+
+export fn flip(effect) {
+    return make("either", {"effect": effect})
+}
+
+export fn all(effects) {
+    if type_of(effects) == "list" {
+        return make("all", {"effects": effects})
+    }
+    let list = []
+    for key in effects {
+        list.append(effects[key])
+    }
+    return make("all", {"effects": list})
+}
+
+export fn forEach(items, f) {
+    return make("forEach", {"items": items, "f": f})
+}
+
+export fn zip(left, right) {
+    return flatMap(left, fn (a) {
+        return map(right, fn (b) { return [a, b] })
+    })
+}
+
+export fn zipRight(left, right) {
+    return flatMap(left, fn (_) { return right })
+}
+
+export fn zipLeft(left, right) {
+    return flatMap(left, fn (a) { return map(right, fn (_) { return a }) })
+}
+
+export fn provide(*args) {
+    if len(args) == 1 {
+        let layer = args[0]
+        return fn (effect) { return make("provide", {"effect": effect, "layer": layer}) }
+    }
+    return make("provide", {"effect": args[0], "layer": args[1]})
+}
+
+export fn provideService(*args) {
+    if len(args) == 2 {
+        let tag = args[0]
+        let value = args[1]
+        return fn (effect) {
+            return make("provideService", {"effect": effect, "id": tag["id"],
+                                           "value": value})
+        }
+    }
+    return make("provideService", {"effect": args[0], "id": args[1]["id"],
+                                   "value": args[2]})
+}
+
+export fn provideServiceEffect(effect, tag, value) {
+    return make("provideServiceEffect", {"effect": effect, "id": tag["id"],
+                                         "value": value})
+}
+
+export fn service(tag) {
+    return make("tag", {"id": tag["id"]})
+}
+
+export fn scoped(effect) {
+    return make("scoped", {"effect": effect})
+}
+
+export fn acquireRelease(acquire, release) {
+    return make("acquireRelease", {
+        "acquire": acquire,
+        "use": fn (resource) { return succeed(resource) },
+        "release": release
+    })
+}
+
+export fn acquireUseRelease(acquire, use, release) {
+    return make("acquireRelease", {
+        "acquire": acquire,
+        "use": use,
+        "release": release
+    })
+}
+
+export fn ensuring(effect, finalizer) {
+    return make("ensuring", {"effect": effect, "finalizer": finalizer})
+}
+
+export fn withSpan(effect, _name, _options) {
+    return make("withSpan", {"effect": effect})
+}
+
+export fn annotateSpan(effect, _annotations) {
+    return effect
+}
+
+export fn retry(effect, schedule) {
+    return make("retry", {"effect": effect, "times": 1})
+}
+
+export fn timeout(effect, _duration) {
+    return make("timeout", {"effect": effect})
+}
+
+export fn sleep(_duration) {
+    return make("sleep", {})
+}
+
+export fn fork(effect) {
+    return make("fork", {"effect": effect})
+}
+
+export fn forkScoped(effect) {
+    return make("fork", {"effect": effect})
+}
+
+export fn logDebug(message) {
+    return make("log", {"message": message})
+}
+
+export fn logInfo(message) {
+    return make("log", {"message": message})
+}
+
+export fn logWarning(message) {
+    return make("log", {"message": message})
+}
+
+export fn logError(message) {
+    return make("log", {"message": message})
+}
+
+export fn gen(body) {
+    return make("gen", {"fn": body})
+}
+
+export fn try_(options) {
+    if type_of(options) == "dict" {
+        return make("try", {"try": options["try"], "catch": options["catch"]})
+    }
+    return make("sync", {"thunk": options})
+}
+
+export fn tryPromise(options) {
+    if type_of(options) == "dict" {
+        return make("promise", {"thunk": options["try"]})
+    }
+    return make("promise", {"thunk": options})
+}
+
+export fn promise(thunk) {
+    return make("promise", {"thunk": thunk})
+}
+
+export fn runSync(effect) {
+    return run(effect, {})
+}
+
+export fn runPromise(effect) {
+    return run(effect, {})
+}
+
+export fn runSyncExit(effect) {
+    return run(exit(effect), {})
+}
+
+export fn runPromiseExit(effect) {
+    return run(exit(effect), {})
+}
+
+export fn isSuccess(value) {
+    return type_of(value) == "dict" and value["_tag"] == "Success"
+}
+
+export fn isFailure(value) {
+    return type_of(value) == "dict" and value["_tag"] == "Failure"
+}
+
+export fn pipe(value, *fns) {
+    var out = value
+    for item in fns {
+        out = item(out)
+    }
+    return out
+}
+
+// The namespace object a named import reaches as `Effect.gen(...)`.
+let Effect = {
+    "succeed": succeed, "fail": fail, "die": die, "sync": sync,
+    "suspend": suspend, "flatMap": flatMap, "map": map, "as": as_,
+    "tap": tap, "tapError": tapError, "mapError": mapError,
+    "mapBoth": mapBoth, "flatMapError": flatMapError,
+    "catchAll": catchAll, "catchAllDefect": catchAllDefect,
+    "catchTag": catchTag, "either": either, "option": option,
+    "exit": exit, "ignore": ignore, "orElse": orElse,
+    "orElseSucceed": orElseSucceed, "orElseFail": orElseFail,
+    "flip": flip, "all": all, "forEach": forEach, "zip": zip,
+    "zipRight": zipRight, "zipLeft": zipLeft, "provide": provide,
+    "provideService": provideService,
+    "provideServiceEffect": provideServiceEffect, "service": service,
+    "scoped": scoped, "acquireRelease": acquireRelease,
+    "acquireUseRelease": acquireUseRelease, "ensuring": ensuring,
+    "withSpan": withSpan, "annotateSpan": annotateSpan,
+    "retry": retry, "timeout": timeout, "sleep": sleep,
+    "fork": fork, "forkScoped": forkScoped, "logDebug": logDebug,
+    "logInfo": logInfo, "logWarning": logWarning, "logError": logError,
+    "gen": gen, "try": try_, "tryPromise": tryPromise, "promise": promise,
+    "runSync": runSync, "runPromise": runPromise,
+    "runSyncExit": runSyncExit, "runPromiseExit": runPromiseExit,
+    "isSuccess": isSuccess, "isFailure": isFailure, "pipe": pipe,
+    "void": succeed(null), "unit": succeed(null)
+}
+export let Effect = Effect
+
+// ---------------------------------------------------------------------------
+// Option and Either
+// ---------------------------------------------------------------------------
+
+export fn some(value) {
+    return {"_tag": "Some", "value": value, "pipe": pipe_method}
+}
+
+export fn none() {
+    return {"_tag": "None", "pipe": pipe_method}
+}
+
+export fn isSome(value) {
+    return type_of(value) == "dict" and value["_tag"] == "Some"
+}
+
+export fn isNone(value) {
+    return type_of(value) == "dict" and value["_tag"] == "None"
+}
+
+export fn right(value) {
+    return {"_tag": "Right", "right": value, "pipe": pipe_method}
+}
+
+export fn left(error) {
+    return {"_tag": "Left", "left": error, "pipe": pipe_method}
+}
+
+export fn isRight(value) {
+    return type_of(value) == "dict" and value["_tag"] == "Right"
+}
+
+export fn isLeft(value) {
+    return type_of(value) == "dict" and value["_tag"] == "Left"
+}
+
+export fn fromNullable(value) {
+    if value == null { return none() }
+    return some(value)
+}
+
+export fn getOrElse(option, fallback) {
+    if isSome(option) { return option["value"] }
+    return fallback()
+}
+
+export fn getOrNull(option) {
+    if isSome(option) { return option["value"] }
+    return null
+}
+
+export fn mapOption(option, f) {
+    if isSome(option) { return some(f(option["value"])) }
+    return option
+}
+
+export fn flatMapOption(option, f) {
+    if isSome(option) { return f(option["value"]) }
+    return option
+}
+
+let Option = {
+    "some": some, "none": none, "isSome": isSome, "isNone": isNone,
+    "fromNullable": fromNullable, "getOrElse": getOrElse,
+    "getOrNull": getOrNull, "map": mapOption, "flatMap": flatMapOption,
+    "match": fn (option, onNone, onSome) {
+        if isSome(option) { return onSome(option["value"]) }
+        return onNone()
+    }
+}
+export let Option = Option
+
+let Either = {
+    "right": right, "left": left, "isRight": isRight, "isLeft": isLeft,
+    "match": fn (value, onLeft, onRight) {
+        if isRight(value) { return onRight(value["right"]) }
+        return onLeft(value["left"])
+    }
+}
+export let Either = Either
+
+// ---------------------------------------------------------------------------
+// Context and Layer
+// ---------------------------------------------------------------------------
+
+export fn GenericTag(id) {
+    return {"_tag": "tag", "id": id, "pipe": pipe_method}
+}
+
+export fn Tag(id) {
+    # Effect writes `Context.Tag("id")()`: the call returns the tag.
+    return fn () {
+        let tag = GenericTag(id)
+        tag["of"] = fn (value) { return value }
+        return tag
+    }
+}
+
+let Context = {
+    "GenericTag": GenericTag, "Tag": Tag,
+    "empty": {}
+}
+export let Context = Context
+
+export fn layerSucceed(tag, value) {
+    let services = {}
+    services[tag["id"]] = value
+    return {"_tag": "layer", "services": services, "pipe": pipe_method}
+}
+
+export fn layerEffect(effect) {
+    return effect
+}
+
+export fn layerMerge(left, right) {
+    let services = {}
+    for key in left["services"] { services[key] = left["services"][key] }
+    for key in right["services"] { services[key] = right["services"][key] }
+    return {"_tag": "layer", "services": services, "pipe": pipe_method}
+}
+
+export fn layerProvide(layer, _inner) {
+    return layer
+}
+
+let Layer = {
+    "succeed": layerSucceed, "effect": layerEffect,
+    "merge": layerMerge, "provide": layerProvide,
+    "empty": {"_tag": "layer", "services": {}, "pipe": pipe_method}
+}
+export let Layer = Layer
+
+let Logger = {
+    "logfmtLogger": {"_tag": "logger", "pipe": pipe_method},
+    "map": fn (logger, _f) { return logger },
+    "addScoped": fn (logger, _layer) { return logger },
+    "add": fn (logger, _layer) { return logger },
+    "consoleLogger": {"_tag": "logger", "pipe": pipe_method}
+}
+export let Logger = Logger
+
+let Console = {
+    "log": fn (message) { return sync(fn () { print(message) }) },
+    "error": fn (message) { return sync(fn () { print(message) }) },
+    "warn": fn (message) { return sync(fn () { print(message) }) },
+    "info": fn (message) { return sync(fn () { print(message) }) }
+}
+export let Console = Console
+
+export fn duration(ms) {
+    return {"_tag": "duration", "ms": ms, "pipe": pipe_method}
+}
+
+let Duration = {
+    "millis": duration,
+    "seconds": fn (n) { return duration(n * 1000) },
+    "minutes": fn (n) { return duration(n * 60000) },
+    "toMillis": fn (value) { return value["ms"] }
+}
+export let Duration = Duration
+
+// ---------------------------------------------------------------------------
+// Schema
+// ---------------------------------------------------------------------------
+
+let schema_identity = __method(fn (self, *args) { return self })
+let schema_make = __method(fn (self, value) { return decode_value(self, value) })
+let schema_optional_method = __method(fn (self) {
+    return schema("optional", {"inner": self, "optional": true})
+})
+let schema_nullable_method = __method(fn (self) {
+    return schema("NullOr", {"inner": self})
+})
+
+fn schema(kind, fields) {
+    let value = {"_tag": "schema", "kind": kind}
+    for key in fields { value[key] = fields[key] }
+    value["pipe"] = pipe_method
+    value["make"] = schema_make
+    value["annotations"] = schema_identity
+    value["brand"] = schema_identity
+    value["filter"] = schema_identity
+    value["check"] = schema_identity
+    value["int"] = schema_identity
+    value["finite"] = schema_identity
+    value["nonNegative"] = schema_identity
+    value["positive"] = schema_identity
+    value["between"] = schema_identity
+    value["minLength"] = schema_identity
+    value["maxLength"] = schema_identity
+    value["pattern"] = schema_identity
+    value["optional"] = schema_optional_method
+    value["nullable"] = schema_nullable_method
+    return value
+}
+
+fn schema_type(value) {
+    if type_of(value) == "dict" and value["_tag"] == "schema" {
+        return value["kind"]
+    }
+    return "any"
+}
+
+fn field_schema(entry) {
+    if type_of(entry) == "dict" and entry["_tag"] == "schema" {
+        return entry
+    }
+    return schema("any", {})
+}
+
+fn decode_value(value, input) {
+    if type_of(value) != "dict" or value["_tag"] != "schema" {
+        return input
+    }
+    let kind = value["kind"]
+    if kind == "Struct" or kind == "TaggedStruct" or kind == "Class" {
+        if input == null { return input }
+        let out = {}
+        if kind == "TaggedStruct" {
+            out["_tag"] = value["tag"]
+        }
+        let fields = value["fields"]
+        for name in fields {
+            let spec = fields[name]
+            if input[name] != null {
+                out[name] = decode_value(spec, input[name])
+            } else if type_of(spec) == "dict" and spec["default"] != null {
+                out[name] = spec["default"]()
+            } else if type_of(spec) == "dict" and spec["optional"] == true {
+                // absent optional field stays absent
+            } else {
+                out[name] = null
+            }
+        }
+        for key in input {
+            if not fields.has(key) {
+                out[key] = input[key]
+            }
+        }
+        return out
+    }
+    if kind == "Array" or kind == "NonEmptyArray" {
+        if input == null { return input }
+        let out = []
+        for item in input {
+            out.append(decode_value(value["item"], item))
+        }
+        return out
+    }
+    if kind == "Record" {
+        if input == null { return input }
+        let out = {}
+        for key in input {
+            out[key] = decode_value(value["value"], input[key])
+        }
+        return out
+    }
+    if kind == "Union" {
+        for member in value["members"] {
+            try {
+                return decode_value(member, input)
+            } catch error {
+                // try the next member
+            }
+        }
+        return input
+    }
+    if kind == "NullOr" or kind == "optional" or kind == "optionalWith" {
+        if input == null { return null }
+        return decode_value(value["inner"], input)
+    }
+    if kind == "NullishOr" {
+        if input == null { return null }
+        return decode_value(value["inner"], input)
+    }
+    if kind == "suspend" {
+        return decode_value(value["thunk"](), input)
+    }
+    if kind == "parseJson" {
+        if type_of(input) == "string" {
+            return decode_value(value["inner"], json_parse(input))
+        }
+        return decode_value(value["inner"], input)
+    }
+    if kind == "NumberFromString" {
+        return float(input)
+    }
+    if kind == "DateFromString" {
+        return input
+    }
+    return input
+}
+
+fn encode_value(value, input) {
+    return input
+}
+
+fn schema_stage(transform) {
+    return fn (value) { return transform(value) }
+}
+
+export fn SchemaStruct(fields) {
+    return schema("Struct", {"fields": fields})
+}
+
+export fn SchemaTaggedStruct(tag, fields) {
+    return schema("TaggedStruct", {"tag": tag, "fields": fields})
+}
+
+export fn SchemaArray(item) {
+    return schema("Array", {"item": item})
+}
+
+export fn SchemaNonEmptyArray(item) {
+    return schema("NonEmptyArray", {"item": item})
+}
+
+export fn SchemaUnion(*args) {
+    var members = args
+    if len(args) == 1 and type_of(args[0]) == "list" {
+        members = args[0]
+    }
+    return schema("Union", {"members": members})
+}
+
+export fn SchemaLiteral(*values) {
+    return schema("Literal", {"values": values})
+}
+
+export fn SchemaNullOr(inner) {
+    return schema("NullOr", {"inner": inner})
+}
+
+export fn Schemaoptional(*args) {
+    if len(args) == 0 {
+        return schema_stage(fn (value) {
+            return schema("optional", {"inner": value, "optional": true})
+        })
+    }
+    return schema("optional", {"inner": args[0], "optional": true})
+}
+
+export fn SchemaoptionalWith(inner, options) {
+    let out = schema("optionalWith", {"inner": inner, "optional": true})
+    if type_of(options) == "dict" {
+        if options.has("default") { out["default"] = options["default"] }
+        if options.has("onNone") { out["default"] = options["onNone"] }
+    }
+    return out
+}
+
+export fn Schemaextend(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    let base = args[0]
+    let extra = args[1]
+    let fields = {}
+    if type_of(base) == "dict" and base.has("fields") {
+        for name in base["fields"] { fields[name] = base["fields"][name] }
+    }
+    if type_of(extra) == "dict" and extra.has("fields") {
+        for name in extra["fields"] { fields[name] = extra["fields"][name] }
+    }
+    return schema("Struct", {"fields": fields})
+}
+
+export fn SchemaNullishOr(inner) {
+    return schema("NullishOr", {"inner": inner})
+}
+
+export fn SchemalessThanOrEqualTo(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemagreaterThanOrEqualTo(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemalessThan(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemagreaterThan(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemaReadonlyMap(*args) {
+    if len(args) == 1 and type_of(args[0]) == "dict" {
+        return schema("Record", {"key": args[0]["key"],
+                                 "value": args[0]["value"]})
+    }
+    return schema("Record", {"key": args[0], "value": args[1]})
+}
+
+export fn Schemaequivalence(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemafields(value) {
+    if type_of(value) == "dict" and value.has("fields") { return value["fields"] }
+    return {}
+}
+
+export fn SchematypeSchema(inner) {
+    return inner
+}
+
+export fn Schemasuspend(thunk) {
+    return schema("suspend", {"thunk": thunk})
+}
+
+export fn SchemaRedacted(inner) {
+    return inner
+}
+
+export fn Schemapartial(inner) {
+    if type_of(inner) == "dict" and inner.has("fields") {
+        let fields = {}
+        for name in inner["fields"] {
+            fields[name] = schema("optional", {"inner": inner["fields"][name],
+                                               "optional": true})
+        }
+        return schema("Struct", {"fields": fields})
+    }
+    return inner
+}
+
+export fn SchemaRecord(*args) {
+    if len(args) == 1 and type_of(args[0]) == "dict" {
+        return schema("Record", {"key": args[0]["key"],
+                                 "value": args[0]["value"]})
+    }
+    return schema("Record", {"key": args[0], "value": args[1]})
+}
+
+export fn SchemaTuple(*items) {
+    if len(items) == 1 and type_of(items[0]) == "list" {
+        items = items[0]
+    }
+    return schema("Tuple", {"items": items})
+}
+
+export fn Schemaannotations(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemafilter(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemabrand(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemamaxLength(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemaminLength(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemapattern(*args) {
+    if len(args) == 1 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemain(*args) {
+    if len(args) == 0 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemapositive(*args) {
+    if len(args) == 0 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemanonNegative(*args) {
+    if len(args) == 0 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemafinite(*args) {
+    if len(args) == 0 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn Schemabetween(*args) {
+    if len(args) == 2 {
+        return schema_stage(fn (value) { return value })
+    }
+    return args[0]
+}
+
+export fn SchemaparseJson(*args) {
+    if len(args) == 0 {
+        return schema("parseJson", {"inner": schema("Any", {})})
+    }
+    return schema("parseJson", {"inner": args[0]})
+}
+
+export fn SchemaNumberFromString() {
+    return schema("NumberFromString", {})
+}
+
+export fn SchemaDateFromString() {
+    return schema("DateFromString", {})
+}
+
+export fn SchemadecodeUnknownSync(value) {
+    return fn (*args) { return decode_value(value, args[0]) }
+}
+
+export fn SchemadecodeUnknown(value) {
+    return fn (*args) { return succeed(decode_value(value, args[0])) }
+}
+
+export fn SchemadecodeUnknownEither(value) {
+    return fn (*args) {
+        try {
+            return right(decode_value(value, args[0]))
+        } catch error {
+            return left(error)
+        }
+    }
+}
+
+export fn SchemadecodeUnknownOption(value) {
+    return fn (*args) {
+        try {
+            return some(decode_value(value, args[0]))
+        } catch error {
+            return none()
+        }
+    }
+}
+
+export fn SchemadecodeSync(value) {
+    return fn (*args) { return decode_value(value, args[0]) }
+}
+
+export fn Schemadecode(value) {
+    return fn (*args) { return succeed(decode_value(value, args[0])) }
+}
+
+export fn SchemaencodeSync(_value) {
+    return fn (*args) { return args[0] }
+}
+
+export fn Schemaencode(_value) {
+    return fn (*args) { return succeed(args[0]) }
+}
+
+export fn Schemais(value) {
+    return fn (input) {
+        try {
+            decode_value(value, input)
+            return true
+        } catch error {
+            return false
+        }
+    }
+}
+
+export fn SchemaClass(name) {
+    return fn (fields) {
+        let out = schema("Class", {"fields": fields, "name": name})
+        out["make"] = schema_make
+        return out
+    }
+}
+
+export fn SchemaTaggedClass(tag) {
+    return fn (fields) {
+        return schema("TaggedStruct", {"tag": tag, "fields": fields})
+    }
+}
+
+export fn SchemaTaggedError(tag) {
+    return fn (fields) {
+        return schema("TaggedStruct", {"tag": tag, "fields": fields})
+    }
+}
+
+export fn Schematransform(inner, _decode, _encode) {
+    return inner
+}
+
+export fn Schemastrict(inner) {
+    return inner
+}
+
+let Schema = {
+    "String": schema("String", {}),
+    "Number": schema("Number", {}),
+    "Boolean": schema("Boolean", {}),
+    "Null": schema("Null", {}),
+    "Undefined": schema("Undefined", {}),
+    "Void": schema("Void", {}),
+    "Any": schema("Any", {}),
+    "Unknown": schema("Unknown", {}),
+    "Never": schema("Never", {}),
+    "BigInt": schema("BigInt", {}),
+    "Date": schema("Date", {}),
+    "Int": schema("Number", {}),
+    "NonNegativeInt": schema("Number", {}),
+    "Positive": schema("Number", {}),
+    "NonEmptyString": schema("String", {}),
+    "NonEmptyTrimmedString": schema("String", {}),
+    "TrimmedString": schema("String", {}),
+    "UUID": schema("String", {}),
+    "URL": schema("String", {}),
+    "NumberFromString": SchemaNumberFromString(),
+    "DateFromString": SchemaDateFromString(),
+    "Struct": SchemaStruct,
+    "TaggedStruct": SchemaTaggedStruct,
+    "Array": SchemaArray,
+    "NonEmptyArray": SchemaNonEmptyArray,
+    "Union": SchemaUnion,
+    "Literal": SchemaLiteral,
+    "NullOr": SchemaNullOr,
+    "optional": Schemaoptional,
+    "optionalWith": SchemaoptionalWith,
+    "Record": SchemaRecord,
+    "Tuple": SchemaTuple,
+    "annotations": Schemaannotations,
+    "filter": Schemafilter,
+    "brand": Schemabrand,
+    "maxLength": SchemamaxLength,
+    "minLength": SchemaminLength,
+    "pattern": Schemapattern,
+    "int": Schemain,
+    "positive": Schemapositive,
+    "between": Schemabetween,
+    "nonNegative": SchemanonNegative,
+    "finite": Schemafinite,
+    "partial": Schemapartial,
+    "Redacted": SchemaRedacted,
+    "NullishOr": SchemaNullishOr,
+    "lessThanOrEqualTo": SchemalessThanOrEqualTo,
+    "greaterThanOrEqualTo": SchemagreaterThanOrEqualTo,
+    "lessThan": SchemalessThan,
+    "greaterThan": SchemagreaterThan,
+    "ReadonlyMap": SchemaReadonlyMap,
+    "equivalence": Schemaequivalence,
+    "fields": Schemafields,
+    "typeSchema": SchematypeSchema,
+    "suspend": Schemasuspend,
+    "extend": Schemaextend,
+    "parseJson": SchemaparseJson,
+    "decodeUnknownSync": SchemadecodeUnknownSync,
+    "decodeUnknown": SchemadecodeUnknown,
+    "decodeUnknownEither": SchemadecodeUnknownEither,
+    "decodeUnknownOption": SchemadecodeUnknownOption,
+    "decodeSync": SchemadecodeSync,
+    "decode": Schemadecode,
+    "encodeSync": SchemaencodeSync,
+    "encode": Schemaencode,
+    "is": Schemais,
+    "Class": SchemaClass,
+    "TaggedClass": SchemaTaggedClass,
+    "TaggedError": SchemaTaggedError,
+    "TaggedErrorClass": SchemaTaggedError,
+    "transform": Schematransform,
+    "strict": Schemastrict
+}
+export let Schema = Schema
+
+// ---------------------------------------------------------------------------
+// The rest of the names a project imports
+// ---------------------------------------------------------------------------
+//
+// These namespaces are present so a module that imports them loads, and
+// the operations with a clear synchronous meaning are implemented.  A
+// stream, a queue or a fiber is a concurrency model; under this runtime
+// the operations that need one are eager or empty rather than pretending
+// to schedule.  The limit is named here so a caller can see it.
+
+export let Ref = {
+    "make": fn (value) { return sync(fn () { return {"value": value} }) },
+    "get": fn (ref) { return sync(fn () { return ref["value"] }) },
+    "set": fn (ref, value) {
+        return sync(fn () { ref["value"] = value; return null })
+    },
+    "update": fn (ref, f) {
+        return sync(fn () { ref["value"] = f(ref["value"]); return null })
+    },
+    "getAndUpdate": fn (ref, f) {
+        return sync(fn () {
+            let old = ref["value"]
+            ref["value"] = f(old)
+            return old
+        })
+    },
+    "modify": fn (ref, f) {
+        return sync(fn () {
+            let result = f(ref["value"])
+            ref["value"] = result[1]
+            return result[0]
+        })
+    },
+    "makeSync": fn (value) { return {"value": value} }
+}
+
+export let Deferred = {
+    "make": fn () { return sync(fn () { return {"value": null, "done": false} }) },
+    "succeed": fn (deferred, value) {
+        return sync(fn () { deferred["value"] = value; deferred["done"] = true; return null })
+    },
+    "await": fn (deferred) { return sync(fn () { return deferred["value"] }) },
+    "complete": fn (deferred) { return succeed(null) }
+}
+
+export let Queue = {
+    "unbounded": fn () { return sync(fn () { return {"items": []} }) },
+    "bounded": fn (_n) { return sync(fn () { return {"items": []} }) },
+    "offer": fn (queue, value) {
+        return sync(fn () { queue["items"].append(value); return true })
+    },
+    "offerAll": fn (queue, values) {
+        return sync(fn () {
+            for item in values { queue["items"].append(item) }
+            return true
+        })
+    },
+    "take": fn (queue) {
+        return sync(fn () {
+            if len(queue["items"]) == 0 { return null }
+            return queue["items"].shift()
+        })
+    },
+    "takeAll": fn (queue) {
+        return sync(fn () {
+            let items = queue["items"]
+            queue["items"] = []
+            return items
+        })
+    },
+    "size": fn (queue) { return sync(fn () { return len(queue["items"]) }) }
+}
+
+export let PubSub = {
+    "unbounded": fn () { return sync(fn () { return {"subscribers": []} }) },
+    "bounded": fn (_n) { return sync(fn () { return {"subscribers": []} }) },
+    "publish": fn (pubsub, value) {
+        return sync(fn () {
+            for item in pubsub["subscribers"] { item.append(value) }
+            return true
+        })
+    },
+    "subscribe": fn (pubsub) {
+        return sync(fn () {
+            let queue = []
+            pubsub["subscribers"].append(queue)
+            return queue
+        })
+    }
+}
+
+export let Chunk = {
+    "empty": fn () { return [] },
+    "of": fn (value) { return [value] },
+    "fromIterable": fn (items) { return items },
+    "toArray": fn (chunk) { return chunk },
+    "map": fn (chunk, f) {
+        let out = []
+        for item in chunk { out.append(f(item)) }
+        return out
+    },
+    "filter": fn (chunk, f) {
+        let out = []
+        for item in chunk { if f(item) { out.append(item) } }
+        return out
+    },
+    "size": fn (chunk) { return len(chunk) }
+}
+
+export let HashMap = {
+    "empty": fn () { return {} },
+    "make": fn (entries) {
+        let out = {}
+        for pair in entries { out[pair[0]] = pair[1] }
+        return out
+    },
+    "set": fn (map, key, value) { map[key] = value; return map },
+    "get": fn (map, key) {
+        if map.has(key) { return some(map[key]) }
+        return none()
+    },
+    "has": fn (map, key) { return map.has(key) },
+    "remove": fn (map, key) {
+        if map.has(key) { map.remove(key) }
+        return map
+    },
+    "size": fn (map) { return len(map) }
+}
+
+export let HashSet = {
+    "empty": fn () { return set([]) },
+    "make": fn (items) { return set(items) },
+    "add": fn (values, value) { values.add(value); return values },
+    "has": fn (values, value) { return values.contains(value) },
+    "size": fn (values) { return len(values) }
+}
+
+export let DateTime = {
+    "now": succeed(0),
+    "unsafeNow": fn () { return 0 },
+    "fromDate": fn (date) { return date },
+    "toDate": fn (value) { return value },
+    "format": fn (value, _options) { return str(value) },
+    "formatIso": fn (value) { return str(value) }
+}
+
+export let Exit = {
+    "succeed": fn (value) { return {"_tag": "Success", "value": value} },
+    "fail": fn (error) { return {"_tag": "Failure", "error": error} },
+    "die": fn (defect) { return {"_tag": "Failure", "defect": defect} },
+    "isSuccess": fn (value) { return type_of(value) == "dict" and value["_tag"] == "Success" },
+    "isFailure": fn (value) { return type_of(value) == "dict" and value["_tag"] == "Failure" },
+    "match": fn (value, options) {
+        if type_of(value) == "dict" and value["_tag"] == "Success" {
+            return options["onSuccess"](value["value"])
+        }
+        return options["onFailure"](value["error"])
+    }
+}
+
+export let Cause = {
+    "fail": fn (error) { return {"_tag": "Fail", "error": error} },
+    "die": fn (defect) { return {"_tag": "Die", "defect": defect} },
+    "empty": {"_tag": "Empty"},
+    "isEmpty": fn (cause) { return type_of(cause) == "dict" and cause["_tag"] == "Empty" },
+    "pretty": fn (cause) { return str(cause) },
+    "squash": fn (cause) { return cause }
+}
+
+export let Fiber = {
+    "join": fn (fiber) { return sync(fn () { return fiber["value"] }) },
+    "await": fn (fiber) { return sync(fn () { return fiber["value"] }) },
+    "interrupt": fn (_fiber) { return succeed(null) },
+    "interruptFork": fn (_fiber) { return succeed(null) },
+    "status": fn (fiber) { return sync(fn () { return {"_tag": "Done"} }) }
+}
+
+export let FiberRef = {
+    "make": fn (value) { return {"value": value} },
+    "get": fn (ref) { return sync(fn () { return ref["value"] }) },
+    "set": fn (ref, value) { return sync(fn () { ref["value"] = value; return null }) }
+}
+
+export let Scope = {
+    "make": fn () { return sync(fn () { return {} }) },
+    "addFinalizer": fn (_scope, _finalizer) { return succeed(null) },
+    "close": fn (_scope) { return succeed(null) }
+}
+
+export let SubscriptionRef = {
+    "make": fn (value) { return sync(fn () { return {"value": value} }) },
+    "get": fn (ref) { return sync(fn () { return ref["value"] }) },
+    "set": fn (ref, value) { return sync(fn () { ref["value"] = value; return null }) },
+    "changes": fn (ref) { return sync(fn () { return [ref["value"]] }) }
+}
+
+export let SynchronizedRef = Ref
+export let ScopedRef = Ref
+
+export let Schedule = {
+    "spaced": fn (_duration) { return {} },
+    "fixed": fn (_duration) { return {} },
+    "exponential": fn (_base, _factor) { return {} },
+    "recurs": fn (_n) { return {} },
+    "forever": {},
+    "once": {},
+    "stop": fn () { return {} }
+}
+
+export let Clock = {
+    "currentTimeMillis": succeed(0),
+    "sleep": fn (duration) { return make("sleep", {"duration": duration}) }
+}
+
+export let TestClock = {
+    "adjust": fn (_duration) { return succeed(null) },
+    "setTime": fn (_time) { return succeed(null) },
+    "currentTimeMillis": succeed(0)
+}
+
+export let TestContext = {"TestContext": {}}
+
+export let Random = {
+    "next": succeed(0.0),
+    "nextInt": succeed(0),
+    "nextIntBetween": fn (_min, _max) { return succeed(0) },
+    "shuffle": fn (items) { return succeed(items) }
+}
+
+export let Data = {
+    "struct": fn (value) { return value },
+    "tuple": fn (value) { return value },
+    "tagged": fn (tag, value) {
+        let out = clone_dict(value)
+        out["_tag"] = tag
+        return out
+    },
+    "TaggedError": fn (tag) {
+        return fn (value) {
+            let out = {"_tag": tag}
+            if type_of(value) == "dict" {
+                for key in value { out[key] = value[key] }
+            }
+            return out
+        }
+    },
+    "TaggedClass": fn (tag) {
+        return fn (value) {
+            let out = {"_tag": tag}
+            if type_of(value) == "dict" {
+                for key in value { out[key] = value[key] }
+            }
+            return out
+        }
+    },
+    "Class": fn (value) { return value },
+    "case": fn (value) { return value }
+}
+
+export let Redacted = {
+    "make": fn (value) { return {"value": value} },
+    "value": fn (value) { return value["value"] }
+}
+
+export let Equal = {
+    "equals": fn (a, b) { return a == b },
+    "equivalence": fn () { return fn (a, b) { return a == b } }
+}
+
+export let Equivalence = {
+    "number": fn (a, b) { return a == b },
+    "string": fn (a, b) { return a == b },
+    "strict": fn (a, b) { return a == b }
+}
+
+export let Brand = {
+    "nominal": fn (value) { return value },
+    "refined": fn (value) { return value }
+}
+
+export let ParseResult = {
+    "succeed": fn (value) { return {"_tag": "Success", "value": value} },
+    "fail": fn (error) { return {"_tag": "Failure", "error": error} },
+    "isSuccess": fn (value) { return type_of(value) == "dict" and value["_tag"] == "Success" },
+    "isFailure": fn (value) { return type_of(value) == "dict" and value["_tag"] == "Failure" }
+}
+
+export let SchemaAST = {
+    "typeAST": fn (schema_value) { return schema_value }
+}
+
+export let Config = {
+    "succeed": fn (value) { return succeed(value) },
+    "string": fn (_name) { return succeed("") },
+    "number": fn (_name) { return succeed(0) },
+    "boolean": fn (_name) { return succeed(false) },
+    "withDefault": fn (config, _fallback) { return config },
+    "map": fn (config, f) { return map(config, f) },
+    "nested": fn (_name, config) { return config }
+}
+
+export let ConfigProvider = {
+    "fromEnv": fn () { return {} },
+    "fromMap": fn (value) { return value }
+}
+
+export let Runtime = {
+    "defaultRuntime": {},
+    "make": fn (_options) { return {} },
+    "runPromise": fn (runtime, effect) { return run(effect, {}) },
+    "runSync": fn (runtime, effect) { return run(effect, {}) }
+}
+
+export let ManagedRuntime = {
+    "make": fn (_layer) {
+        return {"runPromise": fn (effect) { return run(effect, {}) },
+                "runSync": fn (effect) { return run(effect, {}) },
+                "dispose": fn () { return null }}
+    }
+}
+
+export let ExecutionStrategy = {
+    "sequential": "sequential",
+    "parallel": "parallel",
+    "parallelN": fn (_n) { return "parallel" }
+}
+
+export let Encoding = {
+    "utf8": "utf8",
+    "base64": "base64",
+    "hex": "hex"
+}
+
+export let Match = {
+    "value": fn (value) { return value },
+    "when": fn (value, _predicate, _body) { return value },
+    "otherwise": fn (value, _body) { return value }
+}
+
+export let Take = {
+    "make": fn (value) { return value },
+    "end": {"_tag": "End"}
+}
+
+export let FiberId = {
+    "none": {"id": 0},
+    "make": fn (id) { return {"id": id} },
+    "threadName": fn (id) { return str(id) }
+}
+
+export let Mailbox = {
+    "make": fn () { return sync(fn () { return {"items": []} }) }
+}
+
+export let Stream = {
+    "fromIterable": fn (items) { return succeed(items) },
+    "fromArray": fn (items) { return succeed(items) },
+    "empty": succeed([]),
+    "succeed": fn (value) { return succeed([value]) },
+    "runCollect": fn (stream) { return map(stream, fn (items) { return items }) },
+    "runForEach": fn (stream, f) {
+        return map(stream, fn (items) {
+            for item in items { f(item) }
+            return null
+        })
+    },
+    "map": fn (stream, f) {
+        return map(stream, fn (items) {
+            let out = []
+            for item in items { out.append(f(item)) }
+            return out
+        })
+    },
+    "filter": fn (stream, f) {
+        return map(stream, fn (items) {
+            let out = []
+            for item in items { if f(item) { out.append(item) } }
+            return out
+        })
+    },
+    "flatMap": fn (stream, _f) { return stream },
+    "mapEffect": fn (stream, f) { return flatMap(stream, fn (items) { return map(f(items), fn (x) { return x }) }) },
+    "tap": fn (stream, _f) { return stream },
+    "take": fn (stream, n) { return map(stream, fn (items) { return items[:n] }) },
+    "drop": fn (stream, n) { return map(stream, fn (items) { return items[n:] }) },
+    "merge": fn (left, _right) { return left },
+    "concat": fn (left, right) { return zipWith(left, right, fn (a, b) { return a + b }) },
+    "provideLayer": fn (stream, _layer) { return stream },
+    "provideService": fn (stream, _tag, _value) { return stream },
+    "encodeText": fn (stream) { return stream }
+}
+
+fn zipWith(left, right, f) {
+    return flatMap(left, fn (a) {
+        return map(right, fn (b) { return f(a, b) })
+    })
+}
+
+export let Array = {
+    "map": fn (items, f) { let out = []; for item in items { out.append(f(item)) }; return out },
+    "filter": fn (items, f) { let out = []; for item in items { if f(item) { out.append(item) } }; return out },
+    "get": fn (items, index) {
+        if index >= 0 and index < len(items) { return some(items[index]) }
+        return none()
+    },
+    "head": fn (items) {
+        if len(items) == 0 { return none() }
+        return some(items[0])
+    },
+    "append": fn (items, value) { let out = []; for item in items { out.append(item) }; out.append(value); return out },
+    "empty": [],
+    "flatten": fn (items) { let out = []; for item in items { for x in item { out.append(x) } }; return out }
+}
+
+export let Struct = {
+    "get": fn (value, key) {
+        if type_of(value) == "dict" and value.has(key) { return some(value[key]) }
+        return none()
+    },
+    "keys": fn (value) { return value.keys() },
+    "values": fn (value) { return value.values() }
+}

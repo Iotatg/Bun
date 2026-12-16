@@ -362,19 +362,110 @@ def test_a_class_becomes_a_struct_and_its_methods(tmp_path):
         "print(c.bump())\n"
         "print(c.bump())\n")})
     text = open(files["counter"], encoding="utf-8").read()
-    assert "struct Counter {" in text
-    assert "impl Counter {" in text
+    assert "struct __cls_Counter {" in text
+    assert "impl __cls_Counter {" in text
+    assert "fn Counter(step)" in text
     assert "fn bump(self)" in text
     assert bun_output(files["counter"]) == "3\n6\n"
 
 
-def test_a_class_exported_to_another_module_is_refused():
-    """Bun's `export` precedes only `fn`, `let` and `var`: say so."""
-    program = frontends.get("typescript").read("export class A { x = 1 }\n",
-                                               "a.ts")
-    with pytest.raises(PortError) as caught:
-        backends.get("bun").emit(program)
-    assert "exported" in str(caught.value)
+def test_a_class_exported_to_another_module_links(tmp_path):
+    """An exported class is a constructor function another module imports."""
+    files = emit_pair(tmp_path, {
+        "point": "export class Point {\n"
+                 "  x: number\n"
+                 "  y: number\n"
+                 "  constructor(x: number, y: number) {\n"
+                 "    this.x = x\n"
+                 "    this.y = y\n"
+                 "  }\n"
+                 "  norm(): number {\n"
+                 "    return Math.sqrt(this.x * this.x + this.y * this.y)\n"
+                 "  }\n"
+                 "}\n",
+        "main": 'import { Point } from "./point"\n'
+                "const p = new Point(3, 4)\n"
+                "print(p.norm())\n",
+    })
+    assert "export fn Point(x, y)" in open(files["point"],
+                                            encoding="utf-8").read()
+    assert bun_output(files["main"]) == "5.0\n"
+
+
+def test_an_object_literal_carries_its_own_methods(tmp_path):
+    """`counter.add(2)` calls the function stored under `add` with `this`."""
+    files = emit_pair(tmp_path, {"object": (
+        "const counter = {\n"
+        "  count: 0,\n"
+        "  add(n: number): number {\n"
+        "    this.count = this.count + n\n"
+        "    return this.count\n"
+        "  },\n"
+        "  reset() { this.count = 0 },\n"
+        "}\n"
+        "print(counter.add(2), counter.add(3))\n"
+        "counter.reset()\n"
+        "print(counter.count)\n")})
+    text = open(files["object"], encoding="utf-8").read()
+    assert "__method(" in text
+    assert bun_output(files["object"]) == "2 5\n0\n"
+
+
+def test_the_effect_runtime_runs_gen_pipe_and_schema(tmp_path):
+    """`effect` is a compatibility runtime, not only a syntax rewrite."""
+    files = emit_pair(tmp_path, {"effect": (
+        'import { Effect, Schema, pipe } from "effect"\n'
+        "const program = Effect.gen(function* () {\n"
+        "  const a: number = yield* Effect.succeed(20)\n"
+        "  const b: number = yield* Effect.sync(() => 22)\n"
+        "  return a + b\n"
+        "})\n"
+        "print(Effect.runSync(program))\n"
+        "const doubled = program.pipe(Effect.map((x: number) => x * 2))\n"
+        "print(Effect.runSync(doubled))\n"
+        "const failed = Effect.fail('no').pipe(\n"
+        "  Effect.catchAll((e: string) => Effect.succeed('caught ' + e)))\n"
+        "print(Effect.runSync(failed))\n"
+        "const Person = Schema.Struct({ name: Schema.String, age: Schema.Number })\n"
+        "const p = Schema.decodeUnknownSync(Person)({ name: 'Asha', age: 31 })\n"
+        "print(p.name, p.age)\n")})
+    text = open(files["effect"], encoding="utf-8").read()
+    assert 'from "bun:compat/effect"' in text
+    assert "yield Effect.succeed(20)" in text
+    assert bun_output(files["effect"]) == "42\n84\ncaught no\nAsha 31\n"
+
+
+def test_a_reexport_links_through_the_tree(tmp_path):
+    """`export *` and `export { a as b }` carry names across three files."""
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "math.ts").write_text(
+        "export const TAU = 6.28\n"
+        "export function double(x: number) { return x * 2 }\n"
+        "export interface Hidden { x: number }\n", encoding="utf-8")
+    (source / "index.ts").write_text(
+        'export { TAU as CIRCLE, type Hidden } from "./math"\n'
+        'export * from "./math"\n', encoding="utf-8")
+    (source / "main.ts").write_text(
+        'import { CIRCLE, double } from "./index"\n'
+        "print(CIRCLE, double(3))\n", encoding="utf-8")
+    out = tmp_path / "out"
+    report = project.port_tree(str(source), "bun", out=str(out),
+                               source="typescript")
+    assert report.count("refused") == 0, report.text()
+    text = (out / "index.bun").read_text(encoding="utf-8")
+    assert "export let CIRCLE" in text
+    assert "Hidden" not in text
+    assert bun_output(str(out / "main.bun")) == "6.28 6\n"
+
+
+def test_a_symbol_registry_name_is_a_stable_key(tmp_path):
+    files = emit_pair(tmp_path, {"symbol": (
+        'const TypeId = Symbol.for("@example/TypeId")\n'
+        "const table = {}\n"
+        "table[TypeId] = 7\n"
+        "print(table[Symbol.for('@example/TypeId')], TypeId === Symbol.for('@example/TypeId'))\n")})
+    assert bun_output(files["symbol"]) == "7 true\n"
 
 
 def test_try_throw_and_finally_keep_their_shape(tmp_path):
@@ -465,7 +556,7 @@ def test_async_is_refused_unless_the_port_asks_to_lower_it(tmp_path):
 
 @pytest.mark.parametrize("source,word", [
     ("const re = /ab+c/\n", "regular expression"),
-    ('import { x } from "effect"\n', "package"),
+    ('import { x } from "left-pad"\n', "package"),
     ("class A extends B {}\n", "inheritance"),
 ])
 def test_a_construct_the_core_cannot_hold_is_named(source, word):

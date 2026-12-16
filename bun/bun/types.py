@@ -206,6 +206,8 @@ BUILTIN_SIGNATURES = {
     "reversed": [((LIST,), LIST)],
     "next": [((ANY,), ANY), ((ANY, ANY), ANY)],
     "send": [((ANY, ANY), ANY)],
+    "__method": [((ANY,), ANY)],
+    "generator_result": [((ANY,), ANY)],
     "set": [((), SET), ((LIST,), SET)],
     # The builtins of the self hosted front end. They exist so the front end
     # can run on its own runtime, a normal program does not have them.

@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.14.0 — 2026-12-16
+
+The compatibility layer.  0.13.1 showed that the 0.13.0 port of
+`magnitudedev/magnitude` was bounded by two things a syntax translation
+cannot carry: a dictionary with methods, and a runtime a project imports.
+This wave answers both, and links classes and re-exports across files.
+
+- **Method objects.**  A dictionary can carry its own methods: a function
+  stored under a key is called by `obj.key(...)` before the dictionary's
+  built-in method of that name.  A function marked with `__method` gets
+  the dictionary as its first argument, and an object-literal method is
+  written as `__method(fn (self, k, v) { ... })` so `this.field` reads
+  and writes the dictionary's keys.  `this` is allowed only inside a
+  class method or an object method.
+- **The `effect` runtime in Bun.**  `lib/bun/compat/effect.bun` is a
+  compatibility module for the part of `effect` a ported project calls:
+  `Effect` (`gen`, `succeed`, `fail`, `sync`, `map`, `flatMap`,
+  `catchAll`, `mapError`, `either`, `exit`, `all`, `forEach`, `zip`,
+  `provide`, `provideService`, `scoped`, `acquireRelease`, `ensuring`,
+  `runSync`, `runPromise`, and the data-last `pipe` forms), `Schema`
+  (`Struct`, `TaggedStruct`, `Literal`, `Union`, `Array`, `NullOr`,
+  `Record`, `Tuple`, `optionalWith`, `parseJson`, `decodeUnknownSync`,
+  `encodeSync`, `is`, the refinement stages and schema methods `.pipe` /
+  `.make`), `Option`, `Either`, `Context`, `Layer`, `Logger`, `Console`,
+  `Duration`, `Ref`, `Deferred`, `Queue`, `PubSub`, `Chunk`, `HashMap`,
+  `HashSet`, `DateTime`, `Exit`, `Cause`, `Fiber`, `Scope`, `Schedule`,
+  `Data`, `Redacted`, `Config`, `Runtime`, `Stream` and the rest of the
+  names a module imports.  `import ... from "effect"` maps to it.
+- **Generators reach the runtime.**  The TypeScript reader reads
+  `function*` and `yield`/`yield*` as generator lambdas and a `yield`
+  node; Bun's generators gain `generator_result`, so `Effect.gen` can
+  return a value after its last `yield`.  Concurrency in the compat
+  runtime is synchronous and single-threaded; that limit is stated in
+  `docs/reference/port.md` §11.
+- **Cross-file links.**  A class is a struct with an internal name
+  (`__cls_Name`) plus a constructor function named after the class, so an
+  exported class can be imported and constructed in another module and
+  its methods still dispatch.  Named re-exports (`export { a as b } from`)
+  become a namespace import and exported bindings; wildcard re-exports
+  (`export * from`) are resolved by the tree porter against the target's
+  exports.  Type-only specifiers are removed instead of being imported.
+  `export "path"` side-effect imports are written with the alias Bun's
+  grammar requires.
+- **Smaller fixes that a real module needed.**  A colon inside an object
+  literal passed as a call argument is no longer stripped as a type
+  annotation; `Symbol.for("x")` is a stable string key; `Number.isInteger`,
+  `Number.isSafeInteger`, `Number.isFinite`, `Number.isNaN` and
+  `Number.MAX_SAFE_INTEGER` keep their meanings; a `match` arm that is a
+  dictionary value is parenthesised; reading `dict.field` reads the key.
+- **Measured.**  `bun port repo magnitude --from typescript --to bun
+  --lower-async` now ports **188** of 1878 files (was 80), **93** load
+  under Bun (was 35), and **65** of the 160 non-empty modules run (was
+  35 of 52).  The other 95 fail only because a module they import was
+  refused; 0 fail on their own text.  28 are type-only modules.
+  `tests/test_port.py` has **52** checks (was 48), including object
+  methods, `Effect.gen` + `Schema`, exported classes, re-export chains and
+  `Symbol.for`.
+
 All notable changes to the Bun language are recorded here.  The version
 number is the one `bun version` prints; a release is only made after the
 full test suite passes and the maturity probe has written a real receipt.

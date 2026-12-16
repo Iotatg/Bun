@@ -252,15 +252,36 @@ def this():
     return {"k": "this"}
 
 
-def lambda_(params, body):
+def lambda_(params, body, generator=False, method=False):
     """A function where a value is expected: `(x) => x + 1`.
 
     The core keeps the body as statements, so a target that only has
     expression-level lambdas can still take the single-`return` form and
-    refuse the rest by name.
+    refuse the rest by name.  A generator function (`function*`) and an
+    object-literal method (`{ set(k, v) { ... } }`) carry a flag; a
+    target that has neither refuses them rather than dropping the flag.
     """
-    return {"k": "lambda", "params": [dict(item) for item in params],
+    node = {"k": "lambda", "params": [dict(item) for item in params],
             "body": list(body)}
+    if generator:
+        node["generator"] = True
+    if method:
+        node["method"] = True
+    return node
+
+
+def yield_(value=None):
+    """`yield x` as an expression: the value goes out, an answer comes in."""
+    return {"k": "yield", "value": value}
+
+
+def reexport(path, names=None):
+    """`export { a, b as c } from "./x"`, or `export * from "./x"`.
+
+    `names` is a list of [imported, exported] pairs, or None for a
+    wildcard, whose names a project-level linker resolves.
+    """
+    return {"k": "reexport", "path": path, "names": names}
 
 
 def ret(value=None):
@@ -291,10 +312,10 @@ def import_(path, names=(), alias=None):
 
 EXPR_KINDS = ("int", "float", "str", "bool", "null", "list", "dict", "var",
               "bin", "un", "index", "method", "call", "fstring", "attr",
-              "cond", "new", "this", "lambda")
+              "cond", "new", "this", "lambda", "yield")
 STMT_KINDS = ("let", "assign", "aug", "if", "while", "for", "fn", "return",
               "break", "continue", "expr", "print", "import", "class",
-              "try", "throw")
+              "try", "throw", "reexport")
 
 
 def is_expr(node):
@@ -338,6 +359,8 @@ def children(node):
     if kind == "lambda":
         out = [p["default"] for p in node["params"] if p.get("default")]
         return out + list(node["body"])
+    if kind == "yield":
+        return [node["value"]] if node.get("value") else []
     if kind == "class":
         out = [item["default"] for item in node["fields"] if item.get("default")]
         for item in node["methods"]:
@@ -460,6 +483,8 @@ _REQUIRED = {
     "try": (("body", "any"), ("handler", "any")),
     "throw": (("value", "expr"),),
     "lambda": (("params", "any"), ("body", "any")),
+    "yield": (("value", "any"),),
+    "reexport": (("path", "any"),),
 }
 
 

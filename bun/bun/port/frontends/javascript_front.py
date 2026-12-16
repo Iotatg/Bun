@@ -18,6 +18,7 @@ import os
 import re
 
 from .. import ir
+from ..mapping import COMPAT_PACKAGES
 from ..ir import PortError
 
 KEYWORDS = {"let", "const", "var", "function", "if", "else", "while", "for",
@@ -327,7 +328,9 @@ class Parser:
         self.top_names = set()
         self.depth = 0
         self.in_lambda = 0
+        self.allow_this = False
         self.export_names = set()
+        self.reexports = []
 
     # ---- token helpers ------------------------------------------------
 
@@ -479,6 +482,10 @@ class Parser:
 
     def function(self):
         self.next()
+        if self.accept("*"):
+            self.generator = True
+        else:
+            self.generator = False
         name = self.next()
         if name.kind != "ident":
             self.refuse(name, "an anonymous function expression")
@@ -509,6 +516,8 @@ class Parser:
         """A module path Bun can open, or a refusal naming the package."""
         if raw.startswith("bun:kit/"):
             return raw
+        if raw in COMPAT_PACKAGES:
+            return COMPAT_PACKAGES[raw]
         if raw.startswith("."):
             for extension in (".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
                               ".json"):
@@ -579,24 +588,54 @@ class Parser:
             self.skip_statement()
             return None
         if self.at_punct("*"):
-            self.refuse(token, "a re-export")
+            self.next()
+            if self.at_word("as"):
+                self.refuse(token, "a namespace re-export")
+            self.expect("from")
+            path_token = self.next()
+            path = self.module_path(path_token.value, token)
+            self.accept(";")
+            return ir.reexport(path, None)
         if self.at_punct("{"):
             self.next()
             names = []
+            pairs = []
             while not self.at_punct("}"):
+                if self.at_word("type"):
+                    # `export { type X, Y }` names a type; only Y exists
+                    # at runtime.
+                    self.next()
+                    item = self.next()
+                    if self.accept("as"):
+                        self.next()
+                    if not self.accept(","):
+                        break
+                    continue
                 item = self.next()
                 if item.kind != "ident":
                     self.refuse(item, "an exported name")
                 if self.accept("as"):
-                    self.refuse(item, "a renamed export")
-                names.append(item.value)
+                    alias = self.next()
+                    if alias.kind != "ident":
+                        self.refuse(alias, "an exported name")
+                    pairs.append([item.value, alias.value])
+                else:
+                    names.append(item.value)
+                    pairs.append([item.value, item.value])
                 if not self.accept(","):
                     break
             self.expect("}")
             if self.at_word("from"):
-                self.refuse(token, "a re-export")
+                self.next()
+                path_token = self.next()
+                path = self.module_path(path_token.value, token)
+                self.accept(";")
+                return ir.reexport(path, pairs)
             self.accept(";")
             self.export_names.update(names)
+            for original, exported in pairs:
+                if original != exported:
+                    self.refuse(token, "a renamed export")
             return None
         if self.at_word("function"):
             node = self.function()
@@ -702,7 +741,13 @@ class Parser:
             self.expect(")")
             if self.at_punct(":"):
                 self.refuse(self.peek(), "a TypeScript return type")
-            methods.append(ir.method_(name.value, params, self.block(),
+            saved_this = self.allow_this
+            self.allow_this = True
+            try:
+                body = self.block()
+            finally:
+                self.allow_this = saved_this
+            methods.append(ir.method_(name.value, params, body,
                                       static=static))
             return
         if self.at_punct(":"):
@@ -1025,6 +1070,15 @@ class Parser:
             if target.value == "Set":
                 return self.postfix(ir.call(ir.var("set"), args))
             return self.postfix(ir.new(target.value, args))
+        if token.kind == "ident" and token.value == "yield":
+            self.next()
+            self.accept("*")
+            if (self.at_punct(";") or self.at_punct("}") or self.at_punct(")")
+                    or self.at_punct("]") or self.at_punct(",")
+                    or self.peek().kind == "eof"
+                    or self.peek().line > token.line):
+                return ir.yield_(None)
+            return ir.yield_(self.expression())
         if token.kind == "ident" and token.value == "await":
             if not OPTIONS["lower_async"]:
                 self.refuse(token, "an `await` expression")
@@ -1093,7 +1147,7 @@ class Parser:
                    "toUpperCase": "upper", "toLowerCase": "lower",
                    "startsWith": "starts_with", "endsWith": "ends_with",
                    "replace": "replace", "includes": "contains",
-                   "has": "contains", "indexOf": "index_of",
+                   "indexOf": "index_of",
                    "charAt": "char_at",
                    "map": "map", "filter": "filter", "reduce": "reduce",
                    "find": "find", "findIndex": "find_index",
@@ -1102,8 +1156,10 @@ class Parser:
                    "shift": "shift", "splice": "splice"}
         spelled = mapping.get(name.value)
         if spelled is None:
-            if name.value in JS_ONLY_METHODS:
-                self.refuse(name, "the method `%s`" % name.value)
+            # A method name the JavaScript library has is kept as written:
+            # the receiver may be an object that carries its own method
+            # (`headers.set`, `stream.on`, an effect's `.pipe`), and the
+            # runtime refuses only if the receiver has no such method.
             spelled = name.value
         return ir.method(receiver, spelled, args)
 
@@ -1112,8 +1168,10 @@ class Parser:
 
         A name on the expression is how the function calls itself, so a body
         that uses it is refused rather than written without its recursion.
+        A `*` after `function` makes the function a generator.
         """
         token = self.next()
+        generator = bool(self.accept("*"))
         name = None
         if self.peek().kind == "ident":
             name = self.next().value
@@ -1135,16 +1193,19 @@ class Parser:
         if self.at_punct(":"):
             self.refuse(self.peek(), "a TypeScript return type")
         self.in_lambda += 1
+        saved_this = self.allow_this
+        self.allow_this = False
         try:
             body = self.block()
         finally:
             self.in_lambda -= 1
+            self.allow_this = saved_this
         if name is not None:
             for node in ir.walk(body):
                 if isinstance(node, dict) and node.get("k") == "var" \
                         and node["name"] == name:
                     self.refuse(token, "a recursive function expression")
-        return ir.lambda_(params, body)
+        return ir.lambda_(params, body, generator=generator)
 
     def _arrow_ahead(self):
         """Is the value at this position the head of an arrow function?"""
@@ -1231,10 +1292,14 @@ class Parser:
                 return self.math()
             if token.value == "JSON":
                 return self.json()
+            if token.value == "Number":
+                return self.number_object()
             if token.value == "Date":
                 return self.date()
             if token.value == "process":
                 return self.process()
+            if token.value == "Symbol":
+                return self.symbol()
             if token.value in ("Bun", "Deno", "globalThis", "window",
                                "document", "require", "module", "exports"):
                 self.refuse(token, "the host object `%s`" % token.value)
@@ -1252,8 +1317,8 @@ class Parser:
             if token.value in ("class", "new"):
                 self.refuse(token, "a `%s` expression" % token.value)
             if token.value == "this":
-                if self.in_lambda:
-                    self.refuse(token, "`this` inside a nested function")
+                if not self.allow_this:
+                    self.refuse(token, "`this` outside a method")
                 return ir.this()
             return ir.var(token.value)
         if token.kind == "punct" and token.value == "(":
@@ -1276,6 +1341,37 @@ class Parser:
                 key = self.next()
                 if key.kind == "ident":
                     key_node = ir.str_(key.value)
+                    if self.at_punct("("):
+                        self.next()
+                        params = [ir.param("self")]
+                        while not self.at_punct(")"):
+                            item = self.next()
+                            if item.kind != "ident":
+                                self.refuse(item, "a destructured parameter")
+                            if self.at_punct(":"):
+                                self.refuse(item, "a TypeScript parameter type")
+                            default = None
+                            if self.accept("="):
+                                default = self.expression()
+                            params.append(ir.param(item.value, default))
+                            if not self.accept(","):
+                                break
+                        self.expect(")")
+                        if self.at_punct(":"):
+                            self.refuse(self.peek(), "a TypeScript return type")
+                        saved_this = self.allow_this
+                        self.allow_this = True
+                        self.in_lambda += 1
+                        try:
+                            body = self.block()
+                        finally:
+                            self.in_lambda -= 1
+                            self.allow_this = saved_this
+                        entries.append((key_node, ir.lambda_(
+                            params, body, method=True)))
+                        if not self.accept(","):
+                            break
+                        continue
                     if self.at_punct(",") or self.at_punct("}"):
                         entries.append((key_node, ir.var(key.value)))
                         if not self.accept(","):
@@ -1322,6 +1418,33 @@ class Parser:
         self.expect(")")
         return ir.call(ir.var("now_ms"), [])
 
+    def symbol(self):
+        """`Symbol.for("x")` is a registered name; Bun has no symbol type.
+
+        A registered symbol is a stable identity, so it is written as a
+        string with a reserved prefix: the same `for` call gives the same
+        value, and a dictionary keyed by it reads the same entry.  The
+        well-known symbols (`Symbol.iterator`, ...) get the same kind of
+        name; a fresh `Symbol("x")` has no stable spelling and is refused.
+        """
+        self.next()  # the dot
+        name = self.next()
+        if name.value == "for":
+            self.expect("(")
+            argument = self.expression()
+            self.expect(")")
+            return ir.bin_("+", ir.str_("@@symbol:"), argument)
+        if name.value == "keyFor":
+            self.expect("(")
+            argument = self.expression()
+            self.expect(")")
+            return ir.method(argument, "slice", [ir.int_(9)])
+        if name.value in ("iterator", "asyncIterator", "asyncDispose",
+                          "dispose", "hasInstance", "toPrimitive",
+                          "toStringTag"):
+            return ir.str_("@@symbol:" + name.value)
+        self.refuse(name, "`Symbol.%s`" % name.value)
+
     def process(self):
         """`process.env.X` is `getenv("X")`; the rest of the host is not Bun."""
         self.next()  # the dot
@@ -1347,6 +1470,32 @@ class Parser:
         if name.value == "argv":
             return ir.call(ir.var("args"), [])
         self.refuse(name, "`process.%s`" % name.value)
+
+    def number_object(self):
+        """`Number.isInteger`, `Number.MAX_SAFE_INTEGER` and the rest."""
+        self.next()  # the dot
+        name = self.next()
+        constants = {"MAX_SAFE_INTEGER": "9007199254740991",
+                     "MIN_SAFE_INTEGER": "-9007199254740991"}
+        if name.value in constants:
+            return ir.int_(int(constants[name.value]))
+        helpers = {"isInteger": "__bun_is_integer",
+                   "isSafeInteger": "__bun_is_safe_integer",
+                   "isFinite": "__bun_is_finite",
+                   "isNaN": "__bun_is_nan"}
+        if name.value in helpers:
+            self.expect("(")
+            argument = self.expression()
+            self.expect(")")
+            return ir.call(ir.var(helpers[name.value]), [argument])
+        if name.value == "parseInt":
+            self.expect("(")
+            argument = self.expression()
+            if self.accept(","):
+                self.expression()
+            self.expect(")")
+            return ir.call(ir.var("int"), [argument])
+        self.refuse(name, "`Number.%s`" % name.value)
 
     def math(self):
         self.next()  # the dot
@@ -1558,37 +1707,79 @@ def _strip_type_imports(source):
                     "", source, flags=re.MULTILINE)
     source = re.sub(r"^[ \t]*import\s+type\s*\{[^}]*\}\s*;?",
                     "", source, flags=re.MULTILINE)
-    source = re.sub(r"\{([^{}]*?)\}",
-                    lambda match: "{" + re.sub(
-                        r"(^|,)\s*type\s+(?=[A-Za-z_$])", r"\1 ", match.group(1)
-                    ) + "}", source)
+    def drop_types(match):
+        body = match.group(1)
+        parts = body.split(",")
+        kept = [part for part in parts
+                if not re.match(r"^\s*type\s+[A-Za-z_$]", part)]
+        return "{" + ",".join(kept) + "}"
+
+    source = re.sub(r"\{([^{}]*?)\}", drop_types, source)
     return source
 
 
 def _strip_in_parens(line):
     """Remove the annotations of a parameter list, and only those.
 
-    `(a: string, b: number)` keeps its two names; `f({ a: 1 })` keeps its
-    object entry, because an annotation is followed by `,`, `)` or `=`
-    and an entry is followed by `}`.
+    A colon is an annotation only at the top level of the parentheses:
+    inside `{ ... }` or `[ ... ]` it is an object entry or a computed
+    key.  The scanner walks the text once and skips a type from its
+    colon to the next top-level `,` or `=`, so `f({ a: T, b: U })` keeps
+    both entries while `(a: T, b: U)` keeps both names.
     """
-
     def fix(match):
         inner = match.group(1)
-        inner = re.sub(r":\s*\{[^{}]*\}(?=\s*[,=]|$)", "", inner)
-        inner = re.sub(r":\s*[A-Za-z_$][\w$.<>\[\]|&, ]*(?=\s*[,)=]|$)", "",
-                       inner)
-        return "(" + inner + ")"
+        out = []
+        at = 0
+        depth = 0
+        while at < len(inner):
+            char = inner[at]
+            if char in "{[(":
+                depth += 1
+                out.append(char)
+                at += 1
+                continue
+            if char in "}])":
+                depth = max(0, depth - 1)
+                out.append(char)
+                at += 1
+                continue
+            if char == ":" and depth == 0:
+                at += 1
+                skip = 0
+                while at < len(inner):
+                    current = inner[at]
+                    if current in "<([{":
+                        skip += 1
+                    elif current in ">)]}":
+                        if skip == 0:
+                            break
+                        skip -= 1
+                    elif current in ",=" and skip == 0:
+                        break
+                    at += 1
+                continue
+            out.append(char)
+            at += 1
+        return "(" + "".join(out) + ")"
 
     return re.sub(r"\(([^()]*)\)", fix, line)
 
 
 def _strip_import_types(line):
-    """`import { type A, B }` keeps `B`: the `type` keyword is the only type."""
+    """`import { type A, B }` keeps only `B`.
+
+    A type-only specifier names nothing at runtime, so it is removed from
+    the list rather than leaving the word `type` behind: the module on the
+    other side does not export it, and a runtime import of it would fail.
+    """
     if "{" not in line or "}" not in line:
         return line
     head, _, rest = line.partition("{")
     body, _, tail = rest.rpartition("}")
-    body = re.sub(r"(^|,)\s*type\s+(?=[A-Za-z_$])", r"\1 ", body)
-    body = re.sub(r"(^|,)\s*type\s+(?=[A-Za-z_$])", r"\1 ", body)
-    return head + "{" + body + "}" + tail
+    parts = body.split(",")
+    kept = [part for part in parts
+            if not re.match(r"^\s*type\s+[A-Za-z_$]", part)]
+    if not any(part.strip() for part in kept):
+        return ""
+    return head + "{" + ",".join(kept) + "}" + tail

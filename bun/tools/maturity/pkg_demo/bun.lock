@@ -1,5 +1,5 @@
 {
-  "generated_by": "bun pkg lock 0.13.1",
+  "generated_by": "bun pkg lock 0.14.0",
   "manifest": "bun.toml",
   "packages": [
     "ai",
@@ -28,5 +28,5 @@
     "tensor",
     "web"
   ],
-  "sha256": "4661cc8409791250a6eb5384ae943c13611d068a78db5b3d09a9e5587b1e13b0"
+  "sha256": "fcaa9e85de09abfd0d8eea0929e36c3961faee22f4e404bc14e2e8d75fee1d31"
 }

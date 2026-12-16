@@ -19,6 +19,7 @@ class BunFunction:
     source: object = None
     param_specs: list[object] = None
     is_generator: bool = False
+    is_method: bool = False
 
 
 @record

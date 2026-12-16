@@ -105,6 +105,15 @@ KIT_IMPORTS = {
 }
 
 
+# Packages a TypeScript project imports that have a Bun compatibility
+# runtime in `lib/bun/compat`.  The module keeps the names the source
+# imported, so `import { Effect, Schema } from "effect"` becomes
+# `import { Effect, Schema } from "bun:compat/effect"`.
+COMPAT_PACKAGES = {
+    "effect": "bun:compat/effect",
+}
+
+
 MODULE_FUNCTIONS = {
     ("json", "encode"): {
         "python": "json.dumps({0})",

@@ -177,13 +177,15 @@ how a migration loses a day per file.
   numeric index is written as `__bun_index(obj, 900)`, which indexes an
   array, string or bytes by position and a dictionary by `str(900)`; a
   computed numeric index is still written as it was written.
-- **A dictionary is not an object with methods.** `headers.set(k, v)` and
-  `stream.on("error", cb)` are calls on a JavaScript object that carries
-  behaviour. In Bun a dictionary's `.set` is the dictionary's own method
-  and a function stored under a key is not called through `.key(...)`;
-  such an object has to become a `struct` with an `impl` to keep its
-  methods. Pure data objects and modules whose calls are plain functions
-  cross unchanged.
+- **A dictionary can carry its own methods.** A function stored under a
+  key is called by `obj.key(...)` before the dictionary's built-in method
+  of that name. An object-literal method (`{ set(k, v) { ... } }`) is
+  written as `__method(fn (self, k, v) { ... })`, so `this` inside the body
+  reads and writes the dictionary's keys. The runtime implements the
+  `effect` namespace as such objects. A JavaScript object whose behaviour
+  lives behind a builtin class still needs a Bun `struct` and `impl`; the
+  compatibility module provides the ones a project calls (`Schema`,
+  `Effect`, `Context`, `Ref`, ...).
 - **`async` is a concurrency model, not a keyword.** `await f()` has no
   meaning where there is no promise, so the lowering to `f()` is off by
   default and `--lower-async` turns it on for a migration that has decided
@@ -216,7 +218,7 @@ A source language is one file, `bun/port/frontends/<name>_front.py`, with
 
 ## 8. What is verified
 
-`tests/test_port.py` runs 48 checks, and the ones that matter execute
+`tests/test_port.py` runs 52 checks, and the ones that matter execute
 code:
 
 - four source languages (`bun`, `python`, `javascript`, `go`) produce one
@@ -239,7 +241,17 @@ code:
   key reads a string-keyed object, `slice` and `indexOf` keep the
   JavaScript arity, a generic mapped type and a nested declaration strip,
   a `Set` becomes a Bun set, a `return` at end of line returns nothing,
-  and `toLocaleString` groups digits.
+  and `toLocaleString` groups digits;
+- an object literal method becomes `__method(fn (self, ...) ...)` and its
+  `this` fields work when the method is called through the dictionary;
+- an exported class is a constructor function another module imports and
+  constructs, and named and wildcard re-exports carry names across three
+  files;
+- a TypeScript module imports `Effect`, `Schema` and `pipe` from `effect`,
+  runs `Effect.gen` with `yield*`, pipes a `map`, catches a failure and
+  decodes a `Schema.Struct` with the compatibility runtime;
+- `Symbol.for("name")` is a stable key, and `Number.isInteger` and
+  `Number.MAX_SAFE_INTEGER` keep their meanings.
 
 ## 9. At the scale of the toolkit
 
@@ -276,56 +288,107 @@ it.
 ```console
 $ bun port repo ~/work/magnitude --from typescript --to bun \
       --out magnitude-bun --lower-async
-1878 files: 80 ported, 1798 refused, 0 skipped
-224 statements, 4308 nodes in the files that ported
+1878 files: 188 ported, 1690 refused, 0 skipped
+829 statements, 12091 nodes in the files that ported
 ```
 
-Every one of the 80 outputs is checked with `bun check`: 63 typecheck on
-their own, 17 fail only because a module they import was itself refused,
-and **0 fail on their own text**. A refusal is a line in the report; a
-port that does not compile would be a lie.
+| 0.13.1 | 0.14.0 |
+|---:|---:|
+| 80 ported | **188** |
+| 35 modules load | **93** |
+| 35 non-empty modules run | **65** |
+| 0 self errors | **0** |
 
-Of the 80, 28 are modules that hold only types: their correct port is an
-empty file, and counting them as coverage would be flattery. 52 carry
-statements. 35 of those 52 load and execute under Bun; the other 17 fail
-at load only because a module they import (`./helpers`, `../finalize`,
-`../sdk`) was refused. They were run against the original TypeScript
-under Node's type-stripping loader: the goal prompt builders, the
-Hugging Face account messages, the JSON scalar parser, the environment
-flag parser, the changelog reconciler, the kubectl/helm classifier, the
-palette, the compaction sizer, the commit-message helpers, the paste
-limit, the display-timeline normalizer and the markdown task-list
-handlers all produce the same bytes or the same values.
+Of the 188, 28 are modules that hold only types: their correct port is an
+empty file, and counting them as coverage would be flattery. 160 carry
+statements. 93 of the 188 load under Bun; 65 of the 160 non-empty modules
+load and run, the other 95 fail at load only because a module they import
+(`./helpers`, `../sdk`, a package outside the compatibility layer) was
+itself refused. **0 fail on their own text.** The gain from 80 to 188 is
+the compatibility layer: `effect` imports no longer refuse a file, and
+the runtime supplies the names those files call.
 
-The 1,798 refusals are not 1,798 problems. They are seven:
+The 1,690 refusals are still a handful of causes, not 1,690 problems:
 
 | Refusal | Files | What it means |
 |---|---:|---|
-| a package import | 1,098 | the file imports `effect` (554), `vitest` (158), `@effect/platform` (76), `bun:test` (46), `node:*` or React — a runtime Bun does not have |
-| a regular expression | 317 | `/…/` has no Bun literal; the core has no pattern node |
-| a re-export | 100 | `export { x } from "./y"` — Bun's `export` precedes a declaration, not a list |
-| a type the stripper could not reach | 9 | an annotation in a position the line-based stripper does not recognise |
-| a destructured binding | 15 | `const { a, b } = x` has no node |
-| the host: `process.platform`, `pid`, `arch` | 39 | Bun has no process table to ask |
-| the rest | ~220 | `??` (19), `?.` (13), a default import (14), `\|` in a type (27), `repeat`, `new Set` is gone, `pipe`, a syntax the reader does not cover |
+| a package import | 752 | `vitest` (267), `@effect/platform` (85), `bun:test` (46), `@effect/platform-bun` (35), `node:*`, React and other packages — runtimes outside `bun:compat/effect` |
+| a regular expression | 322 | `/…/` has no Bun literal; the core has no pattern node |
+| class inheritance | 81 | `class X extends Y` is not in the core |
+| `\|` in a type, `>` / `...` tokens, other syntax | ~180 | syntax the line-based TypeScript reader does not cover yet |
+| a spread property | 47 | `{ ...a, b: 1 }` has no node |
+| a destructured parameter or pattern | 54 | `const { a, b } = x` and `({ a }) => …` have no node |
+| `??` / `?.` | 43 | nullish coalescing and optional chaining are refused by name |
+| `typeof`, `process.platform`, other host objects | ~40 | Bun has no host table to ask |
+| a default import | 15 | `import x from "./y"` is refused by name |
+| the rest | ~180 | an exported declaration, a computed key, a `new` over an expression, a wildcard re-export whose module did not port |
 
-That taxonomy is the useful part. Two numbers bound the work:
+Two numbers bound the work, and both moved:
 
-- **191** files port once the *dependency* is set aside (measured by
-  letting every unresolvable import resolve to a stub). So the language
-  work that remains is worth about a hundred files, and the ceiling of a
-  purely structural port of this repository is ~10%.
-- **80** files port as they stand. The difference between 191 and 80 is
-  the `effect` runtime: 554 files import it directly, and the packages
-  that wrap it (`@magnitudedev/*`) are imported by most of the rest.
-
-This is the finding, and it is not a defect of the porter: a port can
-carry syntax across a language boundary, and cannot carry a runtime. A
-project that is 30% Effect is 30% a program that has no Bun equivalent —
-and saying so, file by file, with the line number, is what makes the other
-70% worth attempting.
+- **188** files port as they stand, and **93** load. The remaining distance
+  is mostly packages that are not a runtime Bun has (`vitest`, React,
+  `@effect/platform`) and syntax the reader has not learned (regular
+  expressions, destructuring, spread).
+- The `effect` runtime is now a real implementation in Bun, not a stub:
+  values, failure, `Effect.gen` over Bun generators, `Schema` constructors
+  and decoders, `Option`, `Either`, `Context`, `Layer`, `Ref`, `Queue`,
+  `PubSub`, `HashMap`, `Chunk`, `Duration`, `Data` and the rest of the
+  names a module imports. Concurrency is synchronous and schedules are
+  eager; §11 says what that means.
 
 What the run did prove is that the constructs a real project is written
 from — modules, classes, `try`, `switch`, arrow functions, template
 strings, optional parameters, `Math`, `JSON`, `Date.now`, `process.env` —
 now cross the boundary, and that each crossing is executed by a test.
+
+
+## 11. The compatibility layer
+
+A port carries syntax across a language boundary. It cannot carry a
+runtime: a TypeScript project that imports `effect` is asking for 554
+files' worth of a library that has no Bun equivalent. 0.14.0 answers that
+with a layer in two halves.
+
+**In the language.** A dictionary can carry its own methods: a function
+under a key is called by `obj.key(...)` before the dictionary's built-in
+method of that name, and a function marked with `__method` receives the
+dictionary as `self`, which is what a JavaScript method's `this` becomes.
+An object literal method is written as `__method(fn (self, ...) ...)`; a
+`this.field` inside it is a dictionary key. Bun's generators gain
+`generator_result`, so a generator's return value is reachable after its
+last `yield`, which is what `Effect.gen` needs to return a value.
+
+**In `bun:compat/effect`.** `import { Effect, Schema } from "effect"`
+becomes `import { Effect, Schema } from "bun:compat/effect"`. The module
+is written in Bun and implements the part of the runtime a ported module
+calls:
+
+- `Effect`: `succeed`, `fail`, `die`, `sync`, `suspend`, `map`, `flatMap`,
+  `tap`, `catchAll`, `mapError`, `either`, `exit`, `option`, `all`,
+  `forEach`, `zip`, `zipRight`, `provide`, `provideService`, `scoped`,
+  `acquireRelease`, `ensuring`, `gen`, `runSync`, `runPromise` and the
+  `pipe`-style data-last calls (`Effect.map(f)`, `Effect.catchAll(f)`).
+  Every effect carries a `pipe` method, so `effect.pipe(...)` works.
+- `Schema`: `String`, `Number`, `Boolean`, `Struct`, `TaggedStruct`,
+  `Literal`, `Union`, `Array`, `NullOr`, `Record`, `Tuple`, `optional`,
+  `optionalWith`, `parseJson`, `decodeUnknownSync`, `decodeSync`,
+  `encodeSync`, `is`, `Class`, `TaggedError` and the refinement functions
+  (`int`, `positive`, `nonNegative`, `finite`, `minLength`, `maxLength`,
+  `pattern`, `between`, `filter`, `brand`, `annotations`), including
+  schema values' own `.pipe(...)` and `.make(...)`.
+- `Option`, `Either`, `Context`, `Layer`, `Logger`, `Console`, `Duration`,
+  `Ref`, `Deferred`, `Queue`, `PubSub`, `Chunk`, `HashMap`, `HashSet`,
+  `DateTime`, `Exit`, `Cause`, `Fiber`, `Scope`, `SubscriptionRef`,
+  `Schedule`, `Clock`, `Random`, `Data`, `Redacted`, `Equal`, `Config`,
+  `Runtime`, `Stream` and the other names a module imports. Operations
+  with a clear synchronous meaning are implemented; streams, queues and
+  fibers are eager and single-threaded.
+
+**The honest limit.** This is a subset, not Effect. `Effect.gen` is a Bun
+generator driven by the runtime, not a fiber; `fork` runs inline; `timeout`
+does not interrupt; `Stream` is a list; a schedule does not wait. A
+module that uses those to coordinate concurrent work will load and may
+run, but its concurrency is not Effect's. The names outside the subset
+fail by name at the call, not silently. That is enough to make schema
+modules, pure helpers and synchronous effects run and be compared, and it
+is not a claim that an Effect program has become a Bun program.

@@ -2046,6 +2046,34 @@ def _send(args):
     return value.send(args[1])
 
 
+def _method(args):
+    """Mark a function as a method of a dictionary.
+
+    An object literal method is a function that receives the object as
+    its first argument.  The marker lets a dictionary call it with the
+    receiver, the way JavaScript binds `this`.
+    """
+    if len(args) != 1:
+        raise BunRuntimeError("__method() expects 1 argument")
+    value = args[0]
+    if not isinstance(value, BunFunction):
+        raise BunRuntimeError("__method() expects a function")
+    value.is_method = True
+    return value
+
+
+def _generator_result(args):
+    """The value a finished generator returned, or null."""
+    if len(args) != 1:
+        raise BunRuntimeError("generator_result() expects 1 argument")
+    value = args[0]
+    if not is_generator(value):
+        raise BunRuntimeError("generator_result() expects a generator")
+    if not value.finished:
+        raise BunRuntimeError("generator_result() expects a finished generator")
+    return value.result
+
+
 def _two(name, args):
     if len(args) != 2:
         raise BunRuntimeError("%s() expects 2 arguments, got %d" % (name, len(args)))
@@ -2513,6 +2541,8 @@ def register_builtins(env, program_args=None):
     env.define("reversed", Builtin("reversed", _reversed), False)
     env.define("next", Builtin("next", _next), False)
     env.define("send", Builtin("send", _send), False)
+    env.define("__method", Builtin("__method", _method), False)
+    env.define("generator_result", Builtin("generator_result", _generator_result), False)
     env.define("set", Builtin("set", _set), False)
     env.define("dump", Builtin("dump", _dump), False)
     env.define("secret", Builtin("secret", _secret), False)

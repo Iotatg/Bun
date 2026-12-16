@@ -26,7 +26,11 @@ def make_struct(type_name, field_names, field_values):
 
 
 def get_field(obj, name):
-    """Read one field of a struct."""
+    """Read one field of a struct, or one key of a dictionary."""
+    if isinstance(obj, BunDict):
+        # A dictionary can carry named fields too, the way a JavaScript
+        # object does; a missing key reads as null.
+        return obj.get(name)
     if not isinstance(obj, BunStruct):
         raise BunRuntimeError(
             "type '%s' has no field '%s'" % (type_name(obj), name))
@@ -507,7 +511,19 @@ def method_call(method, receiver, args, call=None):
     method, the way `map` and `filter` need it.  It is given by the
     engine that walks the program, because only an engine may run a
     function of the program.
+
+    A dictionary may carry its own methods: a key whose value is a
+    function is called when `obj.key(...)` is written, before the
+    dictionary's built-in method of that name.  A function marked with
+    `__method` receives the dictionary as its first argument, which is
+    how a JavaScript object method gets its `this`.
     """
+    if isinstance(receiver, BunDict) and ("s", method) in receiver.items:
+        value = receiver.items[("s", method)]
+        if call is not None and isinstance(value, (BunFunction, Builtin)):
+            if getattr(value, "is_method", False):
+                return call(value, [receiver] + list(args))
+            return call(value, list(args))
     # The method tables are static, so the lookup result only depends on the
     # concrete type of the receiver and the method name. Caching it removes
     # the isinstance chain and the table lookup from every method call.

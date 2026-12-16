@@ -95,6 +95,7 @@ LANGUAGE_BUILTINS = frozenset([
     "args", "print", "len", "range", "str", "input", "int", "chr", "ord",
     "float", "type_of", "bool", "abs", "sum", "any", "all", "min", "max",
     "zip", "enumerate", "sorted", "reversed", "set", "next", "send",
+    "__method", "generator_result",
     "dump", "secret", "url_encode", "url_decode",
     "some", "none", "is_some", "is_none", "has_builtin", "lang_table",
     "read_file", "write_file", "append_file", "file_exists", "getenv",

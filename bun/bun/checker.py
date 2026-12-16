@@ -1530,6 +1530,12 @@ class Checker:
         """Check a method call on a list, a dict, a string or a set."""
         entry = info.get(node.method)
         if entry is None:
+            if name == "dict":
+                # A dictionary can carry its own methods: `headers.set` or
+                # `stream.on` is a key holding a function.  The checker
+                # cannot know its signature, so the call is accepted as
+                # returning any value.
+                return types.ANY
             raise BunTypeError(
                 "unknown method '%s' on %s" % (node.method, name),
                 node.line, node.col)
