@@ -481,3 +481,71 @@ def test_a_target_without_the_construct_refuses_it_by_name(tmp_path):
     report = project.port_tree(str(tmp_path), "python", source="typescript")
     assert report.count("refused") == 1
     assert "does not know" in report.text()
+
+
+# ---- the details a real module depends on -----------------------------
+
+def test_a_string_is_not_type_syntax(tmp_path):
+    """`as` and `:` inside a string are text, not an annotation."""
+    files = emit_pair(tmp_path, {"note": (
+        "const who = 'world'\n"
+        "const line: string = `hello as ${who}: ok`\n"
+        "print(line)\n"
+        "const plain: string = 'Signed in as admin'\n"
+        "print(plain)\n")})
+    assert bun_output(files["note"]) == "hello as world: ok\nSigned in as admin\n"
+
+
+def test_a_numeric_key_reads_a_string_keyed_object(tmp_path):
+    files = emit_pair(tmp_path, {"palette": (
+        "const slate: Record<string, string> = { 900: '#0f1826', 100: '#f1f5f9' }\n"
+        "print(slate[900], slate[100])\n")})
+    assert bun_output(files["palette"]) == "#0f1826 #f1f5f9\n"
+
+
+def test_slice_and_index_of_take_the_javascript_arity(tmp_path):
+    files = emit_pair(tmp_path, {"text": (
+        "const s = 'abcdef'\n"
+        "print(s.slice(2))\n"
+        "print(s.indexOf('cd', 1))\n"
+        "const xs = [1, 2, 3, 4]\n"
+        "print(xs.slice(1))\n")})
+    assert bun_output(files["text"]) == "cdef\n2\n[2, 3, 4]\n"
+
+
+def test_a_generic_mapped_type_and_a_nested_declaration_strip(tmp_path):
+    files = emit_pair(tmp_path, {"handlers": (
+        "function pick<K extends keyof T>(handlers: { [P in K]: T[P] }): { [P in K]: T[P] } {\n"
+        "  const chosen: number = 1\n"
+        "  return handlers\n"
+        "}\n"
+        "print(pick({ a: 7 }))\n")})
+    assert bun_output(files["handlers"]) == "{a: 7}\n"
+
+
+def test_a_set_literal_and_has_become_a_bun_set(tmp_path):
+    files = emit_pair(tmp_path, {"names": (
+        "const allowed = new Set(['a', 'b'])\n"
+        "print(allowed.has('a'), allowed.has('z'))\n")})
+    assert bun_output(files["names"]) == "true false\n"
+
+
+def test_a_return_at_end_of_line_returns_nothing(tmp_path):
+    files = emit_pair(tmp_path, {"guard": (
+        "function check(x: number): string {\n"
+        "  if (!x) return\n"
+        "  if (x > 1) {\n"
+        "    return 'big'\n"
+        "  } else {\n"
+        "    return 'one'\n"
+        "  }\n"
+        "}\n"
+        "print(check(0), check(1), check(5))\n")})
+    assert bun_output(files["guard"]) == "null one big\n"
+
+
+def test_a_number_gets_grouped_digits_for_the_locale(tmp_path):
+    files = emit_pair(tmp_path, {"size": (
+        "const n = 1048576\n"
+        "print(n.toLocaleString('en-US'))\n")})
+    assert bun_output(files["size"]) == "1,048,576\n"

@@ -110,16 +110,27 @@ def s_repeat(recv, args):
 
 
 def s_slice(recv, args):
-    _arity("slice", args, 2)
+    if len(args) not in (1, 2):
+        raise BunRuntimeError("'slice' expects 1 or 2 argument(s), got %d"
+                              % len(args))
     _check_int("slice", args, 0)
-    _check_int("slice", args, 1)
-    return recv[args[0]:args[1]]
+    stop = len(recv)
+    if len(args) == 2:
+        _check_int("slice", args, 1)
+        stop = args[1]
+    return recv[args[0]:stop]
 
 
 def s_index_of(recv, args):
-    _arity("index_of", args, 1)
+    if len(args) not in (1, 2):
+        raise BunRuntimeError("'index_of' expects 1 or 2 argument(s), got %d"
+                              % len(args))
     _check_str("index_of", args, 0)
-    return recv.find(args[0])
+    start = 0
+    if len(args) == 2:
+        _check_int("index_of", args, 1)
+        start = max(0, args[1])
+    return recv.find(args[0], start)
 
 
 def s_len(recv, args):
@@ -170,10 +181,15 @@ def l_reverse(recv, args):
 
 
 def l_slice(recv, args):
-    _arity("slice", args, 2)
+    if len(args) not in (1, 2):
+        raise BunRuntimeError("'slice' expects 1 or 2 argument(s), got %d"
+                              % len(args))
     _check_int("slice", args, 0)
-    _check_int("slice", args, 1)
-    return recv[args[0]:args[1]]
+    stop = len(recv)
+    if len(args) == 2:
+        _check_int("slice", args, 1)
+        stop = args[1]
+    return recv[args[0]:stop]
 
 
 def _sort_values(recv):
@@ -277,6 +293,17 @@ def l_find(recv, args, call):
 
 
 @_with_call
+def l_find_index(recv, args, call):
+    """The index of the first value the predicate keeps, else -1."""
+    _arity("find_index", args, 1)
+    fn = _callable("find_index", args[0])
+    for index, item in enumerate(recv):
+        if _truthy(call(fn, [item])):
+            return index
+    return -1
+
+
+@_with_call
 def l_any(recv, args, call):
     """Does the predicate keep any value of the list?"""
     _arity("any", args, 1)
@@ -369,6 +396,7 @@ LIST_METHODS = {
     "filter": l_filter,
     "reduce": l_reduce,
     "find": l_find,
+    "find_index": l_find_index,
     "any": l_any,
     "all": l_all,
     "each": l_each,
@@ -399,8 +427,8 @@ STRING_METHOD_INFO = {
     "ends_with": ((1,), types.BOOL),
     "replace": ((2,), types.STRING),
     "repeat": ((1,), types.STRING),
-    "slice": ((2,), types.STRING),
-    "index_of": ((1,), types.INT),
+    "slice": ((1, 2), types.STRING),
+    "index_of": ((1, 2), types.INT),
     "len": ((0,), types.INT),
 }
 
@@ -412,7 +440,7 @@ LIST_METHOD_INFO = {
     "join": ((1,), types.STRING),
     "contains": ((1,), types.BOOL),
     "reverse": ((0,), types.LIST),
-    "slice": ((2,), types.LIST),
+    "slice": ((1, 2), types.LIST),
     "sort": ((0, 1), types.NULL),
     "sort_by": ((1,), types.NULL),
     "splice": ((2,), types.LIST),
@@ -421,6 +449,7 @@ LIST_METHOD_INFO = {
     "filter": ((1,), types.LIST),
     "reduce": ((2,), types.ANY),
     "find": ((1,), types.ANY),
+    "find_index": ((1,), types.INT),
     "any": ((1,), types.BOOL),
     "all": ((1,), types.BOOL),
     "each": ((1,), types.NULL),

@@ -47,6 +47,25 @@ HELPERS = {
     "round": ["fn __bun_round(x) {",
               "    return __bun_floor(x + 0.5)",
               "}"],
+    "to_locale_string": ["fn __bun_to_locale_string(n) {",
+                         "    let s = str(n)",
+                         "    var out = \"\"",
+                         "    var i = 0",
+                         "    while i < s.len() {",
+                         "        if i > 0 and (s.len() - i) % 3 == 0 {",
+                         "            out += \",\"",
+                         "        }",
+                         "        out += s.slice(i, i + 1)",
+                         "        i += 1",
+                         "    }",
+                         "    return out",
+                         "}"],
+    "index": ["fn __bun_index(obj, key) {",
+              "    if type_of(obj) == \"array\" or type_of(obj) == \"string\" or type_of(obj) == \"bytes\" {",
+              "        return obj[key]",
+              "    }",
+              "    return obj[str(key)]",
+              "}"],
 }
 
 
@@ -112,9 +131,16 @@ class BunBackend(Backend):
                 callee = node["callee"]
                 if callee.get("k") == "var" and callee["name"] in HELPERS:
                     used.add(callee["name"])
+            if (isinstance(node, dict) and node.get("k") == "index"
+                    and node["idx"].get("k") in ("int", "float")):
+                used.add("index")
+            if (isinstance(node, dict) and node.get("k") == "method"
+                    and node["name"] == "toLocaleString"):
+                used.add("to_locale_string")
         if "round" in used:
             used.add("floor")
-        return [name for name in ("floor", "ceil", "round") if name in used]
+        return [name for name in ("floor", "ceil", "round", "index",
+                                  "to_locale_string") if name in used]
 
     # ---- statements ---------------------------------------------------
 
@@ -345,10 +371,15 @@ class BunBackend(Backend):
                 return "not " + operand
             return "-" + operand
         if kind == "index":
+            if node["idx"].get("k") in ("int", "float"):
+                return "__bun_index(%s, %s)" % (self.expr(node["obj"], 9),
+                                                self.expr(node["idx"]))
             return "%s[%s]" % (self.expr(node["obj"], 9), self.expr(node["idx"]))
         if kind == "attr":
             return "%s.%s" % (self.expr(node["obj"], 9), name(node["name"]))
         if kind == "method":
+            if node["name"] == "toLocaleString" and len(node["args"]) <= 1:
+                return "__bun_to_locale_string(%s)" % self.expr(node["obj"], 9)
             return "%s.%s(%s)" % (self.expr(node["obj"], 9), name(node["name"]),
                                   ", ".join(self.expr(a) for a in node["args"]))
         if kind == "call":

@@ -416,7 +416,9 @@ class Parser:
                 return self.for_()
             if word == "return":
                 self.next()
-                if self.at_punct(";") or self.at_punct("}") or self.peek().kind == "eof":
+                if (self.at_punct(";") or self.at_punct("}")
+                        or self.peek().kind == "eof"
+                        or self.peek().line > token.line):
                     self.accept(";")
                     return ir.ret()
                 value = self.expression()
@@ -1011,7 +1013,7 @@ class Parser:
             target = self.next()
             if target.kind != "ident":
                 self.refuse(target, "a `new` over an expression")
-            if target.value in BUILTIN_OBJECTS:
+            if target.value in BUILTIN_OBJECTS and target.value != "Set":
                 self.refuse(target, "`new %s`" % target.value)
             args = []
             if self.accept("("):
@@ -1020,6 +1022,8 @@ class Parser:
                     if not self.accept(","):
                         break
                 self.expect(")")
+            if target.value == "Set":
+                return self.postfix(ir.call(ir.var("set"), args))
             return self.postfix(ir.new(target.value, args))
         if token.kind == "ident" and token.value == "await":
             if not OPTIONS["lower_async"]:
@@ -1089,9 +1093,11 @@ class Parser:
                    "toUpperCase": "upper", "toLowerCase": "lower",
                    "startsWith": "starts_with", "endsWith": "ends_with",
                    "replace": "replace", "includes": "contains",
-                   "indexOf": "index_of", "charAt": "char_at",
+                   "has": "contains", "indexOf": "index_of",
+                   "charAt": "char_at",
                    "map": "map", "filter": "filter", "reduce": "reduce",
-                   "find": "find", "some": "any", "every": "all",
+                   "find": "find", "findIndex": "find_index",
+                   "some": "any", "every": "all",
                    "forEach": "each", "reverse": "reverse", "sort": "sort",
                    "shift": "shift", "splice": "splice"}
         spelled = mapping.get(name.value)
@@ -1393,8 +1399,80 @@ def read(source, filename="<source>"):
 
 DECLARATION = re.compile(r"^\s*(export\s+)?(declare\s+)?(let|const|var)\s+"
                          r"[A-Za-z_$][\w$]*\s*:")
-ANNOTATION = re.compile(r":\s*[A-Za-z_$][\w$.<>\[\]|&, ]*?(?=\s*[=,);{]|$)")
-RETURN_TYPE = re.compile(r"\)\s*:\s*[^;{}()\n]*?(?=\s*(?:\{|=>))")
+ANNOTATION = re.compile(r":\s*[A-Za-z_$][\w$.]*(?:<[^<>]*>)?[\w$.\[\]|&, ]*?(?=\s*[=,);{]|$)")
+RETURN_TYPE = re.compile(r"\)\s*:\s*(?:\{[^{}]*\}|[^;{}()\n]*?)(?=\s*(?:\{|=>))")
+
+
+def _mask_literals(source):
+    """Hide string and comment text from the annotation stripper.
+
+    The stripper works with regular expressions over the program text, and a
+    string is program text too: `"Signed in as ${name}"` has the word `as`,
+    `"a: b"` has a colon and `/` in a comment can open a block.  Every
+    literal and comment is replaced by a placeholder that keeps its quotes
+    and newlines, so the line numbers and the token stream survive, and the
+    original text is put back after the stripping.
+    """
+    out = []
+    hidden = []
+    at = 0
+    length = len(source)
+
+    def hide(text):
+        index = len(hidden)
+        padded = "\x01%d\x02" % index + "\n" * text.count("\n")
+        hidden.append((padded, text))
+        return padded
+
+    while at < length:
+        char = source[at]
+        if char == "/" and source.startswith("//", at):
+            end = source.find("\n", at)
+            if end == -1:
+                end = length
+            out.append(hide(source[at:end]))
+            at = end
+            continue
+        if char == "/" and source.startswith("/*", at):
+            end = source.find("*/", at + 2)
+            end = length if end == -1 else end + 2
+            out.append(hide(source[at:end]))
+            at = end
+            continue
+        if char in ("'", '"'):
+            quote = char
+            at += 1
+            start = at
+            while at < length:
+                if source[at] == "\\":
+                    at += 2
+                    continue
+                if source[at] == quote or source[at] == "\n":
+                    break
+                at += 1
+            inner = source[start:at]
+            if at < length and source[at] == quote:
+                at += 1
+            out.append(quote + hide(inner) + quote)
+            continue
+        if char == "`":
+            at += 1
+            start = at
+            while at < length:
+                if source[at] == "\\":
+                    at += 2
+                    continue
+                if source[at] == "`":
+                    break
+                at += 1
+            inner = source[start:at]
+            if at < length:
+                at += 1
+            out.append("`" + hide(inner) + "`")
+            continue
+        out.append(char)
+        at += 1
+    return "".join(out), hidden
 
 
 def strip_types(source):
@@ -1411,6 +1489,7 @@ def strip_types(source):
     only taken as a type inside a declaration, inside a parameter list, or
     after the `)` that closes one -- and never inside the braces of a value.
     """
+    source, hidden = _mask_literals(source)
     source = _strip_type_imports(source)
     source = _strip_in_parens(source)
     lines = []
@@ -1452,7 +1531,7 @@ def strip_types(source):
                  and re.match(r"^\s*(?:(?:static|readonly|private|public|"
                               r"protected|declare|override|abstract)\s+)*"
                               r"[A-Za-z_$][\w$]*\s*[?:]\s*", text) is not None)
-        if (braces == 0 and declaration) or field:
+        if declaration or field:
             text = ANNOTATION.sub("", text, count=1)
         text = RETURN_TYPE.sub(")", text)
         text = re.sub(r"\bas\s+[A-Za-z_$][\w$.<>\[\]|&]*", "", text)
@@ -1461,7 +1540,10 @@ def strip_types(source):
         lines.append(text)
         braces += text.count("{") - text.count("}")
         parens += text.count("(") - text.count(")")
-    return "\n".join(lines)
+    result = "\n".join(lines)
+    for placeholder, original in hidden:
+        result = result.replace(placeholder, original)
+    return result
 
 
 def _strip_type_imports(source):
@@ -1492,8 +1574,10 @@ def _strip_in_parens(line):
     """
 
     def fix(match):
+        inner = match.group(1)
+        inner = re.sub(r":\s*\{[^{}]*\}(?=\s*[,=]|$)", "", inner)
         inner = re.sub(r":\s*[A-Za-z_$][\w$.<>\[\]|&, ]*(?=\s*[,)=]|$)", "",
-                       match.group(1))
+                       inner)
         return "(" + inner + ")"
 
     return re.sub(r"\(([^()]*)\)", fix, line)

@@ -4,6 +4,54 @@ All notable changes to the Bun language are recorded here.  The version
 number is the one `bun version` prints; a release is only made after the
 full test suite passes and the maturity probe has written a real receipt.
 
+## 0.13.1 — 2026-12-16
+
+The check.  The 0.13.0 port of `magnitudedev/magnitude` was executed module
+by module, and the bugs that only show at runtime were fixed.
+
+- **Strings are not type syntax.**  The TypeScript stripper now masks
+  string, template and comment text before it removes annotations, so
+  `"Signed in as ${name}"` keeps its words and its `${}` interpolation.
+- **A numeric key reads a dictionary.**  A literal numeric index is
+  written as `__bun_index(obj, n)`: position for an array or string,
+  `str(n)` for a dictionary.  `palette.bun` now derives every colour.
+- **JavaScript arity on Bun methods.**  `slice` takes one or two
+  arguments, `index_of` takes an optional start, lists gain `find_index`,
+  sets gain `has`, and `toLocaleString` groups digits.
+- **Type stripping reaches more declarations.**  Generic and mapped types
+  strip, a `const x: T` inside a function body strips, and `new Set([...])`
+  becomes a Bun `set([...])`.
+- **`return` at end of line returns nothing.**  The reader no longer lets
+  a bare `return` swallow the next line's `if`.
+- **Measured.**  `bun port repo magnitude --from typescript --to bun
+  --lower-async` now ports 80 of 1878 files (was 68), with 0 outputs
+  failing on their own text.  35 of the 52 non-empty modules load and run
+  under Bun and match the original TypeScript under Node; the other 17 are
+  blocked only by an imported module that was refused.
+
+## 0.13.0 — 2026-12-16
+
+The TypeScript reader.  `bun port` learns what a real project is written
+from: modules, classes, exceptions, conditional expressions, `switch`,
+arrow functions and template strings.
+
+- The IR gains `class`, `try`, `throw`, `cond`, `new`, `this` and
+  `lambda`; the Bun backend writes them as `struct`+`impl`,
+  `try`/`catch`/`finally`, a `match` expression, a constructor call,
+  `self`, and an anonymous `fn`.
+- The TypeScript reader reads imports and exports (including workspace
+  packages), class declarations, `try`/`throw`, `switch`, `do`/`while`,
+  arrow and anonymous functions, conditional expressions and object
+  shorthand.  Names that are Bun words are written with a trailing
+  underscore.
+- Presets: `floor`/`ceil`/`round` keep the negative half of the domain,
+  `JSON` becomes `json_stringify`/`json_parse`, `Date.now` becomes
+  `now_ms`, `process.env` becomes `getenv`.
+- `--lower-async` lowers `await`/`async` to the plain call, off by default
+  because it lowers a concurrency model rather than a syntax.
+- Measured against `magnitudedev/magnitude`: 1878 TypeScript files, 68
+  ported, 1810 refused by name, 0 silently dropped.
+
 ## 0.12.0 — 2026-12-09
 
 The bridge.  It adds **Setu** (सेतु, "bridge"): `bun port`, which reads a

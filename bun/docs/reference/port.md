@@ -173,9 +173,17 @@ how a migration loses a day per file.
   another module is refused: Bun's `export` precedes only `fn`, `let` and
   `var`.
 - **A numeric key is not a string key.** `slate[900]` in JavaScript reads
-  the property `"900"`; in Bun a dictionary is keyed by strings, so the
-  same expression reads nothing. The reader cannot tell a list from a
-  dictionary, so the expression is written as it was written.
+  the property `"900"`; in Bun a dictionary is keyed by strings. A literal
+  numeric index is written as `__bun_index(obj, 900)`, which indexes an
+  array, string or bytes by position and a dictionary by `str(900)`; a
+  computed numeric index is still written as it was written.
+- **A dictionary is not an object with methods.** `headers.set(k, v)` and
+  `stream.on("error", cb)` are calls on a JavaScript object that carries
+  behaviour. In Bun a dictionary's `.set` is the dictionary's own method
+  and a function stored under a key is not called through `.key(...)`;
+  such an object has to become a `struct` with an `impl` to keep its
+  methods. Pure data objects and modules whose calls are plain functions
+  cross unchanged.
 - **`async` is a concurrency model, not a keyword.** `await f()` has no
   meaning where there is no promise, so the lowering to `f()` is off by
   default and `--lower-async` turns it on for a migration that has decided
@@ -208,7 +216,7 @@ A source language is one file, `bun/port/frontends/<name>_front.py`, with
 
 ## 8. What is verified
 
-`tests/test_port.py` runs 41 checks, and the ones that matter execute
+`tests/test_port.py` runs 48 checks, and the ones that matter execute
 code:
 
 - four source languages (`bun`, `python`, `javascript`, `go`) produce one
@@ -226,7 +234,12 @@ code:
 - a class becomes a `struct` and an `impl`, and its methods run;
 - `try`/`throw`/`finally`, a conditional expression, a `switch` over
   literals, an arrow function and a name that is a Bun word are each
-  translated and run.
+  translated and run;
+- a string that contains `as` or `:` is not mistaken for a type, a numeric
+  key reads a string-keyed object, `slice` and `indexOf` keep the
+  JavaScript arity, a generic mapped type and a nested declaration strip,
+  a `Set` becomes a Bun set, a `return` at end of line returns nothing,
+  and `toLocaleString` groups digits.
 
 ## 9. At the scale of the toolkit
 
@@ -263,38 +276,46 @@ it.
 ```console
 $ bun port repo ~/work/magnitude --from typescript --to bun \
       --out magnitude-bun --lower-async
-1878 files: 68 ported, 1810 refused, 0 skipped
-171 statements, 2227 nodes in the files that ported
+1878 files: 80 ported, 1798 refused, 0 skipped
+224 statements, 4308 nodes in the files that ported
 ```
 
-Every one of the 68 outputs is checked with `bun check`: 52 typecheck on
-their own, 16 fail only because a module they import was itself refused,
+Every one of the 80 outputs is checked with `bun check`: 63 typecheck on
+their own, 17 fail only because a module they import was itself refused,
 and **0 fail on their own text**. A refusal is a line in the report; a
 port that does not compile would be a lie.
 
-Of the 68, 28 are modules that hold only types: their correct port is an
-empty file, and counting them as coverage would be flattery. 40 carry
-statements, and 30 of those carry ten nodes or more.
+Of the 80, 28 are modules that hold only types: their correct port is an
+empty file, and counting them as coverage would be flattery. 52 carry
+statements. 35 of those 52 load and execute under Bun; the other 17 fail
+at load only because a module they import (`./helpers`, `../finalize`,
+`../sdk`) was refused. They were run against the original TypeScript
+under Node's type-stripping loader: the goal prompt builders, the
+Hugging Face account messages, the JSON scalar parser, the environment
+flag parser, the changelog reconciler, the kubectl/helm classifier, the
+palette, the compaction sizer, the commit-message helpers, the paste
+limit, the display-timeline normalizer and the markdown task-list
+handlers all produce the same bytes or the same values.
 
-The 1,810 refusals are not 1,810 problems. They are six:
+The 1,798 refusals are not 1,798 problems. They are seven:
 
 | Refusal | Files | What it means |
 |---|---:|---|
-| a package import | 1,099 | the file imports `effect` (554), `vitest` (157), `@effect/platform` (76), `bun:test` (46), `node:*` (44) or React — a runtime Bun does not have |
-| a regular expression | 316 | `/…/` has no Bun literal; the core has no pattern node |
+| a package import | 1,098 | the file imports `effect` (554), `vitest` (158), `@effect/platform` (76), `bun:test` (46), `node:*` or React — a runtime Bun does not have |
+| a regular expression | 317 | `/…/` has no Bun literal; the core has no pattern node |
 | a re-export | 100 | `export { x } from "./y"` — Bun's `export` precedes a declaration, not a list |
-| a type the stripper could not reach | 30 | an annotation in a position the line-based stripper does not recognise |
+| a type the stripper could not reach | 9 | an annotation in a position the line-based stripper does not recognise |
 | a destructured binding | 15 | `const { a, b } = x` has no node |
 | the host: `process.platform`, `pid`, `arch` | 39 | Bun has no process table to ask |
-| the rest | ~271 | `??`, `?.`, `new Set`, a default import, `\|` in a type, `repeat`, a syntax the reader does not cover, `pipe` |
+| the rest | ~220 | `??` (19), `?.` (13), a default import (14), `\|` in a type (27), `repeat`, `new Set` is gone, `pipe`, a syntax the reader does not cover |
 
 That taxonomy is the useful part. Two numbers bound the work:
 
-- **170** files port once the *dependency* is set aside (measured by
+- **191** files port once the *dependency* is set aside (measured by
   letting every unresolvable import resolve to a stub). So the language
   work that remains is worth about a hundred files, and the ceiling of a
-  purely structural port of this repository is ~9%.
-- **68** files port as they stand. The difference between 170 and 68 is
+  purely structural port of this repository is ~10%.
+- **80** files port as they stand. The difference between 191 and 80 is
   the `effect` runtime: 554 files import it directly, and the packages
   that wrap it (`@magnitudedev/*`) are imported by most of the rest.
 
