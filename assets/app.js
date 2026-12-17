@@ -173,6 +173,10 @@
   const heroPrice = document.getElementById("hero-price");
   const reservePrice = document.getElementById("reserve-price");
   const reservedCount = document.getElementById("reserved-count");
+  // GitHub Pages serves the same page without the Bun API; the static
+  // markup already carries the specs, so skip the request there.
+  const staticPreview =
+    /\.github\.io$/.test(location.hostname) || location.protocol === "file:";
   let edition = 500;
 
   function money(value) {
@@ -186,7 +190,7 @@
       : `Edition of ${edition}`;
   }
 
-  fetch("api/product")
+  if (!staticPreview) fetch("api/product")
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error("api"))))
     .then((product) => {
       if (product.specs && specsList) {
@@ -218,6 +222,12 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         message.textContent = "Please enter a valid email address.";
         emailInput.focus();
+        return;
+      }
+
+      if (staticPreview) {
+        message.textContent =
+          "Online reservations are offline in this static preview — write to hello@aera.objects.";
         return;
       }
 
