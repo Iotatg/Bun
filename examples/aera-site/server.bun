@@ -1,0 +1,169 @@
+// AERA — server.bun
+//
+// The site's HTTP server, written in the Bun language.
+//
+//   python3 -m bun server.bun --port 8088
+//
+//   GET  /                 the page (views/index.html)
+//   GET  /assets/...       styles, fonts, renders, interaction layer
+//   GET  /api/product      product data, specs and live reservation count
+//   POST /api/reserve      {"email": "..."} -> a numbered place in line
+//   GET  /api/health       {"ok": true}
+//
+// Reservations are appended to data/reservations.txt, one email per line.
+
+import "bun:web" as web
+import "bun:kit/server" as server
+import "bun:kit/fs" as fs
+import "bun:kit/json" as json
+import "bun:kit/args" as cli
+import "bun:kit/log" as log
+
+let parsed = cli.parse(args(), {"port": "int"})
+let port = cli.flag(parsed, "port", 8088)
+let host = "127.0.0.1"
+
+let PAGE = "views/index.html"
+let ASSETS = "./assets"
+let RESERVATIONS = "data/reservations.txt"
+let EDITION = 500
+
+let PRODUCT = {
+    "name": "AERA One",
+    "tagline": "Sound, made visible.",
+    "price": 1200,
+    "currency": "USD",
+    "edition": EDITION,
+    "specs": [
+        {"label": "Driver", "value": "40 mm copper voice coil"},
+        {"label": "Chamber", "value": "Hand-blown borosilicate glass"},
+        {"label": "Output", "value": "60 W · 90 dB"},
+        {"label": "Distortion", "value": "0.003% THD"},
+        {"label": "Battery", "value": "40 hours · USB-C"},
+        {"label": "Connectivity", "value": "Bluetooth 5.4 · Lossless USB"},
+        {"label": "Weight", "value": "1.8 kg"},
+        {"label": "Finish", "value": "Clear glass · 24K copper · Obsidian"}
+    ]
+}
+
+fs.mkdir_p("data")
+
+fn json_response(status, payload) {
+    return web.response(status, json.encode(payload), {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+    })
+}
+
+fn reservation_lines() {
+    if not fs.exists(RESERVATIONS) { return [] }
+    let text = fs.read_text(RESERVATIONS)
+    var out = []
+    for line in text.split("\n") {
+        let item = line.trim()
+        if len(item) > 0 { out.push(item.lower()) }
+    }
+    return out
+}
+
+fn valid_email(value) {
+    if type_of(value) != "string" { return false }
+    let email = value.trim().lower()
+    let at = email.index_of("@")
+    if at <= 0 { return false }
+    let dot = email.index_of(".", at)
+    if dot < at + 2 { return false }
+    if email.contains(" ") or email.contains("\n") { return false }
+    if len(email) > 200 { return false }
+    return true
+}
+
+let app = server.app()
+
+// The page itself. Read once; the markup is static, the numbers come from
+// /api/product.
+let page = fs.read_text(PAGE)
+
+server.get(app, "/", fn(req) {
+    return web.response(200, page, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+    })
+})
+
+server.get(app, "/api/product", fn(req) {
+    let count = len(reservation_lines())
+    return json_response(200, {
+        "name": PRODUCT["name"],
+        "tagline": PRODUCT["tagline"],
+        "price": PRODUCT["price"],
+        "currency": PRODUCT["currency"],
+        "edition": PRODUCT["edition"],
+        "specs": PRODUCT["specs"],
+        "reserved": count,
+        "remaining": EDITION - count
+    })
+})
+
+server.get(app, "/api/health", fn(req) {
+    return json_response(200, {"ok": true, "service": "aera-site", "language": "bun"})
+})
+
+server.post(app, "/api/reserve", fn(req) {
+    var body = {}
+    try {
+        body = server.json_body(req)
+    } catch e {
+        return json_response(400, {"ok": false, "error": "The request body must be JSON."})
+    }
+    if type_of(body) != "dict" {
+        return json_response(400, {"ok": false, "error": "Send an object with an email field."})
+    }
+    let email = body["email"]
+    if not valid_email(email) {
+        return json_response(400, {"ok": false, "error": "Please enter a valid email address."})
+    }
+    let clean = email.trim().lower()
+    let lines = reservation_lines()
+
+    // A second click from the same address keeps the same place.
+    var i = 0
+    while i < len(lines) {
+        if lines[i] == clean {
+            return json_response(200, {
+                "ok": true,
+                "position": i + 1,
+                "reserved": len(lines),
+                "edition": EDITION,
+                "existing": true
+            })
+        }
+        i = i + 1
+    }
+
+    if len(lines) >= EDITION {
+        return json_response(409, {
+            "ok": false,
+            "error": "Edition 01 is fully reserved.",
+            "reserved": len(lines),
+            "edition": EDITION
+        })
+    }
+
+    fs.append_text(RESERVATIONS, clean + "\n")
+    let position = len(lines) + 1
+    log.info("reservation", {"position": position, "reserved": position, "edition": EDITION})
+    return json_response(201, {
+        "ok": true,
+        "position": position,
+        "reserved": position,
+        "edition": EDITION
+    })
+})
+
+server.static(app, "/assets", ASSETS)
+
+log.info("AERA listening", {"url": "http://" + host + ":" + str(port), "port": port})
+server.serve_forever(app, port, host)
