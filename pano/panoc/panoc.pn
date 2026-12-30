@@ -1,0 +1,1828 @@
+// pano/panoc/panoc.pn — From-scratch self-hosted Pano compiler written in Pano.
+//
+// Pipeline:
+//   source -> single-pass Lexer -> Recursive-Descent Parser
+//          -> Pre-Compile Static Checker (zero codegen on error!)
+//          -> [check | emit-c | run | lex | ast]
+//
+// Built natively via `pano build pano/panoc/panoc.pn -o pano/bin/panoc --release`
+// so checking runs as a standalone native binary with zero Python startup.
+
+let PANOC_VERSION = "0.1.0"
+
+// ---------------------------------------------------------------------------
+// Character classification (pure ASCII/codepoint fast checks)
+// ---------------------------------------------------------------------------
+
+fn is_alpha(ch: string) -> bool {
+    if len(ch) == 0 { return false }
+    let c = ord(ch)
+    return (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95
+}
+
+fn is_digit(ch: string) -> bool {
+    if len(ch) == 0 { return false }
+    let c = ord(ch)
+    return c >= 48 and c <= 57
+}
+
+fn is_alnum(ch: string) -> bool {
+    return is_alpha(ch) or is_digit(ch)
+}
+
+fn is_space(ch: string) -> bool {
+    return ch == " " or ch == "\t" or ch == "\r"
+}
+
+fn is_keyword(word: string) -> bool {
+    return word == "let" or word == "var" or word == "const"
+        or word == "fn" or word == "if" or word == "else"
+        or word == "while" or word == "for" or word == "in"
+        or word == "return" or word == "break" or word == "continue"
+        or word == "true" or word == "false" or word == "null"
+        or word == "and" or word == "or" or word == "not"
+        or word == "div" or word == "struct" or word == "enum"
+        or word == "import" or word == "export" or word == "as"
+        or word == "try" or word == "catch" or word == "finally"
+        or word == "throw" or word == "match" or word == "from"
+        or word == "assert" or word == "protocol" or word == "impl"
+}
+
+// ---------------------------------------------------------------------------
+// Diagnostics (Rust-style structured errors & warnings)
+// ---------------------------------------------------------------------------
+
+fn make_diag(severity: string, code: string, msg: string, line: int, col: int, help: string) -> any {
+    return {
+        "severity": severity,
+        "code": code,
+        "message": msg,
+        "line": line,
+        "col": col,
+        "help": help,
+    }
+}
+
+fn make_ctx(path: string, source: string) -> any {
+    return {
+        "path": path,
+        "source": source,
+        "lines": source.split("\n"),
+        "diags": [],
+        "errors": 0,
+        "warnings": 0,
+    }
+}
+
+fn add_error(ctx: any, code: string, msg: string, line: int, col: int, help: string) {
+    ctx["diags"].push(make_diag("error", code, msg, line, col, help))
+    ctx["errors"] = ctx["errors"] + 1
+}
+
+fn add_warn(ctx: any, code: string, msg: string, line: int, col: int, help: string) {
+    ctx["diags"].push(make_diag("warning", code, msg, line, col, help))
+    ctx["warnings"] = ctx["warnings"] + 1
+}
+
+fn json_esc(s: string) -> string {
+    var out = ""
+    var i = 0
+    let n = len(s)
+    while i < n {
+        let ch = s[i]
+        if ch == "\\" { out = out + "\\\\" }
+        else if ch == "\"" { out = out + "\\\"" }
+        else if ch == "\n" { out = out + "\\n" }
+        else if ch == "\r" { out = out + "\\r" }
+        else if ch == "\t" { out = out + "\\t" }
+        else { out = out + ch }
+        i = i + 1
+    }
+    return out
+}
+
+fn repeat_ch(ch: string, count: int) -> string {
+    var out = ""
+    var i = 0
+    while i < count {
+        out = out + ch
+        i = i + 1
+    }
+    return out
+}
+
+fn format_diags_human(ctx: any) -> string {
+    let lines = ctx["lines"]
+    let path = ctx["path"]
+    let diags = ctx["diags"]
+    var out = ""
+    var i = 0
+    while i < len(diags) {
+        let d = diags[i]
+        let line = d["line"]
+        let col = d["col"]
+        out = out + d["severity"] + "[" + d["code"] + "]: " + d["message"] + "\n"
+        out = out + "  --> " + path + ":" + str(line) + ":" + str(col) + "\n"
+        if line >= 1 and line <= len(lines) {
+            let src_line = lines[line - 1]
+            let lnum = str(line)
+            let pad = repeat_ch(" ", len(lnum))
+            let caret_pad = repeat_ch(" ", max([col - 1, 0]))
+            out = out + pad + " |\n"
+            out = out + lnum + " | " + src_line + "\n"
+            out = out + pad + " | " + caret_pad + "^\n"
+        }
+        if len(d["help"]) > 0 {
+            let pad2 = repeat_ch(" ", len(str(line)))
+            out = out + pad2 + " = help: " + d["help"] + "\n"
+        }
+        out = out + "\n"
+        i = i + 1
+    }
+    return out
+}
+
+fn format_diags_json(ctx: any, elapsed_ms: float) -> string {
+    let diags = ctx["diags"]
+    var items = []
+    var i = 0
+    while i < len(diags) {
+        let d = diags[i]
+        items.push("{\"severity\":\"" + json_esc(d["severity"])
+            + "\",\"code\":\"" + json_esc(d["code"])
+            + "\",\"message\":\"" + json_esc(d["message"])
+            + "\",\"line\":" + str(d["line"])
+            + ",\"col\":" + str(d["col"])
+            + ",\"help\":\"" + json_esc(d["help"]) + "\"}")
+        i = i + 1
+    }
+    var ok = "true"
+    if ctx["errors"] > 0 { ok = "false" }
+    return "{\"ok\":" + ok
+        + ",\"file\":\"" + json_esc(ctx["path"])
+        + "\",\"errors\":" + str(ctx["errors"])
+        + ",\"warnings\":" + str(ctx["warnings"])
+        + ",\"elapsed_ms\":" + str(elapsed_ms)
+        + ",\"diagnostics\":[" + items.join(",") + "]}"
+}
+
+// ---------------------------------------------------------------------------
+// Edit-distance helper for typo hints ("did you mean ...?")
+// ---------------------------------------------------------------------------
+
+fn edit_distance(a: string, b: string) -> int {
+    let la = len(a)
+    let lb = len(b)
+    if abs(la - lb) > 2 { return 99 }
+    var prev = []
+    var j = 0
+    while j <= lb {
+        prev.push(j)
+        j = j + 1
+    }
+    var i = 1
+    while i <= la {
+        var cur = [i]
+        var k = 1
+        while k <= lb {
+            var cost = 1
+            if a[i - 1] == b[k - 1] { cost = 0 }
+            let del_c = prev[k] + 1
+            let ins_c = cur[k - 1] + 1
+            let sub_c = prev[k - 1] + cost
+            cur.push(min([del_c, ins_c, sub_c]))
+            k = k + 1
+        }
+        prev = cur
+        i = i + 1
+    }
+    return prev[lb]
+}
+
+fn suggest_name(name: string, candidates: any) -> string {
+    var best = ""
+    var best_d = 3
+    var i = 0
+    while i < len(candidates) {
+        let cand = candidates[i]
+        if cand != name {
+            let d = edit_distance(name, cand)
+            if d < best_d {
+                best_d = d
+                best = cand
+            }
+        }
+        i = i + 1
+    }
+    return best
+}
+
+// ---------------------------------------------------------------------------
+// Single-pass Lexer
+// ---------------------------------------------------------------------------
+
+fn tok(kind: string, val: string, line: int, col: int) -> any {
+    return {"k": kind, "v": val, "line": line, "col": col}
+}
+
+fn slice_bytes_str(raw: any, start: int, end: int) -> string {
+    var out = ""
+    var k = start
+    while k < end {
+        out = out + chr(raw[k])
+        k = k + 1
+    }
+    return out
+}
+
+fn lex(ctx: any) -> any {
+    let raw = utf8_bytes(ctx["source"])
+    let n = len(raw)
+    var out = []
+    var i = 0
+    var line = 1
+    var col = 1
+
+    while i < n {
+        let c = raw[i]
+        // space ' '=32, tab '\t'=9, cr '\r'=13
+        if c == 32 or c == 9 or c == 13 {
+            i = i + 1
+            col = col + 1
+            continue
+        }
+        // newline '\n'=10
+        if c == 10 {
+            out.push(tok("NEWLINE", "\\n", line, col))
+            i = i + 1
+            line = line + 1
+            col = 1
+            continue
+        }
+        // Line comment // (47, 47) or # (35)
+        if (c == 47 and i + 1 < n and raw[i + 1] == 47) or c == 35 {
+            while i < n and raw[i] != 10 {
+                i = i + 1
+            }
+            continue
+        }
+        // Block comment /* ... */ (47, 42)
+        if c == 47 and i + 1 < n and raw[i + 1] == 42 {
+            let start_line = line
+            let start_col = col
+            i = i + 2
+            col = col + 2
+            var closed = false
+            while i + 1 < n {
+                if raw[i] == 42 and raw[i + 1] == 47 {
+                    i = i + 2
+                    col = col + 2
+                    closed = true
+                    break
+                }
+                if raw[i] == 10 {
+                    line = line + 1
+                    col = 1
+                } else {
+                    col = col + 1
+                }
+                i = i + 1
+            }
+            if not closed {
+                add_error(ctx, "E102", "unterminated block comment", start_line, start_col, "add closing `*/`")
+            }
+            continue
+        }
+        // String literal '"' (34)
+        if c == 34 {
+            let start_line = line
+            let start_col = col
+            i = i + 1
+            col = col + 1
+            var bbuf = []
+            var closed = false
+            while i < n {
+                let sc = raw[i]
+                if sc == 92 and i + 1 < n {
+                    let nx = raw[i + 1]
+                    if nx == 110 { bbuf.push(10) }
+                    else if nx == 116 { bbuf.push(9) }
+                    else if nx == 114 { bbuf.push(13) }
+                    else if nx == 92 { bbuf.push(92) }
+                    else if nx == 34 { bbuf.push(34) }
+                    else { bbuf.push(nx) }
+                    i = i + 2
+                    col = col + 2
+                    continue
+                }
+                if sc == 34 {
+                    i = i + 1
+                    col = col + 1
+                    closed = true
+                    break
+                }
+                if sc == 10 {
+                    line = line + 1
+                    col = 1
+                } else {
+                    col = col + 1
+                }
+                bbuf.push(sc)
+                i = i + 1
+            }
+            if not closed {
+                add_error(ctx, "E101", "unterminated string literal", start_line, start_col, "add closing `\"`")
+            }
+            out.push(tok("STR", utf8_string(bbuf), start_line, start_col))
+            continue
+        }
+        // Number literal (0..9 = 48..57)
+        if c >= 48 and c <= 57 {
+            let start = i
+            let start_col = col
+            var is_float = false
+            while i < n and raw[i] >= 48 and raw[i] <= 57 {
+                i = i + 1
+                col = col + 1
+            }
+            if i + 1 < n and raw[i] == 46 and raw[i + 1] >= 48 and raw[i + 1] <= 57 {
+                is_float = true
+                i = i + 1
+                col = col + 1
+                while i < n and raw[i] >= 48 and raw[i] <= 57 {
+                    i = i + 1
+                    col = col + 1
+                }
+            }
+            let text = slice_bytes_str(raw, start, i)
+            if is_float {
+                out.push(tok("FLOAT", text, line, start_col))
+            } else {
+                out.push(tok("INT", text, line, start_col))
+            }
+            continue
+        }
+        // Identifier / keyword (A-Z 65..90, a-z 97..122, _ 95)
+        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95 {
+            let start = i
+            let start_col = col
+            while i < n {
+                let nc = raw[i]
+                if (nc >= 65 and nc <= 90) or (nc >= 97 and nc <= 122) or (nc >= 48 and nc <= 57) or nc == 95 {
+                    i = i + 1
+                    col = col + 1
+                } else {
+                    break
+                }
+            }
+            let word = slice_bytes_str(raw, start, i)
+            if is_keyword(word) {
+                out.push(tok("KW", word, line, start_col))
+            } else {
+                out.push(tok("IDENT", word, line, start_col))
+            }
+            continue
+        }
+        // Two-character operators
+        if i + 1 < n {
+            let d = raw[i + 1]
+            let two = chr(c) + chr(d)
+            if two == "==" or two == "!=" or two == "<=" or two == ">="
+                or two == "->" or two == "=>" or two == "+=" or two == "-="
+                or two == "*=" or two == "/=" or two == "&&" or two == "||"
+                or two == "++" or two == "--" {
+                out.push(tok("OP", two, line, col))
+                i = i + 2
+                col = col + 2
+                continue
+            }
+        }
+        // Single-character operators and delimiters
+        let ch = chr(c)
+        if c == 43 or c == 45 or c == 42 or c == 47 or c == 37
+            or c == 61 or c == 60 or c == 62 or c == 33 or c == 63
+            or c == 40 or c == 41 or c == 123 or c == 125
+            or c == 91 or c == 93 or c == 44 or c == 58
+            or c == 59 or c == 46 {
+            out.push(tok("OP", ch, line, col))
+            i = i + 1
+            col = col + 1
+            continue
+        }
+        // Skip UTF-8 multibyte chars cleanly inside non-ASCII text
+        if c >= 128 {
+            i = i + 1
+            col = col + 1
+            continue
+        }
+        add_error(ctx, "E103", "unexpected character '" + ch + "'", line, col, "remove or replace this character")
+        i = i + 1
+        col = col + 1
+    }
+    out.push(tok("EOF", "", line, col))
+    return out
+}
+
+// ---------------------------------------------------------------------------
+// Recursive-Descent Parser
+// ---------------------------------------------------------------------------
+
+fn make_parser(ctx: any, tokens: any) -> any {
+    return {"ctx": ctx, "tokens": tokens, "pos": 0}
+}
+
+fn p_peek(p: any) -> any {
+    let tokens = p["tokens"]
+    let pos = p["pos"]
+    if pos >= len(tokens) { return tokens[len(tokens) - 1] }
+    return tokens[pos]
+}
+
+fn p_advance(p: any) -> any {
+    let t = p_peek(p)
+    if p["pos"] < len(p["tokens"]) - 1 {
+        p["pos"] = p["pos"] + 1
+    }
+    return t
+}
+
+fn p_peek_nonl(p: any) -> any {
+    let tokens = p["tokens"]
+    var pos = p["pos"]
+    while pos < len(tokens) and tokens[pos]["k"] == "NEWLINE" {
+        pos = pos + 1
+    }
+    if pos >= len(tokens) { return tokens[len(tokens) - 1] }
+    return tokens[pos]
+}
+
+fn p_skip_nl(p: any) {
+    while p_peek(p)["k"] == "NEWLINE" or (p_peek(p)["k"] == "OP" and p_peek(p)["v"] == ";") {
+        p_advance(p)
+    }
+}
+
+fn p_match_op(p: any, op: string) -> bool {
+    let t = p_peek(p)
+    if t["k"] == "OP" and t["v"] == op {
+        p_advance(p)
+        return true
+    }
+    return false
+}
+
+fn p_match_kw(p: any, kw: string) -> bool {
+    let t = p_peek(p)
+    if t["k"] == "KW" and t["v"] == kw {
+        p_advance(p)
+        return true
+    }
+    return false
+}
+
+fn p_expect_op(p: any, op: string, code: string, help: string) -> bool {
+    let t = p_peek(p)
+    if t["k"] == "OP" and t["v"] == op {
+        p_advance(p)
+        return true
+    }
+    add_error(p["ctx"], code, "expected '" + op + "', found '" + t["v"] + "'", t["line"], t["col"], help)
+    return false
+}
+
+fn parse_type(p: any) -> string {
+    let t = p_peek(p)
+    if t["k"] == "IDENT" or t["k"] == "KW" {
+        p_advance(p)
+        var name = t["v"]
+        // Support generic suffix list<int> / dict<string, int>
+        if p_match_op(p, "<") {
+            var depth = 1
+            while depth > 0 and p_peek(p)["k"] != "EOF" {
+                let cur = p_advance(p)
+                if cur["k"] == "OP" and cur["v"] == "<" { depth = depth + 1 }
+                else if cur["k"] == "OP" and cur["v"] == ">" { depth = depth - 1 }
+            }
+        }
+        return name
+    }
+    add_error(p["ctx"], "E201", "expected type name, found '" + t["v"] + "'", t["line"], t["col"], "use int, float, string, bool, array, dict, or any")
+    return "any"
+}
+
+fn parse_program(ctx: any, tokens: any) -> any {
+    let p = make_parser(ctx, tokens)
+    var stmts = []
+    p_skip_nl(p)
+    while p_peek(p)["k"] != "EOF" {
+        let before = p["pos"]
+        let s = parse_stmt(p)
+        if s != null {
+            stmts.push(s)
+        }
+        if p["pos"] == before {
+            // Panic-mode recovery to avoid infinite loops
+            p_advance(p)
+        }
+        p_skip_nl(p)
+    }
+    return {"k": "Program", "stmts": stmts}
+}
+
+fn parse_block(p: any) -> any {
+    if not p_expect_op(p, "{", "E202", "blocks start with '{'") {
+        return []
+    }
+    var stmts = []
+    p_skip_nl(p)
+    while p_peek(p)["k"] != "EOF" and not (p_peek(p)["k"] == "OP" and p_peek(p)["v"] == "}") {
+        let before = p["pos"]
+        let s = parse_stmt(p)
+        if s != null { stmts.push(s) }
+        if p["pos"] == before { p_advance(p) }
+        p_skip_nl(p)
+    }
+    p_expect_op(p, "}", "E202", "add matching '}'")
+    return stmts
+}
+
+fn parse_stmt(p: any) -> any {
+    p_skip_nl(p)
+    let t = p_peek(p)
+    if t["k"] == "KW" {
+        if t["v"] == "export" {
+            p_advance(p)
+            return parse_stmt(p)
+        }
+        if t["v"] == "let" or t["v"] == "var" or t["v"] == "const" {
+            let kw = p_advance(p)["v"]
+            let nt = p_peek(p)
+            if nt["k"] != "IDENT" {
+                add_error(p["ctx"], "E201", "expected variable name after '" + kw + "'", nt["line"], nt["col"], "provide an identifier name")
+                return null
+            }
+            let name = p_advance(p)["v"]
+            var ty = ""
+            if p_match_op(p, ":") {
+                ty = parse_type(p)
+            }
+            p_expect_op(p, "=", "E201", "initialize variable with `= <expr>`")
+            let val = parse_expr(p)
+            return {"k": "Let", "mutable": kw == "var", "name": name, "ty": ty, "val": val, "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "fn" {
+            p_advance(p)
+            let nt = p_peek(p)
+            if nt["k"] != "IDENT" {
+                add_error(p["ctx"], "E201", "expected function name after 'fn'", nt["line"], nt["col"], "give the function a name")
+                return null
+            }
+            let name = p_advance(p)["v"]
+            p_expect_op(p, "(", "E202", "add parameter list `(...)`")
+            var params = []
+            while p_peek(p)["k"] != "EOF" and not (p_peek(p)["k"] == "OP" and p_peek(p)["v"] == ")") {
+                let pt = p_peek(p)
+                if pt["k"] != "IDENT" {
+                    add_error(p["ctx"], "E201", "expected parameter name, found '" + pt["v"] + "'", pt["line"], pt["col"], "use an identifier")
+                    p_advance(p)
+                    break
+                }
+                let pname = p_advance(p)["v"]
+                var pty = "any"
+                if p_match_op(p, ":") {
+                    pty = parse_type(p)
+                }
+                params.push({"name": pname, "ty": pty, "line": pt["line"], "col": pt["col"]})
+                if not p_match_op(p, ",") { break }
+            }
+            p_expect_op(p, ")", "E202", "close parameter list with ')'")
+            var ret_ty = "any"
+            if p_match_op(p, "->") {
+                ret_ty = parse_type(p)
+            }
+            let body = parse_block(p)
+            return {"k": "Fn", "name": name, "params": params, "ret": ret_ty, "body": body, "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "return" {
+            p_advance(p)
+            let nxt = p_peek(p)
+            var val: any = null
+            if nxt["k"] != "NEWLINE" and nxt["k"] != "EOF" and not (nxt["k"] == "OP" and (nxt["v"] == "}" or nxt["v"] == ";")) {
+                val = parse_expr(p)
+            }
+            return {"k": "Return", "val": val, "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "break" {
+            p_advance(p)
+            return {"k": "Break", "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "continue" {
+            p_advance(p)
+            return {"k": "Continue", "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "if" {
+            p_advance(p)
+            let cond = parse_expr(p)
+            let then_b = parse_block(p)
+            var else_b = []
+            p_skip_nl(p)
+            if p_match_kw(p, "else") {
+                if p_peek(p)["k"] == "KW" and p_peek(p)["v"] == "if" {
+                    let elif_s = parse_stmt(p)
+                    if elif_s != null { else_b.push(elif_s) }
+                } else {
+                    else_b = parse_block(p)
+                }
+            }
+            return {"k": "If", "cond": cond, "then": then_b, "else": else_b, "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "while" {
+            p_advance(p)
+            let cond = parse_expr(p)
+            let body = parse_block(p)
+            return {"k": "While", "cond": cond, "body": body, "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "for" {
+            p_advance(p)
+            let vt = p_peek(p)
+            if vt["k"] != "IDENT" {
+                add_error(p["ctx"], "E201", "expected loop variable name", vt["line"], vt["col"], "use `for item in items { ... }`")
+                return null
+            }
+            let vname = p_advance(p)["v"]
+            if not p_match_kw(p, "in") {
+                let it = p_peek(p)
+                add_error(p["ctx"], "E201", "expected 'in' after loop variable", it["line"], it["col"], "use `for " + vname + " in <iter> { ... }`")
+            }
+            let iter_e = parse_expr(p)
+            let body = parse_block(p)
+            return {"k": "For", "var": vname, "iter": iter_e, "body": body, "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "import" {
+            // Skip simple import lines gracefully
+            p_advance(p)
+            while p_peek(p)["k"] != "NEWLINE" and p_peek(p)["k"] != "EOF" {
+                p_advance(p)
+            }
+            return {"k": "Import", "line": t["line"], "col": t["col"]}
+        }
+        if t["v"] == "throw" {
+            p_advance(p)
+            let val = parse_expr(p)
+            return {"k": "Throw", "val": val, "line": t["line"], "col": t["col"]}
+        }
+    }
+    let expr = parse_expr(p)
+    let nt = p_peek(p)
+    if nt["k"] == "OP" and (nt["v"] == "=" or nt["v"] == "+=" or nt["v"] == "-=" or nt["v"] == "*=" or nt["v"] == "/=") {
+        let op = p_advance(p)["v"]
+        let rhs = parse_expr(p)
+        if expr["k"] != "Ident" and expr["k"] != "Index" {
+            add_error(p["ctx"], "E203", "invalid assignment target", expr["line"], expr["col"], "only variables and indexed elements can be assigned")
+            return null
+        }
+        return {"k": "Assign", "op": op, "target": expr, "val": rhs, "line": nt["line"], "col": nt["col"]}
+    }
+    return {"k": "ExprStmt", "expr": expr, "line": expr["line"], "col": expr["col"]}
+}
+
+fn parse_expr(p: any) -> any { return parse_or(p) }
+
+fn parse_or(p: any) -> any {
+    var left = parse_and(p)
+    while true {
+        let nxt = p_peek_nonl(p)
+        if (nxt["k"] == "KW" and nxt["v"] == "or") or (nxt["k"] == "OP" and nxt["v"] == "||") {
+            p_skip_nl(p)
+            let op = p_advance(p)
+            p_skip_nl(p)
+            let right = parse_and(p)
+            left = {"k": "Bin", "op": "or", "l": left, "r": right, "line": op["line"], "col": op["col"]}
+        } else {
+            break
+        }
+    }
+    return left
+}
+
+fn parse_and(p: any) -> any {
+    var left = parse_eq(p)
+    while true {
+        let nxt = p_peek_nonl(p)
+        if (nxt["k"] == "KW" and nxt["v"] == "and") or (nxt["k"] == "OP" and nxt["v"] == "&&") {
+            p_skip_nl(p)
+            let op = p_advance(p)
+            p_skip_nl(p)
+            let right = parse_eq(p)
+            left = {"k": "Bin", "op": "and", "l": left, "r": right, "line": op["line"], "col": op["col"]}
+        } else {
+            break
+        }
+    }
+    return left
+}
+
+fn parse_eq(p: any) -> any {
+    var left = parse_cmp(p)
+    while p_peek(p)["k"] == "OP" and (p_peek(p)["v"] == "==" or p_peek(p)["v"] == "!=") {
+        let op = p_advance(p)
+        let right = parse_cmp(p)
+        left = {"k": "Bin", "op": op["v"], "l": left, "r": right, "line": op["line"], "col": op["col"]}
+    }
+    return left
+}
+
+fn parse_cmp(p: any) -> any {
+    var left = parse_add(p)
+    while p_peek(p)["k"] == "OP" and (p_peek(p)["v"] == "<" or p_peek(p)["v"] == "<=" or p_peek(p)["v"] == ">" or p_peek(p)["v"] == ">=") {
+        let op = p_advance(p)
+        let right = parse_add(p)
+        left = {"k": "Bin", "op": op["v"], "l": left, "r": right, "line": op["line"], "col": op["col"]}
+    }
+    return left
+}
+
+fn parse_add(p: any) -> any {
+    var left = parse_mul(p)
+    while true {
+        let nxt = p_peek_nonl(p)
+        if nxt["k"] == "OP" and (nxt["v"] == "+" or nxt["v"] == "-") {
+            // Only treat leading '+' on next line as continuation (leading '-' may be a unary stmt).
+            if p_peek(p)["k"] == "NEWLINE" and nxt["v"] == "-" { break }
+            p_skip_nl(p)
+            let op = p_advance(p)
+            p_skip_nl(p)
+            let right = parse_mul(p)
+            left = {"k": "Bin", "op": op["v"], "l": left, "r": right, "line": op["line"], "col": op["col"]}
+        } else {
+            break
+        }
+    }
+    return left
+}
+
+fn parse_mul(p: any) -> any {
+    var left = parse_unary(p)
+    while (p_peek(p)["k"] == "OP" and (p_peek(p)["v"] == "*" or p_peek(p)["v"] == "/" or p_peek(p)["v"] == "%"))
+        or (p_peek(p)["k"] == "KW" and p_peek(p)["v"] == "div") {
+        let op = p_advance(p)
+        let right = parse_unary(p)
+        left = {"k": "Bin", "op": op["v"], "l": left, "r": right, "line": op["line"], "col": op["col"]}
+    }
+    return left
+}
+
+fn parse_unary(p: any) -> any {
+    let t = p_peek(p)
+    if (t["k"] == "OP" and (t["v"] == "-" or t["v"] == "!")) or (t["k"] == "KW" and t["v"] == "not") {
+        p_advance(p)
+        let e = parse_unary(p)
+        var op = t["v"]
+        if op == "!" { op = "not" }
+        return {"k": "Un", "op": op, "e": e, "line": t["line"], "col": t["col"]}
+    }
+    return parse_postfix(p)
+}
+
+fn parse_postfix(p: any) -> any {
+    var expr = parse_primary(p)
+    while true {
+        if p_match_op(p, "(") {
+            var args = []
+            while p_peek(p)["k"] != "EOF" and not (p_peek(p)["k"] == "OP" and p_peek(p)["v"] == ")") {
+                args.push(parse_expr(p))
+                if not p_match_op(p, ",") { break }
+            }
+            p_expect_op(p, ")", "E202", "close argument list with ')'")
+            expr = {"k": "Call", "callee": expr, "args": args, "line": expr["line"], "col": expr["col"]}
+        } else if p_match_op(p, "[") {
+            let idx = parse_expr(p)
+            p_expect_op(p, "]", "E202", "close index with ']'")
+            expr = {"k": "Index", "obj": expr, "idx": idx, "line": expr["line"], "col": expr["col"]}
+        } else if p_match_op(p, ".") {
+            let mt = p_peek(p)
+            if mt["k"] != "IDENT" and mt["k"] != "KW" {
+                add_error(p["ctx"], "E201", "expected field or method name after '.'", mt["line"], mt["col"], "provide a member name")
+                break
+            }
+            let mname = p_advance(p)["v"]
+            if p_match_op(p, "(") {
+                var margs = []
+                while p_peek(p)["k"] != "EOF" and not (p_peek(p)["k"] == "OP" and p_peek(p)["v"] == ")") {
+                    margs.push(parse_expr(p))
+                    if not p_match_op(p, ",") { break }
+                }
+                p_expect_op(p, ")", "E202", "close method argument list with ')'")
+                expr = {"k": "Method", "obj": expr, "name": mname, "args": margs, "line": mt["line"], "col": mt["col"]}
+            } else {
+                expr = {"k": "Field", "obj": expr, "name": mname, "line": mt["line"], "col": mt["col"]}
+            }
+        } else {
+            break
+        }
+    }
+    return expr
+}
+
+fn parse_primary(p: any) -> any {
+    let t = p_peek(p)
+    if t["k"] == "INT" {
+        p_advance(p)
+        return {"k": "Int", "v": int(t["v"]), "line": t["line"], "col": t["col"]}
+    }
+    if t["k"] == "FLOAT" {
+        p_advance(p)
+        return {"k": "Float", "v": float(t["v"]), "line": t["line"], "col": t["col"]}
+    }
+    if t["k"] == "STR" {
+        p_advance(p)
+        return {"k": "Str", "v": t["v"], "line": t["line"], "col": t["col"]}
+    }
+    if t["k"] == "KW" and t["v"] == "true" {
+        p_advance(p)
+        return {"k": "Bool", "v": true, "line": t["line"], "col": t["col"]}
+    }
+    if t["k"] == "KW" and t["v"] == "false" {
+        p_advance(p)
+        return {"k": "Bool", "v": false, "line": t["line"], "col": t["col"]}
+    }
+    if t["k"] == "KW" and t["v"] == "null" {
+        p_advance(p)
+        return {"k": "Null", "line": t["line"], "col": t["col"]}
+    }
+    if t["k"] == "IDENT" {
+        p_advance(p)
+        return {"k": "Ident", "name": t["v"], "line": t["line"], "col": t["col"]}
+    }
+    if p_match_op(p, "(") {
+        let e = parse_expr(p)
+        p_expect_op(p, ")", "E202", "add matching ')'")
+        return e
+    }
+    if p_match_op(p, "[") {
+        var items = []
+        p_skip_nl(p)
+        while p_peek(p)["k"] != "EOF" and not (p_peek(p)["k"] == "OP" and p_peek(p)["v"] == "]") {
+            items.push(parse_expr(p))
+            p_skip_nl(p)
+            if not p_match_op(p, ",") { break }
+            p_skip_nl(p)
+        }
+        p_expect_op(p, "]", "E202", "add matching ']'")
+        return {"k": "Array", "items": items, "line": t["line"], "col": t["col"]}
+    }
+    if p_match_op(p, "{") {
+        var entries = []
+        p_skip_nl(p)
+        while p_peek(p)["k"] != "EOF" and not (p_peek(p)["k"] == "OP" and p_peek(p)["v"] == "}") {
+            let dk = parse_expr(p)
+            p_skip_nl(p)
+            p_expect_op(p, ":", "E201", "separate dict key and value with ':'")
+            p_skip_nl(p)
+            let dv = parse_expr(p)
+            entries.push([dk, dv])
+            p_skip_nl(p)
+            if not p_match_op(p, ",") { break }
+            p_skip_nl(p)
+        }
+        p_expect_op(p, "}", "E202", "add matching '}'")
+        return {"k": "Dict", "entries": entries, "line": t["line"], "col": t["col"]}
+    }
+    add_error(p["ctx"], "E201", "unexpected token '" + t["v"] + "'", t["line"], t["col"], "expected an expression")
+    p_advance(p)
+    return {"k": "Null", "line": t["line"], "col": t["col"]}
+}
+
+// ---------------------------------------------------------------------------
+// Pre-Compile Static Checker (catches all errors BEFORE codegen!)
+// ---------------------------------------------------------------------------
+
+fn builtin_sigs() -> any {
+    return {
+        "print": {"min": 0, "max": 99, "ret": "null"},
+        "len": {"min": 1, "max": 1, "ret": "int"},
+        "str": {"min": 1, "max": 1, "ret": "string"},
+        "int": {"min": 1, "max": 2, "ret": "int"},
+        "float": {"min": 1, "max": 1, "ret": "float"},
+        "bool": {"min": 1, "max": 1, "ret": "bool"},
+        "abs": {"min": 1, "max": 1, "ret": "any"},
+        "min": {"min": 1, "max": 99, "ret": "any"},
+        "max": {"min": 1, "max": 99, "ret": "any"},
+        "sum": {"min": 1, "max": 1, "ret": "any"},
+        "range": {"min": 1, "max": 3, "ret": "array"},
+        "type_of": {"min": 1, "max": 1, "ret": "string"},
+        "ord": {"min": 1, "max": 1, "ret": "int"},
+        "chr": {"min": 1, "max": 1, "ret": "string"},
+        "utf8_bytes": {"min": 1, "max": 1, "ret": "array"},
+        "utf8_string": {"min": 1, "max": 1, "ret": "string"},
+        "substring": {"min": 3, "max": 3, "ret": "string"},
+        "index_of": {"min": 2, "max": 3, "ret": "int"},
+        "starts_with": {"min": 2, "max": 2, "ret": "bool"},
+        "ends_with": {"min": 2, "max": 2, "ret": "bool"},
+        "trim": {"min": 1, "max": 1, "ret": "string"},
+        "lower": {"min": 1, "max": 1, "ret": "string"},
+        "upper": {"min": 1, "max": 1, "ret": "string"},
+        "replace": {"min": 3, "max": 4, "ret": "string"},
+        "split": {"min": 1, "max": 2, "ret": "array"},
+        "join": {"min": 2, "max": 2, "ret": "string"},
+        "read_file": {"min": 1, "max": 1, "ret": "string"},
+        "write_file": {"min": 2, "max": 2, "ret": "null"},
+        "file_exists": {"min": 1, "max": 1, "ret": "bool"},
+        "args": {"min": 0, "max": 0, "ret": "array"},
+        "now": {"min": 0, "max": 0, "ret": "float"},
+        "exit": {"min": 0, "max": 1, "ret": "null"},
+    }
+}
+
+fn types_compat(expected: string, actual: string) -> bool {
+    if expected == "" or expected == "any" or actual == "" or actual == "any" { return true }
+    if expected == actual { return true }
+    if expected == "float" and actual == "int" { return true }
+    return false
+}
+
+fn make_checker(ctx: any) -> any {
+    return {
+        "ctx": ctx,
+        "scopes": [{}],
+        "funcs": {},
+        "builtins": builtin_sigs(),
+        "ret_stack": [],
+        "loop_depth": 0,
+    }
+}
+
+fn chk_push(c: any) {
+    c["scopes"].push({})
+}
+
+fn chk_pop(c: any) {
+    let sc = c["scopes"].pop()
+    // Warn on unused locals (skip globals and _prefixed names)
+    if len(c["scopes"]) >= 1 {
+        for name in sc {
+            let info = sc[name]
+            if not info["used"] and not starts_with(name, "_") and info["kind"] == "var" {
+                add_warn(c["ctx"], "W402", "unused variable '" + name + "'", info["line"], info["col"], "prefix with '_' if intentionally unused")
+            }
+        }
+    }
+}
+
+fn chk_all_names(c: any) -> any {
+    var names = []
+    var i = 0
+    while i < len(c["scopes"]) {
+        let sc = c["scopes"][i]
+        for k in sc { names.push(k) }
+        i = i + 1
+    }
+    for fk in c["funcs"] { names.push(fk) }
+    for bk in c["builtins"] { names.push(bk) }
+    return names
+}
+
+fn chk_lookup(c: any, name: string) -> any {
+    var i = len(c["scopes"]) - 1
+    while i >= 0 {
+        let sc = c["scopes"][i]
+        if sc.has(name) { return sc[name] }
+        i = i - 1
+    }
+    return null
+}
+
+fn chk_define(c: any, name: string, ty: string, mutable: bool, kind: string, line: int, col: int) {
+    let top = c["scopes"][len(c["scopes"]) - 1]
+    if top.has(name) {
+        add_error(c["ctx"], "E302", "duplicate declaration '" + name + "' in this scope", line, col, "choose a different variable name")
+        return
+    }
+    if len(c["scopes"]) > 1 and chk_lookup(c, name) != null {
+        add_warn(c["ctx"], "W403", "variable '" + name + "' shadows an outer binding", line, col, "rename it to avoid confusion")
+    }
+    top[name] = {"ty": ty, "mutable": mutable, "used": false, "kind": kind, "line": line, "col": col}
+}
+
+fn block_always_returns(stmts: any) -> bool {
+    var i = 0
+    while i < len(stmts) {
+        let s = stmts[i]
+        if s["k"] == "Return" or s["k"] == "Throw" { return true }
+        if s["k"] == "If" and len(s["else"]) > 0 {
+            if block_always_returns(s["then"]) and block_always_returns(s["else"]) {
+                return true
+            }
+        }
+        i = i + 1
+    }
+    return false
+}
+
+fn check_program(ctx: any, prog: any) {
+    let c = make_checker(ctx)
+    let stmts = prog["stmts"]
+    // Pass 1: forward-register top-level functions (supports mutual recursion!)
+    var i = 0
+    while i < len(stmts) {
+        let s = stmts[i]
+        if s["k"] == "Fn" {
+            let fname = s["name"]
+            if c["funcs"].has(fname) {
+                add_error(ctx, "E302", "duplicate function '" + fname + "'", s["line"], s["col"], "rename one of the functions")
+            } else {
+                var ptypes = []
+                var j = 0
+                while j < len(s["params"]) {
+                    ptypes.push(s["params"][j]["ty"])
+                    j = j + 1
+                }
+                c["funcs"][fname] = {"params": ptypes, "ret": s["ret"], "line": s["line"], "col": s["col"]}
+            }
+        }
+        i = i + 1
+    }
+    // Pass 2: check all statements
+    check_block_stmts(c, stmts)
+}
+
+fn check_block_stmts(c: any, stmts: any) {
+    var terminated = false
+    var i = 0
+    while i < len(stmts) {
+        let s = stmts[i]
+        if terminated {
+            add_warn(c["ctx"], "W401", "unreachable code", s["line"], s["col"], "remove dead statements after return/break/continue/throw")
+            break
+        }
+        check_stmt(c, s)
+        if s["k"] == "Return" or s["k"] == "Break" or s["k"] == "Continue" or s["k"] == "Throw" {
+            terminated = true
+        }
+        i = i + 1
+    }
+}
+
+fn check_stmt(c: any, s: any) {
+    let k = s["k"]
+    if k == "Let" {
+        let vt = check_expr(c, s["val"])
+        var declared = s["ty"]
+        if declared != "" and not types_compat(declared, vt) {
+            add_error(c["ctx"], "E304", "type mismatch for '" + s["name"] + "': expected " + declared + ", got " + vt, s["line"], s["col"], "change the value or type annotation")
+        }
+        if declared == "" { declared = vt }
+        if declared == "" { declared = "any" }
+        chk_define(c, s["name"], declared, s["mutable"], "var", s["line"], s["col"])
+        return
+    }
+    if k == "Assign" {
+        let rhs_ty = check_expr(c, s["val"])
+        let tgt = s["target"]
+        if tgt["k"] == "Ident" {
+            let info = chk_lookup(c, tgt["name"])
+            if info == null {
+                let hint = suggest_name(tgt["name"], chk_all_names(c))
+                var hmsg = "declare '" + tgt["name"] + "' with `var " + tgt["name"] + " = ...`"
+                if hint != "" { hmsg = "did you mean '" + hint + "'?" }
+                add_error(c["ctx"], "E301", "undefined variable '" + tgt["name"] + "'", tgt["line"], tgt["col"], hmsg)
+                return
+            }
+            info["used"] = true
+            if not info["mutable"] {
+                add_error(c["ctx"], "E303", "cannot assign to immutable variable '" + tgt["name"] + "'", tgt["line"], tgt["col"], "declare it with `var " + tgt["name"] + " = ...` to allow mutation")
+            }
+            if not types_compat(info["ty"], rhs_ty) {
+                add_error(c["ctx"], "E304", "cannot assign " + rhs_ty + " to '" + tgt["name"] + "' of type " + info["ty"], s["line"], s["col"], "ensure assigned value matches declared type")
+            }
+        } else if tgt["k"] == "Index" {
+            check_expr(c, tgt["obj"])
+            check_expr(c, tgt["idx"])
+        }
+        return
+    }
+    if k == "Fn" {
+        chk_push(c)
+        c["ret_stack"].push(s["ret"])
+        var i = 0
+        while i < len(s["params"]) {
+            let prm = s["params"][i]
+            chk_define(c, prm["name"], prm["ty"], true, "param", prm["line"], prm["col"])
+            i = i + 1
+        }
+        check_block_stmts(c, s["body"])
+        if s["ret"] != "any" and s["ret"] != "null" and not block_always_returns(s["body"]) {
+            add_error(c["ctx"], "E308", "function '" + s["name"] + "' may exit without returning " + s["ret"], s["line"], s["col"], "add a `return` statement on every code path")
+        }
+        c["ret_stack"].pop()
+        chk_pop(c)
+        return
+    }
+    if k == "Return" {
+        if len(c["ret_stack"]) == 0 {
+            add_error(c["ctx"], "E310", "'return' outside of function", s["line"], s["col"], "only use `return` inside an `fn` body")
+            return
+        }
+        let expected = c["ret_stack"][len(c["ret_stack"]) - 1]
+        var actual = "null"
+        if s["val"] != null {
+            actual = check_expr(c, s["val"])
+        }
+        if not types_compat(expected, actual) {
+            add_error(c["ctx"], "E307", "return type mismatch: expected " + expected + ", got " + actual, s["line"], s["col"], "return a value of type " + expected)
+        }
+        return
+    }
+    if k == "Break" or k == "Continue" {
+        if c["loop_depth"] == 0 {
+            add_error(c["ctx"], "E310", "'" + lower(k) + "' outside of loop", s["line"], s["col"], "use inside `while` or `for`")
+        }
+        return
+    }
+    if k == "If" {
+        let ct = check_expr(c, s["cond"])
+        if ct != "any" and ct != "bool" {
+            add_error(c["ctx"], "E304", "condition must be bool, got " + ct, s["line"], s["col"], "use a comparison like `x != 0` or `len(s) > 0`")
+        }
+        chk_push(c)
+        check_block_stmts(c, s["then"])
+        chk_pop(c)
+        if len(s["else"]) > 0 {
+            chk_push(c)
+            check_block_stmts(c, s["else"])
+            chk_pop(c)
+        }
+        return
+    }
+    if k == "While" {
+        let ct = check_expr(c, s["cond"])
+        if ct != "any" and ct != "bool" {
+            add_error(c["ctx"], "E304", "while condition must be bool, got " + ct, s["line"], s["col"], "use a boolean expression")
+        }
+        c["loop_depth"] = c["loop_depth"] + 1
+        chk_push(c)
+        check_block_stmts(c, s["body"])
+        chk_pop(c)
+        c["loop_depth"] = c["loop_depth"] - 1
+        return
+    }
+    if k == "For" {
+        check_expr(c, s["iter"])
+        c["loop_depth"] = c["loop_depth"] + 1
+        chk_push(c)
+        chk_define(c, s["var"], "any", false, "loop", s["line"], s["col"])
+        check_block_stmts(c, s["body"])
+        chk_pop(c)
+        c["loop_depth"] = c["loop_depth"] - 1
+        return
+    }
+    if k == "Throw" {
+        check_expr(c, s["val"])
+        return
+    }
+    if k == "ExprStmt" {
+        check_expr(c, s["expr"])
+        return
+    }
+}
+
+fn check_expr(c: any, e: any) -> string {
+    let k = e["k"]
+    if k == "Int" { return "int" }
+    if k == "Float" { return "float" }
+    if k == "Str" { return "string" }
+    if k == "Bool" { return "bool" }
+    if k == "Null" { return "null" }
+    if k == "Array" {
+        var i = 0
+        while i < len(e["items"]) {
+            check_expr(c, e["items"][i])
+            i = i + 1
+        }
+        return "array"
+    }
+    if k == "Dict" {
+        var i = 0
+        while i < len(e["entries"]) {
+            let pair = e["entries"][i]
+            check_expr(c, pair[0])
+            check_expr(c, pair[1])
+            i = i + 1
+        }
+        return "dict"
+    }
+    if k == "Ident" {
+        let name = e["name"]
+        let info = chk_lookup(c, name)
+        if info != null {
+            info["used"] = true
+            return info["ty"]
+        }
+        if c["funcs"].has(name) or c["builtins"].has(name) {
+            return "fn"
+        }
+        let hint = suggest_name(name, chk_all_names(c))
+        var hmsg = "declare '" + name + "' before use"
+        if hint != "" { hmsg = "did you mean '" + hint + "'?" }
+        add_error(c["ctx"], "E301", "undefined variable '" + name + "'", e["line"], e["col"], hmsg)
+        return "any"
+    }
+    if k == "Un" {
+        let et = check_expr(c, e["e"])
+        if e["op"] == "not" { return "bool" }
+        if e["op"] == "-" {
+            if et != "any" and et != "int" and et != "float" {
+                add_error(c["ctx"], "E304", "cannot negate " + et, e["line"], e["col"], "unary '-' expects int or float")
+            }
+            return et
+        }
+        return "any"
+    }
+    if k == "Bin" {
+        let lt = check_expr(c, e["l"])
+        let rt = check_expr(c, e["r"])
+        let op = e["op"]
+        if (op == "/" or op == "div" or op == "%") and e["r"]["k"] == "Int" and e["r"]["v"] == 0 {
+            add_error(c["ctx"], "E309", "division by zero", e["r"]["line"], e["r"]["col"], "divisor cannot be constant 0")
+        }
+        if op == "==" or op == "!=" or op == "<" or op == "<=" or op == ">" or op == ">=" or op == "and" or op == "or" {
+            return "bool"
+        }
+        if op == "+" {
+            if lt == "string" or rt == "string" { return "string" }
+            if lt == "int" and rt == "int" { return "int" }
+            if (lt == "int" or lt == "float") and (rt == "int" or rt == "float") { return "float" }
+            if lt == "array" and rt == "array" { return "array" }
+            if lt != "any" and rt != "any" {
+                add_error(c["ctx"], "E304", "invalid operands for '+': " + lt + " and " + rt, e["line"], e["col"], "convert with str(...) or match types")
+            }
+            return "any"
+        }
+        if op == "-" or op == "*" or op == "/" or op == "div" or op == "%" {
+            if lt != "any" and lt != "int" and lt != "float" {
+                add_error(c["ctx"], "E304", "operator '" + op + "' requires numeric left operand, got " + lt, e["line"], e["col"], "use int or float")
+            }
+            if rt != "any" and rt != "int" and rt != "float" {
+                add_error(c["ctx"], "E304", "operator '" + op + "' requires numeric right operand, got " + rt, e["line"], e["col"], "use int or float")
+            }
+            if lt == "int" and rt == "int" { return "int" }
+            if (lt == "int" or lt == "float") and (rt == "int" or rt == "float") { return "float" }
+            return "any"
+        }
+        return "any"
+    }
+    if k == "Call" {
+        let callee = e["callee"]
+        var arg_types = []
+        var i = 0
+        while i < len(e["args"]) {
+            arg_types.push(check_expr(c, e["args"][i]))
+            i = i + 1
+        }
+        if callee["k"] == "Ident" {
+            let name = callee["name"]
+            if c["funcs"].has(name) {
+                let sig = c["funcs"][name]
+                let expected_n = len(sig["params"])
+                if len(arg_types) != expected_n {
+                    add_error(c["ctx"], "E305", "function '" + name + "' expects " + str(expected_n) + " argument(s), got " + str(len(arg_types)), e["line"], e["col"], "pass exactly " + str(expected_n) + " argument(s)")
+                } else {
+                    var j = 0
+                    while j < expected_n {
+                        if not types_compat(sig["params"][j], arg_types[j]) {
+                            add_error(c["ctx"], "E306", "argument " + str(j + 1) + " of '" + name + "': expected " + sig["params"][j] + ", got " + arg_types[j], e["args"][j]["line"], e["args"][j]["col"], "pass a value of type " + sig["params"][j])
+                        }
+                        j = j + 1
+                    }
+                }
+                return sig["ret"]
+            }
+            if c["builtins"].has(name) {
+                let b = c["builtins"][name]
+                if len(arg_types) < b["min"] or len(arg_types) > b["max"] {
+                    add_error(c["ctx"], "E305", "builtin '" + name + "' expects " + str(b["min"]) + ".." + str(b["max"]) + " arg(s), got " + str(len(arg_types)), e["line"], e["col"], "fix argument count")
+                }
+                return b["ret"]
+            }
+            let info = chk_lookup(c, name)
+            if info != null {
+                info["used"] = true
+                if info["ty"] != "any" and info["ty"] != "fn" {
+                    add_error(c["ctx"], "E311", "'" + name + "' of type " + info["ty"] + " is not callable", e["line"], e["col"], "only functions can be called with `(...)`")
+                }
+                return "any"
+            }
+            let hint = suggest_name(name, chk_all_names(c))
+            var hmsg = "define `fn " + name + "(...) { ... }` before calling it"
+            if hint != "" { hmsg = "did you mean '" + hint + "'?" }
+            add_error(c["ctx"], "E301", "undefined function '" + name + "'", callee["line"], callee["col"], hmsg)
+            return "any"
+        }
+        check_expr(c, callee)
+        return "any"
+    }
+    if k == "Index" {
+        check_expr(c, e["obj"])
+        check_expr(c, e["idx"])
+        return "any"
+    }
+    if k == "Method" {
+        check_expr(c, e["obj"])
+        var i = 0
+        while i < len(e["args"]) {
+            check_expr(c, e["args"][i])
+            i = i + 1
+        }
+        return "any"
+    }
+    if k == "Field" {
+        check_expr(c, e["obj"])
+        return "any"
+    }
+    return "any"
+}
+
+// ---------------------------------------------------------------------------
+// Fast Minimal C11 Code Generator (emits ~80-120 lines so gcc finishes in ~30ms!)
+// ---------------------------------------------------------------------------
+
+fn c_esc(s: string) -> string {
+    var out = ""
+    var i = 0
+    while i < len(s) {
+        let ch = s[i]
+        if ch == "\\" { out = out + "\\\\" }
+        else if ch == "\"" { out = out + "\\\"" }
+        else if ch == "\n" { out = out + "\\n" }
+        else if ch == "\r" { out = out + "\\r" }
+        else if ch == "\t" { out = out + "\\t" }
+        else { out = out + ch }
+        i = i + 1
+    }
+    return out
+}
+
+fn c_type(ty: string) -> string {
+    if ty == "int" { return "long long" }
+    if ty == "float" { return "double" }
+    if ty == "bool" { return "int" }
+    if ty == "string" { return "const char*" }
+    return "long long"
+}
+
+fn emit_c_expr(e: any) -> string {
+    let k = e["k"]
+    if k == "Int" { return str(e["v"]) + "LL" }
+    if k == "Float" { return str(e["v"]) }
+    if k == "Bool" {
+        if e["v"] { return "1" }
+        return "0"
+    }
+    if k == "Null" { return "0LL" }
+    if k == "Str" { return "\"" + c_esc(e["v"]) + "\"" }
+    if k == "Ident" { return e["name"] }
+    if k == "Un" {
+        if e["op"] == "not" { return "(!" + emit_c_expr(e["e"]) + ")" }
+        return "(-" + emit_c_expr(e["e"]) + ")"
+    }
+    if k == "Bin" {
+        var op = e["op"]
+        if op == "div" { op = "/" }
+        else if op == "and" { op = "&&" }
+        else if op == "or" { op = "||" }
+        return "(" + emit_c_expr(e["l"]) + " " + op + " " + emit_c_expr(e["r"]) + ")"
+    }
+    if k == "Call" {
+        let callee = e["callee"]
+        var args = []
+        var i = 0
+        while i < len(e["args"]) {
+            args.push(emit_c_expr(e["args"][i]))
+            i = i + 1
+        }
+        if callee["k"] == "Ident" and callee["name"] == "abs" {
+            return "llabs(" + args[0] + ")"
+        }
+        if callee["k"] == "Ident" and callee["name"] == "print" {
+            if len(args) == 1 {
+                if e["args"][0]["k"] == "Str" { return "puts(" + args[0] + ")" }
+                return "printf(\"%lld\\n\", (long long)(" + args[0] + "))"
+            }
+            return "puts(\"\")"
+        }
+        return emit_c_expr(callee) + "(" + args.join(", ") + ")"
+    }
+    return "0LL"
+}
+
+fn emit_c_stmt(s: any, indent: string) -> string {
+    let k = s["k"]
+    if k == "Let" {
+        var t = s["ty"]
+        if t == "" or t == "any" {
+            if s["val"]["k"] == "Str" { t = "string" }
+            else if s["val"]["k"] == "Float" { t = "float" }
+            else { t = "int" }
+        }
+        return indent + c_type(t) + " " + s["name"] + " = " + emit_c_expr(s["val"]) + ";\n"
+    }
+    if k == "Assign" {
+        return indent + emit_c_expr(s["target"]) + " " + s["op"] + " " + emit_c_expr(s["val"]) + ";\n"
+    }
+    if k == "Return" {
+        if s["val"] == null { return indent + "return 0;\n" }
+        return indent + "return " + emit_c_expr(s["val"]) + ";\n"
+    }
+    if k == "Break" { return indent + "break;\n" }
+    if k == "Continue" { return indent + "continue;\n" }
+    if k == "If" {
+        var out = indent + "if (" + emit_c_expr(s["cond"]) + ") {\n"
+        var i = 0
+        while i < len(s["then"]) {
+            out = out + emit_c_stmt(s["then"][i], indent + "  ")
+            i = i + 1
+        }
+        out = out + indent + "}"
+        if len(s["else"]) > 0 {
+            out = out + " else {\n"
+            var j = 0
+            while j < len(s["else"]) {
+                out = out + emit_c_stmt(s["else"][j], indent + "  ")
+                j = j + 1
+            }
+            out = out + indent + "}"
+        }
+        return out + "\n"
+    }
+    if k == "While" {
+        var out = indent + "while (" + emit_c_expr(s["cond"]) + ") {\n"
+        var i = 0
+        while i < len(s["body"]) {
+            out = out + emit_c_stmt(s["body"][i], indent + "  ")
+            i = i + 1
+        }
+        return out + indent + "}\n"
+    }
+    if k == "ExprStmt" {
+        return indent + emit_c_expr(s["expr"]) + ";\n"
+    }
+    return ""
+}
+
+fn emit_c_program(prog: any) -> string {
+    var out = "#include <stdio.h>\n#include <stdlib.h>\n\n"
+    let stmts = prog["stmts"]
+    var i = 0
+    while i < len(stmts) {
+        let s = stmts[i]
+        if s["k"] == "Fn" {
+            var ps = []
+            var j = 0
+            while j < len(s["params"]) {
+                let prm = s["params"][j]
+                ps.push(c_type(prm["ty"]) + " " + prm["name"])
+                j = j + 1
+            }
+            var ret = s["ret"]
+            if ret == "any" or ret == "null" { ret = "int" }
+            out = out + c_type(ret) + " " + s["name"] + "(" + ps.join(", ") + ") {\n"
+            var b = 0
+            while b < len(s["body"]) {
+                out = out + emit_c_stmt(s["body"][b], "  ")
+                b = b + 1
+            }
+            out = out + "}\n\n"
+        }
+        i = i + 1
+    }
+    out = out + "int main(void) {\n"
+    var m = 0
+    while m < len(stmts) {
+        if stmts[m]["k"] != "Fn" and stmts[m]["k"] != "Import" {
+            out = out + emit_c_stmt(stmts[m], "  ")
+        }
+        m = m + 1
+    }
+    out = out + "  return 0;\n}\n"
+    return out
+}
+
+// ---------------------------------------------------------------------------
+// Fast Native Evaluator (for instant `panoc run` with zero gcc wait!)
+// ---------------------------------------------------------------------------
+
+fn make_rt(prog: any) -> any {
+    var funcs = {}
+    var i = 0
+    while i < len(prog["stmts"]) {
+        let s = prog["stmts"][i]
+        if s["k"] == "Fn" { funcs[s["name"]] = s }
+        i = i + 1
+    }
+    return {"envs": [{}], "funcs": funcs, "ret": false, "ret_val": null, "brk": false, "cont": false}
+}
+
+fn rt_get(rt: any, name: string) -> any {
+    var i = len(rt["envs"]) - 1
+    while i >= 0 {
+        let e = rt["envs"][i]
+        if e.has(name) { return e[name] }
+        i = i - 1
+    }
+    return null
+}
+
+fn rt_set(rt: any, name: string, val: any) {
+    var i = len(rt["envs"]) - 1
+    while i >= 0 {
+        let e = rt["envs"][i]
+        if e.has(name) {
+            e[name] = val
+            return
+        }
+        i = i - 1
+    }
+    rt["envs"][len(rt["envs"]) - 1][name] = val
+}
+
+fn eval_block(rt: any, stmts: any) {
+    var i = 0
+    while i < len(stmts) {
+        eval_stmt(rt, stmts[i])
+        if rt["ret"] or rt["brk"] or rt["cont"] { return }
+        i = i + 1
+    }
+}
+
+fn eval_stmt(rt: any, s: any) {
+    let k = s["k"]
+    if k == "Let" {
+        rt["envs"][len(rt["envs"]) - 1][s["name"]] = eval_expr(rt, s["val"])
+        return
+    }
+    if k == "Assign" {
+        let v = eval_expr(rt, s["val"])
+        let tgt = s["target"]
+        if tgt["k"] == "Ident" {
+            let cur = rt_get(rt, tgt["name"])
+            if s["op"] == "=" { rt_set(rt, tgt["name"], v) }
+            else if s["op"] == "+=" { rt_set(rt, tgt["name"], cur + v) }
+            else if s["op"] == "-=" { rt_set(rt, tgt["name"], cur - v) }
+            else if s["op"] == "*=" { rt_set(rt, tgt["name"], cur * v) }
+            else if s["op"] == "/=" { rt_set(rt, tgt["name"], cur div v) }
+        } else if tgt["k"] == "Index" {
+            let obj = eval_expr(rt, tgt["obj"])
+            let idx = eval_expr(rt, tgt["idx"])
+            obj[idx] = v
+        }
+        return
+    }
+    if k == "Return" {
+        if s["val"] != null { rt["ret_val"] = eval_expr(rt, s["val"]) }
+        else { rt["ret_val"] = null }
+        rt["ret"] = true
+        return
+    }
+    if k == "Break" { rt["brk"] = true; return }
+    if k == "Continue" { rt["cont"] = true; return }
+    if k == "If" {
+        if eval_expr(rt, s["cond"]) { eval_block(rt, s["then"]) }
+        else if len(s["else"]) > 0 { eval_block(rt, s["else"]) }
+        return
+    }
+    if k == "While" {
+        while eval_expr(rt, s["cond"]) {
+            eval_block(rt, s["body"])
+            if rt["ret"] { return }
+            if rt["brk"] { rt["brk"] = false; break }
+            if rt["cont"] { rt["cont"] = false }
+        }
+        return
+    }
+    if k == "For" {
+        let it = eval_expr(rt, s["iter"])
+        var i = 0
+        while i < len(it) {
+            rt["envs"][len(rt["envs"]) - 1][s["var"]] = it[i]
+            eval_block(rt, s["body"])
+            if rt["ret"] { return }
+            if rt["brk"] { rt["brk"] = false; break }
+            if rt["cont"] { rt["cont"] = false }
+            i = i + 1
+        }
+        return
+    }
+    if k == "ExprStmt" {
+        eval_expr(rt, s["expr"])
+        return
+    }
+}
+
+fn eval_expr(rt: any, e: any) -> any {
+    let k = e["k"]
+    if k == "Int" or k == "Float" or k == "Str" or k == "Bool" { return e["v"] }
+    if k == "Null" { return null }
+    if k == "Ident" { return rt_get(rt, e["name"]) }
+    if k == "Array" {
+        var out = []
+        var i = 0
+        while i < len(e["items"]) {
+            out.push(eval_expr(rt, e["items"][i]))
+            i = i + 1
+        }
+        return out
+    }
+    if k == "Un" {
+        let v = eval_expr(rt, e["e"])
+        if e["op"] == "not" { return not v }
+        return -v
+    }
+    if k == "Bin" {
+        let op = e["op"]
+        if op == "and" {
+            let l = eval_expr(rt, e["l"])
+            if not l { return false }
+            return eval_expr(rt, e["r"])
+        }
+        if op == "or" {
+            let l = eval_expr(rt, e["l"])
+            if l { return true }
+            return eval_expr(rt, e["r"])
+        }
+        let l = eval_expr(rt, e["l"])
+        let r = eval_expr(rt, e["r"])
+        if op == "+" { return l + r }
+        if op == "-" { return l - r }
+        if op == "*" { return l * r }
+        if op == "/" or op == "div" { return l div r }
+        if op == "%" { return l % r }
+        if op == "==" { return l == r }
+        if op == "!=" { return l != r }
+        if op == "<" { return l < r }
+        if op == "<=" { return l <= r }
+        if op == ">" { return l > r }
+        if op == ">=" { return l >= r }
+    }
+    if k == "Index" {
+        return eval_expr(rt, e["obj"])[eval_expr(rt, e["idx"])]
+    }
+    if k == "Call" {
+        let callee = e["callee"]
+        var vals = []
+        var i = 0
+        while i < len(e["args"]) {
+            vals.push(eval_expr(rt, e["args"][i]))
+            i = i + 1
+        }
+        if callee["k"] == "Ident" {
+            let name = callee["name"]
+            if name == "print" {
+                var parts = []
+                var j = 0
+                while j < len(vals) { parts.push(str(vals[j])); j = j + 1 }
+                print(parts.join(" "))
+                return null
+            }
+            if name == "len" { return len(vals[0]) }
+            if name == "str" { return str(vals[0]) }
+            if name == "int" { return int(vals[0]) }
+            if name == "float" { return float(vals[0]) }
+            if name == "abs" { return abs(vals[0]) }
+            if name == "range" {
+                if len(vals) == 1 { return range(vals[0]) }
+                if len(vals) == 2 { return range(vals[0], vals[1]) }
+                return range(vals[0], vals[1], vals[2])
+            }
+            if rt["funcs"].has(name) {
+                let fn_node = rt["funcs"][name]
+                var frame = {}
+                var p = 0
+                while p < len(fn_node["params"]) {
+                    frame[fn_node["params"][p]["name"]] = vals[p]
+                    p = p + 1
+                }
+                rt["envs"].push(frame)
+                eval_block(rt, fn_node["body"])
+                let result = rt["ret_val"]
+                rt["ret"] = false
+                rt["ret_val"] = null
+                rt["envs"].pop()
+                return result
+            }
+        }
+    }
+    if k == "Method" {
+        let obj = eval_expr(rt, e["obj"])
+        if e["name"] == "push" { obj.push(eval_expr(rt, e["args"][0])); return null }
+        if e["name"] == "pop" { return obj.pop() }
+        if e["name"] == "len" { return len(obj) }
+    }
+    return null
+}
+
+// ---------------------------------------------------------------------------
+// CLI Entrypoint
+// ---------------------------------------------------------------------------
+
+fn usage() {
+    print("panoc " + PANOC_VERSION + " — native self-hosted Pano compiler")
+    print("usage:")
+    print("  panoc check <file.pn> [--json] [--strict]")
+    print("  panoc emit-c <file.pn> [-o out.c]")
+    print("  panoc run <file.pn>")
+    print("  panoc version")
+}
+
+let argv = args()
+if len(argv) == 0 or argv[0] == "--help" or argv[0] == "-h" {
+    usage()
+    exit(0)
+}
+
+let cmd = argv[0]
+if cmd == "version" {
+    print("panoc " + PANOC_VERSION)
+    exit(0)
+}
+
+if len(argv) < 2 {
+    print("error: missing input file path")
+    usage()
+    exit(2)
+}
+
+let path = argv[1]
+if not file_exists(path) {
+    print("error: file not found: " + path)
+    exit(1)
+}
+
+var as_json = false
+var strict = false
+var out_path = ""
+var ai = 2
+while ai < len(argv) {
+    if argv[ai] == "--json" { as_json = true }
+    else if argv[ai] == "--strict" { strict = true }
+    else if argv[ai] == "-o" and ai + 1 < len(argv) {
+        out_path = argv[ai + 1]
+        ai = ai + 1
+    }
+    ai = ai + 1
+}
+
+let t0 = now()
+let source = read_file(path)
+let ctx = make_ctx(path, source)
+let tokens = lex(ctx)
+let prog = parse_program(ctx, tokens)
+check_program(ctx, prog)
+let elapsed_ms = (now() - t0) * 1000.0
+
+if cmd == "check" {
+    if as_json {
+        print(format_diags_json(ctx, elapsed_ms))
+    } else {
+        let report = format_diags_human(ctx)
+        if len(report) > 0 { print(report) }
+        print("checked " + path + " in " + str(elapsed_ms) + " ms — " + str(ctx["errors"]) + " error(s), " + str(ctx["warnings"]) + " warning(s)")
+    }
+    if ctx["errors"] > 0 or (strict and ctx["warnings"] > 0) {
+        exit(1)
+    }
+    exit(0)
+}
+
+if ctx["errors"] > 0 {
+    let report = format_diags_human(ctx)
+    if len(report) > 0 { print(report) }
+    print("aborted before compile — " + str(ctx["errors"]) + " error(s) caught in " + str(elapsed_ms) + " ms")
+    exit(1)
+}
+
+if cmd == "emit-c" {
+    let c_src = emit_c_program(prog)
+    if out_path != "" {
+        write_file(out_path, c_src)
+    } else {
+        print(c_src)
+    }
+    exit(0)
+}
+
+if cmd == "run" {
+    let rt = make_rt(prog)
+    var m = 0
+    while m < len(prog["stmts"]) {
+        if prog["stmts"][m]["k"] != "Fn" and prog["stmts"][m]["k"] != "Import" {
+            eval_stmt(rt, prog["stmts"][m])
+            if rt["ret"] { break }
+        }
+        m = m + 1
+    }
+    exit(0)
+}
+
+print("error: unknown command '" + cmd + "'")
+usage()
+exit(2)

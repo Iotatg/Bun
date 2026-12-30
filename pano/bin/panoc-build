@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SELF="$(readlink -f "$0")"
+DIR="$(cd "$(dirname "$SELF")" && pwd)"
+PANOC="$DIR/panoc"
+
+if [ $# -lt 1 ]; then
+    echo "usage: panoc-build <file.pn> [-o output] [--release]" >&2
+    exit 2
+fi
+
+INPUT="$1"
+shift
+OUT=""
+OPT="-O0"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -o)
+            OUT="$2"
+            shift 2
+            ;;
+        --release)
+            OPT="-O3"
+            shift
+            ;;
+        *)
+            echo "error: unknown flag '$1'" >&2
+            exit 2
+            ;;
+    esac
+done
+
+if [ -z "$OUT" ]; then
+    OUT="${INPUT%.pn}"
+fi
+
+# Check + emit C in one native panoc pass; abort before gcc on any error.
+C_SRC="$("$PANOC" emit-c "$INPUT")"
+printf '%s\n' "$C_SRC" | gcc -x c - "$OPT" -o "$OUT"
