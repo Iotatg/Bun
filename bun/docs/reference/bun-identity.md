@@ -226,6 +226,20 @@ forms**, and adds **no keyword** — `keywords()` is still 37 entries and
 
 The normative reference is `docs/reference/palan.md`.
 
+### 4.6 The 0.15.0 AI-native forms (Prabodh)
+
+The Prabodh wave adds **one family** (`ai_native`, held to R5) and
+**three forms**, and adds **no keyword** — `keywords()` is still 37
+entries and `audit()` still runs exactly 15 checks.
+
+| Form | Origin | Rule | Why it is Bun's |
+|---|---|---|---|
+| `import "bun:prabodh" as pb` | bun | R5 | Contracts (`pakka`), receipts (`praman`), step budgets (`seema`/`kadam`/`baki`), recursive diffs (`tulna`), typed tool envelopes (`yantra`/`chalao`), and secret redaction (`chhupa`) live in one Bun-written module with zero new keywords. |
+| `bun explain <file.bun> --json` | bun | R3 | One deterministic report uniting syntax, types, imports, exports, hints and optional Raksha/Samanvay/Palan passes. |
+| `bun repl --json` (`ast`/`types`/`tokens`/`explain`/`identity`/`diff`) | bun | R4 | Exposes the compiler's own AST, types, localized tokens, unified diagnostics, identity ledger and structural diffs over JSON-RPC 2.0. |
+
+The normative reference is `docs/reference/prabodh.md`.
+
 ## 5. Adding a construct
 
 A change that adds a keyword, a statement shape or an operator must:

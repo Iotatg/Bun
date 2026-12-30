@@ -53,6 +53,7 @@ Usage:
   bun test [--json] [--engine <eng>] run the golden corpus
   bun test --doc [<symbol>]       run the documentation examples
   bun check [--json] <file.bun>   type check a file without running it
+  bun explain [--json] [--raksha|--samanvay|--palan] <file.bun>  unified AI/human report
   bun compile [--profile] <file>  show the bytecode, or profile the run
   bun version [--short]           print the semantic version
   bun fmt [--check] <file.bun>    format a file, or check its formatting
@@ -862,6 +863,52 @@ def _samanvay_diagnostics(program, path):
     return out
 
 
+def cmd_explain(args, lang=None):
+    """`bun explain [--json] [--raksha|--samanvay|--palan] <file.bun>`."""
+    from .rpc import explain_source
+
+    as_json = "--json" in args
+    raksha = "--raksha" in args
+    samanvay = "--samanvay" in args
+    palan = "--palan" in args
+    paths = [arg for arg in args if not arg.startswith("--")]
+    if len(paths) != 1:
+        print("error: bun explain expects one file", file=sys.stderr)
+        return 2
+    path = paths[0]
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            source = handle.read()
+    except OSError as error:
+        print("error: cannot open file '%s': %s" % (path, error),
+              file=sys.stderr)
+        return 1
+    report = explain_source(
+        source,
+        filename=path,
+        base_dir=os.path.dirname(os.path.abspath(path)),
+        lang=None if lang == "auto" else lang,
+        raksha=raksha,
+        samanvay=samanvay,
+        palan=palan,
+    )
+    if as_json:
+        print(canonical_dump(report))
+    else:
+        status = "ok" if report["ok"] else "failed"
+        print("explain: %s (%s)" % (path, status))
+        print("imports: %d  exports: %d  diagnostics: %d"
+              % (len(report["imports"]), len(report["exports"]),
+                 len(report["diagnostics"])))
+        for diag in report["diagnostics"]:
+            print("  error[%s]: %s (%s:%s:%s)"
+                  % (diag["kind"], diag["message"], diag["file"],
+                     diag["line"], diag["col"]))
+            if diag.get("hint"):
+                print("    hint: %s" % diag["hint"])
+    return 0 if report["ok"] else 1
+
+
 def cmd_check(args, raksha=False):
     """`bun check [--json] [--cycles] [--raksha|--samanvay|--palan] <file.bun>...`.
 
@@ -1063,6 +1110,8 @@ def main(argv=None):
         return toolchain.dispatch(args[0], args[1:])
     if args[0] == "repl":
         return cmd_repl(args[1:])
+    if args[0] == "explain":
+        return cmd_explain(args[1:], lang=lang)
     if args[0] == "langs":
         return cmd_langs(args[1:])
     if args[0] == "reverse":

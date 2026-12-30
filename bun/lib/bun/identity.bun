@@ -145,6 +145,10 @@ export fn families() {
 
         {"name": "resilience", "origin": "bun", "from": "",
          "reason": "The 0.9.0 wave: a virtual clock, a seeded die, supervisors with a restart budget, retry with jitter, and a circuit breaker. The restart strategies are Erlang/OTP's and the breaker states are Fowler's; measuring both on a tick counter instead of a wall clock is Bun's own, and it is what makes a failure replayable.",
+         "bun_rule": "R5", "status": "canonical"},
+
+        {"name": "ai_native", "origin": "bun", "from": "",
+         "reason": "The 0.15.0 Prabodh wave: runtime contracts, proof receipts, step budgets, structural diffs, typed tool envelopes, secret redaction, bun explain, and extended JSON-RPC compiler queries. Zero new keywords were added, so every language pack and engine shares the exact same machine-queryable surface.",
          "bun_rule": "R5", "status": "canonical"}
     ]
 }
@@ -279,7 +283,19 @@ export fn forms() {
 
         {"name": "pl.rakshak(strategy, budget, window)", "origin": "bun", "from": "",
          "reason": "Supervision is a value built by calls and run by chalau, and the budget is measured in ticks rather than seconds. The strategies are borrowed from Erlang/OTP; joining instead of killing is Bun's, because cancellation here is cooperative.",
-         "bun_rule": "R5", "status": "canonical"}
+         "bun_rule": "R5", "status": "canonical"},
+
+        {"name": "import \"bun:prabodh\" as pb", "origin": "bun", "from": "",
+         "reason": "Contracts, decision receipts, deterministic step budgets, structural diffs, typed tool envelopes and secret redaction live in one Bun-written module with zero new keywords, so every human-language pack uses it unchanged.",
+         "bun_rule": "R5", "status": "canonical"},
+
+        {"name": "bun explain <file.bun> --json", "origin": "bun", "from": "",
+         "reason": "One queryable report uniting syntax, types, imports, exports, hints and optional Raksha/Samanvay/Palan passes so a human and an AI read the exact same deterministic structure.",
+         "bun_rule": "R3", "status": "canonical"},
+
+        {"name": "bun repl --json (ast/types/tokens/explain/identity/diff)", "origin": "bun", "from": "",
+         "reason": "The machine surface exposes the AST, session types, localized token stream, unified diagnostics, originality ledger and structural diff over JSON-RPC 2.0 without changing the language semantics.",
+         "bun_rule": "R4", "status": "canonical"}
     ]
 }
 
