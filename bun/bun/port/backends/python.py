@@ -95,6 +95,124 @@ def _guard_need_same_length(module, left, right):
     return left
 '''
 
+WORDS_PRELUDE = '''def _words_is_digit(ch):
+    return ch >= "0" and ch <= "9"
+
+
+def _words_is_upper(ch):
+    return len(ch) == 1 and ch != ch.lower()
+
+
+def _words_is_lower(ch):
+    return len(ch) == 1 and ch != ch.upper()
+
+
+def _words_is_letter(ch):
+    return _words_is_upper(ch) or _words_is_lower(ch)
+
+
+def _words_is_alnum(ch):
+    return _words_is_letter(ch) or _words_is_digit(ch)
+
+
+def _words_is_space(ch):
+    return ch in (" ", "\\t", "\\n", "\\r")
+
+
+def _words_chars(text):
+    return list(_to_str(text))
+
+
+def _words_words(text):
+    src = _to_str(text)
+    out = []
+    current = ""
+    i = 0
+    while i < len(src):
+        ch = src[i]
+        if not _words_is_alnum(ch):
+            if current:
+                out.append(current)
+                current = ""
+            i += 1
+            continue
+        if current and _words_is_upper(ch):
+            prev = current[-1]
+            boundary = _words_is_lower(prev) or _words_is_digit(prev)
+            if not boundary and _words_is_upper(prev) and i + 1 < len(src):
+                boundary = _words_is_lower(src[i + 1])
+            if boundary:
+                out.append(current)
+                current = ""
+        current += ch
+        i += 1
+    if current:
+        out.append(current)
+    return out
+
+
+def _words_lower_words(text):
+    return [part.lower() for part in _words_words(text)]
+
+
+def _words_count(text):
+    return len(_words_words(text))
+'''
+
+PAD_PRELUDE = '''def _pad_left(text, width, fill=" "):
+    src, ch = _to_str(text), _to_str(fill)
+    if len(ch) != 1:
+        raise ValueError("pad: fill must be one character")
+    return ch * max(0, width - len(src)) + src
+
+
+def _pad_right(text, width, fill=" "):
+    src, ch = _to_str(text), _to_str(fill)
+    if len(ch) != 1:
+        raise ValueError("pad: fill must be one character")
+    return src + ch * max(0, width - len(src))
+
+
+def _pad_center(text, width, fill=" "):
+    src = _to_str(text)
+    if len(src) >= width:
+        return src
+    total = width - len(src)
+    left = total // 2
+    return _pad_left("", left, fill) + src + _pad_right("", total - left, fill)
+
+
+def _pad_zero_pad(value, width):
+    text = _to_str(value)
+    sign = text[0] if text and text[0] in ("-", "+") else ""
+    body = text[1:] if sign else text
+    return sign + _pad_left(body, width - 1 if sign else width, "0")
+'''
+
+LEAP_PRELUDE = '''def _leap_is_leap(year):
+    if not isinstance(year, int) or isinstance(year, bool):
+        raise ValueError(f"leap_year: year must be an int, got {type(year).__name__}")
+    if year % 4 != 0:
+        return False
+    if year % 100 != 0:
+        return True
+    return year % 400 == 0
+
+
+def _leap_days_in_year(year):
+    return 366 if _leap_is_leap(year) else 365
+'''
+
+DIM_PRELUDE = '''def _dim_of(year, month):
+    if month < 1 or month > 12:
+        raise ValueError("days_in_month: month must be 1..12")
+    if month == 2:
+        return 29 if _leap_is_leap(year) else 28
+    if month in (4, 6, 9, 11):
+        return 30
+    return 31
+'''
+
 
 SET_HELPER = '''def _set(d, key, value):
     d[key] = value
@@ -145,14 +263,27 @@ class PythonBackend(Backend):
         if "reduce" in methods:
             writer.line("import functools")
             writer.line()
+        uses_words = self.uses_module(program, "text/words")
+        uses_pad = self.uses_module(program, "text/pad")
+        uses_dim = self.uses_module(program, "time/days_in_month")
+        uses_leap = self.uses_module(program, "time/leap_year") or uses_dim
         if (features & {"print", "text", "container"}
                 or self.uses_div(program)
-                or self.uses_str(program)):
+                or self.uses_str(program)
+                or uses_words
+                or uses_pad):
             writer.line(PRELUDE.rstrip())
             writer.line()
         if self.uses_guard(program):
             writer.line(GUARD_PRELUDE.rstrip())
             writer.line()
+        for needed, prelude in ((uses_words, WORDS_PRELUDE),
+                                (uses_pad, PAD_PRELUDE),
+                                (uses_leap, LEAP_PRELUDE),
+                                (uses_dim, DIM_PRELUDE)):
+            if needed:
+                writer.line(prelude.rstrip())
+                writer.line()
         for mname, helper in (("set", SET_HELPER), ("remove", REMOVE_HELPER),
                               ("each", EACH_HELPER)):
             if mname in methods:
@@ -189,20 +320,23 @@ class PythonBackend(Backend):
                    and node["callee"].get("name") == "str"
                    for node in walk(program))
 
-    def uses_guard(self, program):
+    def uses_module(self, program, module_path):
         from ..ir import walk
 
-        guard_aliases = {alias for alias, path in self.aliases.items()
-                         if path == "core/guard"}
-        if not guard_aliases:
+        aliases = {alias for alias, path in self.aliases.items()
+                   if path == module_path}
+        if not aliases:
             return False
         for node in walk(program):
             if (isinstance(node, dict) and node.get("k") == "call"
                     and node["callee"].get("k") == "attr"
                     and node["callee"]["obj"].get("k") == "var"
-                    and node["callee"]["obj"]["name"] in guard_aliases):
+                    and node["callee"]["obj"]["name"] in aliases):
                 return True
         return False
+
+    def uses_guard(self, program):
+        return self.uses_module(program, "core/guard")
 
     # ---- statements ---------------------------------------------------
 

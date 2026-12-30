@@ -50,15 +50,20 @@ replacing the C runtime's allocation strategy remain open.
   (`praman`), step budgets (`seema`/`kadam`/`baki`), recursive diffs (`tulna`),
   typed tools (`yantra`/`parichay`/`chalao`/`manifest`), redacted JSONL traces,
   and secret masking (`chhupa`).
-- [x] **`bun:jwt`** — JWT helpers shipped in `lib/bun/jwt.bun`.
+- [x] **`bun:jwt`** — JWT helpers shipped in `lib/bun/jwt.bun` (runs across
+  VM engines and compiles natively to C via `bun build` / `bun oracle --c`).
+- [x] **`bun:compat/node_fs`** — synchronous POSIX subset (`readFileSync`,
+  `writeFileSync`, `appendFileSync`, `existsSync`, `readdirSync`, `mkdirSync`)
+  mapped from `node:fs` / `fs`.
 - [x] **`bun:os`** — OS-facing standard module surface.
 - [x] **`bun:sys`** — system-facing standard module surface.
 
 ### Porting, languages, and identity
 
-- [x] **`bun port` (Setu)** — **916/1016** kit coverage with support for
+- [x] **`bun port` (Setu)** — **942/1016** kit coverage with support for
   optional chaining (`?.`), spread syntax, default parameters, `vitest`,
-  `node:path`, and Rust porting.
+  `node:path`, `node:fs`, `text/words`, `text/pad`, `time/leap_year`,
+  `time/days_in_month`, and a `rustc`-verified Rust target backend.
 - [x] **118 verified human-language packs** — `python -m bun langs verify`
   passes with 0 errors across all 118 packs.
 - [x] **Identity ledger** — `IDENTITY_LEDGER_CERTIFIED 15/15` verified by

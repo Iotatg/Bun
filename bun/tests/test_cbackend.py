@@ -202,7 +202,7 @@ def test_the_backend_refuses_what_it_cannot_translate(source, name):
 
 
 @pytest.mark.parametrize("source,name", [
-    ("print(json_stringify({}))\n", "json_stringify"),
+    ("print(eval(\"1\"))\n", "eval"),
     ("print(next([1]))\n", "next"),
 ])
 def test_the_backend_refuses_a_builtin_it_does_not_have(source, name):
@@ -1062,13 +1062,13 @@ def test_the_backend_refuses_a_module_it_cannot_take(tmp_path, capfd):
         handle.write(source)
     with open(os.path.join(str(tmp_path), "module.bun"), "w") as handle:
         handle.write("export fn thing() {\n"
-                     "    return json_stringify({})\n"
+                     "    return eval(\"1\")\n"
                      "}\n")
     program = _program(source)
     code = registerize(Compiler(path, source).compile_program(program))
     with pytest.raises(cbackend.CBackendError) as error:
         cbackend.emit_program(code, path, source)
-    assert "json_stringify" in str(error.value)
+    assert "eval" in str(error.value)
 
 
 @needs_compiler
@@ -1346,7 +1346,7 @@ def test_a_refusal_points_at_the_line_of_the_program():
     A program that uses a builtin the backend does not have is refused
     at compile time, and the refusal says where the program uses it.
     """
-    source = "print(1)\nprint(json_stringify(\"a\"))\n"
+    source = "print(1)\nprint(eval(\"1\"))\n"
     program = _program(source)
     with pytest.raises(cbackend.CBackendError) as failure:
         cbackend.check_builtins(program)

@@ -108,6 +108,18 @@ KIT_IMPORTS = {
         "php": "// bun:kit/core/guard helpers are defined in the prelude",
         "lua": "-- bun:kit/core/guard helpers are defined in the prelude",
     },
+    "text/words": {
+        "python": "# bun:kit/text/words helpers are defined in the prelude",
+    },
+    "text/pad": {
+        "python": "# bun:kit/text/pad helpers are defined in the prelude",
+    },
+    "time/leap_year": {
+        "python": "# bun:kit/time/leap_year helpers are defined in the prelude",
+    },
+    "time/days_in_month": {
+        "python": "# bun:kit/time/days_in_month helpers are defined in the prelude",
+    },
 }
 
 
@@ -121,6 +133,8 @@ COMPAT_PACKAGES = {
     "bun:test": "bun:compat/test",
     "node:path": "bun:compat/node_path",
     "path": "bun:compat/node_path",
+    "node:fs": "bun:compat/node_fs",
+    "fs": "bun:compat/node_fs",
 }
 
 
@@ -217,6 +231,27 @@ MODULE_FUNCTIONS = {
         "ruby": "_guard_need_same_length({0})", "php": "_guard_need_same_length({0})",
         "lua": "_guard_need_same_length({0})",
     },
+    ("text/words", "is_digit"): {"python": "_words_is_digit({0})"},
+    ("text/words", "is_upper"): {"python": "_words_is_upper({0})"},
+    ("text/words", "is_lower"): {"python": "_words_is_lower({0})"},
+    ("text/words", "is_letter"): {"python": "_words_is_letter({0})"},
+    ("text/words", "is_alnum"): {"python": "_words_is_alnum({0})"},
+    ("text/words", "is_space"): {"python": "_words_is_space({0})"},
+    ("text/words", "chars"): {"python": "_words_chars({0})"},
+    ("text/words", "words"): {"python": "_words_words({0})"},
+    ("text/words", "lower_words"): {"python": "_words_lower_words({0})"},
+    ("text/words", "count"): {"python": "_words_count({0})"},
+    ("text/pad", "pad_left"): {"python": "_pad_left({0})"},
+    ("text/pad", "pad_right"): {"python": "_pad_right({0})"},
+    ("text/pad", "pad_center"): {"python": "_pad_center({0})"},
+    ("text/pad", "zero_pad"): {"python": "_pad_zero_pad({0})"},
+    ("text/pad", "pad_number"): {"python": "_pad_zero_pad({0})"},
+    ("text/pad", "ljust"): {"python": "_pad_right({0})"},
+    ("text/pad", "rjust"): {"python": "_pad_left({0})"},
+    ("text/pad", "center"): {"python": "_pad_center({0})"},
+    ("time/leap_year", "is_leap"): {"python": "_leap_is_leap({0})"},
+    ("time/leap_year", "days_in_year"): {"python": "_leap_days_in_year({0})"},
+    ("time/days_in_month", "of"): {"python": "_dim_of({0})"},
 }
 
 

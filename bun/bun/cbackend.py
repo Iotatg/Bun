@@ -99,6 +99,9 @@ SUPPORTED_BUILTINS = frozenset([
     "base64_encode", "base64_decode",
     "base64url_encode", "base64url_decode",
     "timing_safe_equal", "url_encode", "url_decode",
+    "sha256", "hmac_sha256_hex",
+    "read_bytes", "write_bytes",
+    "has_builtin",
     "__method",
 ])
 

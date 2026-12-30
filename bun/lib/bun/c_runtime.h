@@ -6742,6 +6742,253 @@ static BunValue bun_builtin_json_stringify(BunValue *args, int count) {
     return bun_str_new(buf.data ? buf.data : "", buf.len);
 }
 
+/* ---- sha256 / hmac_sha256_hex / read_bytes / write_bytes / has_builtin ---- */
+
+typedef struct BunSha256Ctx {
+    uint32_t state[8];
+    uint64_t bitlen;
+    unsigned char data[64];
+    size_t datalen;
+} BunSha256Ctx;
+
+static const uint32_t BUN_SHA256_K[64] = {
+    0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u,
+    0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,
+    0xd807aa98u, 0x12835b01u, 0x243185beu, 0x550c7dc3u,
+    0x72be5d74u, 0x80deb1feu, 0x9bdc06a7u, 0xc19bf174u,
+    0xe49b69c1u, 0xefbe4786u, 0x0fc19dc6u, 0x240ca1ccu,
+    0x2de92c6fu, 0x4a7484aau, 0x5cb0a9dcu, 0x76f988dau,
+    0x983e5152u, 0xa831c66du, 0xb00327c8u, 0xbf597fc7u,
+    0xc6e00bf3u, 0xd5a79147u, 0x06ca6351u, 0x14292967u,
+    0x27b70a85u, 0x2e1b2138u, 0x4d2c6dfcu, 0x53380d13u,
+    0x650a7354u, 0x766a0abbu, 0x81c2c92eu, 0x92722c85u,
+    0xa2bfe8a1u, 0xa81a664bu, 0xc24b8b70u, 0xc76c51a3u,
+    0xd192e819u, 0xd6990624u, 0xf40e3585u, 0x106aa070u,
+    0x19a4c116u, 0x1e376c08u, 0x2748774cu, 0x34b0bcb5u,
+    0x391c0cb3u, 0x4ed8aa4au, 0x5b9cca4fu, 0x682e6ff3u,
+    0x748f82eeu, 0x78a5636fu, 0x84c87814u, 0x8cc70208u,
+    0x90befffau, 0xa4506cebu, 0xbef9a3f7u, 0xc67178f2u
+};
+
+static uint32_t bun_sha256_rotr(uint32_t x, unsigned int n) {
+    return (x >> n) | (x << (32u - n));
+}
+
+static void bun_sha256_transform(BunSha256Ctx *ctx, const unsigned char block[64]) {
+    uint32_t m[64];
+    for (int i = 0; i < 16; i++) {
+        m[i] = ((uint32_t)block[i * 4] << 24)
+             | ((uint32_t)block[i * 4 + 1] << 16)
+             | ((uint32_t)block[i * 4 + 2] << 8)
+             | ((uint32_t)block[i * 4 + 3]);
+    }
+    for (int i = 16; i < 64; i++) {
+        uint32_t s0 = bun_sha256_rotr(m[i - 15], 7)
+                    ^ bun_sha256_rotr(m[i - 15], 18)
+                    ^ (m[i - 15] >> 3);
+        uint32_t s1 = bun_sha256_rotr(m[i - 2], 17)
+                    ^ bun_sha256_rotr(m[i - 2], 19)
+                    ^ (m[i - 2] >> 10);
+        m[i] = m[i - 16] + s0 + m[i - 7] + s1;
+    }
+    uint32_t a = ctx->state[0], b = ctx->state[1], c = ctx->state[2], d = ctx->state[3];
+    uint32_t e = ctx->state[4], f = ctx->state[5], g = ctx->state[6], h = ctx->state[7];
+    for (int i = 0; i < 64; i++) {
+        uint32_t S1 = bun_sha256_rotr(e, 6) ^ bun_sha256_rotr(e, 11) ^ bun_sha256_rotr(e, 25);
+        uint32_t ch = (e & f) ^ ((~e) & g);
+        uint32_t temp1 = h + S1 + ch + BUN_SHA256_K[i] + m[i];
+        uint32_t S0 = bun_sha256_rotr(a, 2) ^ bun_sha256_rotr(a, 13) ^ bun_sha256_rotr(a, 22);
+        uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+        uint32_t temp2 = S0 + maj;
+        h = g; g = f; f = e; e = d + temp1;
+        d = c; c = b; b = a; a = temp1 + temp2;
+    }
+    ctx->state[0] += a; ctx->state[1] += b; ctx->state[2] += c; ctx->state[3] += d;
+    ctx->state[4] += e; ctx->state[5] += f; ctx->state[6] += g; ctx->state[7] += h;
+}
+
+static void bun_sha256_init(BunSha256Ctx *ctx) {
+    ctx->datalen = 0;
+    ctx->bitlen = 0;
+    ctx->state[0] = 0x6a09e667u;
+    ctx->state[1] = 0xbb67ae85u;
+    ctx->state[2] = 0x3c6ef372u;
+    ctx->state[3] = 0xa54ff53au;
+    ctx->state[4] = 0x510e527fu;
+    ctx->state[5] = 0x9b05688cu;
+    ctx->state[6] = 0x1f83d9abu;
+    ctx->state[7] = 0x5be0cd19u;
+}
+
+static void bun_sha256_update(BunSha256Ctx *ctx, const unsigned char *data, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        ctx->data[ctx->datalen++] = data[i];
+        if (ctx->datalen == 64) {
+            bun_sha256_transform(ctx, ctx->data);
+            ctx->bitlen += 512;
+            ctx->datalen = 0;
+        }
+    }
+}
+
+static void bun_sha256_final(BunSha256Ctx *ctx, unsigned char out[32]) {
+    size_t i = ctx->datalen;
+    ctx->bitlen += (uint64_t)ctx->datalen * 8u;
+    if (ctx->datalen < 56) {
+        ctx->data[i++] = 0x80;
+        while (i < 56) ctx->data[i++] = 0;
+    } else {
+        ctx->data[i++] = 0x80;
+        while (i < 64) ctx->data[i++] = 0;
+        bun_sha256_transform(ctx, ctx->data);
+        memset(ctx->data, 0, 56);
+    }
+    for (int j = 0; j < 8; j++) {
+        ctx->data[63 - j] = (unsigned char)((ctx->bitlen >> (j * 8)) & 0xffu);
+    }
+    bun_sha256_transform(ctx, ctx->data);
+    for (int j = 0; j < 8; j++) {
+        out[j * 4]     = (unsigned char)((ctx->state[j] >> 24) & 0xffu);
+        out[j * 4 + 1] = (unsigned char)((ctx->state[j] >> 16) & 0xffu);
+        out[j * 4 + 2] = (unsigned char)((ctx->state[j] >> 8) & 0xffu);
+        out[j * 4 + 3] = (unsigned char)(ctx->state[j] & 0xffu);
+    }
+}
+
+static void bun_sha256_raw(const unsigned char *data, size_t len, unsigned char out[32]) {
+    BunSha256Ctx ctx;
+    bun_sha256_init(&ctx);
+    bun_sha256_update(&ctx, data, len);
+    bun_sha256_final(&ctx, out);
+}
+
+static BunValue bun_builtin_sha256(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("sha256() expects 1 argument, got %d", count);
+    }
+    size_t len = 0;
+    unsigned char *raw = bun_extract_raw_bytes(args[0], "sha256()", &len);
+    unsigned char digest[32];
+    bun_sha256_raw(raw, len, digest);
+    BunValue list = bun_list_new();
+    for (int i = 0; i < 32; i++) {
+        bun_list_push(list.as.obj, bun_int_value((int64_t)digest[i]));
+    }
+    return list;
+}
+
+static BunValue bun_builtin_hmac_sha256_hex(BunValue *args, int count) {
+    static const char HEX[] = "0123456789abcdef";
+    if (count != 2) {
+        bun_throw("hmac_sha256_hex() expects 2 arguments, got %d", count);
+    }
+    size_t key_len = 0, msg_len = 0;
+    unsigned char *key = bun_extract_raw_bytes(args[0], "hmac_sha256_hex", &key_len);
+    unsigned char *msg = bun_extract_raw_bytes(args[1], "hmac_sha256_hex", &msg_len);
+    unsigned char k_pad[64];
+    memset(k_pad, 0, sizeof(k_pad));
+    if (key_len > 64) {
+        bun_sha256_raw(key, key_len, k_pad);
+    } else if (key_len > 0) {
+        memcpy(k_pad, key, key_len);
+    }
+    unsigned char ipad[64], opad[64];
+    for (int i = 0; i < 64; i++) {
+        ipad[i] = k_pad[i] ^ 0x36u;
+        opad[i] = k_pad[i] ^ 0x5cu;
+    }
+    unsigned char inner[32], outer[32];
+    BunSha256Ctx ctx;
+    bun_sha256_init(&ctx);
+    bun_sha256_update(&ctx, ipad, 64);
+    if (msg_len > 0) bun_sha256_update(&ctx, msg, msg_len);
+    bun_sha256_final(&ctx, inner);
+
+    bun_sha256_init(&ctx);
+    bun_sha256_update(&ctx, opad, 64);
+    bun_sha256_update(&ctx, inner, 32);
+    bun_sha256_final(&ctx, outer);
+
+    char out[65];
+    for (int i = 0; i < 32; i++) {
+        out[i * 2] = HEX[(outer[i] >> 4) & 0x0fu];
+        out[i * 2 + 1] = HEX[outer[i] & 0x0fu];
+    }
+    out[64] = '\0';
+    return bun_str_new(out, 64);
+}
+
+static BunValue bun_builtin_write_bytes(BunValue *args, int count) {
+    if (count != 2) {
+        bun_throw("write_bytes() expects 2 arguments, got %d", count);
+    }
+    const char *path = bun_file_path("write_bytes", args[0]);
+    if (args[1].tag != BUN_LIST) {
+        bun_throw("write_bytes() expects a list of bytes");
+    }
+    BunObj *list = args[1].as.obj;
+    unsigned char *payload = (unsigned char *)bun_alloc(list->count ? list->count : 1);
+    for (size_t i = 0; i < list->count; i++) {
+        BunValue v = list->items[i];
+        if (v.tag != BUN_INT) {
+            bun_throw("write_bytes() expects a list of bytes");
+        }
+        if (v.as.i < 0 || v.as.i > 255) {
+            bun_throw("write_bytes() expects bytes between 0 and 255");
+        }
+        payload[i] = (unsigned char)v.as.i;
+    }
+    FILE *handle = fopen(path, "wb");
+    if (handle == NULL) {
+        bun_throw("cannot write '%s': %s", path, strerror(errno));
+    }
+    if (list->count > 0) {
+        fwrite(payload, 1, list->count, handle);
+    }
+    fclose(handle);
+    return bun_int_value((int64_t)list->count);
+}
+
+static BunValue bun_builtin_read_bytes(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("read_bytes() expects 1 argument, got %d", count);
+    }
+    const char *path = bun_file_path("read_bytes", args[0]);
+    FILE *handle = fopen(path, "rb");
+    if (handle == NULL) {
+        bun_throw("cannot read '%s': %s", path, strerror(errno));
+    }
+    BunValue list = bun_list_new();
+    unsigned char buf[4096];
+    for (;;) {
+        size_t got = fread(buf, 1, sizeof(buf), handle);
+        for (size_t i = 0; i < got; i++) {
+            bun_list_push(list.as.obj, bun_int_value((int64_t)buf[i]));
+        }
+        if (got == 0) {
+            break;
+        }
+    }
+    fclose(handle);
+    return list;
+}
+
+static BunValue bun_builtin_has_builtin(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("has_builtin() expects one name");
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("has_builtin() expects a string");
+    }
+    const char *name = args[0].as.obj->data;
+    size_t len = args[0].as.obj->len;
+    if (bun_globals_env == NULL || strlen(name) != len) {
+        return bun_bool_value(0);
+    }
+    int pos = bun_env_find(bun_globals_env, name);
+    return bun_bool_value(pos >= 0 && bun_globals_env->entries[pos].value.tag == BUN_BUILTIN);
+}
+
 int main(int argc, char **argv) {
     bun_program_argc = argc;
     bun_program_argv = argv;
@@ -6834,6 +7081,11 @@ int main(int argc, char **argv) {
     bun_define_builtin(globals, "timing_safe_equal", bun_builtin_timing_safe_equal);
     bun_define_builtin(globals, "url_encode", bun_builtin_url_encode);
     bun_define_builtin(globals, "url_decode", bun_builtin_url_decode);
+    bun_define_builtin(globals, "sha256", bun_builtin_sha256);
+    bun_define_builtin(globals, "hmac_sha256_hex", bun_builtin_hmac_sha256_hex);
+    bun_define_builtin(globals, "read_bytes", bun_builtin_read_bytes);
+    bun_define_builtin(globals, "write_bytes", bun_builtin_write_bytes);
+    bun_define_builtin(globals, "has_builtin", bun_builtin_has_builtin);
     bun_arena_init_thread();
     BunValue result = bun_module_code(globals);
     (void)result;

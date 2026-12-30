@@ -139,11 +139,11 @@ def test_an_imported_module_is_built_in(tmp_path):
 
 def test_build_refuses_a_builtin_the_backend_does_not_have(tmp_path, capsys):
     source_path = tmp_path / "app.bun"
-    source_path.write_text('print(json_stringify({"a": 1}))\n', encoding="utf-8")
+    source_path.write_text('print(eval("1 + 1"))\n', encoding="utf-8")
     status = main(["build", str(source_path), "-o", str(tmp_path / "app")])
     captured = capsys.readouterr()
     assert status == 1
-    assert "does not support the builtin 'json_stringify'" in captured.err
+    assert "does not support the builtin 'eval'" in captured.err
 
 
 def test_build_reports_a_syntax_error(tmp_path, capsys):
