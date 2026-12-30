@@ -1,0 +1,10 @@
+// tests/kit/units/speed/inch_per_second/to_base_test.pn — the to_base cases for pano:kit/units/speed/inch_per_second
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/inch_per_second" as m
+
+t.suite("units/speed/inch_per_second / to_base")
+
+t.test("inch_per_second is 0.0254 in the base unit", fn() {
+    t.near(m.to_base(1), 0.0254, 1e-9)
+})

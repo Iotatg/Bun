@@ -1,0 +1,10 @@
+// tests/kit/colors/darkcyan/luminance_test.pn — the luminance cases for pano:kit/colors/darkcyan
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkcyan" as m
+
+t.suite("colors/darkcyan / luminance")
+
+t.test("darkcyan has a luminance", fn() {
+    t.near(m.luminance(), 0.4292101960784313, 1e-6)
+})

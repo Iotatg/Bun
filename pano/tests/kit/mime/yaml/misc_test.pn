@@ -1,0 +1,10 @@
+// tests/kit/mime/yaml/misc_test.pn — the misc cases for pano:kit/mime/yaml
+
+import "pano:kit/test" as t
+import "pano:kit/mime/yaml" as m
+
+t.suite("mime/yaml / misc")
+
+t.test("yaml carries its type", fn() {
+    t.eq(m.type, "application/yaml")
+})

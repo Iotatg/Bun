@@ -1,0 +1,10 @@
+// tests/kit/codec/base32hex/encode_test.pn — the encode cases for pano:kit/codec/base32hex
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base32hex" as m
+
+t.suite("codec/base32hex / encode")
+
+t.test("base32hex encodes", fn() {
+    t.eq(m.encode("hi"), "D1KG====")
+})

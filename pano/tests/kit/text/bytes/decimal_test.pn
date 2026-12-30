@@ -1,0 +1,10 @@
+// tests/kit/text/bytes/decimal_test.pn — the decimal cases for pano:kit/text/bytes
+
+import "pano:kit/test" as t
+import "pano:kit/text/bytes" as m
+
+t.suite("text/bytes / decimal")
+
+t.test("bytes writes a decimal megabyte", fn() {
+    t.eq(m.decimal(1500000), "1.5 MB")
+})

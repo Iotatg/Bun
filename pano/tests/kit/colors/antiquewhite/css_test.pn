@@ -1,0 +1,10 @@
+// tests/kit/colors/antiquewhite/css_test.pn — the css cases for pano:kit/colors/antiquewhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/antiquewhite" as m
+
+t.suite("colors/antiquewhite / css")
+
+t.test("antiquewhite writes css", fn() {
+    t.eq(m.css(), "#faebd7")
+})

@@ -1,0 +1,14 @@
+// tests/kit/matrix/trace/of_test.pn — the of cases for pano:kit/matrix/trace
+
+import "pano:kit/test" as t
+import "pano:kit/matrix/trace" as m
+
+t.suite("matrix/trace / of")
+
+t.test("trace sums the diagonal", fn() {
+    t.eq(m.of([[1, 2], [3, 4]]), 5)
+})
+
+t.test("trace of the identity", fn() {
+    t.eq(m.of([[1, 0], [0, 1]]), 2)
+})

@@ -1,0 +1,10 @@
+// tests/kit/mime/md/misc_test.pn — the misc cases for pano:kit/mime/md
+
+import "pano:kit/test" as t
+import "pano:kit/mime/md" as m
+
+t.suite("mime/md / misc")
+
+t.test("md carries its type", fn() {
+    t.eq(m.type, "text/markdown")
+})

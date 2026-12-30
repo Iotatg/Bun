@@ -1,0 +1,10 @@
+// tests/kit/units/power/horsepower_electric/from_base_test.pn — the from_base cases for pano:kit/units/power/horsepower_electric
+
+import "pano:kit/test" as t
+import "pano:kit/units/power/horsepower_electric" as m
+
+t.suite("units/power/horsepower_electric / from_base")
+
+t.test("horsepower_electric comes back from the base unit", fn() {
+    t.near(m.from_base(746.0), 1.0, 1e-9)
+})

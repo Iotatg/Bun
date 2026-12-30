@@ -1,0 +1,10 @@
+// tests/kit/currencies/mad/format_test.pn — the format cases for pano:kit/currencies/mad
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/mad" as m
+
+t.suite("currencies/mad / format")
+
+t.test("MAD formats an amount", fn() {
+    t.eq(m.format(1234.5), "د.م.1234.50")
+})

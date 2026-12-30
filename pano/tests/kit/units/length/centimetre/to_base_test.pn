@@ -1,0 +1,10 @@
+// tests/kit/units/length/centimetre/to_base_test.pn — the to_base cases for pano:kit/units/length/centimetre
+
+import "pano:kit/test" as t
+import "pano:kit/units/length/centimetre" as m
+
+t.suite("units/length/centimetre / to_base")
+
+t.test("centimetre is 0.01 in the base unit", fn() {
+    t.near(m.to_base(1), 0.01, 1e-9)
+})

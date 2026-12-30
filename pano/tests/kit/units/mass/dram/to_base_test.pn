@@ -1,0 +1,10 @@
+// tests/kit/units/mass/dram/to_base_test.pn — the to_base cases for pano:kit/units/mass/dram
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/dram" as m
+
+t.suite("units/mass/dram / to_base")
+
+t.test("dram is 1.7718451953125 in the base unit", fn() {
+    t.near(m.to_base(1), 1.7718451953125, 1e-9)
+})

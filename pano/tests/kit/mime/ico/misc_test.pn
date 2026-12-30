@@ -1,0 +1,10 @@
+// tests/kit/mime/ico/misc_test.pn — the misc cases for pano:kit/mime/ico
+
+import "pano:kit/test" as t
+import "pano:kit/mime/ico" as m
+
+t.suite("mime/ico / misc")
+
+t.test("ico carries its type", fn() {
+    t.eq(m.type, "image/x-icon")
+})

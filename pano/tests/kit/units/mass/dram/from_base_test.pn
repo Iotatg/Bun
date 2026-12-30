@@ -1,0 +1,10 @@
+// tests/kit/units/mass/dram/from_base_test.pn — the from_base cases for pano:kit/units/mass/dram
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/dram" as m
+
+t.suite("units/mass/dram / from_base")
+
+t.test("dram comes back from the base unit", fn() {
+    t.near(m.from_base(1.7718451953125), 1.0, 1e-9)
+})

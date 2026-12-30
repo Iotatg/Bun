@@ -1,0 +1,14 @@
+// tests/kit/currencies/lkr/misc_test.pn — the misc cases for pano:kit/currencies/lkr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/lkr" as m
+
+t.suite("currencies/lkr / misc")
+
+t.test("LKR has its code", fn() {
+    t.eq(m.code, "LKR")
+})
+
+t.test("LKR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

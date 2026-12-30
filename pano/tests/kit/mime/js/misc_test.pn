@@ -1,0 +1,10 @@
+// tests/kit/mime/js/misc_test.pn — the misc cases for pano:kit/mime/js
+
+import "pano:kit/test" as t
+import "pano:kit/mime/js" as m
+
+t.suite("mime/js / misc")
+
+t.test("js carries its type", fn() {
+    t.eq(m.type, "text/javascript")
+})

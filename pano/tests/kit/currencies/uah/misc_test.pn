@@ -1,0 +1,14 @@
+// tests/kit/currencies/uah/misc_test.pn — the misc cases for pano:kit/currencies/uah
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/uah" as m
+
+t.suite("currencies/uah / misc")
+
+t.test("UAH has its code", fn() {
+    t.eq(m.code, "UAH")
+})
+
+t.test("UAH knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

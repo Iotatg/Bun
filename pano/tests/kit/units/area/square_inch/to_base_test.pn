@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_inch/to_base_test.pn — the to_base cases for pano:kit/units/area/square_inch
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/square_inch" as m
+
+t.suite("units/area/square_inch / to_base")
+
+t.test("square_inch is 0.00064516 in the base unit", fn() {
+    t.near(m.to_base(1), 0.00064516, 1e-9)
+})

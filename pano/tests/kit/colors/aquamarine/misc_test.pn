@@ -1,0 +1,10 @@
+// tests/kit/colors/aquamarine/misc_test.pn — the misc cases for pano:kit/colors/aquamarine
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aquamarine" as m
+
+t.suite("colors/aquamarine / misc")
+
+t.test("aquamarine keeps its hex", fn() {
+    t.eq(m.hex, "7FFFD4")
+})

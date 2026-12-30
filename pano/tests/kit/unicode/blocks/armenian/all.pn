@@ -1,0 +1,5 @@
+// tests/kit/unicode/blocks/armenian/all.pn — imports every case for pano:kit/unicode/blocks/armenian
+
+import "./contains_test" as contains_cases
+import "./describe_test" as describe_cases
+import "./size_test" as size_cases

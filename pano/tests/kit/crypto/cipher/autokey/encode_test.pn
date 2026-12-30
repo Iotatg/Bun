@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/autokey/encode_test.pn — the encode cases for pano:kit/crypto/cipher/autokey
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/autokey" as m
+
+t.suite("crypto/cipher/autokey / encode")
+
+t.test("autokey encodes", fn() {
+    t.eq(m.encode("ATTACKATDAWN", "QUEENLY"), "QNXEPVYTWTWP")
+})

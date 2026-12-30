@@ -1,0 +1,10 @@
+// tests/kit/text/readability/level_test.pn — the level cases for pano:kit/text/readability
+
+import "pano:kit/test" as t
+import "pano:kit/text/readability" as m
+
+t.suite("text/readability / level")
+
+t.test("readability grades it", fn() {
+    t.eq(m.level("The cat sat on the mat."), "easy")
+})

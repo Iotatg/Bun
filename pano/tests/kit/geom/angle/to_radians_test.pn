@@ -1,0 +1,10 @@
+// tests/kit/geom/angle/to_radians_test.pn — the to_radians cases for pano:kit/geom/angle
+
+import "pano:kit/test" as t
+import "pano:kit/geom/angle" as m
+
+t.suite("geom/angle / to_radians")
+
+t.test("angle converts to radians", fn() {
+    t.near(m.to_radians(180), 3.141592653589793, 1e-9)
+})

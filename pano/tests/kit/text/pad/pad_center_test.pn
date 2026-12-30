@@ -1,0 +1,10 @@
+// tests/kit/text/pad/pad_center_test.pn — the pad_center cases for pano:kit/text/pad
+
+import "pano:kit/test" as t
+import "pano:kit/text/pad" as m
+
+t.suite("text/pad / pad_center")
+
+t.test("pad_center splits the gap", fn() {
+    t.eq(m.pad_center("ab", 6, "-"), "--ab--")
+})

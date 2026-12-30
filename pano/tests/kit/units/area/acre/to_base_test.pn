@@ -1,0 +1,10 @@
+// tests/kit/units/area/acre/to_base_test.pn — the to_base cases for pano:kit/units/area/acre
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/acre" as m
+
+t.suite("units/area/acre / to_base")
+
+t.test("acre is 4046.8564224 in the base unit", fn() {
+    t.near(m.to_base(1), 4046.8564224, 1e-9)
+})

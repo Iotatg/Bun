@@ -1,0 +1,14 @@
+// tests/kit/currencies/myr/misc_test.pn — the misc cases for pano:kit/currencies/myr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/myr" as m
+
+t.suite("currencies/myr / misc")
+
+t.test("MYR has its code", fn() {
+    t.eq(m.code, "MYR")
+})
+
+t.test("MYR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

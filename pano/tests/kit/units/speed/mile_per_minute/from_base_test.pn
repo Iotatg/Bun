@@ -1,0 +1,10 @@
+// tests/kit/units/speed/mile_per_minute/from_base_test.pn — the from_base cases for pano:kit/units/speed/mile_per_minute
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/mile_per_minute" as m
+
+t.suite("units/speed/mile_per_minute / from_base")
+
+t.test("mile_per_minute comes back from the base unit", fn() {
+    t.near(m.from_base(26.8224), 1.0, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/mime/webp/is_text_test.pn — the is_text cases for pano:kit/mime/webp
+
+import "pano:kit/test" as t
+import "pano:kit/mime/webp" as m
+
+t.suite("mime/webp / is_text")
+
+t.test("webp knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/currencies/uah/format_test.pn — the format cases for pano:kit/currencies/uah
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/uah" as m
+
+t.suite("currencies/uah / format")
+
+t.test("UAH formats an amount", fn() {
+    t.eq(m.format(1234.5), "₴1234.50")
+})

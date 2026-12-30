@@ -1,0 +1,10 @@
+// tests/kit/geom/rect/perimeter_test.pn — the perimeter cases for pano:kit/geom/rect
+
+import "pano:kit/test" as t
+import "pano:kit/geom/rect" as m
+
+t.suite("geom/rect / perimeter")
+
+t.test("rect measures perimeter", fn() {
+    t.eq(m.perimeter(3, 4), 14)
+})

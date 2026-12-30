@@ -1,0 +1,10 @@
+// tests/kit/units/time/jiffy/convert_test.pn — the convert cases for pano:kit/units/time/jiffy
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/jiffy" as m
+
+t.suite("units/time/jiffy / convert")
+
+t.test("jiffy converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

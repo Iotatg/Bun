@@ -1,0 +1,10 @@
+// tests/kit/units/time/microsecond/describe_test.pn — the describe cases for pano:kit/units/time/microsecond
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/microsecond" as m
+
+t.suite("units/time/microsecond / describe")
+
+t.test("microsecond describes a value", fn() {
+    t.eq(m.describe(3), "3 us")
+})

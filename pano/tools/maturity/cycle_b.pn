@@ -1,0 +1,4 @@
+// The other half of the cycle.  `pano check --cycles` must find a -> b -> a.
+import "./cycle_a.pn" as a
+
+print("b")

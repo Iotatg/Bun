@@ -1,0 +1,10 @@
+// tests/kit/mime/wasm/is_text_test.pn — the is_text cases for pano:kit/mime/wasm
+
+import "pano:kit/test" as t
+import "pano:kit/mime/wasm" as m
+
+t.suite("mime/wasm / is_text")
+
+t.test("wasm knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

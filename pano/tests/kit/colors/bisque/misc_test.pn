@@ -1,0 +1,10 @@
+// tests/kit/colors/bisque/misc_test.pn — the misc cases for pano:kit/colors/bisque
+
+import "pano:kit/test" as t
+import "pano:kit/colors/bisque" as m
+
+t.suite("colors/bisque / misc")
+
+t.test("bisque keeps its hex", fn() {
+    t.eq(m.hex, "FFE4C4")
+})

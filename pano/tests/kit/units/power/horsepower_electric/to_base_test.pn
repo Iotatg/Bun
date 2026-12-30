@@ -1,0 +1,10 @@
+// tests/kit/units/power/horsepower_electric/to_base_test.pn — the to_base cases for pano:kit/units/power/horsepower_electric
+
+import "pano:kit/test" as t
+import "pano:kit/units/power/horsepower_electric" as m
+
+t.suite("units/power/horsepower_electric / to_base")
+
+t.test("horsepower_electric is 746.0 in the base unit", fn() {
+    t.near(m.to_base(1), 746.0, 1e-9)
+})

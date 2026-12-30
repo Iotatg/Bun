@@ -1,0 +1,10 @@
+// tests/kit/data/avl/contains_test.pn — the contains cases for pano:kit/data/avl
+
+import "pano:kit/test" as t
+import "pano:kit/data/avl" as m
+
+t.suite("data/avl / contains")
+
+t.test("avl finds a key", fn() {
+    t.eq(m.contains(m.insert(m.new(), 4), 4), true)
+})

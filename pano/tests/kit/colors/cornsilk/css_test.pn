@@ -1,0 +1,10 @@
+// tests/kit/colors/cornsilk/css_test.pn — the css cases for pano:kit/colors/cornsilk
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cornsilk" as m
+
+t.suite("colors/cornsilk / css")
+
+t.test("cornsilk writes css", fn() {
+    t.eq(m.css(), "#fff8dc")
+})

@@ -1,0 +1,6 @@
+import "pano:palan" as pl
+import "pano:samanvay" as sv
+fn w() {
+    pl.avadhi(50)
+    return 1
+}

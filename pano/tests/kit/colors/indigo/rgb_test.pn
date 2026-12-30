@@ -1,0 +1,10 @@
+// tests/kit/colors/indigo/rgb_test.pn — the rgb cases for pano:kit/colors/indigo
+
+import "pano:kit/test" as t
+import "pano:kit/colors/indigo" as m
+
+t.suite("colors/indigo / rgb")
+
+t.test("indigo splits into rgb", fn() {
+    t.eq(m.rgb(), [75, 0, 130])
+})

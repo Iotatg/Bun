@@ -1,0 +1,10 @@
+// tests/kit/num/integer_roots/is_square_test.pn — the is_square cases for pano:kit/num/integer_roots
+
+import "pano:kit/test" as t
+import "pano:kit/num/integer_roots" as m
+
+t.suite("num/integer_roots / is_square")
+
+t.test("integer_roots recognises a square", fn() {
+    t.eq(m.is_square(144), true)
+})

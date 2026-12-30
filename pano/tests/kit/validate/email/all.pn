@@ -1,0 +1,3 @@
+// tests/kit/validate/email/all.pn — imports every case for pano:kit/validate/email
+
+import "./is_valid_test" as is_valid_cases

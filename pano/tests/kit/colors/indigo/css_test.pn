@@ -1,0 +1,10 @@
+// tests/kit/colors/indigo/css_test.pn — the css cases for pano:kit/colors/indigo
+
+import "pano:kit/test" as t
+import "pano:kit/colors/indigo" as m
+
+t.suite("colors/indigo / css")
+
+t.test("indigo writes css", fn() {
+    t.eq(m.css(), "#4b0082")
+})

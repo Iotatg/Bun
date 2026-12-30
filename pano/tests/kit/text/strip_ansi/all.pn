@@ -1,0 +1,4 @@
+// tests/kit/text/strip_ansi/all.pn — imports every case for pano:kit/text/strip_ansi
+
+import "./length_test" as length_cases
+import "./text_test" as text_cases

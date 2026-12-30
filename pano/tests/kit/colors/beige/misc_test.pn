@@ -1,0 +1,10 @@
+// tests/kit/colors/beige/misc_test.pn — the misc cases for pano:kit/colors/beige
+
+import "pano:kit/test" as t
+import "pano:kit/colors/beige" as m
+
+t.suite("colors/beige / misc")
+
+t.test("beige keeps its hex", fn() {
+    t.eq(m.hex, "F5F5DC")
+})

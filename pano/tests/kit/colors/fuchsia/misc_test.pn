@@ -1,0 +1,10 @@
+// tests/kit/colors/fuchsia/misc_test.pn — the misc cases for pano:kit/colors/fuchsia
+
+import "pano:kit/test" as t
+import "pano:kit/colors/fuchsia" as m
+
+t.suite("colors/fuchsia / misc")
+
+t.test("fuchsia keeps its hex", fn() {
+    t.eq(m.hex, "FF00FF")
+})

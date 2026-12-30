@@ -1,0 +1,10 @@
+// tests/kit/currencies/cop/describe_test.pn — the describe cases for pano:kit/currencies/cop
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/cop" as m
+
+t.suite("currencies/cop / describe")
+
+t.test("COP describes itself", fn() {
+    t.is_true(m.describe().contains("COP"))
+})

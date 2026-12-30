@@ -1,0 +1,10 @@
+// tests/kit/colors/darkmagenta/luminance_test.pn — the luminance cases for pano:kit/colors/darkmagenta
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkmagenta" as m
+
+t.suite("colors/darkmagenta / luminance")
+
+t.test("darkmagenta has a luminance", fn() {
+    t.near(m.luminance(), 0.15524392156862746, 1e-6)
+})

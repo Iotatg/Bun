@@ -1,0 +1,14 @@
+// tests/kit/mime/tar/matches_test.pn — the matches cases for pano:kit/mime/tar
+
+import "pano:kit/test" as t
+import "pano:kit/mime/tar" as m
+
+t.suite("mime/tar / matches")
+
+t.test("tar matches a path", fn() {
+    t.is_true(m.matches("file.tar"))
+})
+
+t.test("tar rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

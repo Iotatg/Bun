@@ -1,0 +1,4 @@
+// tests/kit/text/readability/all.pn — imports every case for pano:kit/text/readability
+
+import "./flesch_test" as flesch_cases
+import "./level_test" as level_cases

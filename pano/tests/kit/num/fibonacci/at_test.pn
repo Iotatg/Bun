@@ -1,0 +1,10 @@
+// tests/kit/num/fibonacci/at_test.pn — the at cases for pano:kit/num/fibonacci
+
+import "pano:kit/test" as t
+import "pano:kit/num/fibonacci" as m
+
+t.suite("num/fibonacci / at")
+
+t.test("fibonacci at ten", fn() {
+    t.eq(m.at(10), 55)
+})

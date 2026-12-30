@@ -1,0 +1,10 @@
+// tests/kit/colors/coral/css_test.pn — the css cases for pano:kit/colors/coral
+
+import "pano:kit/test" as t
+import "pano:kit/colors/coral" as m
+
+t.suite("colors/coral / css")
+
+t.test("coral writes css", fn() {
+    t.eq(m.css(), "#ff7f50")
+})

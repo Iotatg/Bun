@@ -1,0 +1,10 @@
+// tests/kit/units/data/sector/to_base_test.pn — the to_base cases for pano:kit/units/data/sector
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/sector" as m
+
+t.suite("units/data/sector / to_base")
+
+t.test("sector is 512.0 in the base unit", fn() {
+    t.near(m.to_base(1), 512.0, 1e-9)
+})

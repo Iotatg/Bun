@@ -1,0 +1,10 @@
+// tests/kit/text/reading_time/seconds_test.pn — the seconds cases for pano:kit/text/reading_time
+
+import "pano:kit/test" as t
+import "pano:kit/text/reading_time" as m
+
+t.suite("text/reading_time / seconds")
+
+t.test("reading_time in seconds", fn() {
+    t.eq(m.seconds("one two three", 60), 3)
+})

@@ -1,0 +1,14 @@
+// tests/kit/mime/webp/matches_test.pn — the matches cases for pano:kit/mime/webp
+
+import "pano:kit/test" as t
+import "pano:kit/mime/webp" as m
+
+t.suite("mime/webp / matches")
+
+t.test("webp matches a path", fn() {
+    t.is_true(m.matches("file.webp"))
+})
+
+t.test("webp rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

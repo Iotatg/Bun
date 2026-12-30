@@ -1,0 +1,10 @@
+// tests/kit/mime/webp/misc_test.pn — the misc cases for pano:kit/mime/webp
+
+import "pano:kit/test" as t
+import "pano:kit/mime/webp" as m
+
+t.suite("mime/webp / misc")
+
+t.test("webp carries its type", fn() {
+    t.eq(m.type, "image/webp")
+})

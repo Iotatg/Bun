@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgoldenrod/css_test.pn — the css cases for pano:kit/colors/darkgoldenrod
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkgoldenrod" as m
+
+t.suite("colors/darkgoldenrod / css")
+
+t.test("darkgoldenrod writes css", fn() {
+    t.eq(m.css(), "#b8860b")
+})

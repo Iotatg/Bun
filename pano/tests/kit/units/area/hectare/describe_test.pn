@@ -1,0 +1,10 @@
+// tests/kit/units/area/hectare/describe_test.pn — the describe cases for pano:kit/units/area/hectare
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/hectare" as m
+
+t.suite("units/area/hectare / describe")
+
+t.test("hectare describes a value", fn() {
+    t.eq(m.describe(3), "3 ha")
+})

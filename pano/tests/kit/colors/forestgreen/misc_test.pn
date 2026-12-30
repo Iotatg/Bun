@@ -1,0 +1,10 @@
+// tests/kit/colors/forestgreen/misc_test.pn — the misc cases for pano:kit/colors/forestgreen
+
+import "pano:kit/test" as t
+import "pano:kit/colors/forestgreen" as m
+
+t.suite("colors/forestgreen / misc")
+
+t.test("forestgreen keeps its hex", fn() {
+    t.eq(m.hex, "228B22")
+})

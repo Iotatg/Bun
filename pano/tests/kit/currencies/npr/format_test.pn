@@ -1,0 +1,10 @@
+// tests/kit/currencies/npr/format_test.pn — the format cases for pano:kit/currencies/npr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/npr" as m
+
+t.suite("currencies/npr / format")
+
+t.test("NPR formats an amount", fn() {
+    t.eq(m.format(1234.5), "₨1234.50")
+})

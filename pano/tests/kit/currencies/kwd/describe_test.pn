@@ -1,0 +1,10 @@
+// tests/kit/currencies/kwd/describe_test.pn — the describe cases for pano:kit/currencies/kwd
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/kwd" as m
+
+t.suite("currencies/kwd / describe")
+
+t.test("KWD describes itself", fn() {
+    t.is_true(m.describe().contains("KWD"))
+})

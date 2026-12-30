@@ -1,0 +1,10 @@
+// tests/kit/colors/darkkhaki/luminance_test.pn — the luminance cases for pano:kit/colors/darkkhaki
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkkhaki" as m
+
+t.suite("colors/darkkhaki / luminance")
+
+t.test("darkkhaki has a luminance", fn() {
+    t.near(m.luminance(), 0.7011309803921568, 1e-6)
+})

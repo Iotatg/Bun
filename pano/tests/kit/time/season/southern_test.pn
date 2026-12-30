@@ -1,0 +1,10 @@
+// tests/kit/time/season/southern_test.pn — the southern cases for pano:kit/time/season
+
+import "pano:kit/test" as t
+import "pano:kit/time/season" as m
+
+t.suite("time/season / southern")
+
+t.test("season in the south", fn() {
+    t.eq(m.southern(1), "summer")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/volume/cubic_metre/to_base_test.pn — the to_base cases for pano:kit/units/volume/cubic_metre
+
+import "pano:kit/test" as t
+import "pano:kit/units/volume/cubic_metre" as m
+
+t.suite("units/volume/cubic_metre / to_base")
+
+t.test("cubic_metre is 1000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1000.0, 1e-9)
+})

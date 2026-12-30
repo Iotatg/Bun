@@ -1,0 +1,4 @@
+// tests/kit/text/reverse_words/all.pn — imports every case for pano:kit/text/reverse_words
+
+import "./lines_test" as lines_cases
+import "./of_test" as of_cases

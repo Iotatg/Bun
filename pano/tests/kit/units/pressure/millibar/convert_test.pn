@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/millibar/convert_test.pn — the convert cases for pano:kit/units/pressure/millibar
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/millibar" as m
+
+t.suite("units/pressure/millibar / convert")
+
+t.test("millibar converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

@@ -1,0 +1,14 @@
+// tests/kit/text/replace/replace_all_test.pn — the replace_all cases for pano:kit/text/replace
+
+import "pano:kit/test" as t
+import "pano:kit/text/replace" as m
+
+t.suite("text/replace / replace_all")
+
+t.test("replace_all changes every one", fn() {
+    t.eq(m.replace_all("a-a", "a", "b"), "b-b")
+})
+
+t.test("replace_all does not rescan", fn() {
+    t.eq(m.replace_all("aa", "a", "aa"), "aaaa")
+})

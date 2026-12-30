@@ -1,0 +1,10 @@
+// tests/kit/colors/antiquewhite/luminance_test.pn — the luminance cases for pano:kit/colors/antiquewhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/antiquewhite" as m
+
+t.suite("colors/antiquewhite / luminance")
+
+t.test("antiquewhite has a luminance", fn() {
+    t.near(m.luminance(), 0.9284117647058823, 1e-6)
+})

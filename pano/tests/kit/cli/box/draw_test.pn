@@ -1,0 +1,18 @@
+// tests/kit/cli/box/draw_test.pn — the draw cases for pano:kit/cli/box
+
+import "pano:kit/test" as t
+import "pano:kit/cli/box" as m
+
+t.suite("cli/box / draw")
+
+t.test("box frames a line", fn() {
+    t.eq(m.draw(["hi"]), "+----+\n| hi |\n+----+")
+})
+
+t.test("box pads to the widest", fn() {
+    t.is_true(m.draw(["a", "bbb"]).contains("| a   |"))
+})
+
+t.test("box puts a title", fn() {
+    t.is_true(m.draw(["hi"], "T").starts_with("+ T "))
+})

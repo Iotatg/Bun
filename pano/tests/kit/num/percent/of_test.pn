@@ -1,0 +1,10 @@
+// tests/kit/num/percent/of_test.pn — the of cases for pano:kit/num/percent
+
+import "pano:kit/test" as t
+import "pano:kit/num/percent" as m
+
+t.suite("num/percent / of")
+
+t.test("percent takes a part", fn() {
+    t.near(m.of(200, 15), 30.0, 1e-9)
+})

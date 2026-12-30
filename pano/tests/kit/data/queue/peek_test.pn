@@ -1,0 +1,10 @@
+// tests/kit/data/queue/peek_test.pn — the peek cases for pano:kit/data/queue
+
+import "pano:kit/test" as t
+import "pano:kit/data/queue" as m
+
+t.suite("data/queue / peek")
+
+t.test("queue peeks at the front", fn() {
+    t.eq(m.peek(m.enqueue(m.new(), 9)), {"some": 9})
+})

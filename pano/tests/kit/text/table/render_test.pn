@@ -1,0 +1,14 @@
+// tests/kit/text/table/render_test.pn — the render cases for pano:kit/text/table
+
+import "pano:kit/test" as t
+import "pano:kit/text/table" as m
+
+t.suite("text/table / render")
+
+t.test("table renders a row", fn() {
+    t.eq(m.render([["a", "b"]]), "a  b")
+})
+
+t.test("table pads a short cell", fn() {
+    t.eq(m.render([["a"], ["bbb"]]), "a  \nbbb")
+})

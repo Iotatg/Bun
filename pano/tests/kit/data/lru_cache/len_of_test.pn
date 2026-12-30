@@ -1,0 +1,10 @@
+// tests/kit/data/lru_cache/len_of_test.pn — the len_of cases for pano:kit/data/lru_cache
+
+import "pano:kit/test" as t
+import "pano:kit/data/lru_cache" as m
+
+t.suite("data/lru_cache / len_of")
+
+t.test("lru evicts the oldest", fn() {
+    t.eq(m.len_of(m.put(m.put(m.put(m.new(2), "a", 1), "b", 2), "c", 3)), 2)
+})

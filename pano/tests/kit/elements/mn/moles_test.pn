@@ -1,0 +1,10 @@
+// tests/kit/elements/mn/moles_test.pn — the moles cases for pano:kit/elements/mn
+
+import "pano:kit/test" as t
+import "pano:kit/elements/mn" as m
+
+t.suite("elements/mn / moles")
+
+t.test("Manganese counts moles", fn() {
+    t.near(m.moles(54.938), 1.0, 1e-9)
+})

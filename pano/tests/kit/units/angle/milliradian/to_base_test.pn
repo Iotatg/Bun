@@ -1,0 +1,10 @@
+// tests/kit/units/angle/milliradian/to_base_test.pn — the to_base cases for pano:kit/units/angle/milliradian
+
+import "pano:kit/test" as t
+import "pano:kit/units/angle/milliradian" as m
+
+t.suite("units/angle/milliradian / to_base")
+
+t.test("milliradian is 0.001 in the base unit", fn() {
+    t.near(m.to_base(1), 0.001, 1e-9)
+})

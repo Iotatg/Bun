@@ -1,0 +1,4 @@
+// tests/kit/text/leet/all.pn — imports every case for pano:kit/text/leet
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases

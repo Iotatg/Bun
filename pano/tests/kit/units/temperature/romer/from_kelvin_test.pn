@@ -1,0 +1,10 @@
+// tests/kit/units/temperature/romer/from_kelvin_test.pn — the from_kelvin cases for pano:kit/units/temperature/romer
+
+import "pano:kit/test" as t
+import "pano:kit/units/temperature/romer" as m
+
+t.suite("units/temperature/romer / from_kelvin")
+
+t.test("romer returns from kelvin", fn() {
+    t.near(m.from_kelvin(273.15), 7.5, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/num/divisors/sum_of_test.pn — the sum_of cases for pano:kit/num/divisors
+
+import "pano:kit/test" as t
+import "pano:kit/num/divisors" as m
+
+t.suite("num/divisors / sum_of")
+
+t.test("divisors sums 12", fn() {
+    t.eq(m.sum_of(12), 28)
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/search/count_occurrences_test.pn — the count_occurrences cases for pano:kit/text/search
+
+import "pano:kit/test" as t
+import "pano:kit/text/search" as m
+
+t.suite("text/search / count_occurrences")
+
+t.test("count_occurrences counts without overlap", fn() {
+    t.eq(m.count_occurrences("aaaa", "aa"), 2)
+})

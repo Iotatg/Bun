@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/hebrew/size_test.pn — the size cases for pano:kit/unicode/blocks/hebrew
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/hebrew" as m
+
+t.suite("unicode/blocks/hebrew / size")
+
+t.test("Hebrew counts its points", fn() {
+    t.eq(m.size(), 112)
+})

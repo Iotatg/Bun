@@ -1,0 +1,10 @@
+// tests/kit/colors/honeydew/misc_test.pn — the misc cases for pano:kit/colors/honeydew
+
+import "pano:kit/test" as t
+import "pano:kit/colors/honeydew" as m
+
+t.suite("colors/honeydew / misc")
+
+t.test("honeydew keeps its hex", fn() {
+    t.eq(m.hex, "F0FFF0")
+})

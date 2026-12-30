@@ -1,0 +1,10 @@
+// tests/kit/units/mass/carat/to_base_test.pn — the to_base cases for pano:kit/units/mass/carat
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/carat" as m
+
+t.suite("units/mass/carat / to_base")
+
+t.test("carat is 0.2 in the base unit", fn() {
+    t.near(m.to_base(1), 0.2, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/mime/m4a/is_text_test.pn — the is_text cases for pano:kit/mime/m4a
+
+import "pano:kit/test" as t
+import "pano:kit/mime/m4a" as m
+
+t.suite("mime/m4a / is_text")
+
+t.test("m4a knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

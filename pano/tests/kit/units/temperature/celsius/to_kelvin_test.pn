@@ -1,0 +1,14 @@
+// tests/kit/units/temperature/celsius/to_kelvin_test.pn — the to_kelvin cases for pano:kit/units/temperature/celsius
+
+import "pano:kit/test" as t
+import "pano:kit/units/temperature/celsius" as m
+
+t.suite("units/temperature/celsius / to_kelvin")
+
+t.test("celsius converts its lower fixed point", fn() {
+    t.near(m.to_kelvin(0), 273.15, 1e-9)
+})
+
+t.test("celsius converts its upper fixed point", fn() {
+    t.near(m.to_kelvin(100), 373.15, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/data/sector/from_base_test.pn — the from_base cases for pano:kit/units/data/sector
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/sector" as m
+
+t.suite("units/data/sector / from_base")
+
+t.test("sector comes back from the base unit", fn() {
+    t.near(m.from_base(512.0), 1.0, 1e-9)
+})

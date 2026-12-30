@@ -1,3 +1,0 @@
-// tests/kit/crypto/hash/java/all.bun — imports every case for bun:kit/crypto/hash/java
-
-import "./hash_test" as hash_cases

@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/thai/contains_test.pn — the contains cases for pano:kit/unicode/blocks/thai
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/thai" as m
+
+t.suite("unicode/blocks/thai / contains")
+
+t.test("Thai contains its first point", fn() {
+    t.eq(m.contains(3584), true)
+})
+
+t.test("Thai contains its last point", fn() {
+    t.eq(m.contains(3711), true)
+})
+
+t.test("Thai rejects the point after", fn() {
+    t.eq(m.contains(3712), false)
+})

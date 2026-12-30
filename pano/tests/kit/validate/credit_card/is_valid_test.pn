@@ -1,0 +1,18 @@
+// tests/kit/validate/credit_card/is_valid_test.pn — the is_valid cases for pano:kit/validate/credit_card
+
+import "pano:kit/test" as t
+import "pano:kit/validate/credit_card" as m
+
+t.suite("validate/credit_card / is_valid")
+
+t.test("credit_card accepts a visa test number", fn() {
+    t.eq(m.is_valid("4111111111111111"), true)
+})
+
+t.test("credit_card rejects a bad digit", fn() {
+    t.eq(m.is_valid("4111111111111112"), false)
+})
+
+t.test("credit_card rejects letters", fn() {
+    t.eq(m.is_valid("4111abcd11111111"), false)
+})

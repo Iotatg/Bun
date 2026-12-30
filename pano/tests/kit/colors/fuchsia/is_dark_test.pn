@@ -1,0 +1,10 @@
+// tests/kit/colors/fuchsia/is_dark_test.pn — the is_dark cases for pano:kit/colors/fuchsia
+
+import "pano:kit/test" as t
+import "pano:kit/colors/fuchsia" as m
+
+t.suite("colors/fuchsia / is_dark")
+
+t.test("fuchsia knows whether it is dark", fn() {
+    t.eq(m.is_dark(), true)
+})

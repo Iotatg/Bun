@@ -1,0 +1,10 @@
+// tests/kit/geom/vector2/normalize_test.pn — the normalize cases for pano:kit/geom/vector2
+
+import "pano:kit/test" as t
+import "pano:kit/geom/vector2" as m
+
+t.suite("geom/vector2 / normalize")
+
+t.test("vector2 normalizes", fn() {
+    t.near(m.normalize([3, 4])[0], 0.6, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/elements/si/moles_test.pn — the moles cases for pano:kit/elements/si
+
+import "pano:kit/test" as t
+import "pano:kit/elements/si" as m
+
+t.suite("elements/si / moles")
+
+t.test("Silicon counts moles", fn() {
+    t.near(m.moles(28.085), 1.0, 1e-9)
+})

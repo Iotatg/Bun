@@ -1,0 +1,14 @@
+// tests/kit/validate/file_extension/of_test.pn — the of cases for pano:kit/validate/file_extension
+
+import "pano:kit/test" as t
+import "pano:kit/validate/file_extension" as m
+
+t.suite("validate/file_extension / of")
+
+t.test("file_extension reads a path", fn() {
+    t.eq(m.of("a/b/c.tar.gz"), "gz")
+})
+
+t.test("file_extension of no dot is empty", fn() {
+    t.eq(m.of("README"), "")
+})

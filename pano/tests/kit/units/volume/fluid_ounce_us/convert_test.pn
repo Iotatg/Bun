@@ -1,0 +1,10 @@
+// tests/kit/units/volume/fluid_ounce_us/convert_test.pn — the convert cases for pano:kit/units/volume/fluid_ounce_us
+
+import "pano:kit/test" as t
+import "pano:kit/units/volume/fluid_ounce_us" as m
+
+t.suite("units/volume/fluid_ounce_us / convert")
+
+t.test("fluid_ounce_us converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

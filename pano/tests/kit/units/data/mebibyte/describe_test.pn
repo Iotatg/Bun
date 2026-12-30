@@ -1,0 +1,10 @@
+// tests/kit/units/data/mebibyte/describe_test.pn — the describe cases for pano:kit/units/data/mebibyte
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/mebibyte" as m
+
+t.suite("units/data/mebibyte / describe")
+
+t.test("mebibyte describes a value", fn() {
+    t.eq(m.describe(3), "3 MiB")
+})

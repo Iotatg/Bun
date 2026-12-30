@@ -1,0 +1,14 @@
+// tests/kit/mime/zip/matches_test.pn — the matches cases for pano:kit/mime/zip
+
+import "pano:kit/test" as t
+import "pano:kit/mime/zip" as m
+
+t.suite("mime/zip / matches")
+
+t.test("zip matches a path", fn() {
+    t.is_true(m.matches("file.zip"))
+})
+
+t.test("zip rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

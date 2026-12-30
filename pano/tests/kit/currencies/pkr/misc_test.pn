@@ -1,0 +1,14 @@
+// tests/kit/currencies/pkr/misc_test.pn — the misc cases for pano:kit/currencies/pkr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/pkr" as m
+
+t.suite("currencies/pkr / misc")
+
+t.test("PKR has its code", fn() {
+    t.eq(m.code, "PKR")
+})
+
+t.test("PKR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

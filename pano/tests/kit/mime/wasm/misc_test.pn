@@ -1,0 +1,10 @@
+// tests/kit/mime/wasm/misc_test.pn — the misc cases for pano:kit/mime/wasm
+
+import "pano:kit/test" as t
+import "pano:kit/mime/wasm" as m
+
+t.suite("mime/wasm / misc")
+
+t.test("wasm carries its type", fn() {
+    t.eq(m.type, "application/wasm")
+})

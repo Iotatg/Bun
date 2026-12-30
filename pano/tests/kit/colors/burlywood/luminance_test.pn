@@ -1,0 +1,10 @@
+// tests/kit/colors/burlywood/luminance_test.pn — the luminance cases for pano:kit/colors/burlywood
+
+import "pano:kit/test" as t
+import "pano:kit/colors/burlywood" as m
+
+t.suite("colors/burlywood / luminance")
+
+t.test("burlywood has a luminance", fn() {
+    t.near(m.luminance(), 0.7393764705882353, 1e-6)
+})

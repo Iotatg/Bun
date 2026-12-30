@@ -1,0 +1,10 @@
+// tests/kit/num/combinatorics/binomial_test.pn — the binomial cases for pano:kit/num/combinatorics
+
+import "pano:kit/test" as t
+import "pano:kit/num/combinatorics" as m
+
+t.suite("num/combinatorics / binomial")
+
+t.test("combinatorics computes a binomial", fn() {
+    t.eq(m.binomial(5, 2), 10)
+})

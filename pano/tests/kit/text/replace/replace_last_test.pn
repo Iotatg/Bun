@@ -1,0 +1,10 @@
+// tests/kit/text/replace/replace_last_test.pn — the replace_last cases for pano:kit/text/replace
+
+import "pano:kit/test" as t
+import "pano:kit/text/replace" as m
+
+t.suite("text/replace / replace_last")
+
+t.test("replace_last changes the last", fn() {
+    t.eq(m.replace_last("a-a", "a", "b"), "a-b")
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/bezier/cubic_test.pn — the cubic cases for pano:kit/geom/bezier
+
+import "pano:kit/test" as t
+import "pano:kit/geom/bezier" as m
+
+t.suite("geom/bezier / cubic")
+
+t.test("bezier finds its middle", fn() {
+    t.eq(m.cubic([0, 0], [0, 1], [1, 1], [1, 0], 0.5), [0.5, 0.75])
+})

@@ -1,0 +1,4 @@
+// tests/kit/text/wrap/all.pn — imports every case for pano:kit/text/wrap
+
+import "./text_test" as text_cases
+import "./words_test" as words_cases

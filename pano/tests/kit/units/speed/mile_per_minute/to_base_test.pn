@@ -1,0 +1,10 @@
+// tests/kit/units/speed/mile_per_minute/to_base_test.pn — the to_base cases for pano:kit/units/speed/mile_per_minute
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/mile_per_minute" as m
+
+t.suite("units/speed/mile_per_minute / to_base")
+
+t.test("mile_per_minute is 26.8224 in the base unit", fn() {
+    t.near(m.to_base(1), 26.8224, 1e-9)
+})

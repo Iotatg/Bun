@@ -1,0 +1,10 @@
+// tests/kit/colors/firebrick/css_test.pn — the css cases for pano:kit/colors/firebrick
+
+import "pano:kit/test" as t
+import "pano:kit/colors/firebrick" as m
+
+t.suite("colors/firebrick / css")
+
+t.test("firebrick writes css", fn() {
+    t.eq(m.css(), "#b22222")
+})

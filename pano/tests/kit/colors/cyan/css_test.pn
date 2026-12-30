@@ -1,0 +1,10 @@
+// tests/kit/colors/cyan/css_test.pn — the css cases for pano:kit/colors/cyan
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cyan" as m
+
+t.suite("colors/cyan / css")
+
+t.test("cyan writes css", fn() {
+    t.eq(m.css(), "#00ffff")
+})

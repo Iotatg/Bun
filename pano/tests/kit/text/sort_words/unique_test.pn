@@ -1,0 +1,10 @@
+// tests/kit/text/sort_words/unique_test.pn — the unique cases for pano:kit/text/sort_words
+
+import "pano:kit/test" as t
+import "pano:kit/text/sort_words" as m
+
+t.suite("text/sort_words / unique")
+
+t.test("sort_words removes repeats", fn() {
+    t.eq(m.unique("b a b"), "a b")
+})

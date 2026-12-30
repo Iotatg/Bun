@@ -1,4 +1,0 @@
-// tests/kit/num/catalan/all.bun — imports every case for bun:kit/num/catalan
-
-import "./at_test" as at_cases
-import "./list_test" as list_cases

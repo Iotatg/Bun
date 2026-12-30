@@ -1,0 +1,10 @@
+// tests/kit/currencies/krw/format_test.pn — the format cases for pano:kit/currencies/krw
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/krw" as m
+
+t.suite("currencies/krw / format")
+
+t.test("KRW formats an amount", fn() {
+    t.eq(m.format(1234.5), "₩1235")
+})

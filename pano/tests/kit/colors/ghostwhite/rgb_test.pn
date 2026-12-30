@@ -1,0 +1,10 @@
+// tests/kit/colors/ghostwhite/rgb_test.pn — the rgb cases for pano:kit/colors/ghostwhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/ghostwhite" as m
+
+t.suite("colors/ghostwhite / rgb")
+
+t.test("ghostwhite splits into rgb", fn() {
+    t.eq(m.rgb(), [248, 248, 255])
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/speed/centimetre_per_second/to_base_test.pn — the to_base cases for pano:kit/units/speed/centimetre_per_second
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/centimetre_per_second" as m
+
+t.suite("units/speed/centimetre_per_second / to_base")
+
+t.test("centimetre_per_second is 0.01 in the base unit", fn() {
+    t.near(m.to_base(1), 0.01, 1e-9)
+})

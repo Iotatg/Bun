@@ -1,0 +1,14 @@
+// tests/kit/mime/toml/matches_test.pn — the matches cases for pano:kit/mime/toml
+
+import "pano:kit/test" as t
+import "pano:kit/mime/toml" as m
+
+t.suite("mime/toml / matches")
+
+t.test("toml matches a path", fn() {
+    t.is_true(m.matches("file.toml"))
+})
+
+t.test("toml rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

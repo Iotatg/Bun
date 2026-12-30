@@ -1,0 +1,3 @@
+// tests/kit/num/mobius/all.pn — imports every case for pano:kit/num/mobius
+
+import "./of_test" as of_cases

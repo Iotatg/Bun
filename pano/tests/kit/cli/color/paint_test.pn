@@ -1,0 +1,14 @@
+// tests/kit/cli/color/paint_test.pn — the paint cases for pano:kit/cli/color
+
+import "pano:kit/test" as t
+import "pano:kit/cli/color" as m
+
+t.suite("cli/color / paint")
+
+t.test("color paints red", fn() {
+    t.is_true(m.paint("x", "red").contains("31m"))
+})
+
+t.test("color refuses a name", fn() {
+    t.raises(fn() { m.paint("x", "pink") })
+})

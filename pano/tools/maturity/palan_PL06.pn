@@ -1,0 +1,3 @@
+import "pano:palan" as pl
+import "pano:samanvay" as sv
+let b = pl.vyavdhi(3, 0)

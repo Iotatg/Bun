@@ -1,0 +1,22 @@
+// tests/kit/elements/sb/misc_test.pn — the misc cases for pano:kit/elements/sb
+
+import "pano:kit/test" as t
+import "pano:kit/elements/sb" as m
+
+t.suite("elements/sb / misc")
+
+t.test("Antimony has its atomic number", fn() {
+    t.eq(m.number, 51)
+})
+
+t.test("Antimony has its symbol", fn() {
+    t.eq(m.symbol, "Sb")
+})
+
+t.test("Antimony has its atomic mass", fn() {
+    t.near(m.mass, 121.76, 1e-6)
+})
+
+t.test("Antimony knows its category", fn() {
+    t.eq(m.category, "metalloid")
+})

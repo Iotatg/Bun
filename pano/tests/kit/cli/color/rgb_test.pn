@@ -1,0 +1,10 @@
+// tests/kit/cli/color/rgb_test.pn — the rgb cases for pano:kit/cli/color
+
+import "pano:kit/test" as t
+import "pano:kit/cli/color" as m
+
+t.suite("cli/color / rgb")
+
+t.test("color paints rgb", fn() {
+    t.is_true(m.rgb("x", 1, 2, 3).contains("38;2;1;2;3"))
+})

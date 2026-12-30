@@ -1,0 +1,14 @@
+// tests/kit/http/status/501/misc_test.pn — the misc cases for pano:kit/http/status/501
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/501" as m
+
+t.suite("http/status/501 / misc")
+
+t.test("501 carries its reason", fn() {
+    t.eq(m.reason, "Not Implemented")
+})
+
+t.test("501 is in class 5", fn() {
+    t.eq(m.klass, 5)
+})

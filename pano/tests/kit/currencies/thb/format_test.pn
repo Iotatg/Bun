@@ -1,0 +1,10 @@
+// tests/kit/currencies/thb/format_test.pn — the format cases for pano:kit/currencies/thb
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/thb" as m
+
+t.suite("currencies/thb / format")
+
+t.test("THB formats an amount", fn() {
+    t.eq(m.format(1234.5), "฿1234.50")
+})

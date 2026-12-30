@@ -1,0 +1,10 @@
+// tests/kit/text/char_freq/top_test.pn — the top cases for pano:kit/text/char_freq
+
+import "pano:kit/test" as t
+import "pano:kit/text/char_freq" as m
+
+t.suite("text/char_freq / top")
+
+t.test("char_freq ranks the top", fn() {
+    t.eq(m.top("abb", 1), [["b", 2]])
+})

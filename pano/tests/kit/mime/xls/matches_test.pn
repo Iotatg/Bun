@@ -1,0 +1,14 @@
+// tests/kit/mime/xls/matches_test.pn — the matches cases for pano:kit/mime/xls
+
+import "pano:kit/test" as t
+import "pano:kit/mime/xls" as m
+
+t.suite("mime/xls / matches")
+
+t.test("xls matches a path", fn() {
+    t.is_true(m.matches("file.xls"))
+})
+
+t.test("xls rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

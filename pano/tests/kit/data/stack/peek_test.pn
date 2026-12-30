@@ -1,0 +1,10 @@
+// tests/kit/data/stack/peek_test.pn — the peek cases for pano:kit/data/stack
+
+import "pano:kit/test" as t
+import "pano:kit/data/stack" as m
+
+t.suite("data/stack / peek")
+
+t.test("stack peeks at the top", fn() {
+    t.eq(m.peek(m.push(m.new(), 7)), {"some": 7})
+})

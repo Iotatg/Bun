@@ -1,0 +1,10 @@
+// tests/kit/units/mass/grain/describe_test.pn — the describe cases for pano:kit/units/mass/grain
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/grain" as m
+
+t.suite("units/mass/grain / describe")
+
+t.test("grain describes a value", fn() {
+    t.eq(m.describe(3), "3 gr")
+})

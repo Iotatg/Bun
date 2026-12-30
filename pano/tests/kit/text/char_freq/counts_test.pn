@@ -1,0 +1,14 @@
+// tests/kit/text/char_freq/counts_test.pn — the counts cases for pano:kit/text/char_freq
+
+import "pano:kit/test" as t
+import "pano:kit/text/char_freq" as m
+
+t.suite("text/char_freq / counts")
+
+t.test("char_freq counts a letter", fn() {
+    t.eq(m.counts("aab")["a"], 2)
+})
+
+t.test("char_freq keeps case apart", fn() {
+    t.eq(m.counts("aA")["a"], 1)
+})

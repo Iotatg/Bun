@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+out.txt
+tests/vm_fixtures/
+.pano-cache/
+tools/maturity/.fmt_work.pn
+tools/maturity/api.html
+tools/maturity/*.wat
+tools/maturity/*.wasm
+bin/panoc

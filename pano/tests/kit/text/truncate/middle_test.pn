@@ -1,0 +1,10 @@
+// tests/kit/text/truncate/middle_test.pn — the middle cases for pano:kit/text/truncate
+
+import "pano:kit/test" as t
+import "pano:kit/text/truncate" as m
+
+t.suite("text/truncate / middle")
+
+t.test("truncate keeps both ends", fn() {
+    t.eq(m.middle("abcdefgh", 5), "a...h")
+})

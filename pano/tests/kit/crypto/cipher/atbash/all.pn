@@ -1,0 +1,4 @@
+// tests/kit/crypto/cipher/atbash/all.pn — imports every case for pano:kit/crypto/cipher/atbash
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases

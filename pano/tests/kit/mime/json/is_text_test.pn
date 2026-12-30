@@ -1,0 +1,10 @@
+// tests/kit/mime/json/is_text_test.pn — the is_text cases for pano:kit/mime/json
+
+import "pano:kit/test" as t
+import "pano:kit/mime/json" as m
+
+t.suite("mime/json / is_text")
+
+t.test("json knows whether it is text", fn() {
+    t.eq(m.is_text(), true)
+})

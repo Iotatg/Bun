@@ -1,0 +1,10 @@
+// tests/kit/colors/darkred/luminance_test.pn — the luminance cases for pano:kit/colors/darkred
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkred" as m
+
+t.suite("colors/darkred / luminance")
+
+t.test("darkred has a luminance", fn() {
+    t.near(m.luminance(), 0.1158878431372549, 1e-6)
+})

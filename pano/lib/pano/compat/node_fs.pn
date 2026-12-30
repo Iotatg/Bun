@@ -1,0 +1,44 @@
+// lib/pano/compat/node_fs.pn — Synchronous POSIX file compatibility layer for `node:fs` / `fs`.
+//
+// Honest subset: only the synchronous APIs (`*Sync`) are implemented here,
+// reusing Pano's built-in file I/O (`read_file`, `write_file`, `append_file`,
+// `file_exists`, `list_dir`, `make_dir`).  Async callbacks and streams are
+// intentionally omitted until Pano ships a native non-blocking event loop.
+
+export fn readFileSync(path, encoding = null) {
+    if encoding == null or encoding == "buffer" {
+        return read_bytes(str(path))
+    }
+    return read_file(str(path))
+}
+
+export fn writeFileSync(path, data) {
+    if type_of(data) == "string" {
+        write_file(str(path), data)
+    } else if type_of(data) == "array" {
+        write_bytes(str(path), data)
+    } else if type_of(data) == "bytes" {
+        write_bytes(str(path), bytes_to_list(data))
+    } else {
+        write_file(str(path), str(data))
+    }
+    return null
+}
+
+export fn appendFileSync(path, data) {
+    append_file(str(path), str(data))
+    return null
+}
+
+export fn existsSync(path) {
+    return file_exists(str(path))
+}
+
+export fn readdirSync(path) {
+    return list_dir(str(path))
+}
+
+export fn mkdirSync(path) {
+    make_dir(str(path))
+    return null
+}

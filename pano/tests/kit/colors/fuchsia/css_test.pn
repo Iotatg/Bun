@@ -1,0 +1,10 @@
+// tests/kit/colors/fuchsia/css_test.pn — the css cases for pano:kit/colors/fuchsia
+
+import "pano:kit/test" as t
+import "pano:kit/colors/fuchsia" as m
+
+t.suite("colors/fuchsia / css")
+
+t.test("fuchsia writes css", fn() {
+    t.eq(m.css(), "#ff00ff")
+})

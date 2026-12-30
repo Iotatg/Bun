@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/affine/decode_test.pn — the decode cases for pano:kit/crypto/cipher/affine
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/affine" as m
+
+t.suite("crypto/cipher/affine / decode")
+
+t.test("affine decodes", fn() {
+    t.eq(m.decode("IHHWVC", 5, 8), "AFFINE")
+})
+
+t.test("affine refuses a bad multiplier", fn() {
+    t.raises(fn() { m.decode("a", 13, 0) })
+})

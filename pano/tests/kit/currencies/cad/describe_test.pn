@@ -1,0 +1,10 @@
+// tests/kit/currencies/cad/describe_test.pn — the describe cases for pano:kit/currencies/cad
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/cad" as m
+
+t.suite("currencies/cad / describe")
+
+t.test("CAD describes itself", fn() {
+    t.is_true(m.describe().contains("CAD"))
+})

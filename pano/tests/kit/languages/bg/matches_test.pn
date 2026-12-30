@@ -1,0 +1,10 @@
+// tests/kit/languages/bg/matches_test.pn — the matches cases for pano:kit/languages/bg
+
+import "pano:kit/test" as t
+import "pano:kit/languages/bg" as m
+
+t.suite("languages/bg / matches")
+
+t.test("Bulgarian matches its code", fn() {
+    t.is_true(m.matches("BG"))
+})

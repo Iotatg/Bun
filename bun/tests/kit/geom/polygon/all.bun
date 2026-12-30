@@ -1,5 +1,0 @@
-// tests/kit/geom/polygon/all.bun — imports every case for bun:kit/geom/polygon
-
-import "./area_test" as area_cases
-import "./centroid_test" as centroid_cases
-import "./perimeter_test" as perimeter_cases

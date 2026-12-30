@@ -1,0 +1,4 @@
+// tests/kit/text/pluralize/all.pn — imports every case for pano:kit/text/pluralize
+
+import "./plural_test" as plural_cases
+import "./singular_test" as singular_cases

@@ -1,0 +1,10 @@
+// tests/kit/text/longest_word/lengths_test.pn — the lengths cases for pano:kit/text/longest_word
+
+import "pano:kit/test" as t
+import "pano:kit/text/longest_word" as m
+
+t.suite("text/longest_word / lengths")
+
+t.test("longest_word lists lengths", fn() {
+    t.eq(m.lengths("a bb"), [1, 2])
+})

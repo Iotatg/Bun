@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/otp/encode_test.pn — the encode cases for pano:kit/crypto/cipher/otp
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/otp" as m
+
+t.suite("crypto/cipher/otp / encode")
+
+t.test("otp refuses a short pad", fn() {
+    t.raises(fn() { m.encode("abc", "x") })
+})

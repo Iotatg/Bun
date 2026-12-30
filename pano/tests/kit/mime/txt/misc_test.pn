@@ -1,0 +1,10 @@
+// tests/kit/mime/txt/misc_test.pn — the misc cases for pano:kit/mime/txt
+
+import "pano:kit/test" as t
+import "pano:kit/mime/txt" as m
+
+t.suite("mime/txt / misc")
+
+t.test("txt carries its type", fn() {
+    t.eq(m.type, "text/plain")
+})

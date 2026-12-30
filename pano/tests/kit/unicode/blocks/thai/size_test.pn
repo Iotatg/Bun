@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/thai/size_test.pn — the size cases for pano:kit/unicode/blocks/thai
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/thai" as m
+
+t.suite("unicode/blocks/thai / size")
+
+t.test("Thai counts its points", fn() {
+    t.eq(m.size(), 128)
+})

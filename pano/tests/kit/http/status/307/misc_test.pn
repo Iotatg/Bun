@@ -1,0 +1,14 @@
+// tests/kit/http/status/307/misc_test.pn — the misc cases for pano:kit/http/status/307
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/307" as m
+
+t.suite("http/status/307 / misc")
+
+t.test("307 carries its reason", fn() {
+    t.eq(m.reason, "Temporary Redirect")
+})
+
+t.test("307 is in class 3", fn() {
+    t.eq(m.klass, 3)
+})

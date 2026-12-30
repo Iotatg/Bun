@@ -1,0 +1,14 @@
+// tests/kit/currencies/inr/misc_test.pn — the misc cases for pano:kit/currencies/inr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/inr" as m
+
+t.suite("currencies/inr / misc")
+
+t.test("INR has its code", fn() {
+    t.eq(m.code, "INR")
+})
+
+t.test("INR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

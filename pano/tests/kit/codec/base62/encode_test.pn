@@ -1,0 +1,10 @@
+// tests/kit/codec/base62/encode_test.pn — the encode cases for pano:kit/codec/base62
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base62" as m
+
+t.suite("codec/base62 / encode")
+
+t.test("base62 encodes", fn() {
+    t.eq(m.encode("hi"), "6x7")
+})

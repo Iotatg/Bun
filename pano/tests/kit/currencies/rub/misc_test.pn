@@ -1,0 +1,14 @@
+// tests/kit/currencies/rub/misc_test.pn — the misc cases for pano:kit/currencies/rub
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/rub" as m
+
+t.suite("currencies/rub / misc")
+
+t.test("RUB has its code", fn() {
+    t.eq(m.code, "RUB")
+})
+
+t.test("RUB knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

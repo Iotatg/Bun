@@ -1,0 +1,10 @@
+// tests/kit/currencies/ils/describe_test.pn — the describe cases for pano:kit/currencies/ils
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ils" as m
+
+t.suite("currencies/ils / describe")
+
+t.test("ILS describes itself", fn() {
+    t.is_true(m.describe().contains("ILS"))
+})

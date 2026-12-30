@@ -1,0 +1,10 @@
+// tests/kit/units/area/rood/describe_test.pn — the describe cases for pano:kit/units/area/rood
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/rood" as m
+
+t.suite("units/area/rood / describe")
+
+t.test("rood describes a value", fn() {
+    t.eq(m.describe(3), "3 ro")
+})

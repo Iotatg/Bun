@@ -1,0 +1,4 @@
+// tests/kit/algo/string/lcs/all.pn — imports every case for pano:kit/algo/string/lcs
+
+import "./length_test" as length_cases
+import "./of_test" as of_cases

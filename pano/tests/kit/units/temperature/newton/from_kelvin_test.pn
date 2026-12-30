@@ -1,0 +1,10 @@
+// tests/kit/units/temperature/newton/from_kelvin_test.pn — the from_kelvin cases for pano:kit/units/temperature/newton
+
+import "pano:kit/test" as t
+import "pano:kit/units/temperature/newton" as m
+
+t.suite("units/temperature/newton / from_kelvin")
+
+t.test("newton returns from kelvin", fn() {
+    t.near(m.from_kelvin(273.15), 0, 1e-9)
+})

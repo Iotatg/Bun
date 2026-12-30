@@ -1,0 +1,14 @@
+// tests/kit/parse/http_headers/parse_test.pn — the parse cases for pano:kit/parse/http_headers
+
+import "pano:kit/test" as t
+import "pano:kit/parse/http_headers" as m
+
+t.suite("parse/http_headers / parse")
+
+t.test("http_headers parses one", fn() {
+    t.eq(m.parse("Content-Type: text/html")["content-type"], "text/html")
+})
+
+t.test("http_headers joins repeats", fn() {
+    t.eq(m.parse("A: 1\nA: 2")["a"], "1, 2")
+})

@@ -1,0 +1,4 @@
+// tests/kit/parse/duration/all.pn — imports every case for pano:kit/parse/duration
+
+import "./format_test" as format_cases
+import "./parse_test" as parse_cases

@@ -1,0 +1,22 @@
+// tests/kit/validate/username/is_valid_test.pn — the is_valid cases for pano:kit/validate/username
+
+import "pano:kit/test" as t
+import "pano:kit/validate/username" as m
+
+t.suite("validate/username / is_valid")
+
+t.test("username accepts a handle", fn() {
+    t.eq(m.is_valid("ada_92"), true)
+})
+
+t.test("username rejects a leading hyphen", fn() {
+    t.eq(m.is_valid("-ada"), false)
+})
+
+t.test("username rejects a space", fn() {
+    t.eq(m.is_valid("ada lovelace"), false)
+})
+
+t.test("username rejects a short one", fn() {
+    t.eq(m.is_valid("ab"), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/time/time_parse/format_test.pn — the format cases for pano:kit/time/time_parse
+
+import "pano:kit/test" as t
+import "pano:kit/time/time_parse" as m
+
+t.suite("time/time_parse / format")
+
+t.test("time_parse writes a time", fn() {
+    t.eq(m.format(9, 5, 0), "09:05:00")
+})

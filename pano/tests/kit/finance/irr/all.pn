@@ -1,0 +1,3 @@
+// tests/kit/finance/irr/all.pn — imports every case for pano:kit/finance/irr
+
+import "./of_test" as of_cases

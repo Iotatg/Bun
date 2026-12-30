@@ -1,0 +1,10 @@
+// tests/kit/colors/blueviolet/misc_test.pn — the misc cases for pano:kit/colors/blueviolet
+
+import "pano:kit/test" as t
+import "pano:kit/colors/blueviolet" as m
+
+t.suite("colors/blueviolet / misc")
+
+t.test("blueviolet keeps its hex", fn() {
+    t.eq(m.hex, "8A2BE2")
+})

@@ -1,0 +1,10 @@
+// tests/kit/languages/hi/matches_test.pn — the matches cases for pano:kit/languages/hi
+
+import "pano:kit/test" as t
+import "pano:kit/languages/hi" as m
+
+t.suite("languages/hi / matches")
+
+t.test("Hindi matches its code", fn() {
+    t.is_true(m.matches("HI"))
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/rect/intersects_test.pn — the intersects cases for pano:kit/geom/rect
+
+import "pano:kit/test" as t
+import "pano:kit/geom/rect" as m
+
+t.suite("geom/rect / intersects")
+
+t.test("rect overlaps another", fn() {
+    t.eq(m.intersects(0, 0, 4, 4, 2, 2, 4, 4), true)
+})

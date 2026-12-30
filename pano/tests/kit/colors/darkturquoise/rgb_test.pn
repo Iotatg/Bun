@@ -1,0 +1,10 @@
+// tests/kit/colors/darkturquoise/rgb_test.pn — the rgb cases for pano:kit/colors/darkturquoise
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkturquoise" as m
+
+t.suite("colors/darkturquoise / rgb")
+
+t.test("darkturquoise splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 206, 209])
+})

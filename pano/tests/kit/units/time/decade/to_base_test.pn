@@ -1,0 +1,10 @@
+// tests/kit/units/time/decade/to_base_test.pn — the to_base cases for pano:kit/units/time/decade
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/decade" as m
+
+t.suite("units/time/decade / to_base")
+
+t.test("decade is 315569520.0 in the base unit", fn() {
+    t.near(m.to_base(1), 315569520.0, 1e-9)
+})

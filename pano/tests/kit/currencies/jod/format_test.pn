@@ -1,0 +1,10 @@
+// tests/kit/currencies/jod/format_test.pn — the format cases for pano:kit/currencies/jod
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/jod" as m
+
+t.suite("currencies/jod / format")
+
+t.test("JOD formats an amount", fn() {
+    t.eq(m.format(1.2345), "د.ا1.235")
+})

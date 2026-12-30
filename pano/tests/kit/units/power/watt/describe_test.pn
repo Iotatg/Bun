@@ -1,0 +1,10 @@
+// tests/kit/units/power/watt/describe_test.pn — the describe cases for pano:kit/units/power/watt
+
+import "pano:kit/test" as t
+import "pano:kit/units/power/watt" as m
+
+t.suite("units/power/watt / describe")
+
+t.test("watt describes a value", fn() {
+    t.eq(m.describe(3), "3 W")
+})

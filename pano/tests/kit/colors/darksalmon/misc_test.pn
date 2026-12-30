@@ -1,0 +1,10 @@
+// tests/kit/colors/darksalmon/misc_test.pn — the misc cases for pano:kit/colors/darksalmon
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darksalmon" as m
+
+t.suite("colors/darksalmon / misc")
+
+t.test("darksalmon keeps its hex", fn() {
+    t.eq(m.hex, "E9967A")
+})

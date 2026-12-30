@@ -1,0 +1,10 @@
+// tests/kit/colors/khaki/css_test.pn — the css cases for pano:kit/colors/khaki
+
+import "pano:kit/test" as t
+import "pano:kit/colors/khaki" as m
+
+t.suite("colors/khaki / css")
+
+t.test("khaki writes css", fn() {
+    t.eq(m.css(), "#f0e68c")
+})

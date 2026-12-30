@@ -1,0 +1,4 @@
+// tests/kit/finance/breakeven/all.pn — imports every case for pano:kit/finance/breakeven
+
+import "./revenue_test" as revenue_cases
+import "./units_test" as units_cases

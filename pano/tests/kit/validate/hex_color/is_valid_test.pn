@@ -1,0 +1,14 @@
+// tests/kit/validate/hex_color/is_valid_test.pn — the is_valid cases for pano:kit/validate/hex_color
+
+import "pano:kit/test" as t
+import "pano:kit/validate/hex_color" as m
+
+t.suite("validate/hex_color / is_valid")
+
+t.test("hex_color accepts short form", fn() {
+    t.eq(m.is_valid("#abc"), true)
+})
+
+t.test("hex_color rejects a bad digit", fn() {
+    t.eq(m.is_valid("#abz"), false)
+})

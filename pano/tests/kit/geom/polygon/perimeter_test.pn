@@ -1,0 +1,10 @@
+// tests/kit/geom/polygon/perimeter_test.pn — the perimeter cases for pano:kit/geom/polygon
+
+import "pano:kit/test" as t
+import "pano:kit/geom/polygon" as m
+
+t.suite("geom/polygon / perimeter")
+
+t.test("polygon measures its perimeter", fn() {
+    t.near(m.perimeter([[0, 0], [2, 0], [2, 2], [0, 2]]), 8.0, 1e-9)
+})

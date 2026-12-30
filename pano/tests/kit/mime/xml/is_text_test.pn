@@ -1,0 +1,10 @@
+// tests/kit/mime/xml/is_text_test.pn — the is_text cases for pano:kit/mime/xml
+
+import "pano:kit/test" as t
+import "pano:kit/mime/xml" as m
+
+t.suite("mime/xml / is_text")
+
+t.test("xml knows whether it is text", fn() {
+    t.eq(m.is_text(), true)
+})

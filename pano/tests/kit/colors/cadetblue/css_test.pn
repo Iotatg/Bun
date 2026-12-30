@@ -1,0 +1,10 @@
+// tests/kit/colors/cadetblue/css_test.pn — the css cases for pano:kit/colors/cadetblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cadetblue" as m
+
+t.suite("colors/cadetblue / css")
+
+t.test("cadetblue writes css", fn() {
+    t.eq(m.css(), "#5f9ea0")
+})

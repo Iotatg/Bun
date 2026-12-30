@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/latin_1_supplement/size_test.pn — the size cases for pano:kit/unicode/blocks/latin_1_supplement
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/latin_1_supplement" as m
+
+t.suite("unicode/blocks/latin_1_supplement / size")
+
+t.test("Latin-1 Supplement counts its points", fn() {
+    t.eq(m.size(), 128)
+})

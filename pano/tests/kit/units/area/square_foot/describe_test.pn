@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_foot/describe_test.pn — the describe cases for pano:kit/units/area/square_foot
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/square_foot" as m
+
+t.suite("units/area/square_foot / describe")
+
+t.test("square_foot describes a value", fn() {
+    t.eq(m.describe(3), "3 ft2")
+})

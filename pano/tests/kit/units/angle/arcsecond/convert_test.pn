@@ -1,0 +1,10 @@
+// tests/kit/units/angle/arcsecond/convert_test.pn — the convert cases for pano:kit/units/angle/arcsecond
+
+import "pano:kit/test" as t
+import "pano:kit/units/angle/arcsecond" as m
+
+t.suite("units/angle/arcsecond / convert")
+
+t.test("arcsecond converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/rail_fence/encode_test.pn — the encode cases for pano:kit/crypto/cipher/rail_fence
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/rail_fence" as m
+
+t.suite("crypto/cipher/rail_fence / encode")
+
+t.test("rail fence encodes", fn() {
+    t.eq(m.encode("WEAREDISCOVEREDFLEEATONCE", 3), "WECRLTEERDSOEEFEAOCAIVDEN")
+})
+
+t.test("rail fence of one rail is itself", fn() {
+    t.eq(m.encode("abc", 1), "abc")
+})

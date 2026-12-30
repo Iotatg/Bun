@@ -1,0 +1,10 @@
+// tests/kit/units/data/petabyte/from_base_test.pn — the from_base cases for pano:kit/units/data/petabyte
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/petabyte" as m
+
+t.suite("units/data/petabyte / from_base")
+
+t.test("petabyte comes back from the base unit", fn() {
+    t.near(m.from_base(1000000000000000.0), 1.0, 1e-9)
+})

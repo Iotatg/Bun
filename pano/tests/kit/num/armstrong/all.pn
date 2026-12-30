@@ -1,0 +1,3 @@
+// tests/kit/num/armstrong/all.pn — imports every case for pano:kit/num/armstrong
+
+import "./is_armstrong_test" as is_armstrong_cases

@@ -1,0 +1,10 @@
+// tests/kit/validate/hex_color/css_test.pn — the css cases for pano:kit/validate/hex_color
+
+import "pano:kit/test" as t
+import "pano:kit/validate/hex_color" as m
+
+t.suite("validate/hex_color / css")
+
+t.test("hex_color writes css", fn() {
+    t.eq(m.css("#abc"), "#aabbcc")
+})

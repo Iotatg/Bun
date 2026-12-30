@@ -1,0 +1,10 @@
+// tests/kit/text/search/line_count_test.pn — the line_count cases for pano:kit/text/search
+
+import "pano:kit/test" as t
+import "pano:kit/text/search" as m
+
+t.suite("text/search / line_count")
+
+t.test("line_count counts lines", fn() {
+    t.eq(m.line_count("a\nb"), 2)
+})

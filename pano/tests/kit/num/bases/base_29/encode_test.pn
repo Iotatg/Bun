@@ -1,0 +1,18 @@
+// tests/kit/num/bases/base_29/encode_test.pn — the encode cases for pano:kit/num/bases/base_29
+
+import "pano:kit/test" as t
+import "pano:kit/num/bases/base_29" as m
+
+t.suite("num/bases/base_29 / encode")
+
+t.test("base 29 encodes zero", fn() {
+    t.eq(m.encode(0), "0")
+})
+
+t.test("base 29 encodes 255", fn() {
+    t.eq(m.encode(255), "8n")
+})
+
+t.test("base 29 encodes a negative number", fn() {
+    t.eq(m.encode(-42), "-1d")
+})

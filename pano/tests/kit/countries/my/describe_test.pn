@@ -1,0 +1,10 @@
+// tests/kit/countries/my/describe_test.pn — the describe cases for pano:kit/countries/my
+
+import "pano:kit/test" as t
+import "pano:kit/countries/my" as m
+
+t.suite("countries/my / describe")
+
+t.test("Malaysia describes itself", fn() {
+    t.is_true(m.describe().contains("Malaysia"))
+})

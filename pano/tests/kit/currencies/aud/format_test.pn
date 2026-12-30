@@ -1,0 +1,10 @@
+// tests/kit/currencies/aud/format_test.pn — the format cases for pano:kit/currencies/aud
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/aud" as m
+
+t.suite("currencies/aud / format")
+
+t.test("AUD formats an amount", fn() {
+    t.eq(m.format(1234.5), "A$1234.50")
+})

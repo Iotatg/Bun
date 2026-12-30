@@ -1,0 +1,10 @@
+// tests/kit/colors/beige/css_test.pn — the css cases for pano:kit/colors/beige
+
+import "pano:kit/test" as t
+import "pano:kit/colors/beige" as m
+
+t.suite("colors/beige / css")
+
+t.test("beige writes css", fn() {
+    t.eq(m.css(), "#f5f5dc")
+})

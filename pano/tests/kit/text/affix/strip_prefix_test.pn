@@ -1,0 +1,14 @@
+// tests/kit/text/affix/strip_prefix_test.pn — the strip_prefix cases for pano:kit/text/affix
+
+import "pano:kit/test" as t
+import "pano:kit/text/affix" as m
+
+t.suite("text/affix / strip_prefix")
+
+t.test("strip_prefix removes it", fn() {
+    t.eq(m.strip_prefix("ab", "a"), "b")
+})
+
+t.test("strip_prefix leaves a miss alone", fn() {
+    t.eq(m.strip_prefix("ab", "x"), "ab")
+})

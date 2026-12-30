@@ -1,0 +1,10 @@
+// tests/kit/geom/vector2/length_test.pn — the length cases for pano:kit/geom/vector2
+
+import "pano:kit/test" as t
+import "pano:kit/geom/vector2" as m
+
+t.suite("geom/vector2 / length")
+
+t.test("vector2 measures length", fn() {
+    t.near(m.length([3, 4]), 5.0, 1e-9)
+})

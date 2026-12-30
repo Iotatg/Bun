@@ -1,0 +1,10 @@
+// tests/kit/units/data/word/describe_test.pn — the describe cases for pano:kit/units/data/word
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/word" as m
+
+t.suite("units/data/word / describe")
+
+t.test("word describes a value", fn() {
+    t.eq(m.describe(3), "3 word")
+})

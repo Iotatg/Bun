@@ -1,0 +1,22 @@
+// tests/kit/elements/f/misc_test.pn — the misc cases for pano:kit/elements/f
+
+import "pano:kit/test" as t
+import "pano:kit/elements/f" as m
+
+t.suite("elements/f / misc")
+
+t.test("Fluorine has its atomic number", fn() {
+    t.eq(m.number, 9)
+})
+
+t.test("Fluorine has its symbol", fn() {
+    t.eq(m.symbol, "F")
+})
+
+t.test("Fluorine has its atomic mass", fn() {
+    t.near(m.mass, 18.998, 1e-6)
+})
+
+t.test("Fluorine knows its category", fn() {
+    t.eq(m.category, "halogen")
+})

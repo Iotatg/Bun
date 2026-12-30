@@ -1,0 +1,14 @@
+// tests/kit/currencies/cny/misc_test.pn — the misc cases for pano:kit/currencies/cny
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/cny" as m
+
+t.suite("currencies/cny / misc")
+
+t.test("CNY has its code", fn() {
+    t.eq(m.code, "CNY")
+})
+
+t.test("CNY knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

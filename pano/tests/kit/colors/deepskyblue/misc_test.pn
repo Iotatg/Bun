@@ -1,0 +1,10 @@
+// tests/kit/colors/deepskyblue/misc_test.pn — the misc cases for pano:kit/colors/deepskyblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/deepskyblue" as m
+
+t.suite("colors/deepskyblue / misc")
+
+t.test("deepskyblue keeps its hex", fn() {
+    t.eq(m.hex, "00BFFF")
+})

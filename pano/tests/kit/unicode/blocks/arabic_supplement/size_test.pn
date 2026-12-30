@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/arabic_supplement/size_test.pn — the size cases for pano:kit/unicode/blocks/arabic_supplement
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/arabic_supplement" as m
+
+t.suite("unicode/blocks/arabic_supplement / size")
+
+t.test("Arabic Supplement counts its points", fn() {
+    t.eq(m.size(), 48)
+})

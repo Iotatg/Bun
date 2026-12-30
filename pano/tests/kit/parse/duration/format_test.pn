@@ -1,0 +1,10 @@
+// tests/kit/parse/duration/format_test.pn — the format cases for pano:kit/parse/duration
+
+import "pano:kit/test" as t
+import "pano:kit/parse/duration" as m
+
+t.suite("parse/duration / format")
+
+t.test("duration writes a duration", fn() {
+    t.eq(m.format(5400), "1h30m")
+})

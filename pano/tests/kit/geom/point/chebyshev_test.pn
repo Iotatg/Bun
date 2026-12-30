@@ -1,0 +1,10 @@
+// tests/kit/geom/point/chebyshev_test.pn — the chebyshev cases for pano:kit/geom/point
+
+import "pano:kit/test" as t
+import "pano:kit/geom/point" as m
+
+t.suite("geom/point / chebyshev")
+
+t.test("point measures chebyshev", fn() {
+    t.eq(m.chebyshev(0, 0, 3, 4), 4)
+})

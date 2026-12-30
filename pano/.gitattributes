@@ -1,0 +1,5 @@
+# The programs of the language are Pano.  GitHub Linguist counts a file
+# only when it knows the language, so the entry for Pano has to land in
+# `lib/linguist/languages.yml` first.  The pull request that adds it is
+# described in `docs/linguist/README.md`.
+*.pn linguist-language=Pano

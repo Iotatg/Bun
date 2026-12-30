@@ -1,0 +1,10 @@
+// tests/kit/languages/lt/describe_test.pn — the describe cases for pano:kit/languages/lt
+
+import "pano:kit/test" as t
+import "pano:kit/languages/lt" as m
+
+t.suite("languages/lt / describe")
+
+t.test("Lithuanian describes itself", fn() {
+    t.is_true(m.describe().contains("Lithuanian"))
+})

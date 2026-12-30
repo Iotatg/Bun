@@ -1,0 +1,10 @@
+// tests/kit/units/temperature/delisle/from_kelvin_test.pn — the from_kelvin cases for pano:kit/units/temperature/delisle
+
+import "pano:kit/test" as t
+import "pano:kit/units/temperature/delisle" as m
+
+t.suite("units/temperature/delisle / from_kelvin")
+
+t.test("delisle returns from kelvin", fn() {
+    t.near(m.from_kelvin(273.15), 150, 1e-9)
+})

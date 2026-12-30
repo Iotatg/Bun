@@ -1,0 +1,10 @@
+// tests/kit/units/length/nautical_mile/to_base_test.pn — the to_base cases for pano:kit/units/length/nautical_mile
+
+import "pano:kit/test" as t
+import "pano:kit/units/length/nautical_mile" as m
+
+t.suite("units/length/nautical_mile / to_base")
+
+t.test("nautical_mile is 1852.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1852.0, 1e-9)
+})

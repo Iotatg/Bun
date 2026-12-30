@@ -1,0 +1,14 @@
+// tests/kit/validate/url/is_valid_test.pn — the is_valid cases for pano:kit/validate/url
+
+import "pano:kit/test" as t
+import "pano:kit/validate/url" as m
+
+t.suite("validate/url / is_valid")
+
+t.test("url accepts https", fn() {
+    t.eq(m.is_valid("https://example.com/a"), true)
+})
+
+t.test("url rejects a missing scheme", fn() {
+    t.eq(m.is_valid("example.com"), false)
+})

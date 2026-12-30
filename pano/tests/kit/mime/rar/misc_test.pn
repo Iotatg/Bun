@@ -1,0 +1,10 @@
+// tests/kit/mime/rar/misc_test.pn — the misc cases for pano:kit/mime/rar
+
+import "pano:kit/test" as t
+import "pano:kit/mime/rar" as m
+
+t.suite("mime/rar / misc")
+
+t.test("rar carries its type", fn() {
+    t.eq(m.type, "application/vnd.rar")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/data/kilobyte/describe_test.pn — the describe cases for pano:kit/units/data/kilobyte
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/kilobyte" as m
+
+t.suite("units/data/kilobyte / describe")
+
+t.test("kilobyte describes a value", fn() {
+    t.eq(m.describe(3), "3 kB")
+})

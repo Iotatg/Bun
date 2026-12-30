@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/beaufort/decode_test.pn — the decode cases for pano:kit/crypto/cipher/beaufort
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/beaufort" as m
+
+t.suite("crypto/cipher/beaufort / decode")
+
+t.test("beaufort is reciprocal", fn() {
+    t.eq(m.decode(m.encode("HELLO", "KEY"), "KEY"), "HELLO")
+})

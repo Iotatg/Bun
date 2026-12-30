@@ -1,0 +1,10 @@
+// tests/kit/currencies/vnd/describe_test.pn — the describe cases for pano:kit/currencies/vnd
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/vnd" as m
+
+t.suite("currencies/vnd / describe")
+
+t.test("VND describes itself", fn() {
+    t.is_true(m.describe().contains("VND"))
+})

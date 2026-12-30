@@ -1,0 +1,5 @@
+// tests/kit/text/similarity/all.pn — imports every case for pano:kit/text/similarity
+
+import "./cosine_test" as cosine_cases
+import "./dice_test" as dice_cases
+import "./jaccard_test" as jaccard_cases

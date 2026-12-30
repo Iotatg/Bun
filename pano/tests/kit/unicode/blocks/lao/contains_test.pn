@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/lao/contains_test.pn — the contains cases for pano:kit/unicode/blocks/lao
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/lao" as m
+
+t.suite("unicode/blocks/lao / contains")
+
+t.test("Lao contains its first point", fn() {
+    t.eq(m.contains(3712), true)
+})
+
+t.test("Lao contains its last point", fn() {
+    t.eq(m.contains(3839), true)
+})
+
+t.test("Lao rejects the point after", fn() {
+    t.eq(m.contains(3840), false)
+})

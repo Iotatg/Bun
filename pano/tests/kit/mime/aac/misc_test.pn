@@ -1,0 +1,10 @@
+// tests/kit/mime/aac/misc_test.pn — the misc cases for pano:kit/mime/aac
+
+import "pano:kit/test" as t
+import "pano:kit/mime/aac" as m
+
+t.suite("mime/aac / misc")
+
+t.test("aac carries its type", fn() {
+    t.eq(m.type, "audio/aac")
+})

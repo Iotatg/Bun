@@ -1,0 +1,10 @@
+// tests/kit/colors/burlywood/is_dark_test.pn — the is_dark cases for pano:kit/colors/burlywood
+
+import "pano:kit/test" as t
+import "pano:kit/colors/burlywood" as m
+
+t.suite("colors/burlywood / is_dark")
+
+t.test("burlywood knows whether it is dark", fn() {
+    t.eq(m.is_dark(), false)
+})

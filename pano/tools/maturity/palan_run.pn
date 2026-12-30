@@ -1,0 +1,4 @@
+import "pano:palan" as pl
+import "pano:samanvay" as sv
+pl.sona(20)
+print("done")

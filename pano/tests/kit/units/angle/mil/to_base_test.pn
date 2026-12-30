@@ -1,0 +1,10 @@
+// tests/kit/units/angle/mil/to_base_test.pn — the to_base cases for pano:kit/units/angle/mil
+
+import "pano:kit/test" as t
+import "pano:kit/units/angle/mil" as m
+
+t.suite("units/angle/mil / to_base")
+
+t.test("mil is 0.0009817477042468102 in the base unit", fn() {
+    t.near(m.to_base(1), 0.0009817477042468102, 1e-9)
+})

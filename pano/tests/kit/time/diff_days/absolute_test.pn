@@ -1,0 +1,10 @@
+// tests/kit/time/diff_days/absolute_test.pn — the absolute cases for pano:kit/time/diff_days
+
+import "pano:kit/test" as t
+import "pano:kit/time/diff_days" as m
+
+t.suite("time/diff_days / absolute")
+
+t.test("diff_days is absolute", fn() {
+    t.eq(m.absolute(2024, 1, 2, 2024, 1, 1), 1)
+})

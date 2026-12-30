@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/atbash/decode_test.pn — the decode cases for pano:kit/crypto/cipher/atbash
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/atbash" as m
+
+t.suite("crypto/cipher/atbash / decode")
+
+t.test("atbash is its own inverse", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

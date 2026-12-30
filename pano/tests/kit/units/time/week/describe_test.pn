@@ -1,0 +1,10 @@
+// tests/kit/units/time/week/describe_test.pn — the describe cases for pano:kit/units/time/week
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/week" as m
+
+t.suite("units/time/week / describe")
+
+t.test("week describes a value", fn() {
+    t.eq(m.describe(3), "3 wk")
+})

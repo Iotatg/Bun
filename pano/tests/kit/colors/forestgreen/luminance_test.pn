@@ -1,0 +1,10 @@
+// tests/kit/colors/forestgreen/luminance_test.pn — the luminance cases for pano:kit/colors/forestgreen
+
+import "pano:kit/test" as t
+import "pano:kit/colors/forestgreen" as m
+
+t.suite("colors/forestgreen / luminance")
+
+t.test("forestgreen has a luminance", fn() {
+    t.near(m.luminance(), 0.42782745098039215, 1e-6)
+})

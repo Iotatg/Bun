@@ -1,0 +1,14 @@
+// tests/kit/codec/base64/encode_test.pn — the encode cases for pano:kit/codec/base64
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base64" as m
+
+t.suite("codec/base64 / encode")
+
+t.test("base64 encodes", fn() {
+    t.eq(m.encode("hi"), "aGk=")
+})
+
+t.test("base64 pads one byte", fn() {
+    t.eq(m.encode("a"), "YQ==")
+})

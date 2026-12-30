@@ -1,0 +1,10 @@
+// tests/kit/geom/rect/contains_test.pn — the contains cases for pano:kit/geom/rect
+
+import "pano:kit/test" as t
+import "pano:kit/geom/rect" as m
+
+t.suite("geom/rect / contains")
+
+t.test("rect contains a point", fn() {
+    t.eq(m.contains(0, 0, 10, 10, 5, 5), true)
+})

@@ -1,0 +1,14 @@
+// tests/kit/text/indent/by_test.pn — the by cases for pano:kit/text/indent
+
+import "pano:kit/test" as t
+import "pano:kit/text/indent" as m
+
+t.suite("text/indent / by")
+
+t.test("indent adds a prefix", fn() {
+    t.eq(m.by("a\nb", "  "), "  a\n  b")
+})
+
+t.test("indent skips empty lines", fn() {
+    t.eq(m.by("a\n\nb", ">"), ">a\n\n>b")
+})

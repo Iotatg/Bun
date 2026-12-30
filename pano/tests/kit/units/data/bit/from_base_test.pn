@@ -1,0 +1,10 @@
+// tests/kit/units/data/bit/from_base_test.pn — the from_base cases for pano:kit/units/data/bit
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/bit" as m
+
+t.suite("units/data/bit / from_base")
+
+t.test("bit comes back from the base unit", fn() {
+    t.near(m.from_base(0.125), 1.0, 1e-9)
+})

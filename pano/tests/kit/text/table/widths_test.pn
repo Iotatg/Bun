@@ -1,0 +1,10 @@
+// tests/kit/text/table/widths_test.pn — the widths cases for pano:kit/text/table
+
+import "pano:kit/test" as t
+import "pano:kit/text/table" as m
+
+t.suite("text/table / widths")
+
+t.test("table measures a column", fn() {
+    t.eq(m.widths([["a", "bbb"], ["cc", "d"]]), [2, 3])
+})

@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/nko/size_test.pn — the size cases for pano:kit/unicode/blocks/nko
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/nko" as m
+
+t.suite("unicode/blocks/nko / size")
+
+t.test("NKo counts its points", fn() {
+    t.eq(m.size(), 64)
+})

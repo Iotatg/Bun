@@ -1,0 +1,14 @@
+// tests/kit/currencies/mxn/misc_test.pn — the misc cases for pano:kit/currencies/mxn
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/mxn" as m
+
+t.suite("currencies/mxn / misc")
+
+t.test("MXN has its code", fn() {
+    t.eq(m.code, "MXN")
+})
+
+t.test("MXN knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

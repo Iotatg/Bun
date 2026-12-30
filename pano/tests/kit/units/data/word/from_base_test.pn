@@ -1,0 +1,10 @@
+// tests/kit/units/data/word/from_base_test.pn — the from_base cases for pano:kit/units/data/word
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/word" as m
+
+t.suite("units/data/word / from_base")
+
+t.test("word comes back from the base unit", fn() {
+    t.near(m.from_base(2.0), 1.0, 1e-9)
+})

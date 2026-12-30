@@ -1,0 +1,10 @@
+// tests/kit/data/monotonic_stack/next_smaller_test.pn — the next_smaller cases for pano:kit/data/monotonic_stack
+
+import "pano:kit/test" as t
+import "pano:kit/data/monotonic_stack" as m
+
+t.suite("data/monotonic_stack / next_smaller")
+
+t.test("next_smaller finds the next smaller index", fn() {
+    t.eq(m.next_smaller([3, 1, 2]), [1, -1, -1])
+})

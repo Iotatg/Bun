@@ -1,0 +1,10 @@
+// tests/kit/units/angle/mil/describe_test.pn — the describe cases for pano:kit/units/angle/mil
+
+import "pano:kit/test" as t
+import "pano:kit/units/angle/mil" as m
+
+t.suite("units/angle/mil / describe")
+
+t.test("mil describes a value", fn() {
+    t.eq(m.describe(3), "3 mil")
+})

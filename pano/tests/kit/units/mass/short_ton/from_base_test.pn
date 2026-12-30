@@ -1,0 +1,10 @@
+// tests/kit/units/mass/short_ton/from_base_test.pn — the from_base cases for pano:kit/units/mass/short_ton
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/short_ton" as m
+
+t.suite("units/mass/short_ton / from_base")
+
+t.test("short_ton comes back from the base unit", fn() {
+    t.near(m.from_base(907184.74), 1.0, 1e-9)
+})

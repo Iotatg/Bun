@@ -1,0 +1,10 @@
+// tests/kit/units/mass/stone/to_base_test.pn — the to_base cases for pano:kit/units/mass/stone
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/stone" as m
+
+t.suite("units/mass/stone / to_base")
+
+t.test("stone is 6350.29318 in the base unit", fn() {
+    t.near(m.to_base(1), 6350.29318, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/hectopascal/describe_test.pn — the describe cases for pano:kit/units/pressure/hectopascal
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/hectopascal" as m
+
+t.suite("units/pressure/hectopascal / describe")
+
+t.test("hectopascal describes a value", fn() {
+    t.eq(m.describe(3), "3 hPa")
+})

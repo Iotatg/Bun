@@ -1,0 +1,10 @@
+// tests/kit/elements/ga/moles_test.pn — the moles cases for pano:kit/elements/ga
+
+import "pano:kit/test" as t
+import "pano:kit/elements/ga" as m
+
+t.suite("elements/ga / moles")
+
+t.test("Gallium counts moles", fn() {
+    t.near(m.moles(69.723), 1.0, 1e-9)
+})

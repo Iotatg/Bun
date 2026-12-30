@@ -1,0 +1,10 @@
+// tests/kit/units/time/day/to_base_test.pn — the to_base cases for pano:kit/units/time/day
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/day" as m
+
+t.suite("units/time/day / to_base")
+
+t.test("day is 86400.0 in the base unit", fn() {
+    t.near(m.to_base(1), 86400.0, 1e-9)
+})

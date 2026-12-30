@@ -1,0 +1,10 @@
+// tests/kit/units/mass/tonne/describe_test.pn — the describe cases for pano:kit/units/mass/tonne
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/tonne" as m
+
+t.suite("units/mass/tonne / describe")
+
+t.test("tonne describes a value", fn() {
+    t.eq(m.describe(3), "3 t")
+})

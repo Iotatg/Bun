@@ -1,0 +1,10 @@
+// tests/kit/currencies/pln/format_test.pn — the format cases for pano:kit/currencies/pln
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/pln" as m
+
+t.suite("currencies/pln / format")
+
+t.test("PLN formats an amount", fn() {
+    t.eq(m.format(1234.5), "zł1234.50")
+})

@@ -1,0 +1,10 @@
+// tests/kit/languages/yo/matches_test.pn — the matches cases for pano:kit/languages/yo
+
+import "pano:kit/test" as t
+import "pano:kit/languages/yo" as m
+
+t.suite("languages/yo / matches")
+
+t.test("Yoruba matches its code", fn() {
+    t.is_true(m.matches("YO"))
+})

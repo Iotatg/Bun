@@ -1,0 +1,10 @@
+// tests/kit/colors/cornsilk/rgb_test.pn — the rgb cases for pano:kit/colors/cornsilk
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cornsilk" as m
+
+t.suite("colors/cornsilk / rgb")
+
+t.test("cornsilk splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 248, 220])
+})

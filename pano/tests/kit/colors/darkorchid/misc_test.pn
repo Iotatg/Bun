@@ -1,0 +1,10 @@
+// tests/kit/colors/darkorchid/misc_test.pn — the misc cases for pano:kit/colors/darkorchid
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkorchid" as m
+
+t.suite("colors/darkorchid / misc")
+
+t.test("darkorchid keeps its hex", fn() {
+    t.eq(m.hex, "9932CC")
+})

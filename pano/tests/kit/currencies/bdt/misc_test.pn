@@ -1,0 +1,14 @@
+// tests/kit/currencies/bdt/misc_test.pn — the misc cases for pano:kit/currencies/bdt
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/bdt" as m
+
+t.suite("currencies/bdt / misc")
+
+t.test("BDT has its code", fn() {
+    t.eq(m.code, "BDT")
+})
+
+t.test("BDT knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

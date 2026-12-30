@@ -1,3 +1,0 @@
-// tests/kit/text/case/kebab/all.bun — imports every case for bun:kit/text/case/kebab
-
-import "./kebab_test" as kebab_cases

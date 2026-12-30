@@ -1,0 +1,10 @@
+// tests/kit/text/roman/is_valid_test.pn — the is_valid cases for pano:kit/text/roman
+
+import "pano:kit/test" as t
+import "pano:kit/text/roman" as m
+
+t.suite("text/roman / is_valid")
+
+t.test("roman rejects a bad numeral", fn() {
+    t.eq(m.is_valid("IIII"), false)
+})

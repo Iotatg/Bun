@@ -1,0 +1,10 @@
+// tests/kit/colors/cadetblue/rgb_test.pn — the rgb cases for pano:kit/colors/cadetblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cadetblue" as m
+
+t.suite("colors/cadetblue / rgb")
+
+t.test("cadetblue splits into rgb", fn() {
+    t.eq(m.rgb(), [95, 158, 160])
+})

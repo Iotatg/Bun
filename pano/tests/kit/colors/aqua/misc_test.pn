@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/misc_test.pn — the misc cases for pano:kit/colors/aqua
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aqua" as m
+
+t.suite("colors/aqua / misc")
+
+t.test("aqua keeps its hex", fn() {
+    t.eq(m.hex, "00FFFF")
+})

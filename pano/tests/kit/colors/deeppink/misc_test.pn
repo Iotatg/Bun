@@ -1,0 +1,10 @@
+// tests/kit/colors/deeppink/misc_test.pn — the misc cases for pano:kit/colors/deeppink
+
+import "pano:kit/test" as t
+import "pano:kit/colors/deeppink" as m
+
+t.suite("colors/deeppink / misc")
+
+t.test("deeppink keeps its hex", fn() {
+    t.eq(m.hex, "FF1493")
+})

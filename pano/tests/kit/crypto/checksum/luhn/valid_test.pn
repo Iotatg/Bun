@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/luhn/valid_test.pn — the valid cases for pano:kit/crypto/checksum/luhn
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/checksum/luhn" as m
+
+t.suite("crypto/checksum/luhn / valid")
+
+t.test("luhn accepts a valid number", fn() {
+    t.eq(m.valid("4539578763621486"), true)
+})
+
+t.test("luhn rejects a bad digit", fn() {
+    t.eq(m.valid("4539578763621487"), false)
+})

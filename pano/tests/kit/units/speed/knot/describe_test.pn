@@ -1,0 +1,10 @@
+// tests/kit/units/speed/knot/describe_test.pn — the describe cases for pano:kit/units/speed/knot
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/knot" as m
+
+t.suite("units/speed/knot / describe")
+
+t.test("knot describes a value", fn() {
+    t.eq(m.describe(3), "3 kn")
+})

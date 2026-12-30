@@ -1,0 +1,10 @@
+// tests/kit/colors/darkkhaki/misc_test.pn — the misc cases for pano:kit/colors/darkkhaki
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkkhaki" as m
+
+t.suite("colors/darkkhaki / misc")
+
+t.test("darkkhaki keeps its hex", fn() {
+    t.eq(m.hex, "BDB76B")
+})

@@ -1,0 +1,10 @@
+// tests/kit/mime/mkv/misc_test.pn — the misc cases for pano:kit/mime/mkv
+
+import "pano:kit/test" as t
+import "pano:kit/mime/mkv" as m
+
+t.suite("mime/mkv / misc")
+
+t.test("mkv carries its type", fn() {
+    t.eq(m.type, "video/x-matroska")
+})

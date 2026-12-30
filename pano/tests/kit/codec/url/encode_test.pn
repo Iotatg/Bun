@@ -1,0 +1,14 @@
+// tests/kit/codec/url/encode_test.pn — the encode cases for pano:kit/codec/url
+
+import "pano:kit/test" as t
+import "pano:kit/codec/url" as m
+
+t.suite("codec/url / encode")
+
+t.test("url encodes a space", fn() {
+    t.eq(m.encode("a b"), "a%20b")
+})
+
+t.test("url encodes a slash", fn() {
+    t.eq(m.encode("a/b"), "a%2Fb")
+})

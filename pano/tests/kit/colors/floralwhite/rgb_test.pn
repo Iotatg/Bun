@@ -1,0 +1,10 @@
+// tests/kit/colors/floralwhite/rgb_test.pn — the rgb cases for pano:kit/colors/floralwhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/floralwhite" as m
+
+t.suite("colors/floralwhite / rgb")
+
+t.test("floralwhite splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 250, 240])
+})

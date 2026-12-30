@@ -1,0 +1,4 @@
+// tests/kit/data/bitset/all.pn — imports every case for pano:kit/data/bitset
+
+import "./count_test" as count_cases
+import "./get_test" as get_cases

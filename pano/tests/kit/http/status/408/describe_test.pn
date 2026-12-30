@@ -1,0 +1,10 @@
+// tests/kit/http/status/408/describe_test.pn — the describe cases for pano:kit/http/status/408
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/408" as m
+
+t.suite("http/status/408 / describe")
+
+t.test("408 describes itself", fn() {
+    t.is_true(m.describe().starts_with("408 "))
+})

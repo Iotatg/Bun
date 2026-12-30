@@ -1,0 +1,10 @@
+// tests/kit/units/speed/mach/to_base_test.pn — the to_base cases for pano:kit/units/speed/mach
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/mach" as m
+
+t.suite("units/speed/mach / to_base")
+
+t.test("mach is 340.29 in the base unit", fn() {
+    t.near(m.to_base(1), 340.29, 1e-9)
+})

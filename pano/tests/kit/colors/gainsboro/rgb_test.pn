@@ -1,0 +1,10 @@
+// tests/kit/colors/gainsboro/rgb_test.pn — the rgb cases for pano:kit/colors/gainsboro
+
+import "pano:kit/test" as t
+import "pano:kit/colors/gainsboro" as m
+
+t.suite("colors/gainsboro / rgb")
+
+t.test("gainsboro splits into rgb", fn() {
+    t.eq(m.rgb(), [220, 220, 220])
+})

@@ -1,0 +1,14 @@
+// tests/kit/currencies/krw/misc_test.pn — the misc cases for pano:kit/currencies/krw
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/krw" as m
+
+t.suite("currencies/krw / misc")
+
+t.test("KRW has its code", fn() {
+    t.eq(m.code, "KRW")
+})
+
+t.test("KRW knows its decimals", fn() {
+    t.eq(m.decimals, 0)
+})

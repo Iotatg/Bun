@@ -1,0 +1,10 @@
+// tests/kit/units/power/kilocalorie_per_hour/describe_test.pn — the describe cases for pano:kit/units/power/kilocalorie_per_hour
+
+import "pano:kit/test" as t
+import "pano:kit/units/power/kilocalorie_per_hour" as m
+
+t.suite("units/power/kilocalorie_per_hour / describe")
+
+t.test("kilocalorie_per_hour describes a value", fn() {
+    t.eq(m.describe(3), "3 kcal/h")
+})

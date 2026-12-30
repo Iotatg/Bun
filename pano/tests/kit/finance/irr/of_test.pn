@@ -1,0 +1,18 @@
+// tests/kit/finance/irr/of_test.pn — the of cases for pano:kit/finance/irr
+
+import "pano:kit/test" as t
+import "pano:kit/finance/irr" as m
+
+t.suite("finance/irr / of")
+
+t.test("irr of a doubling", fn() {
+    t.near(m.of([-100, 110]), 0.1, 1e-6)
+})
+
+t.test("irr of a flat flow", fn() {
+    t.near(m.of([-100, 100]), 0.0, 1e-6)
+})
+
+t.test("irr of a loss", fn() {
+    t.is_true(m.of([-100, 90]) < 0.0)
+})

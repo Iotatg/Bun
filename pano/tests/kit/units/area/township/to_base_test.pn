@@ -1,0 +1,10 @@
+// tests/kit/units/area/township/to_base_test.pn — the to_base cases for pano:kit/units/area/township
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/township" as m
+
+t.suite("units/area/township / to_base")
+
+t.test("township is 93239571.9721 in the base unit", fn() {
+    t.near(m.to_base(1), 93239571.9721, 1e-9)
+})

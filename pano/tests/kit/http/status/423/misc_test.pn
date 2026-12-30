@@ -1,0 +1,14 @@
+// tests/kit/http/status/423/misc_test.pn — the misc cases for pano:kit/http/status/423
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/423" as m
+
+t.suite("http/status/423 / misc")
+
+t.test("423 carries its reason", fn() {
+    t.eq(m.reason, "Locked")
+})
+
+t.test("423 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

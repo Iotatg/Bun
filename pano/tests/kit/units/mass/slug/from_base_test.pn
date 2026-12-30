@@ -1,0 +1,10 @@
+// tests/kit/units/mass/slug/from_base_test.pn — the from_base cases for pano:kit/units/mass/slug
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/slug" as m
+
+t.suite("units/mass/slug / from_base")
+
+t.test("slug comes back from the base unit", fn() {
+    t.near(m.from_base(14593.90294), 1.0, 1e-9)
+})

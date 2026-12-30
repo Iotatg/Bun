@@ -1,0 +1,5 @@
+// tests/kit/data/union_find/all.pn — imports every case for pano:kit/data/union_find
+
+import "./connected_test" as connected_cases
+import "./count_test" as count_cases
+import "./find_test" as find_cases

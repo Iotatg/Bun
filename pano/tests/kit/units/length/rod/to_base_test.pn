@@ -1,0 +1,10 @@
+// tests/kit/units/length/rod/to_base_test.pn — the to_base cases for pano:kit/units/length/rod
+
+import "pano:kit/test" as t
+import "pano:kit/units/length/rod" as m
+
+t.suite("units/length/rod / to_base")
+
+t.test("rod is 5.0292 in the base unit", fn() {
+    t.near(m.to_base(1), 5.0292, 1e-9)
+})

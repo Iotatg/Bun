@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/torr/to_base_test.pn — the to_base cases for pano:kit/units/pressure/torr
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/torr" as m
+
+t.suite("units/pressure/torr / to_base")
+
+t.test("torr is 133.32236842105263 in the base unit", fn() {
+    t.near(m.to_base(1), 133.32236842105263, 1e-9)
+})

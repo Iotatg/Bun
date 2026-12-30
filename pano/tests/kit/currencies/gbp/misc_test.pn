@@ -1,0 +1,14 @@
+// tests/kit/currencies/gbp/misc_test.pn — the misc cases for pano:kit/currencies/gbp
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/gbp" as m
+
+t.suite("currencies/gbp / misc")
+
+t.test("GBP has its code", fn() {
+    t.eq(m.code, "GBP")
+})
+
+t.test("GBP knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

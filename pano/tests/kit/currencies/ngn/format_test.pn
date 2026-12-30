@@ -1,0 +1,10 @@
+// tests/kit/currencies/ngn/format_test.pn — the format cases for pano:kit/currencies/ngn
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ngn" as m
+
+t.suite("currencies/ngn / format")
+
+t.test("NGN formats an amount", fn() {
+    t.eq(m.format(1234.5), "₦1234.50")
+})

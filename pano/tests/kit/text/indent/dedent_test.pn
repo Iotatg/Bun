@@ -1,0 +1,10 @@
+// tests/kit/text/indent/dedent_test.pn — the dedent cases for pano:kit/text/indent
+
+import "pano:kit/test" as t
+import "pano:kit/text/indent" as m
+
+t.suite("text/indent / dedent")
+
+t.test("indent removes common space", fn() {
+    t.eq(m.dedent("  a\n  b"), "a\nb")
+})

@@ -1,0 +1,14 @@
+// tests/kit/mime/tif/matches_test.pn — the matches cases for pano:kit/mime/tif
+
+import "pano:kit/test" as t
+import "pano:kit/mime/tif" as m
+
+t.suite("mime/tif / matches")
+
+t.test("tif matches a path", fn() {
+    t.is_true(m.matches("file.tif"))
+})
+
+t.test("tif rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

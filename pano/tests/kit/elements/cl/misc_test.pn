@@ -1,0 +1,22 @@
+// tests/kit/elements/cl/misc_test.pn — the misc cases for pano:kit/elements/cl
+
+import "pano:kit/test" as t
+import "pano:kit/elements/cl" as m
+
+t.suite("elements/cl / misc")
+
+t.test("Chlorine has its atomic number", fn() {
+    t.eq(m.number, 17)
+})
+
+t.test("Chlorine has its symbol", fn() {
+    t.eq(m.symbol, "Cl")
+})
+
+t.test("Chlorine has its atomic mass", fn() {
+    t.near(m.mass, 35.45, 1e-6)
+})
+
+t.test("Chlorine knows its category", fn() {
+    t.eq(m.category, "halogen")
+})

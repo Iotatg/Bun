@@ -1,0 +1,10 @@
+// tests/kit/mime/bz2/is_text_test.pn — the is_text cases for pano:kit/mime/bz2
+
+import "pano:kit/test" as t
+import "pano:kit/mime/bz2" as m
+
+t.suite("mime/bz2 / is_text")
+
+t.test("bz2 knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

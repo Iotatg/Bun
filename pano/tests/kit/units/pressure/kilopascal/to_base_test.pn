@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/kilopascal/to_base_test.pn — the to_base cases for pano:kit/units/pressure/kilopascal
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/kilopascal" as m
+
+t.suite("units/pressure/kilopascal / to_base")
+
+t.test("kilopascal is 1000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1000.0, 1e-9)
+})

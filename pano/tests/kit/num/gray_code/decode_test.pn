@@ -1,0 +1,14 @@
+// tests/kit/num/gray_code/decode_test.pn — the decode cases for pano:kit/num/gray_code
+
+import "pano:kit/test" as t
+import "pano:kit/num/gray_code" as m
+
+t.suite("num/gray_code / decode")
+
+t.test("gray_code decodes", fn() {
+    t.eq(m.decode(2), 3)
+})
+
+t.test("gray_code round-trips", fn() {
+    t.eq(m.decode(m.encode(42)), 42)
+})

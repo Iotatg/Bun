@@ -1,0 +1,4 @@
+// tests/kit/text/ngrams/all.pn — imports every case for pano:kit/text/ngrams
+
+import "./chars_test" as chars_cases
+import "./words_test" as words_cases

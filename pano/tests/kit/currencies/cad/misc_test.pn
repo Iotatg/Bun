@@ -1,0 +1,14 @@
+// tests/kit/currencies/cad/misc_test.pn — the misc cases for pano:kit/currencies/cad
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/cad" as m
+
+t.suite("currencies/cad / misc")
+
+t.test("CAD has its code", fn() {
+    t.eq(m.code, "CAD")
+})
+
+t.test("CAD knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/mass/pound/to_base_test.pn — the to_base cases for pano:kit/units/mass/pound
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/pound" as m
+
+t.suite("units/mass/pound / to_base")
+
+t.test("pound is 453.59237 in the base unit", fn() {
+    t.near(m.to_base(1), 453.59237, 1e-9)
+})

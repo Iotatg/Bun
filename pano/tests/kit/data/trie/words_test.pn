@@ -1,0 +1,10 @@
+// tests/kit/data/trie/words_test.pn — the words cases for pano:kit/data/trie
+
+import "pano:kit/test" as t
+import "pano:kit/data/trie" as m
+
+t.suite("data/trie / words")
+
+t.test("trie lists its words", fn() {
+    t.eq(m.words(m.insert(m.insert(m.new(), "a"), "ab")), ["a", "ab"])
+})

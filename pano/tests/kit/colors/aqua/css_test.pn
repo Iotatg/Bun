@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/css_test.pn — the css cases for pano:kit/colors/aqua
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aqua" as m
+
+t.suite("colors/aqua / css")
+
+t.test("aqua writes css", fn() {
+    t.eq(m.css(), "#00ffff")
+})

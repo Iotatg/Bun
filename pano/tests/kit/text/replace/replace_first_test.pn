@@ -1,0 +1,10 @@
+// tests/kit/text/replace/replace_first_test.pn — the replace_first cases for pano:kit/text/replace
+
+import "pano:kit/test" as t
+import "pano:kit/text/replace" as m
+
+t.suite("text/replace / replace_first")
+
+t.test("replace_first changes one", fn() {
+    t.eq(m.replace_first("a-a", "a", "b"), "b-a")
+})

@@ -1,0 +1,14 @@
+// tests/kit/currencies/nok/misc_test.pn — the misc cases for pano:kit/currencies/nok
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/nok" as m
+
+t.suite("currencies/nok / misc")
+
+t.test("NOK has its code", fn() {
+    t.eq(m.code, "NOK")
+})
+
+t.test("NOK knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

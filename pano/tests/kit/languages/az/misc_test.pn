@@ -1,0 +1,14 @@
+// tests/kit/languages/az/misc_test.pn — the misc cases for pano:kit/languages/az
+
+import "pano:kit/test" as t
+import "pano:kit/languages/az" as m
+
+t.suite("languages/az / misc")
+
+t.test("Azerbaijani has its code", fn() {
+    t.eq(m.code, "az")
+})
+
+t.test("Azerbaijani knows its native name", fn() {
+    t.eq(m.native_name, "Azərbaycan")
+})

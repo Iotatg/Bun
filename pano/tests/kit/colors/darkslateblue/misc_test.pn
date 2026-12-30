@@ -1,0 +1,10 @@
+// tests/kit/colors/darkslateblue/misc_test.pn — the misc cases for pano:kit/colors/darkslateblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkslateblue" as m
+
+t.suite("colors/darkslateblue / misc")
+
+t.test("darkslateblue keeps its hex", fn() {
+    t.eq(m.hex, "483D8B")
+})

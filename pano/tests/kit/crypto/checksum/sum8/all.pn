@@ -1,0 +1,3 @@
+// tests/kit/crypto/checksum/sum8/all.pn — imports every case for pano:kit/crypto/checksum/sum8
+
+import "./checksum_test" as checksum_cases

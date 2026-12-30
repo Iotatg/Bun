@@ -1,0 +1,10 @@
+// tests/kit/parse/cookies/build_test.pn — the build cases for pano:kit/parse/cookies
+
+import "pano:kit/test" as t
+import "pano:kit/parse/cookies" as m
+
+t.suite("parse/cookies / build")
+
+t.test("cookies build a header", fn() {
+    t.eq(m.build({"a": "1"}), "a=1")
+})

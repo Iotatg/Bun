@@ -1,0 +1,14 @@
+// tests/kit/codec/base16/decode_test.pn — the decode cases for pano:kit/codec/base16
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base16" as m
+
+t.suite("codec/base16 / decode")
+
+t.test("base16 decodes bytes", fn() {
+    t.eq(m.decode("4869"), "Hi")
+})
+
+t.test("base16 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

@@ -1,0 +1,14 @@
+// tests/kit/cli/progress/bar_test.pn — the bar cases for pano:kit/cli/progress
+
+import "pano:kit/test" as t
+import "pano:kit/cli/progress" as m
+
+t.suite("cli/progress / bar")
+
+t.test("progress draws a half bar", fn() {
+    t.eq(m.bar(0.5, 4), "##-- 50%")
+})
+
+t.test("progress clamps over one", fn() {
+    t.eq(m.bar(2.0, 2), "## 100%")
+})

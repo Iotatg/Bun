@@ -1,0 +1,10 @@
+// tests/kit/mime/wav/misc_test.pn — the misc cases for pano:kit/mime/wav
+
+import "pano:kit/test" as t
+import "pano:kit/mime/wav" as m
+
+t.suite("mime/wav / misc")
+
+t.test("wav carries its type", fn() {
+    t.eq(m.type, "audio/wav")
+})

@@ -1,0 +1,14 @@
+// tests/kit/mime/mp4/matches_test.pn — the matches cases for pano:kit/mime/mp4
+
+import "pano:kit/test" as t
+import "pano:kit/mime/mp4" as m
+
+t.suite("mime/mp4 / matches")
+
+t.test("mp4 matches a path", fn() {
+    t.is_true(m.matches("file.mp4"))
+})
+
+t.test("mp4 rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

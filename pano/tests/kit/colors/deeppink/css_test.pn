@@ -1,0 +1,10 @@
+// tests/kit/colors/deeppink/css_test.pn — the css cases for pano:kit/colors/deeppink
+
+import "pano:kit/test" as t
+import "pano:kit/colors/deeppink" as m
+
+t.suite("colors/deeppink / css")
+
+t.test("deeppink writes css", fn() {
+    t.eq(m.css(), "#ff1493")
+})

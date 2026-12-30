@@ -1,0 +1,10 @@
+// tests/kit/validate/hex_color/parse_test.pn — the parse cases for pano:kit/validate/hex_color
+
+import "pano:kit/test" as t
+import "pano:kit/validate/hex_color" as m
+
+t.suite("validate/hex_color / parse")
+
+t.test("hex_color parses channels", fn() {
+    t.eq(m.parse("#ff8000"), [255, 128, 0])
+})

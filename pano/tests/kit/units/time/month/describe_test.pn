@@ -1,0 +1,10 @@
+// tests/kit/units/time/month/describe_test.pn — the describe cases for pano:kit/units/time/month
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/month" as m
+
+t.suite("units/time/month / describe")
+
+t.test("month describes a value", fn() {
+    t.eq(m.describe(3), "3 mo")
+})

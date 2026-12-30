@@ -1,0 +1,10 @@
+// tests/kit/currencies/qar/format_test.pn — the format cases for pano:kit/currencies/qar
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/qar" as m
+
+t.suite("currencies/qar / format")
+
+t.test("QAR formats an amount", fn() {
+    t.eq(m.format(1234.5), "ر.ق1234.50")
+})

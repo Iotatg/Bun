@@ -1,0 +1,10 @@
+// tests/kit/countries/th/matches_test.pn — the matches cases for pano:kit/countries/th
+
+import "pano:kit/test" as t
+import "pano:kit/countries/th" as m
+
+t.suite("countries/th / matches")
+
+t.test("Thailand matches either code", fn() {
+    t.is_true(m.matches("THA"))
+})

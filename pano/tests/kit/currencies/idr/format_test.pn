@@ -1,0 +1,10 @@
+// tests/kit/currencies/idr/format_test.pn — the format cases for pano:kit/currencies/idr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/idr" as m
+
+t.suite("currencies/idr / format")
+
+t.test("IDR formats an amount", fn() {
+    t.eq(m.format(1234.5), "Rp1234.50")
+})

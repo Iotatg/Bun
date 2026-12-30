@@ -1,0 +1,10 @@
+// tests/kit/text/shell_quote/join_all_test.pn — the join_all cases for pano:kit/text/shell_quote
+
+import "pano:kit/test" as t
+import "pano:kit/text/shell_quote" as m
+
+t.suite("text/shell_quote / join_all")
+
+t.test("shell_quote joins arguments", fn() {
+    t.eq(m.join_all(["a", "b c"]), "a 'b c'")
+})

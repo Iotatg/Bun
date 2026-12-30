@@ -1,0 +1,10 @@
+// tests/kit/geom/segment/length_test.pn — the length cases for pano:kit/geom/segment
+
+import "pano:kit/test" as t
+import "pano:kit/geom/segment" as m
+
+t.suite("geom/segment / length")
+
+t.test("segment measures length", fn() {
+    t.near(m.length(0, 0, 3, 4), 5.0, 1e-9)
+})

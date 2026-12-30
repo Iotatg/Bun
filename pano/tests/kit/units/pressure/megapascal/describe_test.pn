@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/megapascal/describe_test.pn — the describe cases for pano:kit/units/pressure/megapascal
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/megapascal" as m
+
+t.suite("units/pressure/megapascal / describe")
+
+t.test("megapascal describes a value", fn() {
+    t.eq(m.describe(3), "3 MPa")
+})

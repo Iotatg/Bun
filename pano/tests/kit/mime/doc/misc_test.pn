@@ -1,0 +1,10 @@
+// tests/kit/mime/doc/misc_test.pn — the misc cases for pano:kit/mime/doc
+
+import "pano:kit/test" as t
+import "pano:kit/mime/doc" as m
+
+t.suite("mime/doc / misc")
+
+t.test("doc carries its type", fn() {
+    t.eq(m.type, "application/msword")
+})

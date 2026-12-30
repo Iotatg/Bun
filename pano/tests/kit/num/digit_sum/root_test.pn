@@ -1,0 +1,10 @@
+// tests/kit/num/digit_sum/root_test.pn — the root cases for pano:kit/num/digit_sum
+
+import "pano:kit/test" as t
+import "pano:kit/num/digit_sum" as m
+
+t.suite("num/digit_sum / root")
+
+t.test("digit_sum reduces to a root", fn() {
+    t.eq(m.root(9875), 2)
+})

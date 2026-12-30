@@ -1,0 +1,18 @@
+// tests/kit/time/season/of_test.pn — the of cases for pano:kit/time/season
+
+import "pano:kit/test" as t
+import "pano:kit/time/season" as m
+
+t.suite("time/season / of")
+
+t.test("season of January", fn() {
+    t.eq(m.of(1), "winter")
+})
+
+t.test("season of July", fn() {
+    t.eq(m.of(7), "summer")
+})
+
+t.test("season of October", fn() {
+    t.eq(m.of(10), "autumn")
+})

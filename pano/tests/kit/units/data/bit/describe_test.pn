@@ -1,0 +1,10 @@
+// tests/kit/units/data/bit/describe_test.pn — the describe cases for pano:kit/units/data/bit
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/bit" as m
+
+t.suite("units/data/bit / describe")
+
+t.test("bit describes a value", fn() {
+    t.eq(m.describe(3), "3 b")
+})

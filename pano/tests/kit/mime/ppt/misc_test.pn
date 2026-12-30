@@ -1,0 +1,10 @@
+// tests/kit/mime/ppt/misc_test.pn — the misc cases for pano:kit/mime/ppt
+
+import "pano:kit/test" as t
+import "pano:kit/mime/ppt" as m
+
+t.suite("mime/ppt / misc")
+
+t.test("ppt carries its type", fn() {
+    t.eq(m.type, "application/vnd.ms-powerpoint")
+})

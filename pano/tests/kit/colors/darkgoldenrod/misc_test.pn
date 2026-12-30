@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgoldenrod/misc_test.pn — the misc cases for pano:kit/colors/darkgoldenrod
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkgoldenrod" as m
+
+t.suite("colors/darkgoldenrod / misc")
+
+t.test("darkgoldenrod keeps its hex", fn() {
+    t.eq(m.hex, "B8860B")
+})

@@ -1,0 +1,10 @@
+// tests/kit/cli/progress/line_test.pn — the line cases for pano:kit/cli/progress
+
+import "pano:kit/test" as t
+import "pano:kit/cli/progress" as m
+
+t.suite("cli/progress / line")
+
+t.test("progress counts done", fn() {
+    t.eq(m.line(1, 4, 4), "#--- 25%")
+})

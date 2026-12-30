@@ -1,0 +1,3 @@
+// tests/kit/time/add_days/all.pn — imports every case for pano:kit/time/add_days
+
+import "./to_test" as to_cases

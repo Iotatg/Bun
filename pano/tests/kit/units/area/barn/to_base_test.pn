@@ -1,0 +1,10 @@
+// tests/kit/units/area/barn/to_base_test.pn — the to_base cases for pano:kit/units/area/barn
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/barn" as m
+
+t.suite("units/area/barn / to_base")
+
+t.test("barn is 1e-28 in the base unit", fn() {
+    t.near(m.to_base(1), 1e-28, 1e-9)
+})

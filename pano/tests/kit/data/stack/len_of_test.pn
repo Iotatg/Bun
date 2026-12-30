@@ -1,0 +1,10 @@
+// tests/kit/data/stack/len_of_test.pn — the len_of cases for pano:kit/data/stack
+
+import "pano:kit/test" as t
+import "pano:kit/data/stack" as m
+
+t.suite("data/stack / len_of")
+
+t.test("stack counts its values", fn() {
+    t.eq(m.len_of(m.push(m.new(), 1)), 1)
+})

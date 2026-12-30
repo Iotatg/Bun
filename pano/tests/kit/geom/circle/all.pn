@@ -1,0 +1,5 @@
+// tests/kit/geom/circle/all.pn — imports every case for pano:kit/geom/circle
+
+import "./area_test" as area_cases
+import "./circumference_test" as circumference_cases
+import "./contains_test" as contains_cases

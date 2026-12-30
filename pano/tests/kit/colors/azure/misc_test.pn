@@ -1,0 +1,10 @@
+// tests/kit/colors/azure/misc_test.pn — the misc cases for pano:kit/colors/azure
+
+import "pano:kit/test" as t
+import "pano:kit/colors/azure" as m
+
+t.suite("colors/azure / misc")
+
+t.test("azure keeps its hex", fn() {
+    t.eq(m.hex, "F0FFFF")
+})

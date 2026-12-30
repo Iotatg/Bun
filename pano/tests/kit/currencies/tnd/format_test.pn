@@ -1,0 +1,10 @@
+// tests/kit/currencies/tnd/format_test.pn — the format cases for pano:kit/currencies/tnd
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/tnd" as m
+
+t.suite("currencies/tnd / format")
+
+t.test("TND formats an amount", fn() {
+    t.eq(m.format(1.2345), "د.ت1.235")
+})

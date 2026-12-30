@@ -1,0 +1,18 @@
+// tests/kit/time/time_parse/parse_test.pn — the parse cases for pano:kit/time/time_parse
+
+import "pano:kit/test" as t
+import "pano:kit/time/time_parse" as m
+
+t.suite("time/time_parse / parse")
+
+t.test("time_parse reads a time", fn() {
+    t.eq(m.parse("13:45:07"), [13, 45, 7])
+})
+
+t.test("time_parse reads without seconds", fn() {
+    t.eq(m.parse("09:05"), [9, 5, 0])
+})
+
+t.test("time_parse refuses 24:00", fn() {
+    t.raises(fn() { m.parse("24:00") })
+})

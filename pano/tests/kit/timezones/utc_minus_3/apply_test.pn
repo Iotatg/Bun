@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_minus_3/apply_test.pn — the apply cases for pano:kit/timezones/utc_minus_3
+
+import "pano:kit/test" as t
+import "pano:kit/timezones/utc_minus_3" as m
+
+t.suite("timezones/utc_minus_3 / apply")
+
+t.test("utc_minus_3 applies its offset", fn() {
+    t.near(m.apply(0), -180, 1e-9)
+})

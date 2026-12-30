@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/caesar/decode_test.pn — the decode cases for pano:kit/crypto/cipher/caesar
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/caesar" as m
+
+t.suite("crypto/cipher/caesar / decode")
+
+t.test("caesar decodes", fn() {
+    t.eq(m.decode("def", 3), "abc")
+})

@@ -1,0 +1,14 @@
+// tests/kit/data/lru_cache/get_test.pn — the get cases for pano:kit/data/lru_cache
+
+import "pano:kit/test" as t
+import "pano:kit/data/lru_cache" as m
+
+t.suite("data/lru_cache / get")
+
+t.test("lru returns a stored value", fn() {
+    t.eq(m.get(m.put(m.new(2), "a", 1), "a"), {"some": 1})
+})
+
+t.test("lru misses a key", fn() {
+    t.eq(m.get(m.new(2), "x"), {"none": null})
+})

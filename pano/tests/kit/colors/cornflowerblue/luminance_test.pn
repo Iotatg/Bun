@@ -1,0 +1,10 @@
+// tests/kit/colors/cornflowerblue/luminance_test.pn — the luminance cases for pano:kit/colors/cornflowerblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cornflowerblue" as m
+
+t.suite("colors/cornflowerblue / luminance")
+
+t.test("cornflowerblue has a luminance", fn() {
+    t.near(m.luminance(), 0.5683772549019607, 1e-6)
+})

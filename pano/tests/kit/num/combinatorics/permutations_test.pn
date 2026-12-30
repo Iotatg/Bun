@@ -1,0 +1,10 @@
+// tests/kit/num/combinatorics/permutations_test.pn — the permutations cases for pano:kit/num/combinatorics
+
+import "pano:kit/test" as t
+import "pano:kit/num/combinatorics" as m
+
+t.suite("num/combinatorics / permutations")
+
+t.test("combinatorics computes permutations", fn() {
+    t.eq(m.permutations(5, 2), 20)
+})

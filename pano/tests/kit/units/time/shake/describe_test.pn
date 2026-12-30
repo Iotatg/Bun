@@ -1,0 +1,10 @@
+// tests/kit/units/time/shake/describe_test.pn — the describe cases for pano:kit/units/time/shake
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/shake" as m
+
+t.suite("units/time/shake / describe")
+
+t.test("shake describes a value", fn() {
+    t.eq(m.describe(3), "3 sh")
+})

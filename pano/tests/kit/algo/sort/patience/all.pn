@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/patience/all.pn — imports every case for pano:kit/algo/sort/patience
+
+import "./sort_test" as sort_cases

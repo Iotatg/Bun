@@ -1,0 +1,10 @@
+// tests/kit/text/roman/from_test.pn — the from cases for pano:kit/text/roman
+
+import "pano:kit/test" as t
+import "pano:kit/text/roman" as m
+
+t.suite("text/roman / from")
+
+t.test("roman reads 1994", fn() {
+    t.eq(m.from("MCMXCIV"), 1994)
+})

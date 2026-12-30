@@ -1,0 +1,10 @@
+// tests/kit/text/replace/remove_test.pn — the remove cases for pano:kit/text/replace
+
+import "pano:kit/test" as t
+import "pano:kit/text/replace" as m
+
+t.suite("text/replace / remove")
+
+t.test("remove deletes", fn() {
+    t.eq(m.remove("a-b", "-"), "ab")
+})

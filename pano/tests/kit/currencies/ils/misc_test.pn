@@ -1,0 +1,14 @@
+// tests/kit/currencies/ils/misc_test.pn — the misc cases for pano:kit/currencies/ils
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ils" as m
+
+t.suite("currencies/ils / misc")
+
+t.test("ILS has its code", fn() {
+    t.eq(m.code, "ILS")
+})
+
+t.test("ILS knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

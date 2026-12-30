@@ -1,0 +1,10 @@
+// tests/kit/data/ring_buffer/len_of_test.pn — the len_of cases for pano:kit/data/ring_buffer
+
+import "pano:kit/test" as t
+import "pano:kit/data/ring_buffer" as m
+
+t.suite("data/ring_buffer / len_of")
+
+t.test("ring counts its values", fn() {
+    t.eq(m.len_of(m.write(m.new(3), 1)), 1)
+})

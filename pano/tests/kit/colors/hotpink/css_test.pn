@@ -1,0 +1,10 @@
+// tests/kit/colors/hotpink/css_test.pn — the css cases for pano:kit/colors/hotpink
+
+import "pano:kit/test" as t
+import "pano:kit/colors/hotpink" as m
+
+t.suite("colors/hotpink / css")
+
+t.test("hotpink writes css", fn() {
+    t.eq(m.css(), "#ff69b4")
+})

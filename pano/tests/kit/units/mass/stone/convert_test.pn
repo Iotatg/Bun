@@ -1,0 +1,10 @@
+// tests/kit/units/mass/stone/convert_test.pn — the convert cases for pano:kit/units/mass/stone
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/stone" as m
+
+t.suite("units/mass/stone / convert")
+
+t.test("stone converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

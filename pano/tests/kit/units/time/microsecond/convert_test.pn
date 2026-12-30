@@ -1,0 +1,10 @@
+// tests/kit/units/time/microsecond/convert_test.pn — the convert cases for pano:kit/units/time/microsecond
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/microsecond" as m
+
+t.suite("units/time/microsecond / convert")
+
+t.test("microsecond converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/hotpink/rgb_test.pn — the rgb cases for pano:kit/colors/hotpink
+
+import "pano:kit/test" as t
+import "pano:kit/colors/hotpink" as m
+
+t.suite("colors/hotpink / rgb")
+
+t.test("hotpink splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 105, 180])
+})

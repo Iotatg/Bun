@@ -1,0 +1,10 @@
+// tests/kit/colors/ivory/luminance_test.pn — the luminance cases for pano:kit/colors/ivory
+
+import "pano:kit/test" as t
+import "pano:kit/colors/ivory" as m
+
+t.suite("colors/ivory / luminance")
+
+t.test("ivory has a luminance", fn() {
+    t.near(m.luminance(), 0.9957529411764705, 1e-6)
+})

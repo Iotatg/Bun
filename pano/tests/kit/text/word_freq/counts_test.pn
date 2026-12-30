@@ -1,0 +1,14 @@
+// tests/kit/text/word_freq/counts_test.pn — the counts cases for pano:kit/text/word_freq
+
+import "pano:kit/test" as t
+import "pano:kit/text/word_freq" as m
+
+t.suite("text/word_freq / counts")
+
+t.test("word_freq counts repeats", fn() {
+    t.eq(m.counts("a b a")["a"], 2)
+})
+
+t.test("word_freq ignores case", fn() {
+    t.eq(m.counts("A a")["a"], 2)
+})

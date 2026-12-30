@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/armenian/size_test.pn — the size cases for pano:kit/unicode/blocks/armenian
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/armenian" as m
+
+t.suite("unicode/blocks/armenian / size")
+
+t.test("Armenian counts its points", fn() {
+    t.eq(m.size(), 96)
+})

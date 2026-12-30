@@ -1,0 +1,10 @@
+// tests/kit/units/time/year/describe_test.pn — the describe cases for pano:kit/units/time/year
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/year" as m
+
+t.suite("units/time/year / describe")
+
+t.test("year describes a value", fn() {
+    t.eq(m.describe(3), "3 yr")
+})

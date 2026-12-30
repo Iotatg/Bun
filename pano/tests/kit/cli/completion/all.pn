@@ -1,0 +1,4 @@
+// tests/kit/cli/completion/all.pn — imports every case for pano:kit/cli/completion
+
+import "./complete_test" as complete_cases
+import "./suggest_test" as suggest_cases

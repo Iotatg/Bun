@@ -1,0 +1,3 @@
+// tests/kit/algo/search/binary_first/all.pn — imports every case for pano:kit/algo/search/binary_first
+
+import "./find_test" as find_cases

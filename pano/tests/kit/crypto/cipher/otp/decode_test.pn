@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/otp/decode_test.pn — the decode cases for pano:kit/crypto/cipher/otp
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/otp" as m
+
+t.suite("crypto/cipher/otp / decode")
+
+t.test("otp round-trips", fn() {
+    t.eq(m.decode(m.encode("abc", "xyz"), "xyz"), "abc")
+})

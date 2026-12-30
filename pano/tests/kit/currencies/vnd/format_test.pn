@@ -1,0 +1,10 @@
+// tests/kit/currencies/vnd/format_test.pn — the format cases for pano:kit/currencies/vnd
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/vnd" as m
+
+t.suite("currencies/vnd / format")
+
+t.test("VND formats an amount", fn() {
+    t.eq(m.format(1234.5), "₫1235")
+})

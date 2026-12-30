@@ -1,0 +1,14 @@
+// tests/kit/crypto/checksum/verhoeff/valid_test.pn — the valid cases for pano:kit/crypto/checksum/verhoeff
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/checksum/verhoeff" as m
+
+t.suite("crypto/checksum/verhoeff / valid")
+
+t.test("verhoeff accepts a valid number", fn() {
+    t.eq(m.valid("2363"), true)
+})
+
+t.test("verhoeff rejects a bad digit", fn() {
+    t.eq(m.valid("2364"), false)
+})

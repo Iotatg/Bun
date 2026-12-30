@@ -1,0 +1,10 @@
+// tests/kit/colors/darkslategray/rgb_test.pn — the rgb cases for pano:kit/colors/darkslategray
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkslategray" as m
+
+t.suite("colors/darkslategray / rgb")
+
+t.test("darkslategray splits into rgb", fn() {
+    t.eq(m.rgb(), [47, 79, 79])
+})

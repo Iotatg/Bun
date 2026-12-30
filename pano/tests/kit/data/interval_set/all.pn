@@ -1,0 +1,5 @@
+// tests/kit/data/interval_set/all.pn — imports every case for pano:kit/data/interval_set
+
+import "./contains_test" as contains_cases
+import "./to_list_test" as to_list_cases
+import "./total_width_test" as total_width_cases

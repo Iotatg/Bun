@@ -1,0 +1,10 @@
+// tests/kit/time/date_parse/format_test.pn — the format cases for pano:kit/time/date_parse
+
+import "pano:kit/test" as t
+import "pano:kit/time/date_parse" as m
+
+t.suite("time/date_parse / format")
+
+t.test("date_parse writes a date", fn() {
+    t.eq(m.format(2024, 2, 29), "2024-02-29")
+})

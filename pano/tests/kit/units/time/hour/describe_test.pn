@@ -1,0 +1,10 @@
+// tests/kit/units/time/hour/describe_test.pn — the describe cases for pano:kit/units/time/hour
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/hour" as m
+
+t.suite("units/time/hour / describe")
+
+t.test("hour describes a value", fn() {
+    t.eq(m.describe(3), "3 h")
+})

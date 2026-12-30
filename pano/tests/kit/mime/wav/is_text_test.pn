@@ -1,0 +1,10 @@
+// tests/kit/mime/wav/is_text_test.pn — the is_text cases for pano:kit/mime/wav
+
+import "pano:kit/test" as t
+import "pano:kit/mime/wav" as m
+
+t.suite("mime/wav / is_text")
+
+t.test("wav knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

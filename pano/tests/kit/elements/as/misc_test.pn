@@ -1,0 +1,22 @@
+// tests/kit/elements/as/misc_test.pn — the misc cases for pano:kit/elements/as
+
+import "pano:kit/test" as t
+import "pano:kit/elements/as" as m
+
+t.suite("elements/as / misc")
+
+t.test("Arsenic has its atomic number", fn() {
+    t.eq(m.number, 33)
+})
+
+t.test("Arsenic has its symbol", fn() {
+    t.eq(m.symbol, "As")
+})
+
+t.test("Arsenic has its atomic mass", fn() {
+    t.near(m.mass, 74.922, 1e-6)
+})
+
+t.test("Arsenic knows its category", fn() {
+    t.eq(m.category, "metalloid")
+})

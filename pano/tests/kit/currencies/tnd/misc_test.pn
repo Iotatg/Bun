@@ -1,0 +1,14 @@
+// tests/kit/currencies/tnd/misc_test.pn — the misc cases for pano:kit/currencies/tnd
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/tnd" as m
+
+t.suite("currencies/tnd / misc")
+
+t.test("TND has its code", fn() {
+    t.eq(m.code, "TND")
+})
+
+t.test("TND knows its decimals", fn() {
+    t.eq(m.decimals, 3)
+})

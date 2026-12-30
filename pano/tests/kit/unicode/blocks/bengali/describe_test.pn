@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/bengali/describe_test.pn — the describe cases for pano:kit/unicode/blocks/bengali
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/bengali" as m
+
+t.suite("unicode/blocks/bengali / describe")
+
+t.test("Bengali describes its range", fn() {
+    t.is_true(m.describe().contains("0980"))
+})

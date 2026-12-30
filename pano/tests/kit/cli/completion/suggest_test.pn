@@ -1,0 +1,14 @@
+// tests/kit/cli/completion/suggest_test.pn — the suggest cases for pano:kit/cli/completion
+
+import "pano:kit/test" as t
+import "pano:kit/cli/completion" as m
+
+t.suite("cli/completion / suggest")
+
+t.test("completion suggests by prefix", fn() {
+    t.eq(m.suggest(["add", "apply", "remove"], "ap"), ["apply"])
+})
+
+t.test("completion ignores case", fn() {
+    t.eq(m.suggest(["Add"], "a"), ["Add"])
+})

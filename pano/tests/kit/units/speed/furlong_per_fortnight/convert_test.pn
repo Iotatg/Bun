@@ -1,0 +1,10 @@
+// tests/kit/units/speed/furlong_per_fortnight/convert_test.pn — the convert cases for pano:kit/units/speed/furlong_per_fortnight
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/furlong_per_fortnight" as m
+
+t.suite("units/speed/furlong_per_fortnight / convert")
+
+t.test("furlong_per_fortnight converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

@@ -1,0 +1,4 @@
+// tests/kit/crypto/cipher/rot13/all.pn — imports every case for pano:kit/crypto/cipher/rot13
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases

@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgray/css_test.pn — the css cases for pano:kit/colors/darkgray
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkgray" as m
+
+t.suite("colors/darkgray / css")
+
+t.test("darkgray writes css", fn() {
+    t.eq(m.css(), "#a9a9a9")
+})

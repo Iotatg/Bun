@@ -1,0 +1,10 @@
+// tests/kit/text/mask/email_test.pn — the email cases for pano:kit/text/mask
+
+import "pano:kit/test" as t
+import "pano:kit/text/mask" as m
+
+t.suite("text/mask / email")
+
+t.test("mask keeps an email domain", fn() {
+    t.eq(m.email("alice@example.com"), "a****@example.com")
+})

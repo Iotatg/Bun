@@ -1,0 +1,18 @@
+// tests/kit/time/iso_week/of_test.pn — the of cases for pano:kit/time/iso_week
+
+import "pano:kit/test" as t
+import "pano:kit/time/iso_week" as m
+
+t.suite("time/iso_week / of")
+
+t.test("iso_week counts a week", fn() {
+    t.eq(m.of(2024, 1, 4), 1)
+})
+
+t.test("iso_week ends a year", fn() {
+    t.eq(m.of(2023, 12, 31), 52)
+})
+
+t.test("iso_week of new year", fn() {
+    t.eq(m.of(2022, 1, 1), 52)
+})

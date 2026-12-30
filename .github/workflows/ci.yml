@@ -21,7 +21,7 @@ jobs:
         python-version: ["3.12", "3.13", "3.14"]
     defaults:
       run:
-        working-directory: bun
+        working-directory: pano
 
     steps:
       - name: Check out repository
@@ -43,27 +43,33 @@ jobs:
         run: python -m pip install --upgrade pip pytest
 
       - name: Check version
-        run: python -m bun version
+        run: python -m pano version
 
       - name: Check maturity registry sync
         run: python tools/sync_maturity.py --check
 
       - name: Verify language packs
-        run: python -m bun langs verify
+        run: python -m pano langs verify
 
       - name: Run originality audit
-        run: python -m bun originality
+        run: python -m pano originality
 
       - name: Run explain on example
-        run: python -m bun explain --json examples/prabodh.bun
+        run: python -m pano explain --json examples/prabodh.pn
 
       - name: Run multi-engine oracle on example
-        run: python -m bun oracle examples/prabodh.bun
+        run: python -m pano oracle examples/prabodh.pn
+
+      - name: Build and self-check panoc
+        run: |
+          ./bin/pano build panoc/panoc.pn -o bin/panoc --release
+          ./bin/panoc check panoc/panoc.pn
 
       - name: Run core pytest suite
         run: >-
           pytest
-          tests/test_bun_identity.py
+          tests/test_pano_identity.py
+          tests/test_panoc.py
           tests/test_prabodh.py
           tests/test_sprint2.py
           tests/test_port.py
@@ -78,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: bun
+        working-directory: pano
 
     steps:
       - name: Check out repository

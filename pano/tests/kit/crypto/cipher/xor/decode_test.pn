@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/xor/decode_test.pn — the decode cases for pano:kit/crypto/cipher/xor
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/xor" as m
+
+t.suite("crypto/cipher/xor / decode")
+
+t.test("xor round-trips", fn() {
+    t.eq(m.decode(m.encode("hello", "k"), "k"), "hello")
+})

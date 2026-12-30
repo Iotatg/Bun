@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/morse/decode_test.pn — the decode cases for pano:kit/crypto/cipher/morse
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/morse" as m
+
+t.suite("crypto/cipher/morse / decode")
+
+t.test("morse decodes SOS", fn() {
+    t.eq(m.decode("... --- ..."), "sos")
+})

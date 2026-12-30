@@ -1,0 +1,4 @@
+// tests/kit/validate/slug/all.pn — imports every case for pano:kit/validate/slug
+
+import "./is_valid_test" as is_valid_cases
+import "./make_test" as make_cases

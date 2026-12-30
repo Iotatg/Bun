@@ -1,0 +1,10 @@
+// tests/kit/data/multiset/unique_test.pn — the unique cases for pano:kit/data/multiset
+
+import "pano:kit/test" as t
+import "pano:kit/data/multiset" as m
+
+t.suite("data/multiset / unique")
+
+t.test("multiset lists unique values", fn() {
+    t.eq(m.unique(m.add(m.add(m.new(), 1), 1)), [1])
+})

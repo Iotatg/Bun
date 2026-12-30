@@ -1,0 +1,10 @@
+// tests/kit/codec/uuencode/encode_test.pn — the encode cases for pano:kit/codec/uuencode
+
+import "pano:kit/test" as t
+import "pano:kit/codec/uuencode" as m
+
+t.suite("codec/uuencode / encode")
+
+t.test("uuencode encodes", fn() {
+    t.eq(m.encode("Cat"), "#0V%T")
+})

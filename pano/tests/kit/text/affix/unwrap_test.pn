@@ -1,0 +1,10 @@
+// tests/kit/text/affix/unwrap_test.pn — the unwrap cases for pano:kit/text/affix
+
+import "pano:kit/test" as t
+import "pano:kit/text/affix" as m
+
+t.suite("text/affix / unwrap")
+
+t.test("unwrap takes both ends", fn() {
+    t.eq(m.unwrap("[x]", "[", "]"), "x")
+})

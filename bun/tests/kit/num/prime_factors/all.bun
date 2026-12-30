@@ -1,4 +1,0 @@
-// tests/kit/num/prime_factors/all.bun — imports every case for bun:kit/num/prime_factors
-
-import "./factorise_test" as factorise_cases
-import "./of_test" as of_cases

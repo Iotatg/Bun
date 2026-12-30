@@ -1,0 +1,10 @@
+// tests/kit/colors/darkorange/luminance_test.pn — the luminance cases for pano:kit/colors/darkorange
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkorange" as m
+
+t.suite("colors/darkorange / luminance")
+
+t.test("darkorange has a luminance", fn() {
+    t.near(m.luminance(), 0.6052588235294117, 1e-6)
+})

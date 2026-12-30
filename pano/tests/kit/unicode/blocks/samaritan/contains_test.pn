@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/samaritan/contains_test.pn — the contains cases for pano:kit/unicode/blocks/samaritan
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/samaritan" as m
+
+t.suite("unicode/blocks/samaritan / contains")
+
+t.test("Samaritan contains its first point", fn() {
+    t.eq(m.contains(2048), true)
+})
+
+t.test("Samaritan contains its last point", fn() {
+    t.eq(m.contains(2111), true)
+})
+
+t.test("Samaritan rejects the point after", fn() {
+    t.eq(m.contains(2112), false)
+})

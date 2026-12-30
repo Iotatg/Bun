@@ -1,0 +1,10 @@
+// tests/kit/units/mass/gram/from_base_test.pn — the from_base cases for pano:kit/units/mass/gram
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/gram" as m
+
+t.suite("units/mass/gram / from_base")
+
+t.test("gram comes back from the base unit", fn() {
+    t.near(m.from_base(1.0), 1.0, 1e-9)
+})

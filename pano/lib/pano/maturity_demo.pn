@@ -1,0 +1,12 @@
+// A tiny module for `pano doc <module> --exports`.
+// It exists so the docs command has a real module to inspect.
+
+export let VERSION = "0.4.0"
+
+export fn greet(name: string) -> string {
+    return "hello " + name
+}
+
+export fn twice(n: int) -> int {
+    return n * 2
+}

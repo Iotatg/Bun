@@ -1,0 +1,14 @@
+// tests/kit/languages/bn/misc_test.pn — the misc cases for pano:kit/languages/bn
+
+import "pano:kit/test" as t
+import "pano:kit/languages/bn" as m
+
+t.suite("languages/bn / misc")
+
+t.test("Bengali has its code", fn() {
+    t.eq(m.code, "bn")
+})
+
+t.test("Bengali knows its native name", fn() {
+    t.eq(m.native_name, "বাংলা")
+})

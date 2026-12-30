@@ -1,0 +1,10 @@
+// tests/kit/time/leap_year/days_in_year_test.pn — the days_in_year cases for pano:kit/time/leap_year
+
+import "pano:kit/test" as t
+import "pano:kit/time/leap_year" as m
+
+t.suite("time/leap_year / days_in_year")
+
+t.test("leap_year counts a year", fn() {
+    t.eq(m.days_in_year(2023), 365)
+})

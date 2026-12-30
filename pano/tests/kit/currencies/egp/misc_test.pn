@@ -1,0 +1,14 @@
+// tests/kit/currencies/egp/misc_test.pn — the misc cases for pano:kit/currencies/egp
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/egp" as m
+
+t.suite("currencies/egp / misc")
+
+t.test("EGP has its code", fn() {
+    t.eq(m.code, "EGP")
+})
+
+t.test("EGP knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

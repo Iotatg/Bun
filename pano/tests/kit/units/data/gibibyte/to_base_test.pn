@@ -1,0 +1,10 @@
+// tests/kit/units/data/gibibyte/to_base_test.pn — the to_base cases for pano:kit/units/data/gibibyte
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/gibibyte" as m
+
+t.suite("units/data/gibibyte / to_base")
+
+t.test("gibibyte is 1073741824.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1073741824.0, 1e-9)
+})

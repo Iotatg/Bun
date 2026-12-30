@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/arabic_supplement/describe_test.pn — the describe cases for pano:kit/unicode/blocks/arabic_supplement
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/arabic_supplement" as m
+
+t.suite("unicode/blocks/arabic_supplement / describe")
+
+t.test("Arabic Supplement describes its range", fn() {
+    t.is_true(m.describe().contains("0750"))
+})

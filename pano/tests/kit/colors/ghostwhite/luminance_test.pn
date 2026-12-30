@@ -1,0 +1,10 @@
+// tests/kit/colors/ghostwhite/luminance_test.pn — the luminance cases for pano:kit/colors/ghostwhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/ghostwhite" as m
+
+t.suite("colors/ghostwhite / luminance")
+
+t.test("ghostwhite has a luminance", fn() {
+    t.near(m.luminance(), 0.9745309803921569, 1e-6)
+})

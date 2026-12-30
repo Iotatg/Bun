@@ -1,0 +1,14 @@
+// tests/kit/http/status/417/misc_test.pn — the misc cases for pano:kit/http/status/417
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/417" as m
+
+t.suite("http/status/417 / misc")
+
+t.test("417 carries its reason", fn() {
+    t.eq(m.reason, "Expectation Failed")
+})
+
+t.test("417 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

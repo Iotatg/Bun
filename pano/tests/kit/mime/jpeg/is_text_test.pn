@@ -1,0 +1,10 @@
+// tests/kit/mime/jpeg/is_text_test.pn — the is_text cases for pano:kit/mime/jpeg
+
+import "pano:kit/test" as t
+import "pano:kit/mime/jpeg" as m
+
+t.suite("mime/jpeg / is_text")
+
+t.test("jpeg knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/cli/style/dim_test.pn — the dim cases for pano:kit/cli/style
+
+import "pano:kit/test" as t
+import "pano:kit/cli/style" as m
+
+t.suite("cli/style / dim")
+
+t.test("style dims", fn() {
+    t.is_true(m.dim("x").contains("[2m"))
+})

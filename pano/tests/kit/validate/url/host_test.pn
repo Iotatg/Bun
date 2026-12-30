@@ -1,0 +1,10 @@
+// tests/kit/validate/url/host_test.pn — the host cases for pano:kit/validate/url
+
+import "pano:kit/test" as t
+import "pano:kit/validate/url" as m
+
+t.suite("validate/url / host")
+
+t.test("url reads the host", fn() {
+    t.eq(m.host("https://a.b:80/c"), "a.b:80")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/energy/erg/from_base_test.pn — the from_base cases for pano:kit/units/energy/erg
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/erg" as m
+
+t.suite("units/energy/erg / from_base")
+
+t.test("erg comes back from the base unit", fn() {
+    t.near(m.from_base(1e-07), 1.0, 1e-9)
+})

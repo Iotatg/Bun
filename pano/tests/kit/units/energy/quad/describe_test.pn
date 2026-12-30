@@ -1,0 +1,10 @@
+// tests/kit/units/energy/quad/describe_test.pn — the describe cases for pano:kit/units/energy/quad
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/quad" as m
+
+t.suite("units/energy/quad / describe")
+
+t.test("quad describes a value", fn() {
+    t.eq(m.describe(3), "3 quad")
+})

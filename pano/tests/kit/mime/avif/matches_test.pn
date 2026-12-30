@@ -1,0 +1,14 @@
+// tests/kit/mime/avif/matches_test.pn — the matches cases for pano:kit/mime/avif
+
+import "pano:kit/test" as t
+import "pano:kit/mime/avif" as m
+
+t.suite("mime/avif / matches")
+
+t.test("avif matches a path", fn() {
+    t.is_true(m.matches("file.avif"))
+})
+
+t.test("avif rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

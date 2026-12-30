@@ -1,0 +1,10 @@
+// tests/kit/colors/cadetblue/luminance_test.pn — the luminance cases for pano:kit/colors/cadetblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cadetblue" as m
+
+t.suite("colors/cadetblue / luminance")
+
+t.test("cadetblue has a luminance", fn() {
+    t.near(m.luminance(), 0.5676494117647058, 1e-6)
+})

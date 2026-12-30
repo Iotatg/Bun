@@ -1,0 +1,10 @@
+// tests/kit/mime/css/misc_test.pn — the misc cases for pano:kit/mime/css
+
+import "pano:kit/test" as t
+import "pano:kit/mime/css" as m
+
+t.suite("mime/css / misc")
+
+t.test("css carries its type", fn() {
+    t.eq(m.type, "text/css")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/energy/foot_pound/from_base_test.pn — the from_base cases for pano:kit/units/energy/foot_pound
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/foot_pound" as m
+
+t.suite("units/energy/foot_pound / from_base")
+
+t.test("foot_pound comes back from the base unit", fn() {
+    t.near(m.from_base(1.3558179483314003), 1.0, 1e-9)
+})

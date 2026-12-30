@@ -1,0 +1,14 @@
+// tests/kit/algo/string/lcsubstring/of_test.pn — the of cases for pano:kit/algo/string/lcsubstring
+
+import "pano:kit/test" as t
+import "pano:kit/algo/string/lcsubstring" as m
+
+t.suite("algo/string/lcsubstring / of")
+
+t.test("lcsubstring reads the run", fn() {
+    t.eq(m.of("abcdef", "zabcf"), "abc")
+})
+
+t.test("lcsubstring of strangers is empty", fn() {
+    t.eq(m.of("abc", "xyz"), "")
+})

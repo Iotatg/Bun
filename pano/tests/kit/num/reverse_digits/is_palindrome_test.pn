@@ -1,0 +1,10 @@
+// tests/kit/num/reverse_digits/is_palindrome_test.pn — the is_palindrome cases for pano:kit/num/reverse_digits
+
+import "pano:kit/test" as t
+import "pano:kit/num/reverse_digits" as m
+
+t.suite("num/reverse_digits / is_palindrome")
+
+t.test("reverse_digits recognises a palindrome", fn() {
+    t.eq(m.is_palindrome(121), true)
+})

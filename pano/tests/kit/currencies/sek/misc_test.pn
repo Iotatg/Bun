@@ -1,0 +1,14 @@
+// tests/kit/currencies/sek/misc_test.pn — the misc cases for pano:kit/currencies/sek
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/sek" as m
+
+t.suite("currencies/sek / misc")
+
+t.test("SEK has its code", fn() {
+    t.eq(m.code, "SEK")
+})
+
+t.test("SEK knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,14 @@
+// tests/kit/currencies/pen/misc_test.pn — the misc cases for pano:kit/currencies/pen
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/pen" as m
+
+t.suite("currencies/pen / misc")
+
+t.test("PEN has its code", fn() {
+    t.eq(m.code, "PEN")
+})
+
+t.test("PEN knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

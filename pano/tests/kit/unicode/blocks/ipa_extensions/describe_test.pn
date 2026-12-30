@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/ipa_extensions/describe_test.pn — the describe cases for pano:kit/unicode/blocks/ipa_extensions
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/ipa_extensions" as m
+
+t.suite("unicode/blocks/ipa_extensions / describe")
+
+t.test("IPA Extensions describes its range", fn() {
+    t.is_true(m.describe().contains("0250"))
+})

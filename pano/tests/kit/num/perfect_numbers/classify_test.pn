@@ -1,0 +1,18 @@
+// tests/kit/num/perfect_numbers/classify_test.pn — the classify cases for pano:kit/num/perfect_numbers
+
+import "pano:kit/test" as t
+import "pano:kit/num/perfect_numbers" as m
+
+t.suite("num/perfect_numbers / classify")
+
+t.test("perfect_numbers finds six", fn() {
+    t.eq(m.classify(6), "perfect")
+})
+
+t.test("perfect_numbers finds twelve", fn() {
+    t.eq(m.classify(12), "abundant")
+})
+
+t.test("perfect_numbers finds eight", fn() {
+    t.eq(m.classify(8), "deficient")
+})

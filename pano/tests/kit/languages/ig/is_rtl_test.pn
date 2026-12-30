@@ -1,0 +1,10 @@
+// tests/kit/languages/ig/is_rtl_test.pn — the is_rtl cases for pano:kit/languages/ig
+
+import "pano:kit/test" as t
+import "pano:kit/languages/ig" as m
+
+t.suite("languages/ig / is_rtl")
+
+t.test("Igbo has a direction", fn() {
+    t.eq(m.is_rtl(), false)
+})

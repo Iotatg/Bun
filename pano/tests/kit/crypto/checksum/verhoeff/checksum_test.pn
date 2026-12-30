@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/verhoeff/checksum_test.pn — the checksum cases for pano:kit/crypto/checksum/verhoeff
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/checksum/verhoeff" as m
+
+t.suite("crypto/checksum/verhoeff / checksum")
+
+t.test("verhoeff computes a check digit", fn() {
+    t.eq(m.checksum("236"), 3)
+})

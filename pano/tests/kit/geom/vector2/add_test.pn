@@ -1,0 +1,10 @@
+// tests/kit/geom/vector2/add_test.pn — the add cases for pano:kit/geom/vector2
+
+import "pano:kit/test" as t
+import "pano:kit/geom/vector2" as m
+
+t.suite("geom/vector2 / add")
+
+t.test("vector2 adds", fn() {
+    t.eq(m.add([1, 2], [3, 4]), [4, 6])
+})

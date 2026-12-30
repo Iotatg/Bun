@@ -1,0 +1,10 @@
+// tests/kit/mime/avi/misc_test.pn — the misc cases for pano:kit/mime/avi
+
+import "pano:kit/test" as t
+import "pano:kit/mime/avi" as m
+
+t.suite("mime/avi / misc")
+
+t.test("avi carries its type", fn() {
+    t.eq(m.type, "video/x-msvideo")
+})

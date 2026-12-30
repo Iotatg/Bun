@@ -1,0 +1,10 @@
+// tests/kit/colors/indianred/luminance_test.pn — the luminance cases for pano:kit/colors/indianred
+
+import "pano:kit/test" as t
+import "pano:kit/colors/indianred" as m
+
+t.suite("colors/indianred / luminance")
+
+t.test("indianred has a luminance", fn() {
+    t.near(m.luminance(), 0.4549952941176471, 1e-6)
+})

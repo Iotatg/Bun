@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/insertion/all.pn — imports every case for pano:kit/algo/sort/insertion
+
+import "./sort_test" as sort_cases

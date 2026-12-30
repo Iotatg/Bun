@@ -1,0 +1,10 @@
+// tests/kit/units/angle/revolution/describe_test.pn — the describe cases for pano:kit/units/angle/revolution
+
+import "pano:kit/test" as t
+import "pano:kit/units/angle/revolution" as m
+
+t.suite("units/angle/revolution / describe")
+
+t.test("revolution describes a value", fn() {
+    t.eq(m.describe(3), "3 rev")
+})

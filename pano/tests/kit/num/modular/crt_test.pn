@@ -1,0 +1,10 @@
+// tests/kit/num/modular/crt_test.pn — the crt cases for pano:kit/num/modular
+
+import "pano:kit/test" as t
+import "pano:kit/num/modular" as m
+
+t.suite("num/modular / crt")
+
+t.test("modular joins congruences", fn() {
+    t.eq(m.crt(2, 3, 3, 5), 8)
+})

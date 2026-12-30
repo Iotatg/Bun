@@ -1,0 +1,22 @@
+// tests/kit/elements/mn/misc_test.pn — the misc cases for pano:kit/elements/mn
+
+import "pano:kit/test" as t
+import "pano:kit/elements/mn" as m
+
+t.suite("elements/mn / misc")
+
+t.test("Manganese has its atomic number", fn() {
+    t.eq(m.number, 25)
+})
+
+t.test("Manganese has its symbol", fn() {
+    t.eq(m.symbol, "Mn")
+})
+
+t.test("Manganese has its atomic mass", fn() {
+    t.near(m.mass, 54.938, 1e-6)
+})
+
+t.test("Manganese knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

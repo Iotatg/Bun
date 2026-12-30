@@ -1,0 +1,10 @@
+// tests/kit/num/gray_code/encode_test.pn — the encode cases for pano:kit/num/gray_code
+
+import "pano:kit/test" as t
+import "pano:kit/num/gray_code" as m
+
+t.suite("num/gray_code / encode")
+
+t.test("gray_code encodes", fn() {
+    t.eq(m.encode(3), 2)
+})

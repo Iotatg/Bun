@@ -1,0 +1,10 @@
+// tests/kit/colors/cornflowerblue/misc_test.pn — the misc cases for pano:kit/colors/cornflowerblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cornflowerblue" as m
+
+t.suite("colors/cornflowerblue / misc")
+
+t.test("cornflowerblue keeps its hex", fn() {
+    t.eq(m.hex, "6495ED")
+})

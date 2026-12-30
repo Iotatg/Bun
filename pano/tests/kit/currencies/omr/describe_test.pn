@@ -1,0 +1,10 @@
+// tests/kit/currencies/omr/describe_test.pn — the describe cases for pano:kit/currencies/omr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/omr" as m
+
+t.suite("currencies/omr / describe")
+
+t.test("OMR describes itself", fn() {
+    t.is_true(m.describe().contains("OMR"))
+})

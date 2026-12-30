@@ -1,0 +1,18 @@
+// tests/kit/finance/cagr/of_test.pn — the of cases for pano:kit/finance/cagr
+
+import "pano:kit/test" as t
+import "pano:kit/finance/cagr" as m
+
+t.suite("finance/cagr / of")
+
+t.test("cagr of a doubling in ten years", fn() {
+    t.near(m.of(100, 200, 10), 0.07177346253629313, 1e-9)
+})
+
+t.test("cagr of no growth", fn() {
+    t.near(m.of(100, 100, 5), 0.0, 1e-9)
+})
+
+t.test("cagr refuses zero years", fn() {
+    t.raises(fn() { m.of(100, 200, 0) })
+})

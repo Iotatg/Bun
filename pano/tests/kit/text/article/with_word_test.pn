@@ -1,0 +1,10 @@
+// tests/kit/text/article/with_word_test.pn — the with_word cases for pano:kit/text/article
+
+import "pano:kit/test" as t
+import "pano:kit/text/article" as m
+
+t.suite("text/article / with_word")
+
+t.test("article joins the word", fn() {
+    t.eq(m.with_word("egg"), "an egg")
+})

@@ -1,0 +1,4 @@
+// tests/kit/crypto/checksum/damm/all.pn — imports every case for pano:kit/crypto/checksum/damm
+
+import "./checksum_test" as checksum_cases
+import "./valid_test" as valid_cases

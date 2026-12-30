@@ -1,0 +1,9 @@
+// pano:kit/text/case/constant — CONSTANT_CASE from any spelling
+//
+// Words in upper case, joined by one underscore: the shape of a
+// constant in most languages that have one.
+import "pano:kit/text/words" as w
+
+export fn constant(text) {
+    return join(w.lower_words(text), "_").upper()
+}

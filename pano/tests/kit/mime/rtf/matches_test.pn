@@ -1,0 +1,14 @@
+// tests/kit/mime/rtf/matches_test.pn — the matches cases for pano:kit/mime/rtf
+
+import "pano:kit/test" as t
+import "pano:kit/mime/rtf" as m
+
+t.suite("mime/rtf / matches")
+
+t.test("rtf matches a path", fn() {
+    t.is_true(m.matches("file.rtf"))
+})
+
+t.test("rtf rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

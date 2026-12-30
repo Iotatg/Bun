@@ -1,0 +1,10 @@
+// tests/kit/currencies/lkr/format_test.pn — the format cases for pano:kit/currencies/lkr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/lkr" as m
+
+t.suite("currencies/lkr / format")
+
+t.test("LKR formats an amount", fn() {
+    t.eq(m.format(1234.5), "Rs1234.50")
+})

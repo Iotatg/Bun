@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/tamil/size_test.pn — the size cases for pano:kit/unicode/blocks/tamil
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/tamil" as m
+
+t.suite("unicode/blocks/tamil / size")
+
+t.test("Tamil counts its points", fn() {
+    t.eq(m.size(), 128)
+})

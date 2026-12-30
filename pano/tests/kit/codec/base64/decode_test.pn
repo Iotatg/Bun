@@ -1,0 +1,14 @@
+// tests/kit/codec/base64/decode_test.pn — the decode cases for pano:kit/codec/base64
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base64" as m
+
+t.suite("codec/base64 / decode")
+
+t.test("base64 decodes", fn() {
+    t.eq(m.decode("aGk="), "hi")
+})
+
+t.test("base64 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello world")), "hello world")
+})

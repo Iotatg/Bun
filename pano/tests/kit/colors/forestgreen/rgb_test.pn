@@ -1,0 +1,10 @@
+// tests/kit/colors/forestgreen/rgb_test.pn — the rgb cases for pano:kit/colors/forestgreen
+
+import "pano:kit/test" as t
+import "pano:kit/colors/forestgreen" as m
+
+t.suite("colors/forestgreen / rgb")
+
+t.test("forestgreen splits into rgb", fn() {
+    t.eq(m.rgb(), [34, 139, 34])
+})

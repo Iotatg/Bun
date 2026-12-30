@@ -1,0 +1,10 @@
+// tests/kit/units/volume/fluid_ounce_us/describe_test.pn — the describe cases for pano:kit/units/volume/fluid_ounce_us
+
+import "pano:kit/test" as t
+import "pano:kit/units/volume/fluid_ounce_us" as m
+
+t.suite("units/volume/fluid_ounce_us / describe")
+
+t.test("fluid_ounce_us describes a value", fn() {
+    t.eq(m.describe(3), "3 floz_us")
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/search/find_all_test.pn — the find_all cases for pano:kit/text/search
+
+import "pano:kit/test" as t
+import "pano:kit/text/search" as m
+
+t.suite("text/search / find_all")
+
+t.test("find_all lists every start", fn() {
+    t.eq(m.find_all("aaaa", "aa"), [0, 1, 2])
+})

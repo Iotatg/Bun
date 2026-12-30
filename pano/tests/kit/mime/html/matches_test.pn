@@ -1,0 +1,14 @@
+// tests/kit/mime/html/matches_test.pn — the matches cases for pano:kit/mime/html
+
+import "pano:kit/test" as t
+import "pano:kit/mime/html" as m
+
+t.suite("mime/html / matches")
+
+t.test("html matches a path", fn() {
+    t.is_true(m.matches("file.html"))
+})
+
+t.test("html rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

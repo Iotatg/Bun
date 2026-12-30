@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/kannada/contains_test.pn — the contains cases for pano:kit/unicode/blocks/kannada
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/kannada" as m
+
+t.suite("unicode/blocks/kannada / contains")
+
+t.test("Kannada contains its first point", fn() {
+    t.eq(m.contains(3200), true)
+})
+
+t.test("Kannada contains its last point", fn() {
+    t.eq(m.contains(3327), true)
+})
+
+t.test("Kannada rejects the point after", fn() {
+    t.eq(m.contains(3328), false)
+})

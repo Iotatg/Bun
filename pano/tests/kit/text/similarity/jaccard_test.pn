@@ -1,0 +1,10 @@
+// tests/kit/text/similarity/jaccard_test.pn — the jaccard cases for pano:kit/text/similarity
+
+import "pano:kit/test" as t
+import "pano:kit/text/similarity" as m
+
+t.suite("text/similarity / jaccard")
+
+t.test("similarity jaccard", fn() {
+    t.near(m.jaccard("abc", "abc"), 1.0, 1e-9)
+})

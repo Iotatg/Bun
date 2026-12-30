@@ -1,0 +1,10 @@
+// tests/kit/colors/darkblue/css_test.pn — the css cases for pano:kit/colors/darkblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkblue" as m
+
+t.suite("colors/darkblue / css")
+
+t.test("darkblue writes css", fn() {
+    t.eq(m.css(), "#00008b")
+})

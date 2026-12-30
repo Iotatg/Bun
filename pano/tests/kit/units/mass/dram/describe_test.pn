@@ -1,0 +1,10 @@
+// tests/kit/units/mass/dram/describe_test.pn — the describe cases for pano:kit/units/mass/dram
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/dram" as m
+
+t.suite("units/mass/dram / describe")
+
+t.test("dram describes a value", fn() {
+    t.eq(m.describe(3), "3 dr")
+})

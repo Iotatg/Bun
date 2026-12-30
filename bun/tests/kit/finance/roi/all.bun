@@ -1,4 +1,0 @@
-// tests/kit/finance/roi/all.bun — imports every case for bun:kit/finance/roi
-
-import "./of_test" as of_cases
-import "./percent_test" as percent_cases

@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/syriac/size_test.pn — the size cases for pano:kit/unicode/blocks/syriac
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/syriac" as m
+
+t.suite("unicode/blocks/syriac / size")
+
+t.test("Syriac counts its points", fn() {
+    t.eq(m.size(), 80)
+})

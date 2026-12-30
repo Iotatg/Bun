@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/columnar/encode_test.pn — the encode cases for pano:kit/crypto/cipher/columnar
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/columnar" as m
+
+t.suite("crypto/cipher/columnar / encode")
+
+t.test("columnar encodes", fn() {
+    t.eq(m.encode("HELLOWORLD", "KEY"), "EORHLODLWL")
+})

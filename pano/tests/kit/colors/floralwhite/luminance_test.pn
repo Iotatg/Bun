@@ -1,0 +1,10 @@
+// tests/kit/colors/floralwhite/luminance_test.pn — the luminance cases for pano:kit/colors/floralwhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/floralwhite" as m
+
+t.suite("colors/floralwhite / luminance")
+
+t.test("floralwhite has a luminance", fn() {
+    t.near(m.luminance(), 0.9817294117647059, 1e-6)
+})

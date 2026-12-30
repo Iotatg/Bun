@@ -1,0 +1,10 @@
+// tests/kit/codec/base62/decode_test.pn — the decode cases for pano:kit/codec/base62
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base62" as m
+
+t.suite("codec/base62 / decode")
+
+t.test("base62 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

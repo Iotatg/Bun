@@ -1,0 +1,10 @@
+// tests/kit/num/prime_factors/factorise_test.pn — the factorise cases for pano:kit/num/prime_factors
+
+import "pano:kit/test" as t
+import "pano:kit/num/prime_factors" as m
+
+t.suite("num/prime_factors / factorise")
+
+t.test("prime_factors groups powers", fn() {
+    t.eq(m.factorise(360), [[2, 3], [3, 2], [5, 1]])
+})

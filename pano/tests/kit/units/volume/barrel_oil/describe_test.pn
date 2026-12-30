@@ -1,0 +1,10 @@
+// tests/kit/units/volume/barrel_oil/describe_test.pn — the describe cases for pano:kit/units/volume/barrel_oil
+
+import "pano:kit/test" as t
+import "pano:kit/units/volume/barrel_oil" as m
+
+t.suite("units/volume/barrel_oil / describe")
+
+t.test("barrel_oil describes a value", fn() {
+    t.eq(m.describe(3), "3 bbl")
+})

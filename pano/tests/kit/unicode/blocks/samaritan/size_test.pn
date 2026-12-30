@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/samaritan/size_test.pn — the size cases for pano:kit/unicode/blocks/samaritan
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/samaritan" as m
+
+t.suite("unicode/blocks/samaritan / size")
+
+t.test("Samaritan counts its points", fn() {
+    t.eq(m.size(), 64)
+})

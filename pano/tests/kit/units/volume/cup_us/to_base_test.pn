@@ -1,0 +1,10 @@
+// tests/kit/units/volume/cup_us/to_base_test.pn — the to_base cases for pano:kit/units/volume/cup_us
+
+import "pano:kit/test" as t
+import "pano:kit/units/volume/cup_us" as m
+
+t.suite("units/volume/cup_us / to_base")
+
+t.test("cup_us is 0.2365882365 in the base unit", fn() {
+    t.near(m.to_base(1), 0.2365882365, 1e-9)
+})

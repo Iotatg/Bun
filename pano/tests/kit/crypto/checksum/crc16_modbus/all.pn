@@ -1,0 +1,3 @@
+// tests/kit/crypto/checksum/crc16_modbus/all.pn — imports every case for pano:kit/crypto/checksum/crc16_modbus
+
+import "./checksum_test" as checksum_cases

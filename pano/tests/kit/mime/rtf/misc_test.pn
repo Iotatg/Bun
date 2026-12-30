@@ -1,0 +1,10 @@
+// tests/kit/mime/rtf/misc_test.pn — the misc cases for pano:kit/mime/rtf
+
+import "pano:kit/test" as t
+import "pano:kit/mime/rtf" as m
+
+t.suite("mime/rtf / misc")
+
+t.test("rtf carries its type", fn() {
+    t.eq(m.type, "application/rtf")
+})

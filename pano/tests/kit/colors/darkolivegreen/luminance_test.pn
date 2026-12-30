@@ -1,0 +1,10 @@
+// tests/kit/colors/darkolivegreen/luminance_test.pn — the luminance cases for pano:kit/colors/darkolivegreen
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkolivegreen" as m
+
+t.suite("colors/darkolivegreen / luminance")
+
+t.test("darkolivegreen has a luminance", fn() {
+    t.near(m.luminance(), 0.3842776470588235, 1e-6)
+})

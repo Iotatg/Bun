@@ -1,0 +1,4 @@
+// tests/kit/geom/line/all.pn — imports every case for pano:kit/geom/line
+
+import "./at_test" as at_cases
+import "./slope_test" as slope_cases

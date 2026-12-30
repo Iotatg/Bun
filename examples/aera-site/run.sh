@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Start the AERA site with the Bun language runtime.
+# Start the AERA site with the Pano language runtime.
 set -euo pipefail
 cd "$(dirname "$0")"
 SCRIPT_DIR="$(pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-if [ -d "$REPO_ROOT/bun" ] && [ -f "$REPO_ROOT/bun/__init__.py" ]; then
-  BUN_SRC="${BUN_SRC:-$REPO_ROOT}"
+if [ -d "$REPO_ROOT/pano" ] && [ -f "$REPO_ROOT/pano/__init__.py" ]; then
+  PANO_SRC="${PANO_SRC:-$REPO_ROOT}"
 else
-  BUN_SRC="${BUN_SRC:-/root/work/bun-src/bun}"
+  PANO_SRC="${PANO_SRC:-/root/work/pano-src/pano}"
 fi
-exec env PYTHONPATH="$BUN_SRC${PYTHONPATH:+:$PYTHONPATH}" python3 -m bun server.bun "$@"
+exec env PYTHONPATH="$PANO_SRC${PYTHONPATH:+:$PYTHONPATH}" python3 -m pano server.pn "$@"

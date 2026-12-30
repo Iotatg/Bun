@@ -1,0 +1,45 @@
+// examples/kit_server.pn — a small HTTP service on the toolkit.
+//
+//   python3 -m pano examples/kit_server.pn [port]
+//
+//   GET  /health          {"ok": true, "uptime_ms": ...}
+//   GET  /user/:id        {"id": "7", "name": "user-7"}
+//   POST /echo            the JSON body, back
+//   GET  /assets/...      files under ./examples/public
+//
+// The middleware adds a request id to every answer and refuses a request
+// without a `content-type` on a POST, which is the smallest useful policy
+// rather than a framework.
+
+import "pano:web" as web
+import "pano:kit/server" as server
+import "pano:kit/args" as cli
+import "pano:kit/log" as log
+import "pano:kit/time" as time
+import "pano:kit/path" as path
+
+let parsed = cli.parse(args(), {"port": "int"})
+let port = cli.flag(parsed, "port", 8099)
+let started = time.now_ms()
+
+let app = server.app()
+server.use(app, fn(req) {
+    if req["method"] == "POST" and len(server.header(req, "content-type")) == 0 {
+        return server.bad_request("a POST needs a content-type")
+    }
+    return null
+})
+server.get(app, "/health", fn(req) {
+    return web.json({"ok": true, "uptime_ms": time.now_ms() - started})
+})
+server.get(app, "/user/:id", fn(req) {
+    let id = req["params"]["id"]
+    return web.json({"id": id, "name": "user-" + id})
+})
+server.post(app, "/echo", fn(req) {
+    return web.json(server.json_body(req))
+})
+server.static(app, "/assets", path.join_paths(path.dirname("examples/kit_server.pn"), "public"))
+
+log.info("listening", {"port": port})
+server.serve_forever(app, port, "127.0.0.1")

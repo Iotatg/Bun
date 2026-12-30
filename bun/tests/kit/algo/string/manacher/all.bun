@@ -1,3 +1,0 @@
-// tests/kit/algo/string/manacher/all.bun — imports every case for bun:kit/algo/string/manacher
-
-import "./longest_test" as longest_cases

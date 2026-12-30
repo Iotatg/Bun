@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/substitution/encode_test.pn — the encode cases for pano:kit/crypto/cipher/substitution
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/substitution" as m
+
+t.suite("crypto/cipher/substitution / encode")
+
+t.test("substitution encodes with a keyword", fn() {
+    t.eq(m.encode("abc", "zyx"), "zyx")
+})

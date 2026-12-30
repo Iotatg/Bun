@@ -1,0 +1,18 @@
+// tests/kit/num/totient/of_test.pn — the of cases for pano:kit/num/totient
+
+import "pano:kit/test" as t
+import "pano:kit/num/totient" as m
+
+t.suite("num/totient / of")
+
+t.test("totient of 9", fn() {
+    t.eq(m.of(9), 6)
+})
+
+t.test("totient of a prime", fn() {
+    t.eq(m.of(7), 6)
+})
+
+t.test("totient of one", fn() {
+    t.eq(m.of(1), 1)
+})

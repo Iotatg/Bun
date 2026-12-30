@@ -1,0 +1,10 @@
+// tests/kit/num/modular/power_test.pn — the power cases for pano:kit/num/modular
+
+import "pano:kit/test" as t
+import "pano:kit/num/modular" as m
+
+t.suite("num/modular / power")
+
+t.test("modular power", fn() {
+    t.eq(m.power(2, 10, 1000), 24)
+})

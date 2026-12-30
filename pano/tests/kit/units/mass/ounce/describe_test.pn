@@ -1,0 +1,10 @@
+// tests/kit/units/mass/ounce/describe_test.pn — the describe cases for pano:kit/units/mass/ounce
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/ounce" as m
+
+t.suite("units/mass/ounce / describe")
+
+t.test("ounce describes a value", fn() {
+    t.eq(m.describe(3), "3 oz")
+})

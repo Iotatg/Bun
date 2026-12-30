@@ -1,0 +1,10 @@
+// tests/kit/text/replace/squeeze_test.pn — the squeeze cases for pano:kit/text/replace
+
+import "pano:kit/test" as t
+import "pano:kit/text/replace" as m
+
+t.suite("text/replace / squeeze")
+
+t.test("squeeze folds runs", fn() {
+    t.eq(m.squeeze("aaab", "a"), "ab")
+})

@@ -1,0 +1,10 @@
+// tests/kit/data/trie/starts_with_test.pn — the starts_with cases for pano:kit/data/trie
+
+import "pano:kit/test" as t
+import "pano:kit/data/trie" as m
+
+t.suite("data/trie / starts_with")
+
+t.test("trie knows a prefix", fn() {
+    t.eq(m.starts_with(m.insert(m.new(), "cat"), "ca"), true)
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/goldenrod/luminance_test.pn — the luminance cases for pano:kit/colors/goldenrod
+
+import "pano:kit/test" as t
+import "pano:kit/colors/goldenrod" as m
+
+t.suite("colors/goldenrod / luminance")
+
+t.test("goldenrod has a luminance", fn() {
+    t.near(m.luminance(), 0.6535890196078431, 1e-6)
+})

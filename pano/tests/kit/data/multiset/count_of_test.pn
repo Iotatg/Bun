@@ -1,0 +1,14 @@
+// tests/kit/data/multiset/count_of_test.pn — the count_of cases for pano:kit/data/multiset
+
+import "pano:kit/test" as t
+import "pano:kit/data/multiset" as m
+
+t.suite("data/multiset / count_of")
+
+t.test("multiset counts repeats", fn() {
+    t.eq(m.count_of(m.add(m.add(m.new(), 1), 1), 1), 2)
+})
+
+t.test("multiset removes one", fn() {
+    t.eq(m.count_of(m.remove(m.add(m.new(), 1), 1), 1), 0)
+})

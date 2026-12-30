@@ -1,0 +1,10 @@
+// tests/kit/currencies/thb/describe_test.pn — the describe cases for pano:kit/currencies/thb
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/thb" as m
+
+t.suite("currencies/thb / describe")
+
+t.test("THB describes itself", fn() {
+    t.is_true(m.describe().contains("THB"))
+})

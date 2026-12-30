@@ -1,0 +1,14 @@
+// tests/kit/currencies/zar/misc_test.pn — the misc cases for pano:kit/currencies/zar
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/zar" as m
+
+t.suite("currencies/zar / misc")
+
+t.test("ZAR has its code", fn() {
+    t.eq(m.code, "ZAR")
+})
+
+t.test("ZAR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

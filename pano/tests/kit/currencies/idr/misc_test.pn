@@ -1,0 +1,14 @@
+// tests/kit/currencies/idr/misc_test.pn — the misc cases for pano:kit/currencies/idr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/idr" as m
+
+t.suite("currencies/idr / misc")
+
+t.test("IDR has its code", fn() {
+    t.eq(m.code, "IDR")
+})
+
+t.test("IDR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

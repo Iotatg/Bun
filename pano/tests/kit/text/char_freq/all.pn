@@ -1,0 +1,4 @@
+// tests/kit/text/char_freq/all.pn — imports every case for pano:kit/text/char_freq
+
+import "./counts_test" as counts_cases
+import "./top_test" as top_cases

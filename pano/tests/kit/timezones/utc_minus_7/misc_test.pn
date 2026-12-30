@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_minus_7/misc_test.pn — the misc cases for pano:kit/timezones/utc_minus_7
+
+import "pano:kit/test" as t
+import "pano:kit/timezones/utc_minus_7" as m
+
+t.suite("timezones/utc_minus_7 / misc")
+
+t.test("utc_minus_7 has its offset", fn() {
+    t.eq(m.offset_minutes, -420)
+})

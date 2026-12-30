@@ -1,0 +1,10 @@
+// tests/kit/mime/avif/misc_test.pn — the misc cases for pano:kit/mime/avif
+
+import "pano:kit/test" as t
+import "pano:kit/mime/avif" as m
+
+t.suite("mime/avif / misc")
+
+t.test("avif carries its type", fn() {
+    t.eq(m.type, "image/avif")
+})

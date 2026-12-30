@@ -1,0 +1,10 @@
+// tests/kit/colors/floralwhite/misc_test.pn — the misc cases for pano:kit/colors/floralwhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/floralwhite" as m
+
+t.suite("colors/floralwhite / misc")
+
+t.test("floralwhite keeps its hex", fn() {
+    t.eq(m.hex, "FFFAF0")
+})

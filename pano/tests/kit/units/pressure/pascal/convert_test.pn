@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/pascal/convert_test.pn — the convert cases for pano:kit/units/pressure/pascal
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/pascal" as m
+
+t.suite("units/pressure/pascal / convert")
+
+t.test("pascal converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

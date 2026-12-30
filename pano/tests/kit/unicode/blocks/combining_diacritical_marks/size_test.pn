@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/combining_diacritical_marks/size_test.pn — the size cases for pano:kit/unicode/blocks/combining_diacritical_marks
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/combining_diacritical_marks" as m
+
+t.suite("unicode/blocks/combining_diacritical_marks / size")
+
+t.test("Combining Diacritical Marks counts its points", fn() {
+    t.eq(m.size(), 112)
+})

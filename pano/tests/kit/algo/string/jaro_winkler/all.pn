@@ -1,0 +1,3 @@
+// tests/kit/algo/string/jaro_winkler/all.pn — imports every case for pano:kit/algo/string/jaro_winkler
+
+import "./similarity_test" as similarity_cases

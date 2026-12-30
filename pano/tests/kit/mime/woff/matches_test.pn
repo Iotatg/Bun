@@ -1,0 +1,14 @@
+// tests/kit/mime/woff/matches_test.pn — the matches cases for pano:kit/mime/woff
+
+import "pano:kit/test" as t
+import "pano:kit/mime/woff" as m
+
+t.suite("mime/woff / matches")
+
+t.test("woff matches a path", fn() {
+    t.is_true(m.matches("file.woff"))
+})
+
+t.test("woff rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

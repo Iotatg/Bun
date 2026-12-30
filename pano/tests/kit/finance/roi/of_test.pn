@@ -1,0 +1,14 @@
+// tests/kit/finance/roi/of_test.pn — the of cases for pano:kit/finance/roi
+
+import "pano:kit/test" as t
+import "pano:kit/finance/roi" as m
+
+t.suite("finance/roi / of")
+
+t.test("roi of a doubling", fn() {
+    t.near(m.of(200, 100), 1.0, 1e-9)
+})
+
+t.test("roi refuses a zero cost", fn() {
+    t.raises(fn() { m.of(1, 0) })
+})

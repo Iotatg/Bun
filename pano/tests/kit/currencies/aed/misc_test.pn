@@ -1,0 +1,14 @@
+// tests/kit/currencies/aed/misc_test.pn — the misc cases for pano:kit/currencies/aed
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/aed" as m
+
+t.suite("currencies/aed / misc")
+
+t.test("AED has its code", fn() {
+    t.eq(m.code, "AED")
+})
+
+t.test("AED knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

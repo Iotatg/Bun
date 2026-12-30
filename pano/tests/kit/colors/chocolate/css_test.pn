@@ -1,0 +1,10 @@
+// tests/kit/colors/chocolate/css_test.pn — the css cases for pano:kit/colors/chocolate
+
+import "pano:kit/test" as t
+import "pano:kit/colors/chocolate" as m
+
+t.suite("colors/chocolate / css")
+
+t.test("chocolate writes css", fn() {
+    t.eq(m.css(), "#d2691e")
+})

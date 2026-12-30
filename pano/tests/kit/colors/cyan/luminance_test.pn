@@ -1,0 +1,10 @@
+// tests/kit/colors/cyan/luminance_test.pn — the luminance cases for pano:kit/colors/cyan
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cyan" as m
+
+t.suite("colors/cyan / luminance")
+
+t.test("cyan has a luminance", fn() {
+    t.near(m.luminance(), 0.7873999999999999, 1e-6)
+})

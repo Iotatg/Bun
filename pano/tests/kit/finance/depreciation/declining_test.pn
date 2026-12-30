@@ -1,0 +1,10 @@
+// tests/kit/finance/depreciation/declining_test.pn — the declining cases for pano:kit/finance/depreciation
+
+import "pano:kit/test" as t
+import "pano:kit/finance/depreciation" as m
+
+t.suite("finance/depreciation / declining")
+
+t.test("depreciation declining", fn() {
+    t.near(m.declining(10000, 0.2, 1), 8000.0, 1e-9)
+})

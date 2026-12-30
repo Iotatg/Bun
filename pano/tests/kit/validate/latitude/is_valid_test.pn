@@ -1,0 +1,18 @@
+// tests/kit/validate/latitude/is_valid_test.pn — the is_valid cases for pano:kit/validate/latitude
+
+import "pano:kit/test" as t
+import "pano:kit/validate/latitude" as m
+
+t.suite("validate/latitude / is_valid")
+
+t.test("latitude accepts the equator", fn() {
+    t.eq(m.is_valid(0), true)
+})
+
+t.test("latitude accepts the north pole", fn() {
+    t.eq(m.is_valid(90), true)
+})
+
+t.test("latitude rejects 91", fn() {
+    t.eq(m.is_valid(91), false)
+})

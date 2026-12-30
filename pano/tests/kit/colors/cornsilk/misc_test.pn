@@ -1,0 +1,10 @@
+// tests/kit/colors/cornsilk/misc_test.pn — the misc cases for pano:kit/colors/cornsilk
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cornsilk" as m
+
+t.suite("colors/cornsilk / misc")
+
+t.test("cornsilk keeps its hex", fn() {
+    t.eq(m.hex, "FFF8DC")
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/cornsilk/luminance_test.pn — the luminance cases for pano:kit/colors/cornsilk
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cornsilk" as m
+
+t.suite("colors/cornsilk / luminance")
+
+t.test("cornsilk has a luminance", fn() {
+    t.near(m.luminance(), 0.9704572549019607, 1e-6)
+})

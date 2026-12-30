@@ -1,0 +1,10 @@
+// tests/kit/num/digit_product/persistence_test.pn — the persistence cases for pano:kit/num/digit_product
+
+import "pano:kit/test" as t
+import "pano:kit/num/digit_product" as m
+
+t.suite("num/digit_product / persistence")
+
+t.test("digit_product counts persistence", fn() {
+    t.eq(m.persistence(39), 3)
+})

@@ -1,0 +1,10 @@
+// tests/kit/cli/spinner/line_test.pn — the line cases for pano:kit/cli/spinner
+
+import "pano:kit/test" as t
+import "pano:kit/cli/spinner" as m
+
+t.suite("cli/spinner / line")
+
+t.test("spinner adds a label", fn() {
+    t.eq(m.line(0, "work"), "| work")
+})

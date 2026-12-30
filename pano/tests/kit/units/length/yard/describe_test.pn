@@ -1,0 +1,10 @@
+// tests/kit/units/length/yard/describe_test.pn — the describe cases for pano:kit/units/length/yard
+
+import "pano:kit/test" as t
+import "pano:kit/units/length/yard" as m
+
+t.suite("units/length/yard / describe")
+
+t.test("yard describes a value", fn() {
+    t.eq(m.describe(3), "3 yd")
+})

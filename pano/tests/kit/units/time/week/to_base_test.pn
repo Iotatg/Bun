@@ -1,0 +1,10 @@
+// tests/kit/units/time/week/to_base_test.pn — the to_base cases for pano:kit/units/time/week
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/week" as m
+
+t.suite("units/time/week / to_base")
+
+t.test("week is 604800.0 in the base unit", fn() {
+    t.near(m.to_base(1), 604800.0, 1e-9)
+})

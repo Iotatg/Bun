@@ -1,0 +1,14 @@
+// tests/kit/currencies/usd/misc_test.pn — the misc cases for pano:kit/currencies/usd
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/usd" as m
+
+t.suite("currencies/usd / misc")
+
+t.test("USD has its code", fn() {
+    t.eq(m.code, "USD")
+})
+
+t.test("USD knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,10 @@
+// tests/kit/data/queue/dequeue_test.pn — the dequeue cases for pano:kit/data/queue
+
+import "pano:kit/test" as t
+import "pano:kit/data/queue" as m
+
+t.suite("data/queue / dequeue")
+
+t.test("queue keeps its order", fn() {
+    t.eq(m.dequeue(m.enqueue(m.enqueue(m.new(), 1), 2)), {"some": 1})
+})

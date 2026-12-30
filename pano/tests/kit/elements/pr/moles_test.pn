@@ -1,0 +1,10 @@
+// tests/kit/elements/pr/moles_test.pn — the moles cases for pano:kit/elements/pr
+
+import "pano:kit/test" as t
+import "pano:kit/elements/pr" as m
+
+t.suite("elements/pr / moles")
+
+t.test("Praseodymium counts moles", fn() {
+    t.near(m.moles(140.91), 1.0, 1e-9)
+})

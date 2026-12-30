@@ -1,0 +1,10 @@
+// tests/kit/currencies/gbp/format_test.pn — the format cases for pano:kit/currencies/gbp
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/gbp" as m
+
+t.suite("currencies/gbp / format")
+
+t.test("GBP formats an amount", fn() {
+    t.eq(m.format(1234.5), "£1234.50")
+})

@@ -1,0 +1,10 @@
+// tests/kit/num/percent/apply_test.pn — the apply cases for pano:kit/num/percent
+
+import "pano:kit/test" as t
+import "pano:kit/num/percent" as m
+
+t.suite("num/percent / apply")
+
+t.test("percent applies a rate", fn() {
+    t.near(m.apply(200, 10), 220.0, 1e-9)
+})

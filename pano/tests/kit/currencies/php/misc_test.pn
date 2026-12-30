@@ -1,0 +1,14 @@
+// tests/kit/currencies/php/misc_test.pn — the misc cases for pano:kit/currencies/php
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/php" as m
+
+t.suite("currencies/php / misc")
+
+t.test("PHP has its code", fn() {
+    t.eq(m.code, "PHP")
+})
+
+t.test("PHP knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

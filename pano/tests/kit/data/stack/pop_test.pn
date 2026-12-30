@@ -1,0 +1,10 @@
+// tests/kit/data/stack/pop_test.pn — the pop cases for pano:kit/data/stack
+
+import "pano:kit/test" as t
+import "pano:kit/data/stack" as m
+
+t.suite("data/stack / pop")
+
+t.test("stack pops what it pushed", fn() {
+    t.eq(m.pop(m.push(m.push(m.new(), 1), 2)), {"some": 2})
+})

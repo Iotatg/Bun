@@ -1,0 +1,4 @@
+// tests/kit/cli/confirm/all.pn — imports every case for pano:kit/cli/confirm
+
+import "./ask_test" as ask_cases
+import "./parse_test" as parse_cases

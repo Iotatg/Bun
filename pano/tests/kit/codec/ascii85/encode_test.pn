@@ -1,0 +1,10 @@
+// tests/kit/codec/ascii85/encode_test.pn — the encode cases for pano:kit/codec/ascii85
+
+import "pano:kit/test" as t
+import "pano:kit/codec/ascii85" as m
+
+t.suite("codec/ascii85 / encode")
+
+t.test("ascii85 encodes", fn() {
+    t.eq(m.encode("hello"), "BOu!rDZ")
+})

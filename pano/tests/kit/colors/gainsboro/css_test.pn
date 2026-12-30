@@ -1,0 +1,10 @@
+// tests/kit/colors/gainsboro/css_test.pn — the css cases for pano:kit/colors/gainsboro
+
+import "pano:kit/test" as t
+import "pano:kit/colors/gainsboro" as m
+
+t.suite("colors/gainsboro / css")
+
+t.test("gainsboro writes css", fn() {
+    t.eq(m.css(), "#dcdcdc")
+})

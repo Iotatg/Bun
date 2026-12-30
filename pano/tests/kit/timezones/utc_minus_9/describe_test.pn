@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc_minus_9/describe_test.pn — the describe cases for pano:kit/timezones/utc_minus_9
+
+import "pano:kit/test" as t
+import "pano:kit/timezones/utc_minus_9" as m
+
+t.suite("timezones/utc_minus_9 / describe")
+
+t.test("utc_minus_9 describes itself", fn() {
+    t.eq(m.describe(), "UTC-09:00")
+})

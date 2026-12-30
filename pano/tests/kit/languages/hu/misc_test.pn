@@ -1,0 +1,14 @@
+// tests/kit/languages/hu/misc_test.pn — the misc cases for pano:kit/languages/hu
+
+import "pano:kit/test" as t
+import "pano:kit/languages/hu" as m
+
+t.suite("languages/hu / misc")
+
+t.test("Hungarian has its code", fn() {
+    t.eq(m.code, "hu")
+})
+
+t.test("Hungarian knows its native name", fn() {
+    t.eq(m.native_name, "Magyar")
+})

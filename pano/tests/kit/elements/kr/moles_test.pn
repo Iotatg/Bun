@@ -1,0 +1,10 @@
+// tests/kit/elements/kr/moles_test.pn — the moles cases for pano:kit/elements/kr
+
+import "pano:kit/test" as t
+import "pano:kit/elements/kr" as m
+
+t.suite("elements/kr / moles")
+
+t.test("Krypton counts moles", fn() {
+    t.near(m.moles(83.798), 1.0, 1e-9)
+})

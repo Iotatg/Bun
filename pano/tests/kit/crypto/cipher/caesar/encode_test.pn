@@ -1,0 +1,18 @@
+// tests/kit/crypto/cipher/caesar/encode_test.pn — the encode cases for pano:kit/crypto/cipher/caesar
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/caesar" as m
+
+t.suite("crypto/cipher/caesar / encode")
+
+t.test("caesar shifts forward", fn() {
+    t.eq(m.encode("abc", 3), "def")
+})
+
+t.test("caesar wraps around", fn() {
+    t.eq(m.encode("xyz", 3), "abc")
+})
+
+t.test("caesar keeps case", fn() {
+    t.eq(m.encode("AbC", 1), "BcD")
+})

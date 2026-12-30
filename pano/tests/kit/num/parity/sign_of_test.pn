@@ -1,0 +1,10 @@
+// tests/kit/num/parity/sign_of_test.pn — the sign_of cases for pano:kit/num/parity
+
+import "pano:kit/test" as t
+import "pano:kit/num/parity" as m
+
+t.suite("num/parity / sign_of")
+
+t.test("parity gives a sign", fn() {
+    t.eq(m.sign_of(-7), -1)
+})

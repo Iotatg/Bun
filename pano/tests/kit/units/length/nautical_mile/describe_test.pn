@@ -1,0 +1,10 @@
+// tests/kit/units/length/nautical_mile/describe_test.pn — the describe cases for pano:kit/units/length/nautical_mile
+
+import "pano:kit/test" as t
+import "pano:kit/units/length/nautical_mile" as m
+
+t.suite("units/length/nautical_mile / describe")
+
+t.test("nautical_mile describes a value", fn() {
+    t.eq(m.describe(3), "3 nmi")
+})

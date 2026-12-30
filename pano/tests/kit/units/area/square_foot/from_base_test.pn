@@ -1,0 +1,10 @@
+// tests/kit/units/area/square_foot/from_base_test.pn — the from_base cases for pano:kit/units/area/square_foot
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/square_foot" as m
+
+t.suite("units/area/square_foot / from_base")
+
+t.test("square_foot comes back from the base unit", fn() {
+    t.near(m.from_base(0.09290304), 1.0, 1e-9)
+})

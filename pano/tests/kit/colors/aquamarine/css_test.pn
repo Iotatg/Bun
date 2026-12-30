@@ -1,0 +1,10 @@
+// tests/kit/colors/aquamarine/css_test.pn — the css cases for pano:kit/colors/aquamarine
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aquamarine" as m
+
+t.suite("colors/aquamarine / css")
+
+t.test("aquamarine writes css", fn() {
+    t.eq(m.css(), "#7fffd4")
+})

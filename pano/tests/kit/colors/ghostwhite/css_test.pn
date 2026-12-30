@@ -1,0 +1,10 @@
+// tests/kit/colors/ghostwhite/css_test.pn — the css cases for pano:kit/colors/ghostwhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/ghostwhite" as m
+
+t.suite("colors/ghostwhite / css")
+
+t.test("ghostwhite writes css", fn() {
+    t.eq(m.css(), "#f8f8ff")
+})

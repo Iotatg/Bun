@@ -1,0 +1,10 @@
+// tests/kit/colors/chocolate/luminance_test.pn — the luminance cases for pano:kit/colors/chocolate
+
+import "pano:kit/test" as t
+import "pano:kit/colors/chocolate" as m
+
+t.suite("colors/chocolate / luminance")
+
+t.test("chocolate has a luminance", fn() {
+    t.near(m.luminance(), 0.4780705882352941, 1e-6)
+})

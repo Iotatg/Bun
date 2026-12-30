@@ -1,4 +1,0 @@
-// tests/kit/geom/line/all.bun — imports every case for bun:kit/geom/line
-
-import "./at_test" as at_cases
-import "./slope_test" as slope_cases

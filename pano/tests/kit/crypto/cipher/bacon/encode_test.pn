@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/bacon/encode_test.pn — the encode cases for pano:kit/crypto/cipher/bacon
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/bacon" as m
+
+t.suite("crypto/cipher/bacon / encode")
+
+t.test("bacon encodes a letter", fn() {
+    t.eq(m.encode("a"), "aaaaa")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/length/chain/to_base_test.pn — the to_base cases for pano:kit/units/length/chain
+
+import "pano:kit/test" as t
+import "pano:kit/units/length/chain" as m
+
+t.suite("units/length/chain / to_base")
+
+t.test("chain is 20.1168 in the base unit", fn() {
+    t.near(m.to_base(1), 20.1168, 1e-9)
+})

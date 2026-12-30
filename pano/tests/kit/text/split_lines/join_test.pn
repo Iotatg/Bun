@@ -1,0 +1,10 @@
+// tests/kit/text/split_lines/join_test.pn — the join cases for pano:kit/text/split_lines
+
+import "pano:kit/test" as t
+import "pano:kit/text/split_lines" as m
+
+t.suite("text/split_lines / join")
+
+t.test("split_lines joins", fn() {
+    t.eq(m.join(["a", "b"]), "a\nb")
+})

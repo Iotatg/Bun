@@ -1,0 +1,14 @@
+// tests/kit/time/date_parse/parse_test.pn — the parse cases for pano:kit/time/date_parse
+
+import "pano:kit/test" as t
+import "pano:kit/time/date_parse" as m
+
+t.suite("time/date_parse / parse")
+
+t.test("date_parse reads a date", fn() {
+    t.eq(m.parse("2024-02-29"), [2024, 2, 29])
+})
+
+t.test("date_parse refuses a short form", fn() {
+    t.raises(fn() { m.parse("24-2-9") })
+})

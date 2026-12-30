@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/vin/checksum_test.pn — the checksum cases for pano:kit/crypto/checksum/vin
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/checksum/vin" as m
+
+t.suite("crypto/checksum/vin / checksum")
+
+t.test("vin computes a check digit", fn() {
+    t.eq(m.checksum("1M8GDM9AXKP042788"), "X")
+})

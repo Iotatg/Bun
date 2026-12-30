@@ -1,0 +1,10 @@
+// tests/kit/colors/bisque/rgb_test.pn — the rgb cases for pano:kit/colors/bisque
+
+import "pano:kit/test" as t
+import "pano:kit/colors/bisque" as m
+
+t.suite("colors/bisque / rgb")
+
+t.test("bisque splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 228, 196])
+})

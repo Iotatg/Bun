@@ -1,0 +1,10 @@
+// tests/kit/mime/woff/misc_test.pn — the misc cases for pano:kit/mime/woff
+
+import "pano:kit/test" as t
+import "pano:kit/mime/woff" as m
+
+t.suite("mime/woff / misc")
+
+t.test("woff carries its type", fn() {
+    t.eq(m.type, "font/woff")
+})

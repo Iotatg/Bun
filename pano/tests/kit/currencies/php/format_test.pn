@@ -1,0 +1,10 @@
+// tests/kit/currencies/php/format_test.pn — the format cases for pano:kit/currencies/php
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/php" as m
+
+t.suite("currencies/php / format")
+
+t.test("PHP formats an amount", fn() {
+    t.eq(m.format(1234.5), "₱1234.50")
+})

@@ -168,12 +168,12 @@
     anatomyIO.observe(anatomy);
   }
 
-  /* ── Product data from the Bun API ──────────────────────────────── */
+  /* ── Product data from the Pano API ──────────────────────────────── */
   const specsList = document.getElementById("specsList");
   const heroPrice = document.getElementById("hero-price");
   const reservePrice = document.getElementById("reserve-price");
   const reservedCount = document.getElementById("reserved-count");
-  // GitHub Pages serves the same page without the Bun API; the static
+  // GitHub Pages serves the same page without the Pano API; the static
   // markup already carries the specs, so skip the request there.
   const staticPreview =
     /\.github\.io$/.test(location.hostname) || location.protocol === "file:";

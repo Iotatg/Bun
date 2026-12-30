@@ -1,0 +1,10 @@
+// tests/kit/currencies/aed/describe_test.pn — the describe cases for pano:kit/currencies/aed
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/aed" as m
+
+t.suite("currencies/aed / describe")
+
+t.test("AED describes itself", fn() {
+    t.is_true(m.describe().contains("AED"))
+})

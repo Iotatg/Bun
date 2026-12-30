@@ -1,0 +1,10 @@
+// tests/kit/cli/confirm/ask_test.pn — the ask cases for pano:kit/cli/confirm
+
+import "pano:kit/test" as t
+import "pano:kit/cli/confirm" as m
+
+t.suite("cli/confirm / ask")
+
+t.test("confirm asks with a default", fn() {
+    t.eq(m.ask("Go?", true), "Go? [Y/n] ")
+})

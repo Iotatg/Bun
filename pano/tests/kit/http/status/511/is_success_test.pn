@@ -1,0 +1,10 @@
+// tests/kit/http/status/511/is_success_test.pn — the is_success cases for pano:kit/http/status/511
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/511" as m
+
+t.suite("http/status/511 / is_success")
+
+t.test("511 knows success", fn() {
+    t.eq(m.is_success(), false)
+})

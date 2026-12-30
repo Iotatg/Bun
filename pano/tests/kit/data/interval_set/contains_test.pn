@@ -1,0 +1,10 @@
+// tests/kit/data/interval_set/contains_test.pn — the contains cases for pano:kit/data/interval_set
+
+import "pano:kit/test" as t
+import "pano:kit/data/interval_set" as m
+
+t.suite("data/interval_set / contains")
+
+t.test("intervals contain a value", fn() {
+    t.eq(m.contains(m.add(m.new(), 2, 5), 3), true)
+})

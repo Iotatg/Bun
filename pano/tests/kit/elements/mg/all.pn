@@ -1,0 +1,4 @@
+// tests/kit/elements/mg/all.pn — imports every case for pano:kit/elements/mg
+
+import "./misc_test" as misc_cases
+import "./moles_test" as moles_cases

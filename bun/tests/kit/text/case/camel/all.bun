@@ -1,3 +1,0 @@
-// tests/kit/text/case/camel/all.bun — imports every case for bun:kit/text/case/camel
-
-import "./camel_test" as camel_cases

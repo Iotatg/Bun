@@ -1,0 +1,14 @@
+// tests/kit/currencies/jpy/misc_test.pn — the misc cases for pano:kit/currencies/jpy
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/jpy" as m
+
+t.suite("currencies/jpy / misc")
+
+t.test("JPY has its code", fn() {
+    t.eq(m.code, "JPY")
+})
+
+t.test("JPY knows its decimals", fn() {
+    t.eq(m.decimals, 0)
+})

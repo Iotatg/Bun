@@ -1,0 +1,10 @@
+// tests/kit/colors/darkcyan/rgb_test.pn — the rgb cases for pano:kit/colors/darkcyan
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkcyan" as m
+
+t.suite("colors/darkcyan / rgb")
+
+t.test("darkcyan splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 139, 139])
+})

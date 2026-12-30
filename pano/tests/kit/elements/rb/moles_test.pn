@@ -1,0 +1,10 @@
+// tests/kit/elements/rb/moles_test.pn — the moles cases for pano:kit/elements/rb
+
+import "pano:kit/test" as t
+import "pano:kit/elements/rb" as m
+
+t.suite("elements/rb / moles")
+
+t.test("Rubidium counts moles", fn() {
+    t.near(m.moles(85.468), 1.0, 1e-9)
+})

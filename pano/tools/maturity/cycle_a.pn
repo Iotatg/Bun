@@ -1,0 +1,4 @@
+// One half of a deliberately cyclic import graph.
+import "./cycle_b.pn" as b
+
+print("a")

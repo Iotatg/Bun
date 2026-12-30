@@ -1,0 +1,10 @@
+// tests/kit/colors/coral/luminance_test.pn — the luminance cases for pano:kit/colors/coral
+
+import "pano:kit/test" as t
+import "pano:kit/colors/coral" as m
+
+t.suite("colors/coral / luminance")
+
+t.test("coral has a luminance", fn() {
+    t.near(m.luminance(), 0.5914486274509804, 1e-6)
+})

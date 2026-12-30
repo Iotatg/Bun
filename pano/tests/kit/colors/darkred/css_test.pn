@@ -1,0 +1,10 @@
+// tests/kit/colors/darkred/css_test.pn — the css cases for pano:kit/colors/darkred
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkred" as m
+
+t.suite("colors/darkred / css")
+
+t.test("darkred writes css", fn() {
+    t.eq(m.css(), "#8b0000")
+})

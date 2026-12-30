@@ -1,0 +1,10 @@
+// tests/kit/currencies/ghs/format_test.pn — the format cases for pano:kit/currencies/ghs
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ghs" as m
+
+t.suite("currencies/ghs / format")
+
+t.test("GHS formats an amount", fn() {
+    t.eq(m.format(1234.5), "₵1234.50")
+})

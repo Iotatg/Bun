@@ -1,0 +1,14 @@
+// tests/kit/currencies/dkk/misc_test.pn — the misc cases for pano:kit/currencies/dkk
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/dkk" as m
+
+t.suite("currencies/dkk / misc")
+
+t.test("DKK has its code", fn() {
+    t.eq(m.code, "DKK")
+})
+
+t.test("DKK knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,9 @@
+// A friendly first Pano program.
+fn greet(name) {
+    return "Hello, " + name + "!"
+}
+
+let names = ["World", "Pano", "Coder"]
+for name in names {
+    print(greet(name))
+}

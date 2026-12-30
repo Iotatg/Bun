@@ -1,0 +1,14 @@
+// tests/kit/validate/mime_type/is_valid_test.pn — the is_valid cases for pano:kit/validate/mime_type
+
+import "pano:kit/test" as t
+import "pano:kit/validate/mime_type" as m
+
+t.suite("validate/mime_type / is_valid")
+
+t.test("mime_type accepts json", fn() {
+    t.eq(m.is_valid("application/json"), true)
+})
+
+t.test("mime_type rejects a missing slash", fn() {
+    t.eq(m.is_valid("json"), false)
+})

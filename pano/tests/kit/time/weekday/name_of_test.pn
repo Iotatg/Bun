@@ -1,0 +1,10 @@
+// tests/kit/time/weekday/name_of_test.pn — the name_of cases for pano:kit/time/weekday
+
+import "pano:kit/test" as t
+import "pano:kit/time/weekday" as m
+
+t.suite("time/weekday / name_of")
+
+t.test("weekday names a day", fn() {
+    t.eq(m.name_of(2024, 1, 1), "Monday")
+})

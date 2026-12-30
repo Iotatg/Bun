@@ -1,0 +1,14 @@
+// tests/kit/mime/avi/matches_test.pn — the matches cases for pano:kit/mime/avi
+
+import "pano:kit/test" as t
+import "pano:kit/mime/avi" as m
+
+t.suite("mime/avi / matches")
+
+t.test("avi matches a path", fn() {
+    t.is_true(m.matches("file.avi"))
+})
+
+t.test("avi rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

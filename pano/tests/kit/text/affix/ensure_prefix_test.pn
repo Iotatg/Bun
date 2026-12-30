@@ -1,0 +1,14 @@
+// tests/kit/text/affix/ensure_prefix_test.pn — the ensure_prefix cases for pano:kit/text/affix
+
+import "pano:kit/test" as t
+import "pano:kit/text/affix" as m
+
+t.suite("text/affix / ensure_prefix")
+
+t.test("ensure_prefix adds once", fn() {
+    t.eq(m.ensure_prefix("b", "a"), "ab")
+})
+
+t.test("ensure_prefix is idempotent", fn() {
+    t.eq(m.ensure_prefix("ab", "a"), "ab")
+})

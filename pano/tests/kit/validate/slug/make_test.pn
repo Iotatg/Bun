@@ -1,0 +1,10 @@
+// tests/kit/validate/slug/make_test.pn — the make cases for pano:kit/validate/slug
+
+import "pano:kit/test" as t
+import "pano:kit/validate/slug" as m
+
+t.suite("validate/slug / make")
+
+t.test("slug makes one", fn() {
+    t.eq(m.make("Hello, World!"), "hello-world")
+})

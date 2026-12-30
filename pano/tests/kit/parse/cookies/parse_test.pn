@@ -1,0 +1,10 @@
+// tests/kit/parse/cookies/parse_test.pn — the parse cases for pano:kit/parse/cookies
+
+import "pano:kit/test" as t
+import "pano:kit/parse/cookies" as m
+
+t.suite("parse/cookies / parse")
+
+t.test("cookies parse two", fn() {
+    t.eq(m.parse("a=1; b=2")["b"], "2")
+})

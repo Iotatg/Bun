@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/thaana/size_test.pn — the size cases for pano:kit/unicode/blocks/thaana
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/thaana" as m
+
+t.suite("unicode/blocks/thaana / size")
+
+t.test("Thaana counts its points", fn() {
+    t.eq(m.size(), 64)
+})

@@ -1,0 +1,4 @@
+// tests/kit/text/reading_time/all.pn — imports every case for pano:kit/text/reading_time
+
+import "./minutes_test" as minutes_cases
+import "./seconds_test" as seconds_cases

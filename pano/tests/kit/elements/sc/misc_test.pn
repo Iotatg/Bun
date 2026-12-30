@@ -1,0 +1,22 @@
+// tests/kit/elements/sc/misc_test.pn — the misc cases for pano:kit/elements/sc
+
+import "pano:kit/test" as t
+import "pano:kit/elements/sc" as m
+
+t.suite("elements/sc / misc")
+
+t.test("Scandium has its atomic number", fn() {
+    t.eq(m.number, 21)
+})
+
+t.test("Scandium has its symbol", fn() {
+    t.eq(m.symbol, "Sc")
+})
+
+t.test("Scandium has its atomic mass", fn() {
+    t.near(m.mass, 44.956, 1e-6)
+})
+
+t.test("Scandium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

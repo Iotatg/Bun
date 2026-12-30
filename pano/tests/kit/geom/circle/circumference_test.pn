@@ -1,0 +1,10 @@
+// tests/kit/geom/circle/circumference_test.pn — the circumference cases for pano:kit/geom/circle
+
+import "pano:kit/test" as t
+import "pano:kit/geom/circle" as m
+
+t.suite("geom/circle / circumference")
+
+t.test("circle measures circumference", fn() {
+    t.near(m.circumference(2), 12.566370614359172, 1e-9)
+})

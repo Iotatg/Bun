@@ -1,0 +1,10 @@
+// tests/kit/colors/goldenrod/misc_test.pn — the misc cases for pano:kit/colors/goldenrod
+
+import "pano:kit/test" as t
+import "pano:kit/colors/goldenrod" as m
+
+t.suite("colors/goldenrod / misc")
+
+t.test("goldenrod keeps its hex", fn() {
+    t.eq(m.hex, "DAA520")
+})

@@ -1,0 +1,5 @@
+// tests/kit/currencies/cny/all.pn — imports every case for pano:kit/currencies/cny
+
+import "./describe_test" as describe_cases
+import "./format_test" as format_cases
+import "./misc_test" as misc_cases

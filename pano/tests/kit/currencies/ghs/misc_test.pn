@@ -1,0 +1,14 @@
+// tests/kit/currencies/ghs/misc_test.pn — the misc cases for pano:kit/currencies/ghs
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ghs" as m
+
+t.suite("currencies/ghs / misc")
+
+t.test("GHS has its code", fn() {
+    t.eq(m.code, "GHS")
+})
+
+t.test("GHS knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

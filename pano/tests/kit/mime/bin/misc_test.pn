@@ -1,0 +1,10 @@
+// tests/kit/mime/bin/misc_test.pn — the misc cases for pano:kit/mime/bin
+
+import "pano:kit/test" as t
+import "pano:kit/mime/bin" as m
+
+t.suite("mime/bin / misc")
+
+t.test("bin carries its type", fn() {
+    t.eq(m.type, "application/octet-stream")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/area/hectare/from_base_test.pn — the from_base cases for pano:kit/units/area/hectare
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/hectare" as m
+
+t.suite("units/area/hectare / from_base")
+
+t.test("hectare comes back from the base unit", fn() {
+    t.near(m.from_base(10000.0), 1.0, 1e-9)
+})

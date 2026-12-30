@@ -1,0 +1,10 @@
+// tests/kit/text/wrap/words_test.pn — the words cases for pano:kit/text/wrap
+
+import "pano:kit/test" as t
+import "pano:kit/text/wrap" as m
+
+t.suite("text/wrap / words")
+
+t.test("wrap packs words", fn() {
+    t.eq(m.words("one two three", 7), "one two\nthree")
+})

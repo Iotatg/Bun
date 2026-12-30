@@ -1,0 +1,10 @@
+// tests/kit/algo/string/lcsubstring/length_test.pn — the length cases for pano:kit/algo/string/lcsubstring
+
+import "pano:kit/test" as t
+import "pano:kit/algo/string/lcsubstring" as m
+
+t.suite("algo/string/lcsubstring / length")
+
+t.test("lcsubstring counts a run", fn() {
+    t.eq(m.length("abcdef", "zabcf"), 3)
+})

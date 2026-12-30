@@ -1,0 +1,14 @@
+// tests/kit/languages/ig/misc_test.pn — the misc cases for pano:kit/languages/ig
+
+import "pano:kit/test" as t
+import "pano:kit/languages/ig" as m
+
+t.suite("languages/ig / misc")
+
+t.test("Igbo has its code", fn() {
+    t.eq(m.code, "ig")
+})
+
+t.test("Igbo knows its native name", fn() {
+    t.eq(m.native_name, "Igbo")
+})

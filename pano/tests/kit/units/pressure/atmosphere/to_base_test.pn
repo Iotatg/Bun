@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/atmosphere/to_base_test.pn — the to_base cases for pano:kit/units/pressure/atmosphere
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/atmosphere" as m
+
+t.suite("units/pressure/atmosphere / to_base")
+
+t.test("atmosphere is 101325.0 in the base unit", fn() {
+    t.near(m.to_base(1), 101325.0, 1e-9)
+})

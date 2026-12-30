@@ -1,0 +1,10 @@
+// tests/kit/colors/honeydew/luminance_test.pn — the luminance cases for pano:kit/colors/honeydew
+
+import "pano:kit/test" as t
+import "pano:kit/colors/honeydew" as m
+
+t.suite("colors/honeydew / luminance")
+
+t.test("honeydew has a luminance", fn() {
+    t.near(m.luminance(), 0.9832470588235294, 1e-6)
+})

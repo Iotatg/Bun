@@ -1,0 +1,14 @@
+// tests/kit/currencies/eur/misc_test.pn — the misc cases for pano:kit/currencies/eur
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/eur" as m
+
+t.suite("currencies/eur / misc")
+
+t.test("EUR has its code", fn() {
+    t.eq(m.code, "EUR")
+})
+
+t.test("EUR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/energy/kilocalorie/describe_test.pn — the describe cases for pano:kit/units/energy/kilocalorie
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/kilocalorie" as m
+
+t.suite("units/energy/kilocalorie / describe")
+
+t.test("kilocalorie describes a value", fn() {
+    t.eq(m.describe(3), "3 kcal")
+})

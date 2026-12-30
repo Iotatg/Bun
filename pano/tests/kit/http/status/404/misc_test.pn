@@ -1,0 +1,14 @@
+// tests/kit/http/status/404/misc_test.pn — the misc cases for pano:kit/http/status/404
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/404" as m
+
+t.suite("http/status/404 / misc")
+
+t.test("404 carries its reason", fn() {
+    t.eq(m.reason, "Not Found")
+})
+
+t.test("404 is in class 4", fn() {
+    t.eq(m.klass, 4)
+})

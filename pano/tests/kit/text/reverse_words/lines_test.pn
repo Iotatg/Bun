@@ -1,0 +1,10 @@
+// tests/kit/text/reverse_words/lines_test.pn — the lines cases for pano:kit/text/reverse_words
+
+import "pano:kit/test" as t
+import "pano:kit/text/reverse_words" as m
+
+t.suite("text/reverse_words / lines")
+
+t.test("reverse_words flips lines", fn() {
+    t.eq(m.lines("a\nb"), "b\na")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/energy/joule/to_base_test.pn — the to_base cases for pano:kit/units/energy/joule
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/joule" as m
+
+t.suite("units/energy/joule / to_base")
+
+t.test("joule is 1.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1.0, 1e-9)
+})

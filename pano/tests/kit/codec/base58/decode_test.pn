@@ -1,0 +1,14 @@
+// tests/kit/codec/base58/decode_test.pn — the decode cases for pano:kit/codec/base58
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base58" as m
+
+t.suite("codec/base58 / decode")
+
+t.test("base58 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})
+
+t.test("base58 rejects a lookalike", fn() {
+    t.raises(fn() { m.decode("0") })
+})

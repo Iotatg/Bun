@@ -1,0 +1,10 @@
+// tests/kit/colors/indigo/luminance_test.pn — the luminance cases for pano:kit/colors/indigo
+
+import "pano:kit/test" as t
+import "pano:kit/colors/indigo" as m
+
+t.suite("colors/indigo / luminance")
+
+t.test("indigo has a luminance", fn() {
+    t.near(m.luminance(), 0.09933725490196078, 1e-6)
+})

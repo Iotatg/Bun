@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc/describe_test.pn — the describe cases for pano:kit/timezones/utc
+
+import "pano:kit/test" as t
+import "pano:kit/timezones/utc" as m
+
+t.suite("timezones/utc / describe")
+
+t.test("utc describes itself", fn() {
+    t.eq(m.describe(), "UTC±00:00")
+})

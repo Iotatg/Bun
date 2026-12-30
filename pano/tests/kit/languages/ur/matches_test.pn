@@ -1,0 +1,10 @@
+// tests/kit/languages/ur/matches_test.pn — the matches cases for pano:kit/languages/ur
+
+import "pano:kit/test" as t
+import "pano:kit/languages/ur" as m
+
+t.suite("languages/ur / matches")
+
+t.test("Urdu matches its code", fn() {
+    t.is_true(m.matches("UR"))
+})

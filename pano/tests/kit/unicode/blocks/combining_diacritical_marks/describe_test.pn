@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/combining_diacritical_marks/describe_test.pn — the describe cases for pano:kit/unicode/blocks/combining_diacritical_marks
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/combining_diacritical_marks" as m
+
+t.suite("unicode/blocks/combining_diacritical_marks / describe")
+
+t.test("Combining Diacritical Marks describes its range", fn() {
+    t.is_true(m.describe().contains("0300"))
+})

@@ -1,0 +1,14 @@
+// tests/kit/text/reading_time/minutes_test.pn — the minutes cases for pano:kit/text/reading_time
+
+import "pano:kit/test" as t
+import "pano:kit/text/reading_time" as m
+
+t.suite("text/reading_time / minutes")
+
+t.test("reading_time counts a short text", fn() {
+    t.eq(m.minutes("one two three"), 1)
+})
+
+t.test("reading_time of nothing is zero", fn() {
+    t.eq(m.minutes(""), 0)
+})

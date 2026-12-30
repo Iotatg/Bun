@@ -1,0 +1,10 @@
+// tests/kit/text/affix/wrap_test.pn — the wrap cases for pano:kit/text/affix
+
+import "pano:kit/test" as t
+import "pano:kit/text/affix" as m
+
+t.suite("text/affix / wrap")
+
+t.test("wrap adds both ends", fn() {
+    t.eq(m.wrap("x", "[", "]"), "[x]")
+})

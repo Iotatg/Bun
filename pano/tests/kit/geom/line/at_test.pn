@@ -1,0 +1,10 @@
+// tests/kit/geom/line/at_test.pn — the at cases for pano:kit/geom/line
+
+import "pano:kit/test" as t
+import "pano:kit/geom/line" as m
+
+t.suite("geom/line / at")
+
+t.test("line evaluates a point", fn() {
+    t.near(m.at(0, 1, 1, 3, 2), 5.0, 1e-9)
+})

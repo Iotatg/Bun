@@ -1,0 +1,10 @@
+// tests/kit/time/quarter/end_test.pn — the end cases for pano:kit/time/quarter
+
+import "pano:kit/test" as t
+import "pano:kit/time/quarter" as m
+
+t.suite("time/quarter / end")
+
+t.test("quarter ends", fn() {
+    t.eq(m.end(2), 6)
+})

@@ -1,0 +1,10 @@
+// tests/kit/num/primes/below_test.pn — the below cases for pano:kit/num/primes
+
+import "pano:kit/test" as t
+import "pano:kit/num/primes" as m
+
+t.suite("num/primes / below")
+
+t.test("primes lists below ten", fn() {
+    t.eq(m.below(10), [2, 3, 5, 7])
+})

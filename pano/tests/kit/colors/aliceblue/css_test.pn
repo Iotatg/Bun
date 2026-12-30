@@ -1,0 +1,10 @@
+// tests/kit/colors/aliceblue/css_test.pn — the css cases for pano:kit/colors/aliceblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aliceblue" as m
+
+t.suite("colors/aliceblue / css")
+
+t.test("aliceblue writes css", fn() {
+    t.eq(m.css(), "#f0f8ff")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/energy/therm/convert_test.pn — the convert cases for pano:kit/units/energy/therm
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/therm" as m
+
+t.suite("units/energy/therm / convert")
+
+t.test("therm converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

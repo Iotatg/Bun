@@ -1,0 +1,10 @@
+// tests/kit/colors/firebrick/rgb_test.pn — the rgb cases for pano:kit/colors/firebrick
+
+import "pano:kit/test" as t
+import "pano:kit/colors/firebrick" as m
+
+t.suite("colors/firebrick / rgb")
+
+t.test("firebrick splits into rgb", fn() {
+    t.eq(m.rgb(), [178, 34, 34])
+})

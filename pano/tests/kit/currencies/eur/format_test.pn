@@ -1,0 +1,10 @@
+// tests/kit/currencies/eur/format_test.pn — the format cases for pano:kit/currencies/eur
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/eur" as m
+
+t.suite("currencies/eur / format")
+
+t.test("EUR formats an amount", fn() {
+    t.eq(m.format(1234.5), "€1234.50")
+})

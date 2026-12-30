@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/rgb_test.pn — the rgb cases for pano:kit/colors/aqua
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aqua" as m
+
+t.suite("colors/aqua / rgb")
+
+t.test("aqua splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 255, 255])
+})

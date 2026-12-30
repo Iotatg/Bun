@@ -1,0 +1,10 @@
+// tests/kit/colors/goldenrod/rgb_test.pn — the rgb cases for pano:kit/colors/goldenrod
+
+import "pano:kit/test" as t
+import "pano:kit/colors/goldenrod" as m
+
+t.suite("colors/goldenrod / rgb")
+
+t.test("goldenrod splits into rgb", fn() {
+    t.eq(m.rgb(), [218, 165, 32])
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/deeppink/rgb_test.pn — the rgb cases for pano:kit/colors/deeppink
+
+import "pano:kit/test" as t
+import "pano:kit/colors/deeppink" as m
+
+t.suite("colors/deeppink / rgb")
+
+t.test("deeppink splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 20, 147])
+})

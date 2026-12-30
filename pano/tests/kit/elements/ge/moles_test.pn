@@ -1,0 +1,10 @@
+// tests/kit/elements/ge/moles_test.pn — the moles cases for pano:kit/elements/ge
+
+import "pano:kit/test" as t
+import "pano:kit/elements/ge" as m
+
+t.suite("elements/ge / moles")
+
+t.test("Germanium counts moles", fn() {
+    t.near(m.moles(72.63), 1.0, 1e-9)
+})

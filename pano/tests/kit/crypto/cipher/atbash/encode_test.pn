@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/atbash/encode_test.pn — the encode cases for pano:kit/crypto/cipher/atbash
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/atbash" as m
+
+t.suite("crypto/cipher/atbash / encode")
+
+t.test("atbash mirrors the alphabet", fn() {
+    t.eq(m.encode("abc"), "zyx")
+})
+
+t.test("atbash keeps case", fn() {
+    t.eq(m.encode("Az"), "Za")
+})

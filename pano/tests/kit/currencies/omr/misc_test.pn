@@ -1,0 +1,14 @@
+// tests/kit/currencies/omr/misc_test.pn — the misc cases for pano:kit/currencies/omr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/omr" as m
+
+t.suite("currencies/omr / misc")
+
+t.test("OMR has its code", fn() {
+    t.eq(m.code, "OMR")
+})
+
+t.test("OMR knows its decimals", fn() {
+    t.eq(m.decimals, 3)
+})

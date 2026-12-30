@@ -1,0 +1,10 @@
+// tests/kit/parse/ini/get_test.pn — the get cases for pano:kit/parse/ini
+
+import "pano:kit/test" as t
+import "pano:kit/parse/ini" as m
+
+t.suite("parse/ini / get")
+
+t.test("ini reads a fallback", fn() {
+    t.eq(m.get(m.parse("a=1"), "", "b", "z"), "z")
+})

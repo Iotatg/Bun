@@ -1,0 +1,10 @@
+// tests/kit/languages/zu/is_rtl_test.pn — the is_rtl cases for pano:kit/languages/zu
+
+import "pano:kit/test" as t
+import "pano:kit/languages/zu" as m
+
+t.suite("languages/zu / is_rtl")
+
+t.test("Zulu has a direction", fn() {
+    t.eq(m.is_rtl(), false)
+})

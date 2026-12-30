@@ -1,0 +1,10 @@
+// tests/kit/countries/fi/phone_prefix_test.pn — the phone_prefix cases for pano:kit/countries/fi
+
+import "pano:kit/test" as t
+import "pano:kit/countries/fi" as m
+
+t.suite("countries/fi / phone_prefix")
+
+t.test("Finland builds a phone prefix", fn() {
+    t.eq(m.phone_prefix(), "+358")
+})

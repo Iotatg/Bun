@@ -1,0 +1,10 @@
+// tests/kit/currencies/dkk/describe_test.pn — the describe cases for pano:kit/currencies/dkk
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/dkk" as m
+
+t.suite("currencies/dkk / describe")
+
+t.test("DKK describes itself", fn() {
+    t.is_true(m.describe().contains("DKK"))
+})

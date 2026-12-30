@@ -1,0 +1,10 @@
+// tests/kit/colors/cornflowerblue/rgb_test.pn — the rgb cases for pano:kit/colors/cornflowerblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/cornflowerblue" as m
+
+t.suite("colors/cornflowerblue / rgb")
+
+t.test("cornflowerblue splits into rgb", fn() {
+    t.eq(m.rgb(), [100, 149, 237])
+})

@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/samaritan/describe_test.pn — the describe cases for pano:kit/unicode/blocks/samaritan
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/samaritan" as m
+
+t.suite("unicode/blocks/samaritan / describe")
+
+t.test("Samaritan describes its range", fn() {
+    t.is_true(m.describe().contains("0800"))
+})

@@ -1,0 +1,3 @@
+// tests/kit/num/totient/all.pn — imports every case for pano:kit/num/totient
+
+import "./of_test" as of_cases

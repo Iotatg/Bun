@@ -1,0 +1,10 @@
+// tests/kit/units/angle/arcsecond/to_base_test.pn — the to_base cases for pano:kit/units/angle/arcsecond
+
+import "pano:kit/test" as t
+import "pano:kit/units/angle/arcsecond" as m
+
+t.suite("units/angle/arcsecond / to_base")
+
+t.test("arcsecond is 4.84813681109536e-06 in the base unit", fn() {
+    t.near(m.to_base(1), 4.84813681109536e-06, 1e-9)
+})

@@ -1,0 +1,14 @@
+// tests/kit/languages/lv/misc_test.pn — the misc cases for pano:kit/languages/lv
+
+import "pano:kit/test" as t
+import "pano:kit/languages/lv" as m
+
+t.suite("languages/lv / misc")
+
+t.test("Latvian has its code", fn() {
+    t.eq(m.code, "lv")
+})
+
+t.test("Latvian knows its native name", fn() {
+    t.eq(m.native_name, "Latviešu")
+})

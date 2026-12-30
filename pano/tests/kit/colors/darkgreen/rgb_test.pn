@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgreen/rgb_test.pn — the rgb cases for pano:kit/colors/darkgreen
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkgreen" as m
+
+t.suite("colors/darkgreen / rgb")
+
+t.test("darkgreen splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 100, 0])
+})

@@ -1,0 +1,10 @@
+// tests/kit/colors/aquamarine/rgb_test.pn — the rgb cases for pano:kit/colors/aquamarine
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aquamarine" as m
+
+t.suite("colors/aquamarine / rgb")
+
+t.test("aquamarine splits into rgb", fn() {
+    t.eq(m.rgb(), [127, 255, 212])
+})

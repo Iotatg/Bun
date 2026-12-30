@@ -1,0 +1,10 @@
+// tests/kit/units/energy/calorie/to_base_test.pn — the to_base cases for pano:kit/units/energy/calorie
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/calorie" as m
+
+t.suite("units/energy/calorie / to_base")
+
+t.test("calorie is 4.184 in the base unit", fn() {
+    t.near(m.to_base(1), 4.184, 1e-9)
+})

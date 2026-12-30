@@ -1,0 +1,4 @@
+import "pano:palan" as pl
+import "pano:samanvay" as sv
+fn w() { return 1 }
+pl.punar(w, 1, 2, 10)

@@ -1,0 +1,10 @@
+// tests/kit/data/ring_buffer/full_test.pn — the full cases for pano:kit/data/ring_buffer
+
+import "pano:kit/test" as t
+import "pano:kit/data/ring_buffer" as m
+
+t.suite("data/ring_buffer / full")
+
+t.test("ring reports fullness", fn() {
+    t.eq(m.full(m.write(m.new(1), 1)), true)
+})

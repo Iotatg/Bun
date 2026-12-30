@@ -1,0 +1,14 @@
+// tests/kit/mime/aac/matches_test.pn — the matches cases for pano:kit/mime/aac
+
+import "pano:kit/test" as t
+import "pano:kit/mime/aac" as m
+
+t.suite("mime/aac / matches")
+
+t.test("aac matches a path", fn() {
+    t.is_true(m.matches("file.aac"))
+})
+
+t.test("aac rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

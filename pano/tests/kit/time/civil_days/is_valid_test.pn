@@ -1,0 +1,10 @@
+// tests/kit/time/civil_days/is_valid_test.pn — the is_valid cases for pano:kit/time/civil_days
+
+import "pano:kit/test" as t
+import "pano:kit/time/civil_days" as m
+
+t.suite("time/civil_days / is_valid")
+
+t.test("civil_days rejects 31 April", fn() {
+    t.eq(m.is_valid(2023, 4, 31), false)
+})

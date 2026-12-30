@@ -1,0 +1,14 @@
+// tests/kit/num/modular/inverse_test.pn — the inverse cases for pano:kit/num/modular
+
+import "pano:kit/test" as t
+import "pano:kit/num/modular" as m
+
+t.suite("num/modular / inverse")
+
+t.test("modular inverse", fn() {
+    t.eq(m.inverse(3, 11), 4)
+})
+
+t.test("modular refuses a missing inverse", fn() {
+    t.raises(fn() { m.inverse(2, 4) })
+})

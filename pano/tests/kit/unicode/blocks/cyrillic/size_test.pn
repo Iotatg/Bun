@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/cyrillic/size_test.pn — the size cases for pano:kit/unicode/blocks/cyrillic
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/cyrillic" as m
+
+t.suite("unicode/blocks/cyrillic / size")
+
+t.test("Cyrillic counts its points", fn() {
+    t.eq(m.size(), 256)
+})

@@ -1,0 +1,10 @@
+// tests/kit/text/affix/ensure_suffix_test.pn — the ensure_suffix cases for pano:kit/text/affix
+
+import "pano:kit/test" as t
+import "pano:kit/text/affix" as m
+
+t.suite("text/affix / ensure_suffix")
+
+t.test("ensure_suffix adds once", fn() {
+    t.eq(m.ensure_suffix("a", "b"), "ab")
+})

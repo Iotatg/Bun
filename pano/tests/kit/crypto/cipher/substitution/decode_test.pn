@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/substitution/decode_test.pn — the decode cases for pano:kit/crypto/cipher/substitution
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/substitution" as m
+
+t.suite("crypto/cipher/substitution / decode")
+
+t.test("substitution round-trips", fn() {
+    t.eq(m.decode(m.encode("hello world", "qwerty"), "qwerty"), "hello world")
+})

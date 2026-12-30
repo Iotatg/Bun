@@ -1,0 +1,10 @@
+// tests/kit/text/roman/parse_test.pn — the parse cases for pano:kit/text/roman
+
+import "pano:kit/test" as t
+import "pano:kit/text/roman" as m
+
+t.suite("text/roman / parse")
+
+t.test("roman reads 1994", fn() {
+    t.eq(m.parse("MCMXCIV"), 1994)
+})

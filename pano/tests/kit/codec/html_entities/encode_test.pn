@@ -1,0 +1,14 @@
+// tests/kit/codec/html_entities/encode_test.pn — the encode cases for pano:kit/codec/html_entities
+
+import "pano:kit/test" as t
+import "pano:kit/codec/html_entities" as m
+
+t.suite("codec/html_entities / encode")
+
+t.test("entities encode a tag", fn() {
+    t.eq(m.encode("<a>"), "&lt;a&gt;")
+})
+
+t.test("entities encode an ampersand", fn() {
+    t.eq(m.encode("a & b"), "a &amp; b")
+})

@@ -1,0 +1,4 @@
+// tests/kit/crypto/cipher/rail_fence/all.pn — imports every case for pano:kit/crypto/cipher/rail_fence
+
+import "./decode_test" as decode_cases
+import "./encode_test" as encode_cases

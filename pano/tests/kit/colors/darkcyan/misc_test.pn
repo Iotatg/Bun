@@ -1,0 +1,10 @@
+// tests/kit/colors/darkcyan/misc_test.pn — the misc cases for pano:kit/colors/darkcyan
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkcyan" as m
+
+t.suite("colors/darkcyan / misc")
+
+t.test("darkcyan keeps its hex", fn() {
+    t.eq(m.hex, "008B8B")
+})

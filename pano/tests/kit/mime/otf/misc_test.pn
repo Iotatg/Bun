@@ -1,0 +1,10 @@
+// tests/kit/mime/otf/misc_test.pn — the misc cases for pano:kit/mime/otf
+
+import "pano:kit/test" as t
+import "pano:kit/mime/otf" as m
+
+t.suite("mime/otf / misc")
+
+t.test("otf carries its type", fn() {
+    t.eq(m.type, "font/otf")
+})

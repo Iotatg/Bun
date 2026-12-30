@@ -1,0 +1,14 @@
+// tests/kit/time/business_days/between_test.pn — the between cases for pano:kit/time/business_days
+
+import "pano:kit/test" as t
+import "pano:kit/time/business_days" as m
+
+t.suite("time/business_days / between")
+
+t.test("business_days counts a week", fn() {
+    t.eq(m.between(2024, 1, 1, 2024, 1, 8), 5)
+})
+
+t.test("business_days skips a weekend", fn() {
+    t.eq(m.between(2024, 1, 5, 2024, 1, 8), 1)
+})

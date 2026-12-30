@@ -1,0 +1,10 @@
+// tests/kit/text/case/upper_test.pn — the cases for pano:kit/text/case/upper
+
+import "pano:kit/test" as t
+import "pano:kit/text/case/upper" as m
+
+t.suite("text/case/upper")
+
+t.test("upper raises", fn() {
+    t.eq(m.upper("HeLLo"), "HELLO")
+})

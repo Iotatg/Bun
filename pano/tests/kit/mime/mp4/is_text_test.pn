@@ -1,0 +1,10 @@
+// tests/kit/mime/mp4/is_text_test.pn — the is_text cases for pano:kit/mime/mp4
+
+import "pano:kit/test" as t
+import "pano:kit/mime/mp4" as m
+
+t.suite("mime/mp4 / is_text")
+
+t.test("mp4 knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

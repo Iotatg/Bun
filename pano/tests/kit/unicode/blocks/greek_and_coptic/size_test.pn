@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/greek_and_coptic/size_test.pn — the size cases for pano:kit/unicode/blocks/greek_and_coptic
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/greek_and_coptic" as m
+
+t.suite("unicode/blocks/greek_and_coptic / size")
+
+t.test("Greek and Coptic counts its points", fn() {
+    t.eq(m.size(), 144)
+})

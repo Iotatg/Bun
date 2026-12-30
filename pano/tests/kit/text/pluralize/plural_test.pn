@@ -1,0 +1,26 @@
+// tests/kit/text/pluralize/plural_test.pn — the plural cases for pano:kit/text/pluralize
+
+import "pano:kit/test" as t
+import "pano:kit/text/pluralize" as m
+
+t.suite("text/pluralize / plural")
+
+t.test("pluralize adds an s", fn() {
+    t.eq(m.plural("cat"), "cats")
+})
+
+t.test("pluralize adds es after a sibilant", fn() {
+    t.eq(m.plural("box"), "boxes")
+})
+
+t.test("pluralize changes y to ies", fn() {
+    t.eq(m.plural("city"), "cities")
+})
+
+t.test("pluralize knows an irregular", fn() {
+    t.eq(m.plural("child"), "children")
+})
+
+t.test("pluralize keeps one", fn() {
+    t.eq(m.plural("cat", 1), "cat")
+})

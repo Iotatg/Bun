@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/affine/encode_test.pn — the encode cases for pano:kit/crypto/cipher/affine
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/affine" as m
+
+t.suite("crypto/cipher/affine / encode")
+
+t.test("affine encodes", fn() {
+    t.eq(m.encode("AFFINE", 5, 8), "IHHWVC")
+})

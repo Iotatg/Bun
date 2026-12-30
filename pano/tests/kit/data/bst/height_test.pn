@@ -1,0 +1,10 @@
+// tests/kit/data/bst/height_test.pn — the height cases for pano:kit/data/bst
+
+import "pano:kit/test" as t
+import "pano:kit/data/bst" as m
+
+t.suite("data/bst / height")
+
+t.test("bst has a height", fn() {
+    t.eq(m.height(m.insert(m.insert(m.new(), 2), 1)), 2)
+})

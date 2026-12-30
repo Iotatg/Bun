@@ -1,0 +1,10 @@
+// tests/kit/currencies/chf/format_test.pn — the format cases for pano:kit/currencies/chf
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/chf" as m
+
+t.suite("currencies/chf / format")
+
+t.test("CHF formats an amount", fn() {
+    t.eq(m.format(1234.5), "CHF1234.50")
+})

@@ -1,0 +1,10 @@
+// tests/kit/http/status/307/is_error_test.pn — the is_error cases for pano:kit/http/status/307
+
+import "pano:kit/test" as t
+import "pano:kit/http/status/307" as m
+
+t.suite("http/status/307 / is_error")
+
+t.test("307 knows errors", fn() {
+    t.eq(m.is_error(), false)
+})

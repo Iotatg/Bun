@@ -1,0 +1,10 @@
+// tests/kit/elements/be/moles_test.pn — the moles cases for pano:kit/elements/be
+
+import "pano:kit/test" as t
+import "pano:kit/elements/be" as m
+
+t.suite("elements/be / moles")
+
+t.test("Beryllium counts moles", fn() {
+    t.near(m.moles(9.0122), 1.0, 1e-9)
+})

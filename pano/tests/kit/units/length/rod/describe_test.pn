@@ -1,0 +1,10 @@
+// tests/kit/units/length/rod/describe_test.pn — the describe cases for pano:kit/units/length/rod
+
+import "pano:kit/test" as t
+import "pano:kit/units/length/rod" as m
+
+t.suite("units/length/rod / describe")
+
+t.test("rod describes a value", fn() {
+    t.eq(m.describe(3), "3 rd")
+})

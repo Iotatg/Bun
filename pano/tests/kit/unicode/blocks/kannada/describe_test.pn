@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/kannada/describe_test.pn — the describe cases for pano:kit/unicode/blocks/kannada
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/kannada" as m
+
+t.suite("unicode/blocks/kannada / describe")
+
+t.test("Kannada describes its range", fn() {
+    t.is_true(m.describe().contains("0C80"))
+})

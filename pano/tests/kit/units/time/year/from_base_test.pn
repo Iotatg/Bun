@@ -1,0 +1,10 @@
+// tests/kit/units/time/year/from_base_test.pn — the from_base cases for pano:kit/units/time/year
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/year" as m
+
+t.suite("units/time/year / from_base")
+
+t.test("year comes back from the base unit", fn() {
+    t.near(m.from_base(31556952.0), 1.0, 1e-9)
+})

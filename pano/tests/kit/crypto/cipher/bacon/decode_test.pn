@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/bacon/decode_test.pn — the decode cases for pano:kit/crypto/cipher/bacon
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/bacon" as m
+
+t.suite("crypto/cipher/bacon / decode")
+
+t.test("bacon decodes a letter", fn() {
+    t.eq(m.decode("aaaaa"), "a")
+})
+
+t.test("bacon round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

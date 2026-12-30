@@ -1,0 +1,10 @@
+// tests/kit/codec/base16/encode_test.pn — the encode cases for pano:kit/codec/base16
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base16" as m
+
+t.suite("codec/base16 / encode")
+
+t.test("base16 encodes bytes", fn() {
+    t.eq(m.encode("Hi"), "4869")
+})

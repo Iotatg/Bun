@@ -1,0 +1,10 @@
+// tests/kit/validate/json/parse_test.pn — the parse cases for pano:kit/validate/json
+
+import "pano:kit/test" as t
+import "pano:kit/validate/json" as m
+
+t.suite("validate/json / parse")
+
+t.test("json parses an array", fn() {
+    t.eq(m.parse("[1, 2]"), [1, 2])
+})

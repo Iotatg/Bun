@@ -1,0 +1,10 @@
+// tests/kit/finance/simple_interest/total_test.pn — the total cases for pano:kit/finance/simple_interest
+
+import "pano:kit/test" as t
+import "pano:kit/finance/simple_interest" as m
+
+t.suite("finance/simple_interest / total")
+
+t.test("simple_interest totals", fn() {
+    t.near(m.total(1000, 0.05, 3), 1150.0, 1e-9)
+})

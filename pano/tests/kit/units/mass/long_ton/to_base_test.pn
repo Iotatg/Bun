@@ -1,0 +1,10 @@
+// tests/kit/units/mass/long_ton/to_base_test.pn — the to_base cases for pano:kit/units/mass/long_ton
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/long_ton" as m
+
+t.suite("units/mass/long_ton / to_base")
+
+t.test("long_ton is 1016046.9088 in the base unit", fn() {
+    t.near(m.to_base(1), 1016046.9088, 1e-9)
+})

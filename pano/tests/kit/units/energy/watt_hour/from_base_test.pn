@@ -1,0 +1,10 @@
+// tests/kit/units/energy/watt_hour/from_base_test.pn — the from_base cases for pano:kit/units/energy/watt_hour
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/watt_hour" as m
+
+t.suite("units/energy/watt_hour / from_base")
+
+t.test("watt_hour comes back from the base unit", fn() {
+    t.near(m.from_base(3600.0), 1.0, 1e-9)
+})

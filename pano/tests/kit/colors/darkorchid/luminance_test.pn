@@ -1,0 +1,10 @@
+// tests/kit/colors/darkorchid/luminance_test.pn — the luminance cases for pano:kit/colors/darkorchid
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkorchid" as m
+
+t.suite("colors/darkorchid / luminance")
+
+t.test("darkorchid has a luminance", fn() {
+    t.near(m.luminance(), 0.3255552941176471, 1e-6)
+})

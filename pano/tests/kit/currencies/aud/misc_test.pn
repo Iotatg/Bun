@@ -1,0 +1,14 @@
+// tests/kit/currencies/aud/misc_test.pn — the misc cases for pano:kit/currencies/aud
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/aud" as m
+
+t.suite("currencies/aud / misc")
+
+t.test("AUD has its code", fn() {
+    t.eq(m.code, "AUD")
+})
+
+t.test("AUD knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

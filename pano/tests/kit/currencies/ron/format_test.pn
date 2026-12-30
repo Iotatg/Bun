@@ -1,0 +1,10 @@
+// tests/kit/currencies/ron/format_test.pn — the format cases for pano:kit/currencies/ron
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ron" as m
+
+t.suite("currencies/ron / format")
+
+t.test("RON formats an amount", fn() {
+    t.eq(m.format(1234.5), "lei1234.50")
+})

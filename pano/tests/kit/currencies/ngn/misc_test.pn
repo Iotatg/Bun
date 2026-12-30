@@ -1,0 +1,14 @@
+// tests/kit/currencies/ngn/misc_test.pn — the misc cases for pano:kit/currencies/ngn
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ngn" as m
+
+t.suite("currencies/ngn / misc")
+
+t.test("NGN has its code", fn() {
+    t.eq(m.code, "NGN")
+})
+
+t.test("NGN knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

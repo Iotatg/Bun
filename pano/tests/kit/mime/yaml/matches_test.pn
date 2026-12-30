@@ -1,0 +1,14 @@
+// tests/kit/mime/yaml/matches_test.pn — the matches cases for pano:kit/mime/yaml
+
+import "pano:kit/test" as t
+import "pano:kit/mime/yaml" as m
+
+t.suite("mime/yaml / matches")
+
+t.test("yaml matches a path", fn() {
+    t.is_true(m.matches("file.yaml"))
+})
+
+t.test("yaml rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

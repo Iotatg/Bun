@@ -1,0 +1,10 @@
+// tests/kit/text/pangram/missing_test.pn — the missing cases for pano:kit/text/pangram
+
+import "pano:kit/test" as t
+import "pano:kit/text/pangram" as m
+
+t.suite("text/pangram / missing")
+
+t.test("pangram names the missing letters", fn() {
+    t.eq(m.missing("abc"), "defghijklmnopqrstuvwxyz")
+})

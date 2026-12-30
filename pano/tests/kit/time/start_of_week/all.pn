@@ -1,0 +1,3 @@
+// tests/kit/time/start_of_week/all.pn — imports every case for pano:kit/time/start_of_week
+
+import "./of_test" as of_cases

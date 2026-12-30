@@ -1,0 +1,10 @@
+// tests/kit/text/longest_word/shortest_test.pn — the shortest cases for pano:kit/text/longest_word
+
+import "pano:kit/test" as t
+import "pano:kit/text/longest_word" as m
+
+t.suite("text/longest_word / shortest")
+
+t.test("longest_word finds the shortest", fn() {
+    t.eq(m.shortest("ab a abc"), "a")
+})

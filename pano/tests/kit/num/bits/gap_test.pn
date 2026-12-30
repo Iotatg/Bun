@@ -1,0 +1,10 @@
+// tests/kit/num/bits/gap_test.pn — the gap cases for pano:kit/num/bits
+
+import "pano:kit/test" as t
+import "pano:kit/num/bits" as m
+
+t.suite("num/bits / gap")
+
+t.test("bits measures a gap", fn() {
+    t.eq(m.gap(9), 2)
+})

@@ -1,0 +1,14 @@
+// tests/kit/currencies/npr/misc_test.pn — the misc cases for pano:kit/currencies/npr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/npr" as m
+
+t.suite("currencies/npr / misc")
+
+t.test("NPR has its code", fn() {
+    t.eq(m.code, "NPR")
+})
+
+t.test("NPR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

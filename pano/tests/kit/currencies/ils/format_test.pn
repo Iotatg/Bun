@@ -1,0 +1,10 @@
+// tests/kit/currencies/ils/format_test.pn — the format cases for pano:kit/currencies/ils
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ils" as m
+
+t.suite("currencies/ils / format")
+
+t.test("ILS formats an amount", fn() {
+    t.eq(m.format(1234.5), "₪1234.50")
+})

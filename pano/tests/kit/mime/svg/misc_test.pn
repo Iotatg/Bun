@@ -1,0 +1,10 @@
+// tests/kit/mime/svg/misc_test.pn — the misc cases for pano:kit/mime/svg
+
+import "pano:kit/test" as t
+import "pano:kit/mime/svg" as m
+
+t.suite("mime/svg / misc")
+
+t.test("svg carries its type", fn() {
+    t.eq(m.type, "image/svg+xml")
+})

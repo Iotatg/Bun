@@ -1,0 +1,14 @@
+// tests/kit/cli/completion/complete_test.pn — the complete cases for pano:kit/cli/completion
+
+import "pano:kit/test" as t
+import "pano:kit/cli/completion" as m
+
+t.suite("cli/completion / complete")
+
+t.test("completion completes one", fn() {
+    t.eq(m.complete(["add", "remove"], "ad"), "add")
+})
+
+t.test("completion finds a common stem", fn() {
+    t.eq(m.complete(["start", "status"], "st"), "sta")
+})

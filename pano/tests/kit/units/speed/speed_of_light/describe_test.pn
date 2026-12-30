@@ -1,0 +1,10 @@
+// tests/kit/units/speed/speed_of_light/describe_test.pn — the describe cases for pano:kit/units/speed/speed_of_light
+
+import "pano:kit/test" as t
+import "pano:kit/units/speed/speed_of_light" as m
+
+t.suite("units/speed/speed_of_light / describe")
+
+t.test("speed_of_light describes a value", fn() {
+    t.eq(m.describe(3), "3 c")
+})

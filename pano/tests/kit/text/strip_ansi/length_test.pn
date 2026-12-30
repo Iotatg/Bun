@@ -1,0 +1,10 @@
+// tests/kit/text/strip_ansi/length_test.pn — the length cases for pano:kit/text/strip_ansi
+
+import "pano:kit/test" as t
+import "pano:kit/text/strip_ansi" as m
+
+t.suite("text/strip_ansi / length")
+
+t.test("strip_ansi counts visible characters", fn() {
+    t.eq(m.length("\u001b[1mA\u001b[0m"), 1)
+})

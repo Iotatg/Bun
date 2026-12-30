@@ -1,0 +1,10 @@
+// tests/kit/elements/ca/moles_test.pn — the moles cases for pano:kit/elements/ca
+
+import "pano:kit/test" as t
+import "pano:kit/elements/ca" as m
+
+t.suite("elements/ca / moles")
+
+t.test("Calcium counts moles", fn() {
+    t.near(m.moles(40.078), 1.0, 1e-9)
+})

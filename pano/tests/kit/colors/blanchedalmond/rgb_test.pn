@@ -1,0 +1,10 @@
+// tests/kit/colors/blanchedalmond/rgb_test.pn — the rgb cases for pano:kit/colors/blanchedalmond
+
+import "pano:kit/test" as t
+import "pano:kit/colors/blanchedalmond" as m
+
+t.suite("colors/blanchedalmond / rgb")
+
+t.test("blanchedalmond splits into rgb", fn() {
+    t.eq(m.rgb(), [255, 235, 205])
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/point/distance_test.pn — the distance cases for pano:kit/geom/point
+
+import "pano:kit/test" as t
+import "pano:kit/geom/point" as m
+
+t.suite("geom/point / distance")
+
+t.test("point measures a distance", fn() {
+    t.near(m.distance(0, 0, 3, 4), 5.0, 1e-9)
+})

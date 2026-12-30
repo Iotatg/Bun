@@ -1,0 +1,10 @@
+// tests/kit/currencies/kes/format_test.pn — the format cases for pano:kit/currencies/kes
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/kes" as m
+
+t.suite("currencies/kes / format")
+
+t.test("KES formats an amount", fn() {
+    t.eq(m.format(1234.5), "KSh1234.50")
+})

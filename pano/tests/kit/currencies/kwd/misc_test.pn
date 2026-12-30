@@ -1,0 +1,14 @@
+// tests/kit/currencies/kwd/misc_test.pn — the misc cases for pano:kit/currencies/kwd
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/kwd" as m
+
+t.suite("currencies/kwd / misc")
+
+t.test("KWD has its code", fn() {
+    t.eq(m.code, "KWD")
+})
+
+t.test("KWD knows its decimals", fn() {
+    t.eq(m.decimals, 3)
+})

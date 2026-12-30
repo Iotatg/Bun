@@ -1,0 +1,10 @@
+// tests/kit/finance/markup/margin_test.pn — the margin cases for pano:kit/finance/markup
+
+import "pano:kit/test" as t
+import "pano:kit/finance/markup" as m
+
+t.suite("finance/markup / margin")
+
+t.test("markup computes a margin", fn() {
+    t.near(m.margin(125, 100), 0.2, 1e-9)
+})

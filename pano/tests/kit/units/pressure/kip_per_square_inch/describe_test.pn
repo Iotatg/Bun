@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/kip_per_square_inch/describe_test.pn — the describe cases for pano:kit/units/pressure/kip_per_square_inch
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/kip_per_square_inch" as m
+
+t.suite("units/pressure/kip_per_square_inch / describe")
+
+t.test("kip_per_square_inch describes a value", fn() {
+    t.eq(m.describe(3), "3 ksi")
+})

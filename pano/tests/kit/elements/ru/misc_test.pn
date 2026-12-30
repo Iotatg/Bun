@@ -1,0 +1,22 @@
+// tests/kit/elements/ru/misc_test.pn — the misc cases for pano:kit/elements/ru
+
+import "pano:kit/test" as t
+import "pano:kit/elements/ru" as m
+
+t.suite("elements/ru / misc")
+
+t.test("Ruthenium has its atomic number", fn() {
+    t.eq(m.number, 44)
+})
+
+t.test("Ruthenium has its symbol", fn() {
+    t.eq(m.symbol, "Ru")
+})
+
+t.test("Ruthenium has its atomic mass", fn() {
+    t.near(m.mass, 101.07, 1e-6)
+})
+
+t.test("Ruthenium knows its category", fn() {
+    t.eq(m.category, "transition metal")
+})

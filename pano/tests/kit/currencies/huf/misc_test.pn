@@ -1,0 +1,14 @@
+// tests/kit/currencies/huf/misc_test.pn — the misc cases for pano:kit/currencies/huf
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/huf" as m
+
+t.suite("currencies/huf / misc")
+
+t.test("HUF has its code", fn() {
+    t.eq(m.code, "HUF")
+})
+
+t.test("HUF knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

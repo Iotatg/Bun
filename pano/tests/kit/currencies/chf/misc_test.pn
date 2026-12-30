@@ -1,0 +1,14 @@
+// tests/kit/currencies/chf/misc_test.pn — the misc cases for pano:kit/currencies/chf
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/chf" as m
+
+t.suite("currencies/chf / misc")
+
+t.test("CHF has its code", fn() {
+    t.eq(m.code, "CHF")
+})
+
+t.test("CHF knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

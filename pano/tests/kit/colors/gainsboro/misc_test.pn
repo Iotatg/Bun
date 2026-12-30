@@ -1,0 +1,10 @@
+// tests/kit/colors/gainsboro/misc_test.pn — the misc cases for pano:kit/colors/gainsboro
+
+import "pano:kit/test" as t
+import "pano:kit/colors/gainsboro" as m
+
+t.suite("colors/gainsboro / misc")
+
+t.test("gainsboro keeps its hex", fn() {
+    t.eq(m.hex, "DCDCDC")
+})

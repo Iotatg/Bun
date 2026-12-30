@@ -1,0 +1,14 @@
+// tests/kit/validate/password_strength/score_test.pn — the score cases for pano:kit/validate/password_strength
+
+import "pano:kit/test" as t
+import "pano:kit/validate/password_strength" as m
+
+t.suite("validate/password_strength / score")
+
+t.test("password_strength scores a short one", fn() {
+    t.eq(m.score("abc"), 0)
+})
+
+t.test("password_strength scores a mixed one", fn() {
+    t.eq(m.score("Abcdef12!"), 4)
+})

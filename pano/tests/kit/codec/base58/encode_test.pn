@@ -1,0 +1,10 @@
+// tests/kit/codec/base58/encode_test.pn — the encode cases for pano:kit/codec/base58
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base58" as m
+
+t.suite("codec/base58 / encode")
+
+t.test("base58 encodes", fn() {
+    t.eq(m.encode("hi"), "8wr")
+})

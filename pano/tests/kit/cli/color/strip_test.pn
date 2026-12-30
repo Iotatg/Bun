@@ -1,0 +1,10 @@
+// tests/kit/cli/color/strip_test.pn — the strip cases for pano:kit/cli/color
+
+import "pano:kit/test" as t
+import "pano:kit/cli/color" as m
+
+t.suite("cli/color / strip")
+
+t.test("color strips its own paint", fn() {
+    t.eq(m.strip(m.paint("x", "red")), "x")
+})

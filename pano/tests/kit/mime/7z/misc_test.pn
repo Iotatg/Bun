@@ -1,0 +1,10 @@
+// tests/kit/mime/7z/misc_test.pn — the misc cases for pano:kit/mime/7z
+
+import "pano:kit/test" as t
+import "pano:kit/mime/7z" as m
+
+t.suite("mime/7z / misc")
+
+t.test("7z carries its type", fn() {
+    t.eq(m.type, "application/x-7z-compressed")
+})

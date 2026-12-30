@@ -1,0 +1,4 @@
+// tests/kit/text/vowels/all.pn — imports every case for pano:kit/text/vowels
+
+import "./consonants_test" as consonants_cases
+import "./count_test" as count_cases

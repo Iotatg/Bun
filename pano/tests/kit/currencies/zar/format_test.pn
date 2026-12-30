@@ -1,0 +1,10 @@
+// tests/kit/currencies/zar/format_test.pn — the format cases for pano:kit/currencies/zar
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/zar" as m
+
+t.suite("currencies/zar / format")
+
+t.test("ZAR formats an amount", fn() {
+    t.eq(m.format(1234.5), "R1234.50")
+})

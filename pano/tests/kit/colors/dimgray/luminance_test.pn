@@ -1,0 +1,10 @@
+// tests/kit/colors/dimgray/luminance_test.pn — the luminance cases for pano:kit/colors/dimgray
+
+import "pano:kit/test" as t
+import "pano:kit/colors/dimgray" as m
+
+t.suite("colors/dimgray / luminance")
+
+t.test("dimgray has a luminance", fn() {
+    t.near(m.luminance(), 0.41176470588235287, 1e-6)
+})

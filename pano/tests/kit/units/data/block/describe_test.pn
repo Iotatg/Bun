@@ -1,0 +1,10 @@
+// tests/kit/units/data/block/describe_test.pn — the describe cases for pano:kit/units/data/block
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/block" as m
+
+t.suite("units/data/block / describe")
+
+t.test("block describes a value", fn() {
+    t.eq(m.describe(3), "3 block")
+})

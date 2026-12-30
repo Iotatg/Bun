@@ -1,0 +1,10 @@
+// tests/kit/currencies/omr/format_test.pn — the format cases for pano:kit/currencies/omr
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/omr" as m
+
+t.suite("currencies/omr / format")
+
+t.test("OMR formats an amount", fn() {
+    t.eq(m.format(1.2345), "ر.ع.1.235")
+})

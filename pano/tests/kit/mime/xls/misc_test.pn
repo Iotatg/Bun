@@ -1,0 +1,10 @@
+// tests/kit/mime/xls/misc_test.pn — the misc cases for pano:kit/mime/xls
+
+import "pano:kit/test" as t
+import "pano:kit/mime/xls" as m
+
+t.suite("mime/xls / misc")
+
+t.test("xls carries its type", fn() {
+    t.eq(m.type, "application/vnd.ms-excel")
+})

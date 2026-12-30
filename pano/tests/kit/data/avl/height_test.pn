@@ -1,0 +1,10 @@
+// tests/kit/data/avl/height_test.pn — the height cases for pano:kit/data/avl
+
+import "pano:kit/test" as t
+import "pano:kit/data/avl" as m
+
+t.suite("data/avl / height")
+
+t.test("avl stays balanced", fn() {
+    t.eq(m.height(m.insert(m.insert(m.insert(m.new(), 3), 2), 1)), 2)
+})

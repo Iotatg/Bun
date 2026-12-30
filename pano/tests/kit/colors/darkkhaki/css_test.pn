@@ -1,0 +1,10 @@
+// tests/kit/colors/darkkhaki/css_test.pn — the css cases for pano:kit/colors/darkkhaki
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkkhaki" as m
+
+t.suite("colors/darkkhaki / css")
+
+t.test("darkkhaki writes css", fn() {
+    t.eq(m.css(), "#bdb76b")
+})

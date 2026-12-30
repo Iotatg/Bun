@@ -1,0 +1,10 @@
+// tests/kit/units/mass/quintal/from_base_test.pn — the from_base cases for pano:kit/units/mass/quintal
+
+import "pano:kit/test" as t
+import "pano:kit/units/mass/quintal" as m
+
+t.suite("units/mass/quintal / from_base")
+
+t.test("quintal comes back from the base unit", fn() {
+    t.near(m.from_base(100000.0), 1.0, 1e-9)
+})

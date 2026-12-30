@@ -1,0 +1,10 @@
+// tests/kit/countries/ae/phone_prefix_test.pn — the phone_prefix cases for pano:kit/countries/ae
+
+import "pano:kit/test" as t
+import "pano:kit/countries/ae" as m
+
+t.suite("countries/ae / phone_prefix")
+
+t.test("United Arab Emirates builds a phone prefix", fn() {
+    t.eq(m.phone_prefix(), "+971")
+})

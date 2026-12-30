@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/latin_1_supplement/describe_test.pn — the describe cases for pano:kit/unicode/blocks/latin_1_supplement
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/latin_1_supplement" as m
+
+t.suite("unicode/blocks/latin_1_supplement / describe")
+
+t.test("Latin-1 Supplement describes its range", fn() {
+    t.is_true(m.describe().contains("0080"))
+})

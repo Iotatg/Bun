@@ -1,0 +1,15 @@
+// tests/kit/countries/it/misc_test.pn — the misc cases for pano:kit/countries/it
+
+import "pano:kit/test" as t
+import "pano:kit/countries/it" as m
+
+t.suite("countries/it / misc")
+
+t.test("Italy carries its ISO codes", fn() {
+    t.eq(m.code, "IT")
+    t.eq(m.code3, "ITA")
+})
+
+t.test("Italy knows its capital", fn() {
+    t.eq(m.capital, "Rome")
+})

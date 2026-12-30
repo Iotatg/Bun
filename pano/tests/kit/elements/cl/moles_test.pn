@@ -1,0 +1,10 @@
+// tests/kit/elements/cl/moles_test.pn — the moles cases for pano:kit/elements/cl
+
+import "pano:kit/test" as t
+import "pano:kit/elements/cl" as m
+
+t.suite("elements/cl / moles")
+
+t.test("Chlorine counts moles", fn() {
+    t.near(m.moles(35.45), 1.0, 1e-9)
+})

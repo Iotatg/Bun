@@ -1,0 +1,14 @@
+// tests/kit/mime/json/matches_test.pn — the matches cases for pano:kit/mime/json
+
+import "pano:kit/test" as t
+import "pano:kit/mime/json" as m
+
+t.suite("mime/json / matches")
+
+t.test("json matches a path", fn() {
+    t.is_true(m.matches("file.json"))
+})
+
+t.test("json rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

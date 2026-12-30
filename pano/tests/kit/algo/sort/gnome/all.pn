@@ -1,0 +1,3 @@
+// tests/kit/algo/sort/gnome/all.pn — imports every case for pano:kit/algo/sort/gnome
+
+import "./sort_test" as sort_cases

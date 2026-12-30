@@ -1,0 +1,10 @@
+// tests/kit/colors/indigo/misc_test.pn — the misc cases for pano:kit/colors/indigo
+
+import "pano:kit/test" as t
+import "pano:kit/colors/indigo" as m
+
+t.suite("colors/indigo / misc")
+
+t.test("indigo keeps its hex", fn() {
+    t.eq(m.hex, "4B0082")
+})

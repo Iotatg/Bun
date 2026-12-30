@@ -1,0 +1,10 @@
+// tests/kit/units/time/second/to_base_test.pn — the to_base cases for pano:kit/units/time/second
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/second" as m
+
+t.suite("units/time/second / to_base")
+
+t.test("second is 1.0 in the base unit", fn() {
+    t.near(m.to_base(1), 1.0, 1e-9)
+})

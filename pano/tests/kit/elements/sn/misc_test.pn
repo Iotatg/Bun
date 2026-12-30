@@ -1,0 +1,22 @@
+// tests/kit/elements/sn/misc_test.pn — the misc cases for pano:kit/elements/sn
+
+import "pano:kit/test" as t
+import "pano:kit/elements/sn" as m
+
+t.suite("elements/sn / misc")
+
+t.test("Tin has its atomic number", fn() {
+    t.eq(m.number, 50)
+})
+
+t.test("Tin has its symbol", fn() {
+    t.eq(m.symbol, "Sn")
+})
+
+t.test("Tin has its atomic mass", fn() {
+    t.near(m.mass, 118.71, 1e-6)
+})
+
+t.test("Tin knows its category", fn() {
+    t.eq(m.category, "post-transition metal")
+})

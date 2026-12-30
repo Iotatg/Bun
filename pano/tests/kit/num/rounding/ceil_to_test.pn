@@ -1,0 +1,10 @@
+// tests/kit/num/rounding/ceil_to_test.pn — the ceil_to cases for pano:kit/num/rounding
+
+import "pano:kit/test" as t
+import "pano:kit/num/rounding" as m
+
+t.suite("num/rounding / ceil_to")
+
+t.test("rounding ceils to a step", fn() {
+    t.near(m.ceil_to(17, 5), 20.0, 1e-9)
+})

@@ -1,2 +1,0 @@
-print("loaded")
-export let value = 7

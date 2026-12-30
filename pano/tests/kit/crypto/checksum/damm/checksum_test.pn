@@ -1,0 +1,10 @@
+// tests/kit/crypto/checksum/damm/checksum_test.pn — the checksum cases for pano:kit/crypto/checksum/damm
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/checksum/damm" as m
+
+t.suite("crypto/checksum/damm / checksum")
+
+t.test("damm computes a check digit", fn() {
+    t.eq(m.checksum("572"), 4)
+})

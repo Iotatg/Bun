@@ -1,0 +1,10 @@
+// tests/kit/currencies/brl/describe_test.pn — the describe cases for pano:kit/currencies/brl
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/brl" as m
+
+t.suite("currencies/brl / describe")
+
+t.test("BRL describes itself", fn() {
+    t.is_true(m.describe().contains("BRL"))
+})

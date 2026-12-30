@@ -1,0 +1,10 @@
+// tests/kit/parse/csv/stringify_test.pn — the stringify cases for pano:kit/parse/csv
+
+import "pano:kit/test" as t
+import "pano:kit/parse/csv" as m
+
+t.suite("parse/csv / stringify")
+
+t.test("csv writes a row", fn() {
+    t.eq(m.stringify([["a", "b"]]), "a,b")
+})

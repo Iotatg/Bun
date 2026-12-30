@@ -1,0 +1,10 @@
+// tests/kit/mime/gz/misc_test.pn — the misc cases for pano:kit/mime/gz
+
+import "pano:kit/test" as t
+import "pano:kit/mime/gz" as m
+
+t.suite("mime/gz / misc")
+
+t.test("gz carries its type", fn() {
+    t.eq(m.type, "application/gzip")
+})

@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/rot13/encode_test.pn — the encode cases for pano:kit/crypto/cipher/rot13
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/rot13" as m
+
+t.suite("crypto/cipher/rot13 / encode")
+
+t.test("rot13 shifts letters", fn() {
+    t.eq(m.encode("hello"), "uryyb")
+})
+
+t.test("rot13 keeps digits", fn() {
+    t.eq(m.encode("a1"), "n1")
+})

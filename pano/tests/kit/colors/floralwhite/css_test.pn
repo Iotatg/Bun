@@ -1,0 +1,10 @@
+// tests/kit/colors/floralwhite/css_test.pn — the css cases for pano:kit/colors/floralwhite
+
+import "pano:kit/test" as t
+import "pano:kit/colors/floralwhite" as m
+
+t.suite("colors/floralwhite / css")
+
+t.test("floralwhite writes css", fn() {
+    t.eq(m.css(), "#fffaf0")
+})

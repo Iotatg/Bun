@@ -1,0 +1,10 @@
+// tests/kit/crypto/cipher/rail_fence/decode_test.pn — the decode cases for pano:kit/crypto/cipher/rail_fence
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/rail_fence" as m
+
+t.suite("crypto/cipher/rail_fence / decode")
+
+t.test("rail fence decodes", fn() {
+    t.eq(m.decode("WECRLTEERDSOEEFEAOCAIVDEN", 3), "WEAREDISCOVEREDFLEEATONCE")
+})

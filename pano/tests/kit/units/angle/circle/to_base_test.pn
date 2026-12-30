@@ -1,0 +1,10 @@
+// tests/kit/units/angle/circle/to_base_test.pn — the to_base cases for pano:kit/units/angle/circle
+
+import "pano:kit/test" as t
+import "pano:kit/units/angle/circle" as m
+
+t.suite("units/angle/circle / to_base")
+
+t.test("circle is 6.283185307179586 in the base unit", fn() {
+    t.near(m.to_base(1), 6.283185307179586, 1e-9)
+})

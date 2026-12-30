@@ -1,0 +1,10 @@
+// tests/kit/colors/dodgerblue/rgb_test.pn — the rgb cases for pano:kit/colors/dodgerblue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/dodgerblue" as m
+
+t.suite("colors/dodgerblue / rgb")
+
+t.test("dodgerblue splits into rgb", fn() {
+    t.eq(m.rgb(), [30, 144, 255])
+})

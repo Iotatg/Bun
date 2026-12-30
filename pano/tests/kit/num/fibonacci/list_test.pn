@@ -1,0 +1,10 @@
+// tests/kit/num/fibonacci/list_test.pn — the list cases for pano:kit/num/fibonacci
+
+import "pano:kit/test" as t
+import "pano:kit/num/fibonacci" as m
+
+t.suite("num/fibonacci / list")
+
+t.test("fibonacci lists the first values", fn() {
+    t.eq(m.list(7), [0, 1, 1, 2, 3, 5, 8])
+})

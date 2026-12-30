@@ -1,0 +1,5 @@
+// tests/kit/data/bst/all.pn — imports every case for pano:kit/data/bst
+
+import "./contains_test" as contains_cases
+import "./height_test" as height_cases
+import "./in_order_test" as in_order_cases

@@ -1,0 +1,10 @@
+// tests/kit/units/data/mebibyte/convert_test.pn — the convert cases for pano:kit/units/data/mebibyte
+
+import "pano:kit/test" as t
+import "pano:kit/units/data/mebibyte" as m
+
+t.suite("units/data/mebibyte / convert")
+
+t.test("mebibyte converts to twice its own size", fn() {
+    t.near(m.convert(1, m.factor * 2.0), 0.5, 1e-9)
+})

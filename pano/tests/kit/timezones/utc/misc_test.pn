@@ -1,0 +1,10 @@
+// tests/kit/timezones/utc/misc_test.pn — the misc cases for pano:kit/timezones/utc
+
+import "pano:kit/test" as t
+import "pano:kit/timezones/utc" as m
+
+t.suite("timezones/utc / misc")
+
+t.test("utc has its offset", fn() {
+    t.eq(m.offset_minutes, 0)
+})

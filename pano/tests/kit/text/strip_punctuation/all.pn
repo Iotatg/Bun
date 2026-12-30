@@ -1,0 +1,4 @@
+// tests/kit/text/strip_punctuation/all.pn — imports every case for pano:kit/text/strip_punctuation
+
+import "./keep_space_test" as keep_space_cases
+import "./text_test" as text_cases

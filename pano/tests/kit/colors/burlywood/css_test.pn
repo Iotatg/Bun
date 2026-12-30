@@ -1,0 +1,10 @@
+// tests/kit/colors/burlywood/css_test.pn — the css cases for pano:kit/colors/burlywood
+
+import "pano:kit/test" as t
+import "pano:kit/colors/burlywood" as m
+
+t.suite("colors/burlywood / css")
+
+t.test("burlywood writes css", fn() {
+    t.eq(m.css(), "#deb887")
+})

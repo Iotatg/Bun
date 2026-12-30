@@ -1,0 +1,10 @@
+// tests/kit/text/ascii_fold/is_ascii_test.pn — the is_ascii cases for pano:kit/text/ascii_fold
+
+import "pano:kit/test" as t
+import "pano:kit/text/ascii_fold" as m
+
+t.suite("text/ascii_fold / is_ascii")
+
+t.test("ascii_fold recognises ascii", fn() {
+    t.eq(m.is_ascii("plain"), true)
+})

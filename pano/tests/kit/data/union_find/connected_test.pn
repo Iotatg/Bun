@@ -1,0 +1,14 @@
+// tests/kit/data/union_find/connected_test.pn — the connected cases for pano:kit/data/union_find
+
+import "pano:kit/test" as t
+import "pano:kit/data/union_find" as m
+
+t.suite("data/union_find / connected")
+
+t.test("union_find joins two sets", fn() {
+    t.eq(m.connected(m.union(m.new(4), 0, 1), 0, 1), true)
+})
+
+t.test("union_find keeps strangers apart", fn() {
+    t.eq(m.connected(m.new(4), 0, 1), false)
+})

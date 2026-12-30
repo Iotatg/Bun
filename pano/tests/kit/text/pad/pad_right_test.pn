@@ -1,0 +1,10 @@
+// tests/kit/text/pad/pad_right_test.pn — the pad_right cases for pano:kit/text/pad
+
+import "pano:kit/test" as t
+import "pano:kit/text/pad" as m
+
+t.suite("text/pad / pad_right")
+
+t.test("pad_right fills the right", fn() {
+    t.eq(m.pad_right("ab", 4, "."), "ab..")
+})

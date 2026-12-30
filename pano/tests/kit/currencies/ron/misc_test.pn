@@ -1,0 +1,14 @@
+// tests/kit/currencies/ron/misc_test.pn — the misc cases for pano:kit/currencies/ron
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/ron" as m
+
+t.suite("currencies/ron / misc")
+
+t.test("RON has its code", fn() {
+    t.eq(m.code, "RON")
+})
+
+t.test("RON knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

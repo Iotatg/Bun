@@ -1,0 +1,10 @@
+// tests/kit/colors/darkturquoise/misc_test.pn — the misc cases for pano:kit/colors/darkturquoise
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkturquoise" as m
+
+t.suite("colors/darkturquoise / misc")
+
+t.test("darkturquoise keeps its hex", fn() {
+    t.eq(m.hex, "00CED1")
+})

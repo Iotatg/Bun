@@ -1,0 +1,10 @@
+// tests/kit/data/queue/empty_test.pn — the empty cases for pano:kit/data/queue
+
+import "pano:kit/test" as t
+import "pano:kit/data/queue" as m
+
+t.suite("data/queue / empty")
+
+t.test("queue of nothing is empty", fn() {
+    t.eq(m.empty(m.new()), true)
+})

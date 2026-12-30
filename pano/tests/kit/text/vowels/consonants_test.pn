@@ -1,0 +1,10 @@
+// tests/kit/text/vowels/consonants_test.pn — the consonants cases for pano:kit/text/vowels
+
+import "pano:kit/test" as t
+import "pano:kit/text/vowels" as m
+
+t.suite("text/vowels / consonants")
+
+t.test("vowels counts consonants", fn() {
+    t.eq(m.consonants("hello"), 3)
+})

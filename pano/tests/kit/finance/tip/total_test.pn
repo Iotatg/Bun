@@ -1,0 +1,10 @@
+// tests/kit/finance/tip/total_test.pn — the total cases for pano:kit/finance/tip
+
+import "pano:kit/test" as t
+import "pano:kit/finance/tip" as m
+
+t.suite("finance/tip / total")
+
+t.test("tip computes a total", fn() {
+    t.near(m.total(100, 15), 115.0, 1e-9)
+})

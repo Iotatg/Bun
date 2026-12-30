@@ -1,0 +1,10 @@
+// tests/kit/colors/dimgray/misc_test.pn — the misc cases for pano:kit/colors/dimgray
+
+import "pano:kit/test" as t
+import "pano:kit/colors/dimgray" as m
+
+t.suite("colors/dimgray / misc")
+
+t.test("dimgray keeps its hex", fn() {
+    t.eq(m.hex, "696969")
+})

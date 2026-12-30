@@ -1,0 +1,10 @@
+// tests/kit/text/pluralize/singular_test.pn — the singular cases for pano:kit/text/pluralize
+
+import "pano:kit/test" as t
+import "pano:kit/text/pluralize" as m
+
+t.suite("text/pluralize / singular")
+
+t.test("pluralize undoes ies", fn() {
+    t.eq(m.singular("cities"), "city")
+})

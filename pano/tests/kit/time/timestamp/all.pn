@@ -1,0 +1,4 @@
+// tests/kit/time/timestamp/all.pn — imports every case for pano:kit/time/timestamp
+
+import "./of_test" as of_cases
+import "./to_date_test" as to_date_cases

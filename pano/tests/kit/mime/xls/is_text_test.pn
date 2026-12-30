@@ -1,0 +1,10 @@
+// tests/kit/mime/xls/is_text_test.pn — the is_text cases for pano:kit/mime/xls
+
+import "pano:kit/test" as t
+import "pano:kit/mime/xls" as m
+
+t.suite("mime/xls / is_text")
+
+t.test("xls knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

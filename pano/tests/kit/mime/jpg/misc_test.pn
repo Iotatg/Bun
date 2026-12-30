@@ -1,0 +1,10 @@
+// tests/kit/mime/jpg/misc_test.pn — the misc cases for pano:kit/mime/jpg
+
+import "pano:kit/test" as t
+import "pano:kit/mime/jpg" as m
+
+t.suite("mime/jpg / misc")
+
+t.test("jpg carries its type", fn() {
+    t.eq(m.type, "image/jpeg")
+})

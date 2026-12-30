@@ -1,0 +1,22 @@
+// tests/kit/elements/i/misc_test.pn — the misc cases for pano:kit/elements/i
+
+import "pano:kit/test" as t
+import "pano:kit/elements/i" as m
+
+t.suite("elements/i / misc")
+
+t.test("Iodine has its atomic number", fn() {
+    t.eq(m.number, 53)
+})
+
+t.test("Iodine has its symbol", fn() {
+    t.eq(m.symbol, "I")
+})
+
+t.test("Iodine has its atomic mass", fn() {
+    t.near(m.mass, 126.9, 1e-6)
+})
+
+t.test("Iodine knows its category", fn() {
+    t.eq(m.category, "halogen")
+})

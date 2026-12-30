@@ -1,0 +1,18 @@
+// tests/kit/text/excerpt/of_test.pn — the of cases for pano:kit/text/excerpt
+
+import "pano:kit/test" as t
+import "pano:kit/text/excerpt" as m
+
+t.suite("text/excerpt / of")
+
+t.test("excerpt cuts at a sentence", fn() {
+    t.eq(m.of("One. Two. Three.", 8), "One.")
+})
+
+t.test("excerpt cuts at a word", fn() {
+    t.eq(m.of("alpha beta gamma", 10), "alpha...")
+})
+
+t.test("excerpt leaves short text alone", fn() {
+    t.eq(m.of("abc", 10), "abc")
+})

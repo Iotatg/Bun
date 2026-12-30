@@ -1,0 +1,10 @@
+// tests/kit/colors/burlywood/misc_test.pn — the misc cases for pano:kit/colors/burlywood
+
+import "pano:kit/test" as t
+import "pano:kit/colors/burlywood" as m
+
+t.suite("colors/burlywood / misc")
+
+t.test("burlywood keeps its hex", fn() {
+    t.eq(m.hex, "DEB887")
+})

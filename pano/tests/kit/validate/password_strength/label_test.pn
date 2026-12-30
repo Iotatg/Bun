@@ -1,0 +1,14 @@
+// tests/kit/validate/password_strength/label_test.pn — the label cases for pano:kit/validate/password_strength
+
+import "pano:kit/test" as t
+import "pano:kit/validate/password_strength" as m
+
+t.suite("validate/password_strength / label")
+
+t.test("password_strength labels it", fn() {
+    t.eq(m.label("abc"), "weak")
+})
+
+t.test("password_strength labels a long one", fn() {
+    t.eq(m.label("Abcdefgh1234!"), "strong")
+})

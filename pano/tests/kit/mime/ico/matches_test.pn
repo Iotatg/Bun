@@ -1,0 +1,14 @@
+// tests/kit/mime/ico/matches_test.pn — the matches cases for pano:kit/mime/ico
+
+import "pano:kit/test" as t
+import "pano:kit/mime/ico" as m
+
+t.suite("mime/ico / matches")
+
+t.test("ico matches a path", fn() {
+    t.is_true(m.matches("file.ico"))
+})
+
+t.test("ico rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

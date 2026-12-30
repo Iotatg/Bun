@@ -1,0 +1,10 @@
+// tests/kit/units/area/acre/describe_test.pn — the describe cases for pano:kit/units/area/acre
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/acre" as m
+
+t.suite("units/area/acre / describe")
+
+t.test("acre describes a value", fn() {
+    t.eq(m.describe(3), "3 ac")
+})

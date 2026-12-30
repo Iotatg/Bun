@@ -1,0 +1,8 @@
+import "pano:palan" as pl
+import "pano:samanvay" as sv
+fn w() {
+    let l = sv.tal()
+    sv.pakad(l)
+    pl.sona(5)
+    sv.chhod(l)
+}

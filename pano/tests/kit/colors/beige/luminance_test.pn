@@ -1,0 +1,10 @@
+// tests/kit/colors/beige/luminance_test.pn — the luminance cases for pano:kit/colors/beige
+
+import "pano:kit/test" as t
+import "pano:kit/colors/beige" as m
+
+t.suite("colors/beige / luminance")
+
+t.test("beige has a luminance", fn() {
+    t.near(m.luminance(), 0.9537058823529412, 1e-6)
+})

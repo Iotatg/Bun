@@ -1,0 +1,10 @@
+// tests/kit/colors/bisque/luminance_test.pn — the luminance cases for pano:kit/colors/bisque
+
+import "pano:kit/test" as t
+import "pano:kit/colors/bisque" as m
+
+t.suite("colors/bisque / luminance")
+
+t.test("bisque has a luminance", fn() {
+    t.near(m.luminance(), 0.9075678431372548, 1e-6)
+})

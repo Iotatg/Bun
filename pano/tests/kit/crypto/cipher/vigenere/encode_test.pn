@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/vigenere/encode_test.pn — the encode cases for pano:kit/crypto/cipher/vigenere
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/vigenere" as m
+
+t.suite("crypto/cipher/vigenere / encode")
+
+t.test("vigenere encodes with a key", fn() {
+    t.eq(m.encode("ATTACK", "LEMON"), "LXFOPV")
+})
+
+t.test("vigenere refuses an empty key", fn() {
+    t.raises(fn() { m.encode("a", "") })
+})

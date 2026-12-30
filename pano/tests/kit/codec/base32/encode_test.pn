@@ -1,0 +1,10 @@
+// tests/kit/codec/base32/encode_test.pn — the encode cases for pano:kit/codec/base32
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base32" as m
+
+t.suite("codec/base32 / encode")
+
+t.test("base32 encodes", fn() {
+    t.eq(m.encode("hi"), "NBUQ====")
+})

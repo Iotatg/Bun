@@ -1,0 +1,10 @@
+// tests/kit/units/time/jiffy/describe_test.pn — the describe cases for pano:kit/units/time/jiffy
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/jiffy" as m
+
+t.suite("units/time/jiffy / describe")
+
+t.test("jiffy describes a value", fn() {
+    t.eq(m.describe(3), "3 jf")
+})

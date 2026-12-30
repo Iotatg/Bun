@@ -1,0 +1,10 @@
+// tests/kit/colors/honeydew/css_test.pn — the css cases for pano:kit/colors/honeydew
+
+import "pano:kit/test" as t
+import "pano:kit/colors/honeydew" as m
+
+t.suite("colors/honeydew / css")
+
+t.test("honeydew writes css", fn() {
+    t.eq(m.css(), "#f0fff0")
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/segment/midpoint_test.pn — the midpoint cases for pano:kit/geom/segment
+
+import "pano:kit/test" as t
+import "pano:kit/geom/segment" as m
+
+t.suite("geom/segment / midpoint")
+
+t.test("segment finds the midpoint", fn() {
+    t.eq(m.midpoint(0, 0, 4, 6), [2.0, 3.0])
+})

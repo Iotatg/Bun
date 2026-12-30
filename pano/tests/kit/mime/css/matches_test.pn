@@ -1,0 +1,14 @@
+// tests/kit/mime/css/matches_test.pn — the matches cases for pano:kit/mime/css
+
+import "pano:kit/test" as t
+import "pano:kit/mime/css" as m
+
+t.suite("mime/css / matches")
+
+t.test("css matches a path", fn() {
+    t.is_true(m.matches("file.css"))
+})
+
+t.test("css rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

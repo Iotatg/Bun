@@ -1,0 +1,10 @@
+import "pano:palan" as pl
+import "pano:samanvay" as sv
+fn w() {
+    pl.avadhi(100)
+    pl.jaanch()
+    return 1
+}
+let s = pl.rakshak("ek", 2, 100)
+pl.baccha(s, w, "w")
+print(pl.chalau(s)["children"])

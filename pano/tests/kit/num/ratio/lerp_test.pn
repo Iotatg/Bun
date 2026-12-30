@@ -1,0 +1,10 @@
+// tests/kit/num/ratio/lerp_test.pn — the lerp cases for pano:kit/num/ratio
+
+import "pano:kit/test" as t
+import "pano:kit/num/ratio" as m
+
+t.suite("num/ratio / lerp")
+
+t.test("ratio interpolates", fn() {
+    t.near(m.lerp(10, 20, 0.25), 12.5, 1e-9)
+})

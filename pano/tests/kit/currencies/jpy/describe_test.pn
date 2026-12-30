@@ -1,0 +1,10 @@
+// tests/kit/currencies/jpy/describe_test.pn — the describe cases for pano:kit/currencies/jpy
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/jpy" as m
+
+t.suite("currencies/jpy / describe")
+
+t.test("JPY describes itself", fn() {
+    t.is_true(m.describe().contains("JPY"))
+})

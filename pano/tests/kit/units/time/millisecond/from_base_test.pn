@@ -1,0 +1,10 @@
+// tests/kit/units/time/millisecond/from_base_test.pn — the from_base cases for pano:kit/units/time/millisecond
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/millisecond" as m
+
+t.suite("units/time/millisecond / from_base")
+
+t.test("millisecond comes back from the base unit", fn() {
+    t.near(m.from_base(0.001), 1.0, 1e-9)
+})

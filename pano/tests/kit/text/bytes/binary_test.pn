@@ -1,0 +1,14 @@
+// tests/kit/text/bytes/binary_test.pn — the binary cases for pano:kit/text/bytes
+
+import "pano:kit/test" as t
+import "pano:kit/text/bytes" as m
+
+t.suite("text/bytes / binary")
+
+t.test("bytes writes a kilobyte", fn() {
+    t.eq(m.binary(1536), "1.5 KiB")
+})
+
+t.test("bytes writes a small count", fn() {
+    t.eq(m.binary(512), "512.0 B")
+})

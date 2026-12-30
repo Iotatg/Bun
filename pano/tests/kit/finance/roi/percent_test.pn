@@ -1,0 +1,10 @@
+// tests/kit/finance/roi/percent_test.pn — the percent cases for pano:kit/finance/roi
+
+import "pano:kit/test" as t
+import "pano:kit/finance/roi" as m
+
+t.suite("finance/roi / percent")
+
+t.test("roi as a percent", fn() {
+    t.near(m.percent(150, 100), 50.0, 1e-9)
+})

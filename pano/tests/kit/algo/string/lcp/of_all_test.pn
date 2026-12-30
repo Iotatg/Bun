@@ -1,0 +1,10 @@
+// tests/kit/algo/string/lcp/of_all_test.pn — the of_all cases for pano:kit/algo/string/lcp
+
+import "pano:kit/test" as t
+import "pano:kit/algo/string/lcp" as m
+
+t.suite("algo/string/lcp / of_all")
+
+t.test("lcp folds over a list", fn() {
+    t.eq(m.of_all(["flower", "flow", "flight"]), "fl")
+})

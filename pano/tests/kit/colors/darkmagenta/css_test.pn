@@ -1,0 +1,10 @@
+// tests/kit/colors/darkmagenta/css_test.pn — the css cases for pano:kit/colors/darkmagenta
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkmagenta" as m
+
+t.suite("colors/darkmagenta / css")
+
+t.test("darkmagenta writes css", fn() {
+    t.eq(m.css(), "#8b008b")
+})

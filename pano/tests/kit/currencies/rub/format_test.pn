@@ -1,0 +1,10 @@
+// tests/kit/currencies/rub/format_test.pn — the format cases for pano:kit/currencies/rub
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/rub" as m
+
+t.suite("currencies/rub / format")
+
+t.test("RUB formats an amount", fn() {
+    t.eq(m.format(1234.5), "₽1234.50")
+})

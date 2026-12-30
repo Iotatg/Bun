@@ -1,0 +1,10 @@
+// tests/kit/colors/darkmagenta/misc_test.pn — the misc cases for pano:kit/colors/darkmagenta
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkmagenta" as m
+
+t.suite("colors/darkmagenta / misc")
+
+t.test("darkmagenta keeps its hex", fn() {
+    t.eq(m.hex, "8B008B")
+})

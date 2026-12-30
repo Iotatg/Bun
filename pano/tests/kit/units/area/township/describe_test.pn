@@ -1,0 +1,10 @@
+// tests/kit/units/area/township/describe_test.pn — the describe cases for pano:kit/units/area/township
+
+import "pano:kit/test" as t
+import "pano:kit/units/area/township" as m
+
+t.suite("units/area/township / describe")
+
+t.test("township describes a value", fn() {
+    t.eq(m.describe(3), "3 twp")
+})

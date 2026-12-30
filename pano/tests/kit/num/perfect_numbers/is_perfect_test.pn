@@ -1,0 +1,10 @@
+// tests/kit/num/perfect_numbers/is_perfect_test.pn — the is_perfect cases for pano:kit/num/perfect_numbers
+
+import "pano:kit/test" as t
+import "pano:kit/num/perfect_numbers" as m
+
+t.suite("num/perfect_numbers / is_perfect")
+
+t.test("perfect_numbers checks twenty eight", fn() {
+    t.eq(m.is_perfect(28), true)
+})

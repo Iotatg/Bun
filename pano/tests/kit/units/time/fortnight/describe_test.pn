@@ -1,0 +1,10 @@
+// tests/kit/units/time/fortnight/describe_test.pn — the describe cases for pano:kit/units/time/fortnight
+
+import "pano:kit/test" as t
+import "pano:kit/units/time/fortnight" as m
+
+t.suite("units/time/fortnight / describe")
+
+t.test("fortnight describes a value", fn() {
+    t.eq(m.describe(3), "3 fn")
+})

@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/hectopascal/from_base_test.pn — the from_base cases for pano:kit/units/pressure/hectopascal
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/hectopascal" as m
+
+t.suite("units/pressure/hectopascal / from_base")
+
+t.test("hectopascal comes back from the base unit", fn() {
+    t.near(m.from_base(100.0), 1.0, 1e-9)
+})

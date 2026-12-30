@@ -1,0 +1,10 @@
+// tests/kit/colors/darkgray/misc_test.pn — the misc cases for pano:kit/colors/darkgray
+
+import "pano:kit/test" as t
+import "pano:kit/colors/darkgray" as m
+
+t.suite("colors/darkgray / misc")
+
+t.test("darkgray keeps its hex", fn() {
+    t.eq(m.hex, "A9A9A9")
+})

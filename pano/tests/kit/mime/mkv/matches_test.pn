@@ -1,0 +1,14 @@
+// tests/kit/mime/mkv/matches_test.pn — the matches cases for pano:kit/mime/mkv
+
+import "pano:kit/test" as t
+import "pano:kit/mime/mkv" as m
+
+t.suite("mime/mkv / matches")
+
+t.test("mkv matches a path", fn() {
+    t.is_true(m.matches("file.mkv"))
+})
+
+t.test("mkv rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

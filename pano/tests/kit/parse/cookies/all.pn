@@ -1,0 +1,5 @@
+// tests/kit/parse/cookies/all.pn — imports every case for pano:kit/parse/cookies
+
+import "./attributes_test" as attributes_cases
+import "./build_test" as build_cases
+import "./parse_test" as parse_cases

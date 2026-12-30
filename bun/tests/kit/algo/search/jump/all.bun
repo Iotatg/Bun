@@ -1,3 +1,0 @@
-// tests/kit/algo/search/jump/all.bun — imports every case for bun:kit/algo/search/jump
-
-import "./find_test" as find_cases

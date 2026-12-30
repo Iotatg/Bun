@@ -1,0 +1,18 @@
+// tests/kit/finance/npv/of_test.pn — the of cases for pano:kit/finance/npv
+
+import "pano:kit/test" as t
+import "pano:kit/finance/npv" as m
+
+t.suite("finance/npv / of")
+
+t.test("npv of one flow", fn() {
+    t.near(m.of(0.1, [100]), 100.0, 1e-9)
+})
+
+t.test("npv discounts the second", fn() {
+    t.near(m.of(0.1, [0, 110]), 100.0, 1e-6)
+})
+
+t.test("npv of nothing", fn() {
+    t.near(m.of(0.1, []), 0.0, 1e-9)
+})

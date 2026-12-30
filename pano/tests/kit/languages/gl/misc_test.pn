@@ -1,0 +1,14 @@
+// tests/kit/languages/gl/misc_test.pn — the misc cases for pano:kit/languages/gl
+
+import "pano:kit/test" as t
+import "pano:kit/languages/gl" as m
+
+t.suite("languages/gl / misc")
+
+t.test("Galician has its code", fn() {
+    t.eq(m.code, "gl")
+})
+
+t.test("Galician knows its native name", fn() {
+    t.eq(m.native_name, "Galego")
+})

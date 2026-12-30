@@ -1,0 +1,10 @@
+// tests/kit/data/counter/total_test.pn — the total cases for pano:kit/data/counter
+
+import "pano:kit/test" as t
+import "pano:kit/data/counter" as m
+
+t.suite("data/counter / total")
+
+t.test("counter totals its adds", fn() {
+    t.eq(m.total(m.add(m.new(), "a", 3)), 3)
+})

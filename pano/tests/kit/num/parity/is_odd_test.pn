@@ -1,0 +1,10 @@
+// tests/kit/num/parity/is_odd_test.pn — the is_odd cases for pano:kit/num/parity
+
+import "pano:kit/test" as t
+import "pano:kit/num/parity" as m
+
+t.suite("num/parity / is_odd")
+
+t.test("parity sees an odd number", fn() {
+    t.eq(m.is_odd(-3), true)
+})

@@ -1,0 +1,18 @@
+// tests/kit/parse/duration/parse_test.pn — the parse cases for pano:kit/parse/duration
+
+import "pano:kit/test" as t
+import "pano:kit/parse/duration" as m
+
+t.suite("parse/duration / parse")
+
+t.test("duration parses hours", fn() {
+    t.eq(m.parse("1h30m"), 5400)
+})
+
+t.test("duration parses days", fn() {
+    t.eq(m.parse("2d"), 172800)
+})
+
+t.test("duration parses milliseconds", fn() {
+    t.eq(m.parse("1500ms"), 1)
+})

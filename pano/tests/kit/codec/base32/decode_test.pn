@@ -1,0 +1,14 @@
+// tests/kit/codec/base32/decode_test.pn — the decode cases for pano:kit/codec/base32
+
+import "pano:kit/test" as t
+import "pano:kit/codec/base32" as m
+
+t.suite("codec/base32 / decode")
+
+t.test("base32 decodes", fn() {
+    t.eq(m.decode("NBUQ===="), "hi")
+})
+
+t.test("base32 round-trips", fn() {
+    t.eq(m.decode(m.encode("hello")), "hello")
+})

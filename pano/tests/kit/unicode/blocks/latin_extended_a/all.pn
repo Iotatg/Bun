@@ -1,0 +1,5 @@
+// tests/kit/unicode/blocks/latin_extended_a/all.pn — imports every case for pano:kit/unicode/blocks/latin_extended_a
+
+import "./contains_test" as contains_cases
+import "./describe_test" as describe_cases
+import "./size_test" as size_cases

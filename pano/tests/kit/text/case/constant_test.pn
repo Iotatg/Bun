@@ -1,0 +1,14 @@
+// tests/kit/text/case/constant_test.pn — the cases for pano:kit/text/case/constant
+
+import "pano:kit/test" as t
+import "pano:kit/text/case/constant" as m
+
+t.suite("text/case/constant")
+
+t.test("constant upper-cases and joins", fn() {
+    t.eq(m.constant("hello world"), "HELLO_WORLD")
+})
+
+t.test("constant of camel", fn() {
+    t.eq(m.constant("maxRetries"), "MAX_RETRIES")
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/point/manhattan_test.pn — the manhattan cases for pano:kit/geom/point
+
+import "pano:kit/test" as t
+import "pano:kit/geom/point" as m
+
+t.suite("geom/point / manhattan")
+
+t.test("point measures manhattan", fn() {
+    t.eq(m.manhattan(0, 0, 3, 4), 7)
+})

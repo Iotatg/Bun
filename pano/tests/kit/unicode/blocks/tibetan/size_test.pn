@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/tibetan/size_test.pn — the size cases for pano:kit/unicode/blocks/tibetan
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/tibetan" as m
+
+t.suite("unicode/blocks/tibetan / size")
+
+t.test("Tibetan counts its points", fn() {
+    t.eq(m.size(), 256)
+})

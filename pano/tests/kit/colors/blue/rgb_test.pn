@@ -1,0 +1,10 @@
+// tests/kit/colors/blue/rgb_test.pn — the rgb cases for pano:kit/colors/blue
+
+import "pano:kit/test" as t
+import "pano:kit/colors/blue" as m
+
+t.suite("colors/blue / rgb")
+
+t.test("blue splits into rgb", fn() {
+    t.eq(m.rgb(), [0, 0, 255])
+})

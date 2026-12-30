@@ -1,0 +1,10 @@
+// tests/kit/currencies/brl/format_test.pn — the format cases for pano:kit/currencies/brl
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/brl" as m
+
+t.suite("currencies/brl / format")
+
+t.test("BRL formats an amount", fn() {
+    t.eq(m.format(1234.5), "R$1234.50")
+})

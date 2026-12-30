@@ -1,0 +1,14 @@
+// tests/kit/crypto/cipher/xor/encode_test.pn — the encode cases for pano:kit/crypto/cipher/xor
+
+import "pano:kit/test" as t
+import "pano:kit/crypto/cipher/xor" as m
+
+t.suite("crypto/cipher/xor / encode")
+
+t.test("xor changes the text", fn() {
+    t.is_true(m.encode("hello", "k") != "hello")
+})
+
+t.test("xor refuses an empty key", fn() {
+    t.raises(fn() { m.encode("a", "") })
+})

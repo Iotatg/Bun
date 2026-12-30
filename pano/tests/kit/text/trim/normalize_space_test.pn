@@ -1,0 +1,10 @@
+// tests/kit/text/trim/normalize_space_test.pn — the normalize_space cases for pano:kit/text/trim
+
+import "pano:kit/test" as t
+import "pano:kit/text/trim" as m
+
+t.suite("text/trim / normalize_space")
+
+t.test("normalize_space collapses runs", fn() {
+    t.eq(m.normalize_space(" a   b "), "a b")
+})

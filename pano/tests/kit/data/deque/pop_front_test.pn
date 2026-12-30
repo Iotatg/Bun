@@ -1,0 +1,10 @@
+// tests/kit/data/deque/pop_front_test.pn — the pop_front cases for pano:kit/data/deque
+
+import "pano:kit/test" as t
+import "pano:kit/data/deque" as m
+
+t.suite("data/deque / pop_front")
+
+t.test("deque pushes at the front", fn() {
+    t.eq(m.pop_front(m.push_front(m.new(), 1)), {"some": 1})
+})

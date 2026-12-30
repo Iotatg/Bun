@@ -1,0 +1,10 @@
+// tests/kit/currencies/clp/format_test.pn — the format cases for pano:kit/currencies/clp
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/clp" as m
+
+t.suite("currencies/clp / format")
+
+t.test("CLP formats an amount", fn() {
+    t.eq(m.format(1234.5), "$1235")
+})

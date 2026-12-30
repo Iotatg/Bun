@@ -1,0 +1,18 @@
+// tests/kit/unicode/blocks/arabic/contains_test.pn — the contains cases for pano:kit/unicode/blocks/arabic
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/arabic" as m
+
+t.suite("unicode/blocks/arabic / contains")
+
+t.test("Arabic contains its first point", fn() {
+    t.eq(m.contains(1536), true)
+})
+
+t.test("Arabic contains its last point", fn() {
+    t.eq(m.contains(1791), true)
+})
+
+t.test("Arabic rejects the point after", fn() {
+    t.eq(m.contains(1792), false)
+})

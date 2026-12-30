@@ -1,0 +1,14 @@
+// tests/kit/units/temperature/rankine/to_kelvin_test.pn — the to_kelvin cases for pano:kit/units/temperature/rankine
+
+import "pano:kit/test" as t
+import "pano:kit/units/temperature/rankine" as m
+
+t.suite("units/temperature/rankine / to_kelvin")
+
+t.test("rankine converts its lower fixed point", fn() {
+    t.near(m.to_kelvin(0), 0, 1e-9)
+})
+
+t.test("rankine converts its upper fixed point", fn() {
+    t.near(m.to_kelvin(491.67), 273.15, 1e-9)
+})

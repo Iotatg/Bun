@@ -1,0 +1,10 @@
+// tests/kit/time/weekday_names/short_test.pn — the short cases for pano:kit/time/weekday_names
+
+import "pano:kit/test" as t
+import "pano:kit/time/weekday_names" as m
+
+t.suite("time/weekday_names / short")
+
+t.test("weekday_names shortens Sunday", fn() {
+    t.eq(m.short(7), "Sun")
+})

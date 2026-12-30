@@ -1,0 +1,15 @@
+// tests/kit/countries/bg/misc_test.pn — the misc cases for pano:kit/countries/bg
+
+import "pano:kit/test" as t
+import "pano:kit/countries/bg" as m
+
+t.suite("countries/bg / misc")
+
+t.test("Bulgaria carries its ISO codes", fn() {
+    t.eq(m.code, "BG")
+    t.eq(m.code3, "BGR")
+})
+
+t.test("Bulgaria knows its capital", fn() {
+    t.eq(m.capital, "Sofia")
+})

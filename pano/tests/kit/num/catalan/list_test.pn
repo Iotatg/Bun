@@ -1,0 +1,10 @@
+// tests/kit/num/catalan/list_test.pn — the list cases for pano:kit/num/catalan
+
+import "pano:kit/test" as t
+import "pano:kit/num/catalan" as m
+
+t.suite("num/catalan / list")
+
+t.test("catalan lists five", fn() {
+    t.eq(m.list(5), [1, 1, 2, 5, 14])
+})

@@ -1,0 +1,14 @@
+// tests/kit/num/collatz/sequence_test.pn — the sequence cases for pano:kit/num/collatz
+
+import "pano:kit/test" as t
+import "pano:kit/num/collatz" as m
+
+t.suite("num/collatz / sequence")
+
+t.test("collatz walks to one", fn() {
+    t.eq(m.sequence(6), [6, 3, 10, 5, 16, 8, 4, 2, 1])
+})
+
+t.test("collatz refuses zero", fn() {
+    t.raises(fn() { m.sequence(0) })
+})

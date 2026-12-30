@@ -1,0 +1,10 @@
+// tests/kit/text/duration/clock_test.pn — the clock cases for pano:kit/text/duration
+
+import "pano:kit/test" as t
+import "pano:kit/text/duration" as m
+
+t.suite("text/duration / clock")
+
+t.test("duration writes a clock", fn() {
+    t.eq(m.clock(3725), "01:02:05")
+})

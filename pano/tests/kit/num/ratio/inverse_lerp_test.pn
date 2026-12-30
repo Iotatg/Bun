@@ -1,0 +1,10 @@
+// tests/kit/num/ratio/inverse_lerp_test.pn — the inverse_lerp cases for pano:kit/num/ratio
+
+import "pano:kit/test" as t
+import "pano:kit/num/ratio" as m
+
+t.suite("num/ratio / inverse_lerp")
+
+t.test("ratio finds a position", fn() {
+    t.near(m.inverse_lerp(0, 10, 2.5), 0.25, 1e-9)
+})

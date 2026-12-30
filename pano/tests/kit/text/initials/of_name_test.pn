@@ -1,0 +1,10 @@
+// tests/kit/text/initials/of_name_test.pn — the of_name cases for pano:kit/text/initials
+
+import "pano:kit/test" as t
+import "pano:kit/text/initials" as m
+
+t.suite("text/initials / of_name")
+
+t.test("initials limits a name", fn() {
+    t.eq(m.of_name("Ada Lovelace", 1), "A")
+})

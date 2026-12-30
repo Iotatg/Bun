@@ -1,0 +1,18 @@
+// tests/kit/algo/string/soundex/encode_test.pn — the encode cases for pano:kit/algo/string/soundex
+
+import "pano:kit/test" as t
+import "pano:kit/algo/string/soundex" as m
+
+t.suite("algo/string/soundex / encode")
+
+t.test("soundex encodes a name", fn() {
+    t.eq(m.encode("Robert"), "R163")
+})
+
+t.test("soundex pads with zeros", fn() {
+    t.eq(m.encode("Lee"), "L000")
+})
+
+t.test("soundex ignores case", fn() {
+    t.eq(m.encode("rupert"), "R163")
+})

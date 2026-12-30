@@ -1,0 +1,10 @@
+// tests/kit/units/volume/barrel_oil/to_base_test.pn — the to_base cases for pano:kit/units/volume/barrel_oil
+
+import "pano:kit/test" as t
+import "pano:kit/units/volume/barrel_oil" as m
+
+t.suite("units/volume/barrel_oil / to_base")
+
+t.test("barrel_oil is 158.987294928 in the base unit", fn() {
+    t.near(m.to_base(1), 158.987294928, 1e-9)
+})

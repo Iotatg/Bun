@@ -1,0 +1,10 @@
+// tests/kit/text/slugify/equal_test.pn — the equal cases for pano:kit/text/slugify
+
+import "pano:kit/test" as t
+import "pano:kit/text/slugify" as m
+
+t.suite("text/slugify / equal")
+
+t.test("slugify compares two titles", fn() {
+    t.eq(m.equal("Hello World", "hello-world"), true)
+})

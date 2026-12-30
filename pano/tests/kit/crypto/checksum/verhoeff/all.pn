@@ -1,0 +1,4 @@
+// tests/kit/crypto/checksum/verhoeff/all.pn — imports every case for pano:kit/crypto/checksum/verhoeff
+
+import "./checksum_test" as checksum_cases
+import "./valid_test" as valid_cases

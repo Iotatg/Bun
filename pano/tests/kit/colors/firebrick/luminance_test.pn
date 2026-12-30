@@ -1,0 +1,10 @@
+// tests/kit/colors/firebrick/luminance_test.pn — the luminance cases for pano:kit/colors/firebrick
+
+import "pano:kit/test" as t
+import "pano:kit/colors/firebrick" as m
+
+t.suite("colors/firebrick / luminance")
+
+t.test("firebrick has a luminance", fn() {
+    t.near(m.luminance(), 0.2533898039215686, 1e-6)
+})

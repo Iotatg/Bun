@@ -1,0 +1,10 @@
+// tests/kit/mime/zip/is_text_test.pn — the is_text cases for pano:kit/mime/zip
+
+import "pano:kit/test" as t
+import "pano:kit/mime/zip" as m
+
+t.suite("mime/zip / is_text")
+
+t.test("zip knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

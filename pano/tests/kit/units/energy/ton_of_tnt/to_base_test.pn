@@ -1,0 +1,10 @@
+// tests/kit/units/energy/ton_of_tnt/to_base_test.pn — the to_base cases for pano:kit/units/energy/ton_of_tnt
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/ton_of_tnt" as m
+
+t.suite("units/energy/ton_of_tnt / to_base")
+
+t.test("ton_of_tnt is 4184000000.0 in the base unit", fn() {
+    t.near(m.to_base(1), 4184000000.0, 1e-9)
+})

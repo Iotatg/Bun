@@ -1,0 +1,10 @@
+// tests/kit/num/ratio/clamp_test.pn — the clamp cases for pano:kit/num/ratio
+
+import "pano:kit/test" as t
+import "pano:kit/num/ratio" as m
+
+t.suite("num/ratio / clamp")
+
+t.test("ratio clamps a value", fn() {
+    t.eq(m.clamp(15, 0, 10), 10)
+})

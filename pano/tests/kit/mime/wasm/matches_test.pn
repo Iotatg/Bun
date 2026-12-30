@@ -1,0 +1,14 @@
+// tests/kit/mime/wasm/matches_test.pn — the matches cases for pano:kit/mime/wasm
+
+import "pano:kit/test" as t
+import "pano:kit/mime/wasm" as m
+
+t.suite("mime/wasm / matches")
+
+t.test("wasm matches a path", fn() {
+    t.is_true(m.matches("file.wasm"))
+})
+
+t.test("wasm rejects another path", fn() {
+    t.eq(m.matches("file.zzz"), false)
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/rect/area_test.pn — the area cases for pano:kit/geom/rect
+
+import "pano:kit/test" as t
+import "pano:kit/geom/rect" as m
+
+t.suite("geom/rect / area")
+
+t.test("rect measures area", fn() {
+    t.eq(m.area(3, 4), 12)
+})

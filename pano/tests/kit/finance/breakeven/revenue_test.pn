@@ -1,0 +1,10 @@
+// tests/kit/finance/breakeven/revenue_test.pn — the revenue cases for pano:kit/finance/breakeven
+
+import "pano:kit/test" as t
+import "pano:kit/finance/breakeven" as m
+
+t.suite("finance/breakeven / revenue")
+
+t.test("breakeven counts revenue", fn() {
+    t.eq(m.revenue(1000, 10, 6), 2500)
+})

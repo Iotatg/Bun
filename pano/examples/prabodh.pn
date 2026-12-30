@@ -1,0 +1,36 @@
+// examples/prabodh.pn — Pano's AI-native system layer in Pano's own voice.
+//
+// Zero new keywords: uses import "path" as ns, on leave, match expressions,
+// and div — writable in all 118 human languages.
+
+import "pano:prabodh" as pb
+
+let budget = pb.seema(3)
+on leave {
+    print("budget remaining: " + str(pb.baki(budget)))
+}
+
+let add_tool = pb.yantra(
+    "add_pair",
+    "Add two integers cleanly inside a typed tool envelope.",
+    {"a": "int", "b": "int"},
+    fn(args) { return args["a"] + args["b"] }
+)
+
+pb.kadam(budget, "call_add")
+let ok_res = pb.chalao(add_tool, {"a": 19, "b": 23})
+print("tool ok: " + str(is_ok(ok_res)) + " value=" + str(ok_res["ok"]))
+
+pb.kadam(budget, "bad_call")
+let bad_res = pb.chalao(add_tool, {"a": "nope", "b": 1})
+print("tool err: " + bad_res["err"]["code"])
+
+let diff = pb.tulna({"user": {"age": 30}, "tags": ["a"]},
+                    {"user": {"age": 31}, "tags": ["a", "b"]})
+print("diff count: " + str(len(diff)))
+
+let safe = pb.chhupa({"user": "asha", "api_key": "sk-12345"})
+print("masked: " + safe["api_key"])
+
+let receipt = pb.praman("7 div 2 == 3", {"result": 7 div 2}, 7 div 2 == 3, "R1")
+print("receipt: " + str(receipt["ok"]))

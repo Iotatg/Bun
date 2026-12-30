@@ -1,0 +1,4 @@
+// tests/kit/text/mask/all.pn — imports every case for pano:kit/text/mask
+
+import "./email_test" as email_cases
+import "./text_test" as text_cases

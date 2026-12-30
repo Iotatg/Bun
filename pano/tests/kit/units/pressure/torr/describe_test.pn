@@ -1,0 +1,10 @@
+// tests/kit/units/pressure/torr/describe_test.pn — the describe cases for pano:kit/units/pressure/torr
+
+import "pano:kit/test" as t
+import "pano:kit/units/pressure/torr" as m
+
+t.suite("units/pressure/torr / describe")
+
+t.test("torr describes a value", fn() {
+    t.eq(m.describe(3), "3 Torr")
+})

@@ -1,0 +1,10 @@
+// tests/kit/geom/vector2/dot_test.pn — the dot cases for pano:kit/geom/vector2
+
+import "pano:kit/test" as t
+import "pano:kit/geom/vector2" as m
+
+t.suite("geom/vector2 / dot")
+
+t.test("vector2 takes a dot product", fn() {
+    t.eq(m.dot([1, 2], [3, 4]), 11)
+})

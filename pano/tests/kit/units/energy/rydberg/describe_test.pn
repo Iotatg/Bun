@@ -1,0 +1,10 @@
+// tests/kit/units/energy/rydberg/describe_test.pn — the describe cases for pano:kit/units/energy/rydberg
+
+import "pano:kit/test" as t
+import "pano:kit/units/energy/rydberg" as m
+
+t.suite("units/energy/rydberg / describe")
+
+t.test("rydberg describes a value", fn() {
+    t.eq(m.describe(3), "3 Ry")
+})

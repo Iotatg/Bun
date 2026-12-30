@@ -1,0 +1,10 @@
+// tests/kit/colors/crimson/misc_test.pn — the misc cases for pano:kit/colors/crimson
+
+import "pano:kit/test" as t
+import "pano:kit/colors/crimson" as m
+
+t.suite("colors/crimson / misc")
+
+t.test("crimson keeps its hex", fn() {
+    t.eq(m.hex, "DC143C")
+})

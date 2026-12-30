@@ -1,0 +1,10 @@
+// tests/kit/colors/aqua/luminance_test.pn — the luminance cases for pano:kit/colors/aqua
+
+import "pano:kit/test" as t
+import "pano:kit/colors/aqua" as m
+
+t.suite("colors/aqua / luminance")
+
+t.test("aqua has a luminance", fn() {
+    t.near(m.luminance(), 0.7873999999999999, 1e-6)
+})

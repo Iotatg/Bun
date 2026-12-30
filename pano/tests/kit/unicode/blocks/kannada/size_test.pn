@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/kannada/size_test.pn — the size cases for pano:kit/unicode/blocks/kannada
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/kannada" as m
+
+t.suite("unicode/blocks/kannada / size")
+
+t.test("Kannada counts its points", fn() {
+    t.eq(m.size(), 128)
+})

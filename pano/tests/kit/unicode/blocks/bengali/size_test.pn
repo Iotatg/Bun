@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/bengali/size_test.pn — the size cases for pano:kit/unicode/blocks/bengali
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/bengali" as m
+
+t.suite("unicode/blocks/bengali / size")
+
+t.test("Bengali counts its points", fn() {
+    t.eq(m.size(), 128)
+})

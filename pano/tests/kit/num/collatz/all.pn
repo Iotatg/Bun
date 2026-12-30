@@ -1,0 +1,5 @@
+// tests/kit/num/collatz/all.pn — imports every case for pano:kit/num/collatz
+
+import "./length_of_test" as length_of_cases
+import "./peak_test" as peak_cases
+import "./sequence_test" as sequence_cases

@@ -1,0 +1,3 @@
+// tests/kit/text/numwords_hi/all.pn — imports every case for pano:kit/text/numwords_hi
+
+import "./of_test" as of_cases

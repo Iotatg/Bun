@@ -1,0 +1,10 @@
+// tests/kit/data/union_find/count_test.pn — the count cases for pano:kit/data/union_find
+
+import "pano:kit/test" as t
+import "pano:kit/data/union_find" as m
+
+t.suite("data/union_find / count")
+
+t.test("union_find counts sets", fn() {
+    t.eq(m.count(m.union(m.new(4), 0, 1)), 3)
+})

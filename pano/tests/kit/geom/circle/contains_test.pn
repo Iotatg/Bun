@@ -1,0 +1,14 @@
+// tests/kit/geom/circle/contains_test.pn — the contains cases for pano:kit/geom/circle
+
+import "pano:kit/test" as t
+import "pano:kit/geom/circle" as m
+
+t.suite("geom/circle / contains")
+
+t.test("circle contains a point", fn() {
+    t.eq(m.contains(0, 0, 5, 3, 4), true)
+})
+
+t.test("circle rejects a point", fn() {
+    t.eq(m.contains(0, 0, 5, 4, 4), false)
+})

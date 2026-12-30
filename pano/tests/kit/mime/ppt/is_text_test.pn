@@ -1,0 +1,10 @@
+// tests/kit/mime/ppt/is_text_test.pn — the is_text cases for pano:kit/mime/ppt
+
+import "pano:kit/test" as t
+import "pano:kit/mime/ppt" as m
+
+t.suite("mime/ppt / is_text")
+
+t.test("ppt knows whether it is text", fn() {
+    t.eq(m.is_text(), false)
+})

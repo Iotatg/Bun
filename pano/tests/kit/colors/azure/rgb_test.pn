@@ -1,0 +1,10 @@
+// tests/kit/colors/azure/rgb_test.pn — the rgb cases for pano:kit/colors/azure
+
+import "pano:kit/test" as t
+import "pano:kit/colors/azure" as m
+
+t.suite("colors/azure / rgb")
+
+t.test("azure splits into rgb", fn() {
+    t.eq(m.rgb(), [240, 255, 255])
+})

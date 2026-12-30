@@ -1,0 +1,14 @@
+// tests/kit/currencies/qar/misc_test.pn — the misc cases for pano:kit/currencies/qar
+
+import "pano:kit/test" as t
+import "pano:kit/currencies/qar" as m
+
+t.suite("currencies/qar / misc")
+
+t.test("QAR has its code", fn() {
+    t.eq(m.code, "QAR")
+})
+
+t.test("QAR knows its decimals", fn() {
+    t.eq(m.decimals, 2)
+})

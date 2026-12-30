@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/tamil/describe_test.pn — the describe cases for pano:kit/unicode/blocks/tamil
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/tamil" as m
+
+t.suite("unicode/blocks/tamil / describe")
+
+t.test("Tamil describes its range", fn() {
+    t.is_true(m.describe().contains("0B80"))
+})

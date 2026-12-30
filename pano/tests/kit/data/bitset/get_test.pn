@@ -1,0 +1,10 @@
+// tests/kit/data/bitset/get_test.pn — the get cases for pano:kit/data/bitset
+
+import "pano:kit/test" as t
+import "pano:kit/data/bitset" as m
+
+t.suite("data/bitset / get")
+
+t.test("bitset sets a bit", fn() {
+    t.eq(m.get(m.set(m.new(4), 2), 2), true)
+})

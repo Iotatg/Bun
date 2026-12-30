@@ -1,0 +1,10 @@
+// tests/kit/units/volume/tablespoon/describe_test.pn — the describe cases for pano:kit/units/volume/tablespoon
+
+import "pano:kit/test" as t
+import "pano:kit/units/volume/tablespoon" as m
+
+t.suite("units/volume/tablespoon / describe")
+
+t.test("tablespoon describes a value", fn() {
+    t.eq(m.describe(3), "3 tbsp")
+})

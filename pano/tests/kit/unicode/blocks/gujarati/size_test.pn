@@ -1,0 +1,10 @@
+// tests/kit/unicode/blocks/gujarati/size_test.pn — the size cases for pano:kit/unicode/blocks/gujarati
+
+import "pano:kit/test" as t
+import "pano:kit/unicode/blocks/gujarati" as m
+
+t.suite("unicode/blocks/gujarati / size")
+
+t.test("Gujarati counts its points", fn() {
+    t.eq(m.size(), 128)
+})

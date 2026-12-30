@@ -1,0 +1,10 @@
+// tests/kit/geom/polygon/area_test.pn — the area cases for pano:kit/geom/polygon
+
+import "pano:kit/test" as t
+import "pano:kit/geom/polygon" as m
+
+t.suite("geom/polygon / area")
+
+t.test("polygon measures a square", fn() {
+    t.near(m.area([[0, 0], [2, 0], [2, 2], [0, 2]]), 4.0, 1e-9)
+})

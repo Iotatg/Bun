@@ -1,0 +1,10 @@
+// tests/kit/num/collatz/length_of_test.pn — the length_of cases for pano:kit/num/collatz
+
+import "pano:kit/test" as t
+import "pano:kit/num/collatz" as m
+
+t.suite("num/collatz / length_of")
+
+t.test("collatz counts its steps", fn() {
+    t.eq(m.length_of(6), 8)
+})

@@ -1,0 +1,10 @@
+// tests/kit/validate/longitude/hemisphere_test.pn — the hemisphere cases for pano:kit/validate/longitude
+
+import "pano:kit/test" as t
+import "pano:kit/validate/longitude" as m
+
+t.suite("validate/longitude / hemisphere")
+
+t.test("longitude names a hemisphere", fn() {
+    t.eq(m.hemisphere(-75), "W")
+})

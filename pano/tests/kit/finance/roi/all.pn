@@ -1,0 +1,4 @@
+// tests/kit/finance/roi/all.pn — imports every case for pano:kit/finance/roi
+
+import "./of_test" as of_cases
+import "./percent_test" as percent_cases

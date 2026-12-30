@@ -1,0 +1,10 @@
+// tests/kit/text/similarity/cosine_test.pn — the cosine cases for pano:kit/text/similarity
+
+import "pano:kit/test" as t
+import "pano:kit/text/similarity" as m
+
+t.suite("text/similarity / cosine")
+
+t.test("similarity cosine", fn() {
+    t.near(m.cosine("abc", "abc"), 1.0, 1e-9)
+})
