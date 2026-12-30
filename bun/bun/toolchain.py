@@ -190,51 +190,467 @@ def cmd_fmt(args):
 
 
 # ---------------------------------------------------------------------------
-# lint
+# lint — AST-based scope-aware linter
 # ---------------------------------------------------------------------------
 
+_TYPE_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_SHADOW_KINDS = ("variable", "param", "loop", "with", "catch")
+
+
+class _LintBinding:
+    __slots__ = ("name", "kind", "line", "exported", "used")
+
+    def __init__(self, name, kind, line, exported=False):
+        self.name = name
+        self.kind = kind
+        self.line = line
+        self.exported = exported
+        self.used = False
+
+
+class _LintScope:
+    __slots__ = ("parent", "fn_id", "bindings")
+
+    def __init__(self, parent, fn_id):
+        self.parent = parent
+        self.fn_id = fn_id
+        self.bindings = {}
+
+
+class _ScopeLinter:
+    def __init__(self):
+        self.diagnostics = []
+        self._next_fn_id = 1
+
+    def _emit(self, rule, name, line, message):
+        self.diagnostics.append({
+            "rule": rule,
+            "name": name,
+            "line": line or 0,
+            "message": message,
+        })
+
+    def _push(self, parent, new_fn=False):
+        if new_fn:
+            fn_id = self._next_fn_id
+            self._next_fn_id += 1
+        else:
+            fn_id = parent.fn_id if parent is not None else 0
+        return _LintScope(parent, fn_id)
+
+    def _pop(self, scope):
+        for binding in scope.bindings.values():
+            if binding.used or binding.name.startswith("_"):
+                continue
+            if binding.kind == "variable" and not binding.exported:
+                self._emit("unused-variable", binding.name, binding.line,
+                           "unused variable '%s'" % binding.name)
+            elif binding.kind == "import":
+                self._emit("unused-import", binding.name, binding.line,
+                           "unused import '%s'" % binding.name)
+
+    def _declare(self, scope, name, kind, line, exported=False):
+        if not name:
+            return
+        if kind in _SHADOW_KINDS and not name.startswith("_"):
+            cur = scope.parent
+            while cur is not None and cur.fn_id == scope.fn_id:
+                outer = cur.bindings.get(name)
+                if outer is not None and outer.kind in _SHADOW_KINDS:
+                    self._emit(
+                        "shadowed-binding", name, line,
+                        "binding '%s' shadows outer binding from line %d"
+                        % (name, outer.line))
+                    break
+                cur = cur.parent
+        existing = scope.bindings.get(name)
+        if existing is not None and existing.kind in _SHADOW_KINDS and kind in _SHADOW_KINDS and not name.startswith("_"):
+            self._emit(
+                "shadowed-binding", name, line,
+                "binding '%s' shadows outer binding from line %d"
+                % (name, existing.line))
+        # Preserve an already-popped unused diagnostic if overwritten in same scope.
+        if existing is not None and not existing.used and not existing.name.startswith("_"):
+            if existing.kind == "variable" and not existing.exported:
+                self._emit("unused-variable", existing.name, existing.line,
+                           "unused variable '%s'" % existing.name)
+            elif existing.kind == "import":
+                self._emit("unused-import", existing.name, existing.line,
+                           "unused import '%s'" % existing.name)
+        scope.bindings[name] = _LintBinding(name, kind, line, exported)
+
+    def _mark_read(self, scope, name):
+        cur = scope
+        while cur is not None:
+            binding = cur.bindings.get(name)
+            if binding is not None:
+                binding.used = True
+                return
+            cur = cur.parent
+
+    def _mark_type_refs(self, scope, type_str):
+        if not type_str or not isinstance(type_str, str):
+            return
+        for ident in _TYPE_IDENT_RE.findall(type_str):
+            self._mark_read(scope, ident)
+
+    def _unpack_names(self, target, out):
+        from . import ast
+        if isinstance(target, ast.UnpackTarget):
+            if target.target_kind == "star":
+                if target.name:
+                    out.append((target.name, target.line))
+            else:
+                for sub in target.targets:
+                    self._unpack_names(sub, out)
+        elif isinstance(target, ast.Identifier):
+            out.append((target.name, target.line))
+
+    def _visit_assign_target(self, target, scope):
+        from . import ast
+        if isinstance(target, ast.Identifier):
+            # Plain assignment writes the binding; it does not count as a read.
+            return
+        if isinstance(target, ast.Index):
+            self._visit_expr(target.target, scope)
+            self._visit_expr(target.index, scope)
+        elif isinstance(target, ast.Attribute):
+            self._visit_expr(target.object, scope)
+        elif isinstance(target, ast.UnpackTarget):
+            for sub in target.targets:
+                self._visit_assign_target(sub, scope)
+
+    def _visit_pattern(self, pattern, scope):
+        if pattern is None:
+            return
+        kind = getattr(pattern, "pattern_kind", "")
+        if kind == "binding":
+            if pattern.name and not pattern.name.startswith("_"):
+                self._declare(scope, pattern.name, "pattern", pattern.line)
+        elif kind in ("list", "or"):
+            for item in pattern.items:
+                self._visit_pattern(item, scope)
+            if pattern.tail is not None:
+                self._visit_pattern(pattern.tail, scope)
+        elif kind == "dict":
+            for _key, sub in pattern.entries:
+                self._visit_pattern(sub, scope)
+        elif kind == "enum":
+            if pattern.value:
+                self._mark_read(scope, pattern.value.split(".")[0])
+            for item in pattern.items:
+                self._visit_pattern(item, scope)
+        elif kind == "struct":
+            if pattern.value:
+                self._mark_read(scope, pattern.value.split(".")[0])
+            for _field, sub in pattern.entries:
+                self._visit_pattern(sub, scope)
+        if getattr(pattern, "guard", None) is not None:
+            self._visit_expr(pattern.guard, scope)
+
+    def _visit_block(self, block, scope, push=True):
+        if block is None:
+            return
+        from . import ast
+        if isinstance(block, ast.Block):
+            target = self._push(scope) if push else scope
+            self._visit_stmts(block.statements, target)
+            if push:
+                self._pop(target)
+        else:
+            self._visit_stmt(block, scope)
+
+    def _visit_stmts(self, statements, scope):
+        from . import ast
+        terminated = False
+        reported_unreachable = False
+        for stmt in statements:
+            if terminated:
+                if not reported_unreachable:
+                    self._emit(
+                        "unreachable-code", "", getattr(stmt, "line", 0),
+                        "unreachable code after control transfer")
+                    reported_unreachable = True
+                break
+            self._visit_stmt(stmt, scope)
+            if isinstance(stmt, (ast.ReturnStmt, ast.ThrowStmt,
+                                 ast.BreakStmt, ast.ContinueStmt)):
+                terminated = True
+
+    def _visit_stmt(self, stmt, scope):
+        from . import ast
+        if isinstance(stmt, ast.LetStmt):
+            self._mark_type_refs(scope, stmt.type_ann)
+            self._visit_expr(stmt.value, scope)
+            self._declare(scope, stmt.name, "variable", stmt.line,
+                          exported=stmt.exported)
+        elif isinstance(stmt, ast.UnpackStmt):
+            self._visit_expr(stmt.value, scope)
+            names = []
+            for target in stmt.targets:
+                self._unpack_names(target, names)
+            for name, line in names:
+                self._declare(scope, name, "variable", line or stmt.line,
+                              exported=stmt.exported)
+        elif isinstance(stmt, ast.ImportStmt):
+            if stmt.alias:
+                self._declare(scope, stmt.alias, "import", stmt.line)
+            else:
+                for name in stmt.names:
+                    self._declare(scope, name, "import", stmt.line)
+        elif isinstance(stmt, ast.AssignStmt):
+            self._visit_expr(stmt.value, scope)
+            self._visit_assign_target(stmt.target, scope)
+        elif isinstance(stmt, ast.OpAssignStmt):
+            self._visit_expr(stmt.target, scope)
+            self._visit_expr(stmt.value, scope)
+        elif isinstance(stmt, ast.IncDecStmt):
+            self._visit_expr(stmt.target, scope)
+        elif isinstance(stmt, ast.ExprStmt):
+            self._visit_expr(stmt.expr, scope)
+        elif isinstance(stmt, ast.Block):
+            self._visit_block(stmt, scope, push=True)
+        elif isinstance(stmt, ast.FnDecl):
+            for dec in stmt.decorators:
+                self._visit_expr(dec, scope)
+            if stmt.name:
+                self._declare(scope, stmt.name, "function", stmt.line,
+                              exported=stmt.exported)
+            self._visit_fn(stmt, scope)
+        elif isinstance(stmt, ast.IfStmt):
+            self._visit_expr(stmt.condition, scope)
+            self._visit_block(stmt.then_branch, scope, push=True)
+            if stmt.else_branch is not None:
+                self._visit_block(stmt.else_branch, scope, push=True)
+        elif isinstance(stmt, ast.WhileStmt):
+            self._visit_expr(stmt.condition, scope)
+            self._visit_block(stmt.body, scope, push=True)
+            if stmt.orelse is not None:
+                self._visit_block(stmt.orelse, scope, push=True)
+        elif isinstance(stmt, ast.ForStmt):
+            self._visit_expr(stmt.iterable, scope)
+            loop_scope = self._push(scope)
+            for target in stmt.targets:
+                if isinstance(target, str):
+                    self._declare(loop_scope, target, "loop", stmt.line)
+                elif isinstance(target, ast.Identifier):
+                    self._declare(loop_scope, target.name, "loop", target.line)
+            self._visit_block(stmt.body, loop_scope, push=False)
+            self._pop(loop_scope)
+            if stmt.orelse is not None:
+                self._visit_block(stmt.orelse, scope, push=True)
+        elif isinstance(stmt, ast.ReturnStmt):
+            if stmt.value is not None:
+                self._visit_expr(stmt.value, scope)
+        elif isinstance(stmt, ast.ThrowStmt):
+            self._visit_expr(stmt.value, scope)
+            if stmt.cause is not None:
+                self._visit_expr(stmt.cause, scope)
+        elif isinstance(stmt, ast.AssertStmt):
+            self._visit_expr(stmt.condition, scope)
+            if stmt.message is not None:
+                self._visit_expr(stmt.message, scope)
+        elif isinstance(stmt, ast.TryStmt):
+            self._visit_block(stmt.try_block, scope, push=True)
+            if stmt.catch_block is not None:
+                catch_scope = self._push(scope)
+                for name in stmt.catch_params:
+                    self._declare(catch_scope, name, "catch", stmt.line)
+                self._visit_block(stmt.catch_block, catch_scope, push=False)
+                self._pop(catch_scope)
+            if stmt.finally_body is not None:
+                self._visit_block(stmt.finally_body, scope, push=True)
+        elif isinstance(stmt, ast.WithStmt):
+            with_scope = self._push(scope)
+            for item in stmt.items:
+                self._visit_expr(item.expr, with_scope)
+                if item.name:
+                    self._declare(with_scope, item.name, "with", item.line)
+            self._visit_block(stmt.body, with_scope, push=False)
+            self._pop(with_scope)
+        elif isinstance(stmt, (ast.ScopeStmt, ast.OnLeaveStmt)):
+            self._visit_block(stmt.body, scope, push=True)
+        elif isinstance(stmt, ast.DelStmt):
+            self._visit_expr(stmt.target, scope)
+        elif isinstance(stmt, ast.YieldStmt):
+            if stmt.value is not None:
+                self._visit_expr(stmt.value, scope)
+        elif isinstance(stmt, ast.MatchStmt):
+            self._visit_expr(stmt.subject, scope)
+            for pattern, body in stmt.cases:
+                case_scope = self._push(scope)
+                self._visit_pattern(pattern, case_scope)
+                self._visit_block(body, case_scope, push=False)
+                self._pop(case_scope)
+        elif isinstance(stmt, ast.StructDecl):
+            self._declare(scope, stmt.name, "struct", stmt.line)
+            for field in stmt.fields:
+                self._mark_type_refs(scope, field.type_ann)
+                if field.default is not None:
+                    self._visit_expr(field.default, scope)
+        elif isinstance(stmt, ast.EnumDecl):
+            self._declare(scope, stmt.name, "enum", stmt.line)
+        elif isinstance(stmt, ast.ImplDecl):
+            if stmt.type_name:
+                self._mark_read(scope, stmt.type_name)
+            for method in stmt.methods:
+                self._visit_fn(method, scope)
+        elif isinstance(stmt, ast.ProtocolDecl):
+            self._declare(scope, stmt.name, "protocol", stmt.line)
+
+    def _visit_fn(self, fn_node, parent_scope):
+        for param in fn_node.params:
+            self._mark_type_refs(parent_scope, param.type_name)
+            if param.default is not None:
+                self._visit_expr(param.default, parent_scope)
+        self._mark_type_refs(parent_scope, fn_node.return_type)
+        fn_scope = self._push(parent_scope, new_fn=True)
+        for param in fn_node.params:
+            self._declare(fn_scope, param.name, "param", param.line)
+        self._visit_block(fn_node.body, fn_scope, push=False)
+        self._pop(fn_scope)
+
+    def _visit_expr(self, expr, scope):
+        if expr is None:
+            return
+        from . import ast
+        if isinstance(expr, ast.Identifier):
+            self._mark_read(scope, expr.name)
+        elif isinstance(expr, (ast.Binary, ast.Logical)):
+            self._visit_expr(expr.left, scope)
+            self._visit_expr(expr.right, scope)
+        elif isinstance(expr, ast.Unary):
+            self._visit_expr(expr.operand, scope)
+        elif isinstance(expr, ast.Unwrap):
+            self._visit_expr(expr.expr, scope)
+        elif isinstance(expr, ast.YieldExpr):
+            self._visit_expr(expr.value, scope)
+        elif isinstance(expr, ast.Call):
+            self._visit_expr(expr.callee, scope)
+            for arg in expr.args:
+                self._visit_expr(arg, scope)
+            for _kw_name, kw_val in expr.kwargs:
+                self._visit_expr(kw_val, scope)
+        elif isinstance(expr, ast.MethodCall):
+            self._visit_expr(expr.receiver, scope)
+            for arg in expr.args:
+                self._visit_expr(arg, scope)
+        elif isinstance(expr, ast.Attribute):
+            self._visit_expr(expr.object, scope)
+        elif isinstance(expr, ast.Index):
+            self._visit_expr(expr.target, scope)
+            self._visit_expr(expr.index, scope)
+        elif isinstance(expr, ast.Slice):
+            self._visit_expr(expr.start, scope)
+            self._visit_expr(expr.stop, scope)
+            self._visit_expr(expr.step, scope)
+        elif isinstance(expr, ast.ListLiteral):
+            for el in expr.elements:
+                self._visit_expr(el, scope)
+        elif isinstance(expr, ast.DictLiteral):
+            for key, value in expr.entries:
+                self._visit_expr(key, scope)
+                self._visit_expr(value, scope)
+        elif isinstance(expr, ast.FString):
+            for part in expr.parts:
+                if part.expr is not None:
+                    self._visit_expr(part.expr, scope)
+        elif isinstance(expr, ast.Comprehension):
+            scopes = []
+            cur = scope
+            for clause in expr.clauses:
+                self._visit_expr(clause.iterable, cur)
+                cur = self._push(cur)
+                scopes.append(cur)
+                self._declare(cur, clause.target, "loop", clause.line)
+                if clause.condition is not None:
+                    self._visit_expr(clause.condition, cur)
+            if expr.is_dict:
+                self._visit_expr(expr.key, cur)
+                self._visit_expr(expr.value, cur)
+            else:
+                self._visit_expr(expr.element, cur)
+            for s in reversed(scopes):
+                self._pop(s)
+        elif isinstance(expr, ast.FnDecl):
+            self._visit_fn(expr, scope)
+        elif isinstance(expr, ast.MatchExpr):
+            self._visit_expr(expr.subject, scope)
+            for pattern, body in expr.cases:
+                case_scope = self._push(scope)
+                self._visit_pattern(pattern, case_scope)
+                self._visit_expr(body, case_scope)
+                self._pop(case_scope)
+
+    def lint(self, program):
+        from . import ast
+        root = self._push(None)
+        # Pre-declare top-level functions/types so mutual references work.
+        for stmt in program.statements:
+            if isinstance(stmt, ast.FnDecl) and stmt.name:
+                self._declare(root, stmt.name, "function", stmt.line,
+                              exported=stmt.exported)
+            elif isinstance(stmt, ast.StructDecl) and stmt.name:
+                self._declare(root, stmt.name, "struct", stmt.line)
+            elif isinstance(stmt, ast.EnumDecl) and stmt.name:
+                self._declare(root, stmt.name, "enum", stmt.line)
+            elif isinstance(stmt, ast.ProtocolDecl) and stmt.name:
+                self._declare(root, stmt.name, "protocol", stmt.line)
+        self._visit_stmts(program.statements, root)
+        self._pop(root)
+        self.diagnostics.sort(key=lambda d: (d["line"], d["rule"], d["name"]))
+        return self.diagnostics
+
+
 def _diagnostics(source):
-    code = _strip_code(source)
-    found = []
-    for match in re.finditer(r"\b(?:let|var)\s+([A-Za-z_][A-Za-z0-9_]*)",
-                             code):
-        name = match.group(1)
-        uses = len(re.findall(r"\b%s\b" % re.escape(name), code))
-        if uses <= 1:
-            line = code[:match.start()].count("\n") + 1
-            found.append({"rule": "unused-variable", "name": name,
-                          "line": line,
-                          "message": "unused variable '%s'" % name})
-    return found
+    from .errors import LexError, ParseError
+    from .lexer import Lexer
+    from .parser import Parser
+    try:
+        tokens = Lexer(source).tokenize()
+        program = Parser(tokens).parse()
+    except (LexError, ParseError) as error:
+        return [{
+            "rule": "parse-error",
+            "name": "",
+            "line": getattr(error, "line", 0) or 1,
+            "message": str(getattr(error, "msg", error)),
+        }]
+    return _ScopeLinter().lint(program)
 
 
 def cmd_lint(args):
     as_json = "--json" in args
+    strict = "--strict" in args
     paths = [a for a in args if not a.startswith("--")]
     if not paths:
         print("error: bun lint expects a file", file=sys.stderr)
         return 2
     report = []
+    total = 0
     for path in paths:
         try:
             source = _read(path)
         except OSError as error:
             print("error: %s" % error, file=sys.stderr)
             return 1
-        report.append({"file": path, "diagnostics": _diagnostics(source)})
+        diags = _diagnostics(source)
+        total += len(diags)
+        report.append({"file": path, "diagnostics": diags})
+    exit_code = 1 if (strict and total > 0) else 0
+    mode = "strict" if strict else "report"
     if as_json:
-        print(json.dumps({"reports": report, "mode": "report", "exit": 0},
+        print(json.dumps({"reports": report, "mode": mode, "exit": exit_code},
                          indent=2, sort_keys=True))
     else:
-        total = 0
         for item in report:
             diags = item["diagnostics"]
-            total += len(diags)
             print("lint: %s: %d diagnostic(s)" % (item["file"], len(diags)))
             for diag in diags:
                 print("  line %d: %s" % (diag["line"], diag["message"]))
-        print("lint: %d diagnostic(s) total (report mode, exit 0)" % total)
-    return 0
+        print("lint: %d diagnostic(s) total (%s mode, exit %d)"
+              % (total, mode, exit_code))
+    return exit_code
 
 
 # ---------------------------------------------------------------------------
@@ -1418,6 +1834,118 @@ def cmd_raksha(args):
 
 
 # ---------------------------------------------------------------------------
+# langs verify
+# ---------------------------------------------------------------------------
+
+REQUIRED_HARD_KEYWORDS = (
+    "let", "var", "fn", "if", "else", "while", "for", "in",
+    "return", "true", "false", "null",
+)
+
+
+def verify_lang_packs():
+    """Verify all language packs in `bun.langpacks`.
+
+    Checks every registered pack for:
+    - empty translations
+    - duplicate/colliding keyword translations within the same pack
+    - missing required hard keywords
+
+    Also records raw-source collisions dropped by `parse_pack()` as
+    non-fatal warnings.
+    """
+    from . import langpacks
+    packs = langpacks.list_packs()
+    errors = []
+    warnings = []
+    for code, _name, _count in packs:
+        _pack_name, table = langpacks.pack(code)
+        for slot, word in sorted(table.items()):
+            if not isinstance(word, str) or not word.strip():
+                errors.append({
+                    "pack": code,
+                    "kind": "empty-translation",
+                    "slot": slot,
+                    "message": ("pack '%s' has empty translation for '%s'"
+                                % (code, slot)),
+                })
+        seen = {}
+        for slot, word in sorted(table.items()):
+            if not isinstance(word, str) or not word.strip():
+                continue
+            if word in seen:
+                errors.append({
+                    "pack": code,
+                    "kind": "duplicate-translation",
+                    "slot": slot,
+                    "conflicts_with": seen[word],
+                    "value": word,
+                    "message": ("pack '%s' maps both '%s' and '%s' to '%s'"
+                                % (code, seen[word], slot, word)),
+                })
+            else:
+                seen[word] = slot
+        for kw in REQUIRED_HARD_KEYWORDS:
+            if kw not in table:
+                errors.append({
+                    "pack": code,
+                    "kind": "missing-keyword",
+                    "slot": kw,
+                    "message": ("pack '%s' is missing required hard keyword '%s'"
+                                % (code, kw)),
+                })
+        raw_entry = getattr(langpacks, "_RAW", {}).get(code)
+        if raw_entry is not None:
+            raw_seen = {}
+            for piece in raw_entry[1].split():
+                if "=" not in piece:
+                    continue
+                eng, _, loc = piece.partition("=")
+                if not eng or not loc or loc == "-":
+                    continue
+                if loc in raw_seen:
+                    warnings.append({
+                        "pack": code,
+                        "kind": "raw-collision",
+                        "slot": eng,
+                        "conflicts_with": raw_seen[loc],
+                        "value": loc,
+                        "message": ("pack '%s' raw table maps '%s' and '%s' "
+                                    "to '%s' (deduplicated by parse_pack)"
+                                    % (code, raw_seen[loc], eng, loc)),
+                    })
+                else:
+                    raw_seen[loc] = eng
+    return {
+        "ok": len(errors) == 0,
+        "packs": len(packs),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def cmd_langs(args):
+    """Handle `bun langs verify [--json]`."""
+    as_json = "--json" in args
+    rest = [a for a in args if a != "--json"]
+    if rest != ["verify"]:
+        print("error: unsupported langs subcommand: %s" % " ".join(rest),
+              file=sys.stderr)
+        return 2
+    result = verify_lang_packs()
+    if as_json:
+        print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
+    else:
+        status = "OK" if result["ok"] else "FAILED"
+        print("langs verify: %s (%d pack(s), %d error(s), %d warning(s))"
+              % (status, result["packs"], len(result["errors"]),
+                 len(result["warnings"])))
+        for err in result["errors"]:
+            print("  ERROR: %s" % err["message"])
+    return 0 if result["ok"] else 1
+
+
+# ---------------------------------------------------------------------------
 # Dispatch
 # ---------------------------------------------------------------------------
 
@@ -1437,6 +1965,7 @@ COMMANDS = {
 SPECIAL = {
     "doc": ("--html", "--exports"),
     "compile": ("--cache", "--target"),
+    "langs": ("verify",),
 }
 
 
@@ -1451,6 +1980,8 @@ def dispatch(name, args):
         return cmd_doc(args)
     if name == "compile":
         return cmd_compile(args)
+    if name == "langs":
+        return cmd_langs(args)
     if name == "check":
         return cmd_check([a for a in args if a != "--cycles"])
     handler = COMMANDS.get(name)

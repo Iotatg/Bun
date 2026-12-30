@@ -53,7 +53,9 @@ typedef enum {
     BUN_FUNC,
     BUN_BUILTIN,
     BUN_SECRET,
-    BUN_STRUCT
+    BUN_STRUCT,
+    BUN_BYTES,
+    BUN_ERROR
 } BunTag;
 
 typedef struct BunEnv BunEnv;
@@ -108,6 +110,8 @@ struct BunObj {
     int *index;          /* the open addressing table of the keys */
     int index_size;
     BunValue secret;     /* the value that a secret holds */
+    BunValue err_code;   /* the code string of a typed error */
+    BunValue err_msg;    /* the message string of a typed error */
     const char **field_names;  /* the names of the fields of a struct */
     BunValue *field_values;    /* the values of the fields of a struct */
 };
@@ -627,6 +631,64 @@ static BunValue bun_str_concat(BunValue left, BunValue right) {
 }
 
 /* ------------------------------------------------------------------ */
+/* The byte buffers and typed errors                                   */
+/* ------------------------------------------------------------------ */
+
+/* A view onto an existing arena-allocated byte buffer (no copy). */
+static BunValue bun_bytes_view(char *data, size_t len) {
+    BunObj *object = bun_new_obj(BUN_BYTES);
+    object->len = len;
+    object->data = data;
+    return bun_obj_value(object);
+}
+
+static BunValue bun_bytes_concat(BunValue left, BunValue right) {
+    BunObj *a = left.as.obj;
+    BunObj *b = right.as.obj;
+    size_t len = a->len + b->len;
+    char *data = (char *)bun_alloc(len ? len : 1);
+    if (a->len) {
+        memcpy(data, a->data, a->len);
+    }
+    if (b->len) {
+        memcpy(data + a->len, b->data, b->len);
+    }
+    BunObj *object = bun_new_obj(BUN_BYTES);
+    object->len = len;
+    object->data = data;
+    return bun_obj_value(object);
+}
+
+static BunValue bun_error_new(BunValue code, BunValue message) {
+    BunObj *object = bun_new_obj(BUN_ERROR);
+    object->err_code = code;
+    object->err_msg = message;
+    return bun_obj_value(object);
+}
+
+static char *bun_format_bytes(BunObj *bytes, const char *prefix) {
+    size_t prefix_len = strlen(prefix);
+    size_t size = prefix_len + bytes->len * 5 + 2;
+    char *out = (char *)bun_alloc(size);
+    size_t at = prefix_len;
+    memcpy(out, prefix, prefix_len);
+    for (size_t index = 0; index < bytes->len; index++) {
+        if (index) {
+            out[at++] = ',';
+            out[at++] = ' ';
+        }
+        unsigned int byte = (unsigned char)bytes->data[index];
+        int written = snprintf(out + at, size - at, "%u", byte);
+        if (written > 0) {
+            at += (size_t)written;
+        }
+    }
+    out[at++] = ']';
+    out[at] = '\0';
+    return out;
+}
+
+/* ------------------------------------------------------------------ */
 /* The structs                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -635,6 +697,8 @@ static BunValue bun_str_concat(BunValue left, BunValue right) {
  * answer of a function, so two names never share one struct.  The copy
  * is deep: a struct that holds a struct holds a copy of it. */
 
+/* BUN_BYTES and BUN_ERROR are immutable value types; like other
+ * non-struct values in values.py::copy_value, they are shared. */
 static BunValue bun_copy_value(BunValue value) {
     if (value.tag != BUN_STRUCT) {
         return value;
@@ -1221,6 +1285,10 @@ static int bun_truthy(BunValue value) {
         return value.as.obj->len != 0;
     case BUN_LIST:
         return value.as.obj->count != 0;
+    case BUN_BYTES:
+        return value.as.obj->len != 0;
+    case BUN_ERROR:
+        return 1;
     default:
         return 1;
     }
@@ -1280,6 +1348,24 @@ static int bun_values_equal_slow(BunValue left, BunValue right) {
         BunObj *a = left.as.obj;
         BunObj *b = right.as.obj;
         return a->len == b->len && memcmp(a->data, b->data, a->len) == 0;
+    }
+    if (left.tag == BUN_BYTES || right.tag == BUN_BYTES) {
+        if (left.tag != BUN_BYTES || right.tag != BUN_BYTES) {
+            return 0;
+        }
+        BunObj *a = left.as.obj;
+        BunObj *b = right.as.obj;
+        return a->len == b->len &&
+               (a->len == 0 || memcmp(a->data, b->data, a->len) == 0);
+    }
+    if (left.tag == BUN_ERROR || right.tag == BUN_ERROR) {
+        if (left.tag != BUN_ERROR || right.tag != BUN_ERROR) {
+            return 0;
+        }
+        BunObj *a = left.as.obj;
+        BunObj *b = right.as.obj;
+        return bun_values_equal(a->err_code, b->err_code) &&
+               bun_values_equal(a->err_msg, b->err_msg);
     }
     if (left.tag == BUN_LIST && right.tag == BUN_LIST) {
         BunObj *a = left.as.obj;
@@ -1437,6 +1523,20 @@ static char *bun_stringify(BunValue value) {
         return value.as.obj->data;
     case BUN_SECRET:
         return BUN_SECRET_MASK;
+    case BUN_BYTES:
+        return bun_format_bytes(value.as.obj, "bytes[");
+    case BUN_ERROR: {
+        BunObj *code = value.as.obj->err_code.as.obj;
+        size_t size = 7 + code->len + 1;
+        char *out = (char *)bun_alloc(size);
+        memcpy(out, "error(", 6);
+        if (code->len) {
+            memcpy(out + 6, code->data, code->len);
+        }
+        out[6 + code->len] = ')';
+        out[7 + code->len] = '\0';
+        return out;
+    }
     case BUN_LIST: {
         BunObj *list = value.as.obj;
         size_t size = 2;
@@ -1563,6 +1663,30 @@ static char *bun_stringify(BunValue value) {
 static char *bun_repr(BunValue value) {
     if (value.tag == BUN_SECRET) {
         return BUN_SECRET_MASK;
+    }
+    if (value.tag == BUN_BYTES) {
+        return bun_format_bytes(value.as.obj, "bytes[");
+    }
+    if (value.tag == BUN_ERROR) {
+        BunObj *code = value.as.obj->err_code.as.obj;
+        const char *msg_repr = bun_repr(value.as.obj->err_msg);
+        size_t msg_len = strlen(msg_repr);
+        size_t size = 6 + code->len + 2 + msg_len + 2;
+        char *out = (char *)bun_alloc(size);
+        size_t at = 0;
+        memcpy(out + at, "error(", 6);
+        at += 6;
+        if (code->len) {
+            memcpy(out + at, code->data, code->len);
+            at += code->len;
+        }
+        out[at++] = ',';
+        out[at++] = ' ';
+        memcpy(out + at, msg_repr, msg_len);
+        at += msg_len;
+        out[at++] = ')';
+        out[at] = '\0';
+        return out;
     }
     if (value.tag == BUN_STR) {
         BunObj *text = value.as.obj;
@@ -1729,6 +1853,10 @@ static const char *bun_type_name(BunValue value) {
         return "builtin";
     case BUN_SECRET:
         return "secret";
+    case BUN_BYTES:
+        return "bytes";
+    case BUN_ERROR:
+        return "error";
     case BUN_STRUCT:
         return value.as.obj->name;
     }
@@ -1764,6 +1892,10 @@ static const char *bun_public_type_name(BunValue value) {
         return "any";
     case BUN_SECRET:
         return "secret";
+    case BUN_BYTES:
+        return "bytes";
+    case BUN_ERROR:
+        return "error";
     case BUN_STRUCT:
         return "any";
     }
@@ -1862,6 +1994,14 @@ static void bun_dump_into(BunText *text, BunValue value) {
         return;
     case BUN_SECRET:
         bun_text_add(text, "\"" BUN_SECRET_MASK "\"");
+        return;
+    case BUN_BYTES:
+        bun_text_add(text, bun_format_bytes(value.as.obj, "["));
+        return;
+    case BUN_ERROR:
+        bun_text_add(text, "{\"code\": ");
+        bun_text_add(text, bun_repr(value.as.obj->err_code));
+        bun_text_add_char(text, '}');
         return;
     case BUN_LIST: {
         BunObj *list = value.as.obj;
@@ -2141,6 +2281,9 @@ static inline BunValue bun_add(BunValue left, BunValue right) {
 static BunValue bun_add_slow(BunValue left, BunValue right) {
     if (left.tag == BUN_STR && right.tag == BUN_STR) {
         return bun_str_concat(left, right);
+    }
+    if (left.tag == BUN_BYTES && right.tag == BUN_BYTES) {
+        return bun_bytes_concat(left, right);
     }
     if (left.tag == BUN_LIST && right.tag == BUN_LIST) {
         BunValue result = bun_list_new();
@@ -2530,6 +2673,16 @@ static BunValue bun_index(BunValue object, BunValue index) {
         size_t to = bun_utf8_byte_at(text->data, text->len, index.as.i + 1);
         return bun_str_new(text->data + from, to - from);
     }
+    if (object.tag == BUN_BYTES) {
+        if (index.tag != BUN_INT) {
+            bun_throw("index must be an integer");
+        }
+        BunObj *bytes = object.as.obj;
+        if (index.as.i < 0 || (size_t)index.as.i >= bytes->len) {
+            bun_throw("index %lld out of range", (long long)index.as.i);
+        }
+        return bun_int_value((unsigned char)bytes->data[index.as.i]);
+    }
     if (object.tag == BUN_DICT) {
         return bun_dict_get(object.as.obj, index);
     }
@@ -2627,18 +2780,46 @@ static void bun_slice_indices(size_t length, BunValue start, BunValue stop,
 
 static BunValue bun_slice(BunValue object, BunValue start, BunValue stop,
                            BunValue step) {
-    if (object.tag != BUN_LIST && object.tag != BUN_STR) {
+    if (object.tag != BUN_LIST && object.tag != BUN_STR &&
+        object.tag != BUN_BYTES) {
         bun_throw("value is not sliceable");
     }
     bun_check_slice_bounds(start, stop, step);
     size_t length = object.as.obj->len;
     if (object.tag == BUN_STR) {
         length = bun_utf8_count(object.as.obj->data, object.as.obj->len);
-    } else {
+    } else if (object.tag == BUN_LIST) {
         length = object.as.obj->count;
     }
     int64_t first, last, stride;
     bun_slice_indices(length, start, stop, step, &first, &last, &stride);
+    if (object.tag == BUN_BYTES) {
+        char *data = object.as.obj->data;
+        if (stride == 1) {
+            if (last <= first) {
+                return bun_bytes_view(data, 0);
+            }
+            return bun_bytes_view(data + first, (size_t)(last - first));
+        }
+        size_t out_len = 0;
+        if (stride > 0 && last > first) {
+            out_len = (size_t)((last - first - 1) / stride + 1);
+        } else if (stride < 0 && first > last) {
+            out_len = (size_t)((first - last - 1) / (-stride) + 1);
+        }
+        unsigned char *buf = (unsigned char *)bun_alloc(out_len ? out_len : 1);
+        size_t pos = 0;
+        if (stride > 0) {
+            for (int64_t at = first; at < last; at += stride) {
+                buf[pos++] = (unsigned char)data[at];
+            }
+        } else {
+            for (int64_t at = first; at > last; at += stride) {
+                buf[pos++] = (unsigned char)data[at];
+            }
+        }
+        return bun_bytes_view((char *)buf, out_len);
+    }
     if (object.tag == BUN_STR) {
         const char *data = object.as.obj->data;
         size_t bytes = object.as.obj->len;
@@ -3383,6 +3564,9 @@ static BunValue bun_builtin_len(BunValue *args, int count) {
     }
     if (args[0].tag == BUN_DICT) {
         return bun_int_value((int64_t)args[0].as.obj->count);
+    }
+    if (args[0].tag == BUN_BYTES) {
+        return bun_int_value((int64_t)args[0].as.obj->len);
     }
     bun_throw("len() expects a string, a list or a dict");
     return bun_null_value();
@@ -5621,6 +5805,293 @@ static BunValue bun_builtin_args(BunValue *args, int count) {
     return result;
 }
 
+/* ------------------------------------------------------------------ */
+/* UTF-8, native bytes, and typed error builtins                       */
+/* ------------------------------------------------------------------ */
+
+static int bun_valid_utf8(const unsigned char *data, size_t len) {
+    size_t i = 0;
+    while (i < len) {
+        unsigned char c = data[i];
+        if (c < 0x80) {
+            i += 1;
+        } else if (c >= 0xC2 && c <= 0xDF) {
+            if (i + 1 >= len || (data[i + 1] & 0xC0) != 0x80) {
+                return 0;
+            }
+            i += 2;
+        } else if (c >= 0xE0 && c <= 0xEF) {
+            if (i + 2 >= len) {
+                return 0;
+            }
+            unsigned char c1 = data[i + 1];
+            unsigned char c2 = data[i + 2];
+            if ((c1 & 0xC0) != 0x80 || (c2 & 0xC0) != 0x80) {
+                return 0;
+            }
+            if ((c == 0xE0 && c1 < 0xA0) || (c == 0xED && c1 >= 0xA0)) {
+                return 0;
+            }
+            i += 3;
+        } else if (c >= 0xF0 && c <= 0xF4) {
+            if (i + 3 >= len) {
+                return 0;
+            }
+            unsigned char c1 = data[i + 1];
+            unsigned char c2 = data[i + 2];
+            unsigned char c3 = data[i + 3];
+            if ((c1 & 0xC0) != 0x80 || (c2 & 0xC0) != 0x80 ||
+                (c3 & 0xC0) != 0x80) {
+                return 0;
+            }
+            if ((c == 0xF0 && c1 < 0x90) || (c == 0xF4 && c1 >= 0x90)) {
+                return 0;
+            }
+            i += 4;
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static BunValue bun_latin1_to_utf8(const unsigned char *data, size_t len) {
+    char *out = (char *)bun_alloc(len * 2 + 1);
+    size_t at = 0;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char b = data[i];
+        if (b < 0x80) {
+            out[at++] = (char)b;
+        } else {
+            out[at++] = (char)(0xC0 | (b >> 6));
+            out[at++] = (char)(0x80 | (b & 0x3F));
+        }
+    }
+    out[at] = '\0';
+    BunObj *object = bun_new_obj(BUN_STR);
+    object->len = at;
+    object->data = out;
+    return bun_obj_value(object);
+}
+
+static BunValue bun_builtin_utf8_bytes(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("utf8_bytes() expects 1 argument, got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("utf8_bytes() expects a string");
+    }
+    BunObj *text = args[0].as.obj;
+    BunValue result = bun_list_new();
+    bun_list_reserve(result.as.obj, text->len);
+    for (size_t index = 0; index < text->len; index++) {
+        bun_list_push(result.as.obj,
+                      bun_int_value((unsigned char)text->data[index]));
+    }
+    return result;
+}
+
+static BunValue bun_builtin_utf8_string(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("utf8_string() expects 1 argument, got %d", count);
+    }
+    if (args[0].tag == BUN_STR) {
+        BunObj *text = args[0].as.obj;
+        if (bun_valid_utf8((const unsigned char *)text->data, text->len)) {
+            return bun_str_new(text->data, text->len);
+        }
+        return bun_latin1_to_utf8((const unsigned char *)text->data, text->len);
+    }
+    if (args[0].tag == BUN_LIST) {
+        BunObj *list = args[0].as.obj;
+        unsigned char *buf =
+            (unsigned char *)bun_alloc(list->count ? list->count : 1);
+        for (size_t index = 0; index < list->count; index++) {
+            BunValue item = list->items[index];
+            if (item.tag != BUN_INT) {
+                bun_throw("utf8_string() expects a list of byte values");
+            }
+            if (item.as.i < 0 || item.as.i > 255) {
+                bun_throw("utf8_string() expects byte values between 0 and 255");
+            }
+            buf[index] = (unsigned char)item.as.i;
+        }
+        if (bun_valid_utf8(buf, list->count)) {
+            return bun_str_new((const char *)buf, list->count);
+        }
+        return bun_latin1_to_utf8(buf, list->count);
+    }
+    bun_throw("utf8_string() expects a string or a list of bytes");
+    return bun_null_value();
+}
+
+static BunValue bun_builtin_bytes_from_list(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("bytes_from_list() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_LIST) {
+        bun_throw("bytes_from_list() expects a list of byte values");
+    }
+    BunObj *list = args[0].as.obj;
+    unsigned char *buf =
+        (unsigned char *)bun_alloc(list->count ? list->count : 1);
+    for (size_t index = 0; index < list->count; index++) {
+        BunValue item = list->items[index];
+        if (item.tag != BUN_INT || item.as.i < 0 || item.as.i > 255) {
+            bun_throw("bytes_from_list() expects integers 0..255");
+        }
+        buf[index] = (unsigned char)item.as.i;
+    }
+    return bun_bytes_view((char *)buf, list->count);
+}
+
+static BunValue bun_builtin_bytes_to_list(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("bytes_to_list() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_BYTES) {
+        bun_throw("bytes_to_list() expects a bytes value");
+    }
+    BunObj *bytes = args[0].as.obj;
+    BunValue result = bun_list_new();
+    bun_list_reserve(result.as.obj, bytes->len);
+    for (size_t index = 0; index < bytes->len; index++) {
+        bun_list_push(result.as.obj,
+                      bun_int_value((unsigned char)bytes->data[index]));
+    }
+    return result;
+}
+
+static BunValue bun_builtin_bytes_len(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("bytes_len() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_BYTES) {
+        bun_throw("bytes_len() expects a bytes value");
+    }
+    return bun_int_value((int64_t)args[0].as.obj->len);
+}
+
+static BunValue bun_builtin_bytes_concat(BunValue *args, int count) {
+    if (count != 2) {
+        bun_throw("bytes_concat() expects 2 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_BYTES || args[1].tag != BUN_BYTES) {
+        bun_throw("bytes_concat() expects a bytes value");
+    }
+    return bun_bytes_concat(args[0], args[1]);
+}
+
+static BunValue bun_builtin_bytes_slice(BunValue *args, int count) {
+    if (count != 3) {
+        bun_throw("bytes_slice() expects 3 arguments, got %d", count);
+    }
+    if (args[0].tag != BUN_LIST && args[0].tag != BUN_BYTES) {
+        bun_throw("bytes_slice() expects bytes or a list of bytes");
+    }
+    if (args[1].tag != BUN_INT) {
+        bun_throw("bytes_slice() expects an integer start");
+    }
+    if (args[2].tag != BUN_INT) {
+        bun_throw("bytes_slice() expects an integer end");
+    }
+    int64_t start = args[1].as.i;
+    int64_t end = args[2].as.i;
+    if (start < 0 || end < start) {
+        bun_throw("bytes_slice() expects a start before the end");
+    }
+    size_t length = (args[0].tag == BUN_BYTES)
+        ? args[0].as.obj->len
+        : args[0].as.obj->count;
+    if ((size_t)end > length) {
+        end = (int64_t)length;
+    }
+    if ((size_t)start > length) {
+        start = (int64_t)length;
+    }
+    if (args[0].tag == BUN_BYTES) {
+        BunObj *bytes = args[0].as.obj;
+        return bun_bytes_view(bytes->data + start, (size_t)(end - start));
+    }
+    BunObj *list = args[0].as.obj;
+    BunValue result = bun_list_new();
+    size_t out_len = (size_t)(end - start);
+    bun_list_reserve(result.as.obj, out_len);
+    for (int64_t index = start; index < end; index++) {
+        bun_list_push(result.as.obj, list->items[index]);
+    }
+    return result;
+}
+
+static BunValue bun_builtin_bytes_append(BunValue *args, int count) {
+    if (count != 2) {
+        bun_throw("bytes_append() expects 2 arguments, got %d", count);
+    }
+    if (args[0].tag != BUN_LIST || args[1].tag != BUN_LIST) {
+        bun_throw("bytes_append() expects a list of bytes");
+    }
+    BunObj *target = args[0].as.obj;
+    BunObj *payload = args[1].as.obj;
+    for (size_t index = 0; index < payload->count; index++) {
+        BunValue item = payload->items[index];
+        if (item.tag != BUN_INT) {
+            bun_throw("bytes_append() expects a list of bytes");
+        }
+        if (item.as.i < 0 || item.as.i > 255) {
+            bun_throw("bytes_append() expects bytes between 0 and 255");
+        }
+        bun_list_push(target, item);
+    }
+    return bun_int_value((int64_t)payload->count);
+}
+
+static BunValue bun_builtin_fail_with(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("fail_with() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("fail_with() expects a string");
+    }
+    return bun_error_new(args[0], bun_str_new("", 0));
+}
+
+static BunValue bun_builtin_fail_with_message(BunValue *args, int count) {
+    if (count != 2) {
+        bun_throw("fail_with_message() expects 2 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_STR || args[1].tag != BUN_STR) {
+        bun_throw("fail_with_message() expects a string");
+    }
+    return bun_error_new(args[0], args[1]);
+}
+
+static BunValue bun_builtin_error_code(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("error_code() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_ERROR) {
+        bun_throw("error_code() expects an error value");
+    }
+    return args[0].as.obj->err_code;
+}
+
+static BunValue bun_builtin_error_message(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("error_message() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_ERROR) {
+        bun_throw("error_message() expects an error value");
+    }
+    return args[0].as.obj->err_msg;
+}
+
+static BunValue bun_builtin_is_error(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("is_error() expects 1 argument(s), got %d", count);
+    }
+    return bun_bool_value(args[0].tag == BUN_ERROR);
+}
+
 int main(int argc, char **argv) {
     bun_program_argc = argc;
     bun_program_argv = argv;
@@ -5689,6 +6160,19 @@ int main(int argc, char **argv) {
     bun_define_builtin(globals, "__method", bun_builtin___method);
     bun_define_builtin(globals, "substring", bun_builtin_substring);
     bun_define_builtin(globals, "join", bun_builtin_join);
+    bun_define_builtin(globals, "utf8_bytes", bun_builtin_utf8_bytes);
+    bun_define_builtin(globals, "utf8_string", bun_builtin_utf8_string);
+    bun_define_builtin(globals, "bytes_from_list", bun_builtin_bytes_from_list);
+    bun_define_builtin(globals, "bytes_to_list", bun_builtin_bytes_to_list);
+    bun_define_builtin(globals, "bytes_len", bun_builtin_bytes_len);
+    bun_define_builtin(globals, "bytes_concat", bun_builtin_bytes_concat);
+    bun_define_builtin(globals, "bytes_slice", bun_builtin_bytes_slice);
+    bun_define_builtin(globals, "bytes_append", bun_builtin_bytes_append);
+    bun_define_builtin(globals, "fail_with", bun_builtin_fail_with);
+    bun_define_builtin(globals, "fail_with_message", bun_builtin_fail_with_message);
+    bun_define_builtin(globals, "error_code", bun_builtin_error_code);
+    bun_define_builtin(globals, "error_message", bun_builtin_error_message);
+    bun_define_builtin(globals, "is_error", bun_builtin_is_error);
     bun_arena_init_thread();
     BunValue result = bun_module_code(globals);
     (void)result;

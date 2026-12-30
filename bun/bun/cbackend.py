@@ -89,6 +89,11 @@ SUPPORTED_BUILTINS = frozenset([
     "sleep", "exit", "input", "args",
     "index_of", "starts_with", "ends_with", "trim", "lower",
     "upper", "replace", "split", "substring", "join",
+    "utf8_bytes", "utf8_string",
+    "bytes_from_list", "bytes_to_list", "bytes_len", "bytes_concat",
+    "bytes_slice", "bytes_append",
+    "fail_with", "fail_with_message", "error_code", "error_message",
+    "is_error",
     "__method",
 ])
 

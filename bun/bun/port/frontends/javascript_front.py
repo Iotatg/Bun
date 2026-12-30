@@ -544,6 +544,38 @@ class Parser:
                         line=token.line, construct="package import",
                         source=self.filename)
 
+    def _import_named_specifiers(self):
+        self.expect("{")
+        names = []
+        while not self.at_punct("}"):
+            if (self.at_word("type") and self.peek(1).kind == "ident"
+                    and self.peek(1).value != "as"):
+                # `import { type X, Y }` names a type; only Y exists
+                # at runtime.  `import { type } from "./m"` keeps `type`.
+                self.next()
+                self.next()
+                if self.accept("as"):
+                    alias = self.next()
+                    if alias.kind != "ident":
+                        self.refuse(alias, "an imported name")
+                if not self.accept(","):
+                    break
+                continue
+            item = self.next()
+            if item.kind != "ident":
+                self.refuse(item, "a destructured import")
+            if self.accept("as"):
+                alias = self.next()
+                if alias.kind != "ident":
+                    self.refuse(alias, "an imported name")
+                if alias.value != item.value:
+                    self.refuse(item, "a renamed import")
+            names.append(item.value)
+            if not self.accept(","):
+                break
+        self.expect("}")
+        return names
+
     def import_statement(self):
         token = self.next()
         if self.at_punct("("):
@@ -567,35 +599,7 @@ class Parser:
             self.top_names.add(alias.value)
             return ir.import_(path, alias=alias.value)
         if self.at_punct("{"):
-            self.next()
-            names = []
-            while not self.at_punct("}"):
-                if (self.at_word("type") and self.peek(1).kind == "ident"
-                        and self.peek(1).value != "as"):
-                    # `import { type X, Y }` names a type; only Y exists
-                    # at runtime.  `import { type } from "./m"` keeps `type`.
-                    self.next()
-                    self.next()
-                    if self.accept("as"):
-                        alias = self.next()
-                        if alias.kind != "ident":
-                            self.refuse(alias, "an imported name")
-                    if not self.accept(","):
-                        break
-                    continue
-                item = self.next()
-                if item.kind != "ident":
-                    self.refuse(item, "a destructured import")
-                if self.accept("as"):
-                    alias = self.next()
-                    if alias.kind != "ident":
-                        self.refuse(alias, "an imported name")
-                    if alias.value != item.value:
-                        self.refuse(item, "a renamed import")
-                names.append(item.value)
-                if not self.accept(","):
-                    break
-            self.expect("}")
+            names = self._import_named_specifiers()
             self.expect("from")
             path = self.module_path(self.next().value, token)
             self.accept(";")
@@ -603,12 +607,64 @@ class Parser:
                 return None
             self.top_names.update(names)
             return ir.import_(path, names=names)
+        if self.peek().kind == "ident":
+            default_name = self.next()
+            named_names = []
+            ns_alias = None
+            if self.accept(","):
+                if self.at_punct("{"):
+                    named_names = self._import_named_specifiers()
+                elif self.at_punct("*"):
+                    self.next()
+                    self.expect("as")
+                    alias_tok = self.next()
+                    if alias_tok.kind != "ident":
+                        self.refuse(alias_tok, "a namespace name")
+                    ns_alias = alias_tok.value
+                else:
+                    self.refuse(self.peek(), "a default import specifier")
+            self.expect("from")
+            path = self.module_path(self.next().value, token)
+            self.accept(";")
+            self.counter += 1
+            def_alias = "__def_%d" % self.counter
+            self.top_names.add(default_name.value)
+            out = [
+                ir.import_(path, alias=def_alias),
+                ir.let(default_name.value,
+                       ir.attr(ir.var(def_alias), "__default"),
+                       mutable=False),
+            ]
+            if named_names:
+                self.top_names.update(named_names)
+                out.append(ir.import_(path, names=named_names))
+            if ns_alias is not None:
+                self.top_names.add(ns_alias)
+                out.append(ir.let(ns_alias, ir.var(def_alias), mutable=False))
+            return out
         self.refuse(token, "a default import")
 
     def export_statement(self):
         token = self.next()
         if self.at_word("default"):
-            self.refuse(token, "a default export")
+            self.next()
+            if self.at_word("async") and OPTIONS["lower_async"]:
+                self.next()
+            if self.at_word("function"):
+                if self.peek(1).kind == "ident":
+                    node = self.function()
+                    return [node, ir.let("__default", ir.var(node["name"]),
+                                         mutable=False, exported=True)]
+                value = self.function_expression()
+                self.accept(";")
+                return ir.let("__default", value, mutable=False, exported=True)
+            if self.at_word("class"):
+                node = self.class_declaration(exported=False)
+                return [node, ir.let("__default", ir.var(node["name"]),
+                                     mutable=False, exported=True)]
+            value = self.expression()
+            self.accept(";")
+            return ir.let("__default", value, mutable=False, exported=True)
         if self.at_word("type"):
             self.skip_statement()
             return None
@@ -1413,17 +1469,29 @@ class Parser:
             return expr
         if token.kind == "punct" and token.value == "[":
             items = []
+            has_spread = False
             while not self.at_punct("]"):
-                items.append(self.expression())
+                if self.accept("..."):
+                    has_spread = True
+                    items.append(("spread", self.expression()))
+                else:
+                    items.append(("item", self.expression()))
                 if not self.accept(","):
                     break
             self.expect("]")
-            return ir.list_(items)
+            if not has_spread:
+                return ir.list_([val for _, val in items])
+            return self._lower_array_spread(items)
         if token.kind == "punct" and token.value == "{":
-            entries = []
+            elements = []
+            has_spread = False
             while not self.at_punct("}"):
-                if self.at_punct("..."):
-                    self.refuse(self.peek(), "a spread property")
+                if self.accept("..."):
+                    has_spread = True
+                    elements.append(("spread", self.expression()))
+                    if not self.accept(","):
+                        break
+                    continue
                 key = self.next()
                 if key.kind == "ident":
                     key_node = ir.str_(key.value)
@@ -1453,13 +1521,13 @@ class Parser:
                         finally:
                             self.in_lambda -= 1
                             self.allow_this = saved_this
-                        entries.append((key_node, ir.lambda_(
+                        elements.append(("entry", key_node, ir.lambda_(
                             params, body, method=True)))
                         if not self.accept(","):
                             break
                         continue
                     if self.at_punct(",") or self.at_punct("}"):
-                        entries.append((key_node, ir.var(key.value)))
+                        elements.append(("entry", key_node, ir.var(key.value)))
                         if not self.accept(","):
                             break
                         continue
@@ -1470,12 +1538,53 @@ class Parser:
                 else:
                     self.refuse(key, "a computed object key")
                 self.expect(":")
-                entries.append((key_node, self.expression()))
+                elements.append(("entry", key_node, self.expression()))
                 if not self.accept(","):
                     break
             self.expect("}")
-            return ir.dict_(entries)
+            if not has_spread:
+                return ir.dict_([(k, v) for _, k, v in elements])
+            return self._lower_object_spread(elements)
         self.refuse(token, "the token `%s`" % (token.value or "end of file"))
+
+    def _lower_array_spread(self, items):
+        self.counter += 1
+        out = "__spread_%d" % self.counter
+        body = [ir.let(out, ir.list_([]), mutable=False)]
+        for kind, val in items:
+            if kind == "spread":
+                self.counter += 1
+                item = "__item_%d" % self.counter
+                body.append(ir.for_(item, val, [
+                    ir.expr(ir.method(ir.var(out), "push", [ir.var(item)]))
+                ]))
+            else:
+                body.append(ir.expr(ir.method(ir.var(out), "push", [val])))
+        body.append(ir.ret(ir.var(out)))
+        return ir.call(ir.lambda_([], body), [])
+
+    def _lower_object_spread(self, elements):
+        self.counter += 1
+        out = "__spread_%d" % self.counter
+        body = [ir.let(out, ir.dict_([]), mutable=False)]
+        for item in elements:
+            if item[0] == "spread":
+                self.counter += 1
+                src = "__src_%d" % self.counter
+                key = "__k_%d" % self.counter
+                body.append(ir.let(src, item[1], mutable=False))
+                body.append(ir.if_(
+                    ir.bin_("!=", ir.var(src), ir.null()),
+                    [ir.for_(key, ir.var(src), [
+                        ir.assign(ir.index(ir.var(out), ir.var(key)),
+                                  ir.index(ir.var(src), ir.var(key)))
+                    ])],
+                ))
+            else:
+                _, key_node, val_node = item
+                body.append(ir.assign(ir.index(ir.var(out), key_node), val_node))
+        body.append(ir.ret(ir.var(out)))
+        return ir.call(ir.lambda_([], body), [])
 
     def json(self):
         """`JSON.stringify` and `JSON.parse` are Bun's `json_stringify`/`json_parse`."""

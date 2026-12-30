@@ -117,6 +117,8 @@ KIT_IMPORTS = {
 # `import { Effect, Schema } from "bun:compat/effect"`.
 COMPAT_PACKAGES = {
     "effect": "bun:compat/effect",
+    "vitest": "bun:compat/test",
+    "bun:test": "bun:compat/test",
 }
 
 

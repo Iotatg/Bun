@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import sys
 
@@ -20,8 +21,11 @@ USAGE = """Bun programming language
 
 Usage:
   bun <file.bun>                  run a Bun program
+  bun run [--sandbox <m.json>] [--cache] <file.bun>  run a program (sandboxed/cached)
   bun -                           run a Bun program from the standard input
   bun --no-check <file.bun>       run without type checking
+  bun --sandbox <manifest.json> <file.bun>  enforce capability manifest at runtime
+  bun --cache <file.bun>          reuse cached VM bytecode
   bun --engine tree|vm|register|c|wasm|jit|antar <file.bun> choose the execution
                                   engine (default: vm)
   bun build <file.bun> [-o out] [--release]  compile to one native binary
@@ -58,6 +62,7 @@ Usage:
   bun oracle [--json] <file.bun>  compare output across tree, vm, register, tier & c engines
   bun syntax                      one-screen reference of Bun's own syntax
   bun mcp                         run native MCP stdio server over JSON-RPC 2.0
+  bun lsp                         run native LSP stdio server (Content-Length framed)
   bun compile [--profile] <file>  show the bytecode, or profile the run
   bun version [--short]           print the semantic version
   bun fmt [--check] <file.bun>    format a file, or check its formatting
@@ -77,7 +82,8 @@ Usage:
 
 
 def run_source(source, filename="<stdin>", check=True, engine="vm",
-               program_args=None, tier=False, lang=None):
+               program_args=None, tier=False, lang=None,
+               sandbox_policy=None, cache=False):
     if lang == "auto":
         from . import langpacks
         lang = langpacks.detect_auto(source)
@@ -86,44 +92,61 @@ def run_source(source, filename="<stdin>", check=True, engine="vm",
     base_dir = os.path.dirname(os.path.abspath(filename))
     if check:
         Checker().check(program, base_dir=base_dir)
-    if engine == "register":
-        from .regcompile import registerize
-        from .regfuse import fuse
-        from .regverify import verify_program
-        from .regvm import RegisterVM
-        vm = RegisterVM(program_args)
-        code = Compiler(filename, source).compile_program(program)
-        code = registerize(code)
-        verify_program(code)
-        if tier:
-            code = fuse(code)
+    if sandbox_policy is not None:
+        from . import sandbox
+        sandbox.enter(sandbox_policy)
+    try:
+        if engine == "register":
+            from .regcompile import registerize
+            from .regfuse import fuse
+            from .regverify import verify_program
+            from .regvm import RegisterVM
+            vm = RegisterVM(program_args)
+            code = Compiler(filename, source).compile_program(program)
+            code = registerize(code)
             verify_program(code)
-        vm.run(code, base_dir=base_dir)
-        return vm.globals
-    if engine == "c":
-        return _run_with_c_backend(source, filename, program, program_args,
-                                   base_dir)
-    if engine == "wasm":
-        from . import wasm, wasmvm
-        data = wasm.compile_program(program, filename)
-        wasmvm.run_module(wasmvm.decode(data), "main")
-        return {}
-    if engine == "jit":
-        from .jit import run_program
-        run_program(program, filename)
-        return {}
-    if engine == "antar":
-        from .antar import run_program as run_antar
-        run_antar(program, filename, program_args, base_dir=base_dir)
-        return {}
-    if engine == "vm":
-        vm = VM(program_args)
-        code = Compiler(filename, source).compile_program(program)
-        vm.run(code, base_dir=base_dir)
-        return vm.globals
-    interpreter = Interpreter(program_args)
-    interpreter.run(program, base_dir=base_dir)
-    return interpreter.globals
+            if tier:
+                code = fuse(code)
+                verify_program(code)
+            vm.run(code, base_dir=base_dir)
+            return vm.globals
+        if engine == "c":
+            return _run_with_c_backend(source, filename, program, program_args,
+                                       base_dir)
+        if engine == "wasm":
+            from . import wasm, wasmvm
+            data = wasm.compile_program(program, filename)
+            wasmvm.run_module(wasmvm.decode(data), "main")
+            return {}
+        if engine == "jit":
+            from .jit import run_program
+            run_program(program, filename)
+            return {}
+        if engine == "antar":
+            from .antar import run_program as run_antar
+            run_antar(program, filename, program_args, base_dir=base_dir)
+            return {}
+        if engine == "vm":
+            vm = VM(program_args)
+            code = None
+            use_cache = cache and filename != "<stdin>"
+            if use_cache:
+                from . import toolchain
+                code = toolchain.load_cached_bytecode(filename, source)
+            if code is None:
+                code = Compiler(filename, source).compile_program(program)
+                if use_cache:
+                    from . import toolchain
+                    toolchain.save_cached_bytecode(filename, source, code)
+            vm.run(code, base_dir=base_dir)
+            return vm.globals
+        interpreter = Interpreter(program_args)
+        interpreter.run(program, base_dir=base_dir)
+        return interpreter.globals
+    finally:
+        if sandbox_policy is not None:
+            from . import sandbox
+            sandbox.leave()
 
 
 class NativeExit(Exception):
@@ -161,12 +184,14 @@ def _run_with_c_backend(source, filename, program, program_args, base_dir):
 
 
 def run_file(path, check=True, engine="vm", front_end="python",
-             program_args=None, tier=False, lang=None):
+             program_args=None, tier=False, lang=None,
+             sandbox_policy=None, cache=False):
     if path == "-":
         source = sys.stdin.read()
         try:
             run_source(source, filename="<stdin>", check=check, engine=engine,
-                       program_args=program_args, tier=tier, lang=lang)
+                       program_args=program_args, tier=tier, lang=lang,
+                       sandbox_policy=sandbox_policy, cache=False)
             return 0
         except BunError as error:
             print(format_error(error, source, "<stdin>"), file=sys.stderr)
@@ -179,10 +204,19 @@ def run_file(path, check=True, engine="vm", front_end="python",
         return 1
     try:
         if front_end == "bun":
-            run_front_end(path, "run", check=check, lang=lang)
+            if sandbox_policy is not None:
+                from . import sandbox
+                sandbox.enter(sandbox_policy)
+            try:
+                run_front_end(path, "run", check=check, lang=lang)
+            finally:
+                if sandbox_policy is not None:
+                    from . import sandbox
+                    sandbox.leave()
         else:
             run_source(source, filename=path, check=check, engine=engine,
-                       program_args=program_args, tier=tier, lang=lang)
+                       program_args=program_args, tier=tier, lang=lang,
+                       sandbox_policy=sandbox_policy, cache=cache)
         return 0
     except NativeExit as exit:
         return exit.status
@@ -1201,6 +1235,30 @@ def main(argv=None):
                 print("error: unknown language pack '%s' (see: bun langs)"
                       % lang, file=sys.stderr)
                 return 2
+    sandbox_policy = None
+    if "--sandbox" in args:
+        index = args.index("--sandbox")
+        if index + 1 >= len(args):
+            print("error: --sandbox expects a manifest JSON file",
+                  file=sys.stderr)
+            return 2
+        manifest_path = args[index + 1]
+        del args[index:index + 2]
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as handle:
+                sandbox_policy = json.load(handle)
+        except (OSError, ValueError) as error:
+            print("error: cannot load sandbox manifest '%s': %s"
+                  % (manifest_path, error), file=sys.stderr)
+            return 1
+        if not isinstance(sandbox_policy, dict):
+            print("error: sandbox manifest '%s' must be a JSON object"
+                  % manifest_path, file=sys.stderr)
+            return 1
+    use_cache = False
+    if args and args[0] != "compile" and "--cache" in args:
+        args = [arg for arg in args if arg != "--cache"]
+        use_cache = True
     if front_end == "bun" and engine == "tree":
         print("error: --front-end bun requires --engine vm", file=sys.stderr)
         return 2
@@ -1228,6 +1286,9 @@ def main(argv=None):
     if args[0] == "mcp":
         from . import mcp
         return mcp.serve()
+    if args[0] == "lsp":
+        from . import lsp
+        return lsp.serve()
     if args[0] == "langs":
         return cmd_langs(args[1:])
     if args[0] == "reverse":
@@ -1249,5 +1310,14 @@ def main(argv=None):
         return port_main(args[1:])
     if args[0] == "test":
         return cmd_test(args[1:])
+    if args[0] == "run":
+        if len(args) < 2:
+            print("error: bun run expects a file", file=sys.stderr)
+            return 2
+        return run_file(args[1], check=check, engine=engine,
+                        front_end=front_end, program_args=args[2:], tier=tier,
+                        lang=lang, sandbox_policy=sandbox_policy,
+                        cache=use_cache)
     return run_file(args[0], check=check, engine=engine, front_end=front_end,
-                    program_args=args[1:], tier=tier, lang=lang)
+                    program_args=args[1:], tier=tier, lang=lang,
+                    sandbox_policy=sandbox_policy, cache=use_cache)

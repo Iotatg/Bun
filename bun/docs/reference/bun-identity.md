@@ -140,14 +140,10 @@ The grammar and the splitting rules are Bun code; the dictionary is not.
 Self-hosting here means *both front ends read one grammar*, not that the
 language packs have been reimplemented in Bun.
 
-**Known boundary, recorded rather than hidden.** The directive (or the
-CLI `--lang` flag, which now reaches both front ends) selects a pack for
-the program being run. A *module* that carries its own `#lang:` directive
-is still read as plain English by the Bun-written checker's module pass
-(`selfhost/checker.bun` tokenizes imported sources with `tokenize()`),
-while the Python checker's `modules.load_module_source()` detects it.
-So the two front ends agree on the entry program, not yet on a per-module
-pack. That is a separate gap and is not claimed as closed here.
+**Per-module packs.** Both front ends now detect a module's own `#lang:`
+directive: `selfhost/checker.bun` runs `module_lang()` + `tokenize_module()`
+calling `lang_table(code)` and `tokenize_lang(source, table)` for imported
+modules, matching `modules.load_module_source()` on the Python checker.
 
 `tests/test_selfhost_langpacks.py` holds the contract: twelve programs
 (Hindi with a soft keyword, Chinese glued and spaced, Japanese, Thai,

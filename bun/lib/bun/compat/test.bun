@@ -1,0 +1,377 @@
+// bun:compat/test — compatibility shim for `vitest` and `bun:test` imports.
+//
+// Executes `describe` / `it` / `test` synchronously, tracks passed/failed
+// counts, supports lifecycle hooks (`beforeAll`, `afterAll`, `beforeEach`,
+// `afterEach`), a minimal `vi.fn` spy wrapper, and `expect(actual)` matchers
+// (including `.not` negation).
+
+var __passed = 0
+var __failed = 0
+var __errors = []
+
+var __before_each_stack = [[]]
+var __after_each_stack = [[]]
+var __before_all_stack = [[]]
+var __after_all_stack = [[]]
+
+fn is_number(value) {
+    let t = type_of(value)
+    return t == "int" or t == "float"
+}
+
+fn is_truthy(value) {
+    if value {
+        return true
+    }
+    return false
+}
+
+fn same_value(a, b) {
+    if is_number(a) and is_number(b) {
+        return a == b
+    }
+    if type_of(a) != type_of(b) {
+        return false
+    }
+    return a == b
+}
+
+fn deep_equal(a, b) {
+    let ta = type_of(a)
+    let tb = type_of(b)
+    if ta == "array" and tb == "array" {
+        if len(a) != len(b) {
+            return false
+        }
+        var i = 0
+        while i < len(a) {
+            if not deep_equal(a[i], b[i]) {
+                return false
+            }
+            i += 1
+        }
+        return true
+    }
+    if ta == "dict" and tb == "dict" {
+        if len(a) != len(b) {
+            return false
+        }
+        for key in a {
+            if not b.has(key) {
+                return false
+            }
+            if not deep_equal(a[key], b[key]) {
+                return false
+            }
+        }
+        return true
+    }
+    return same_value(a, b)
+}
+
+fn assert_cond(ok, negated, message) {
+    if negated {
+        if ok {
+            throw "AssertionError: expected not " + message
+        }
+        return true
+    }
+    if not ok {
+        throw "AssertionError: expected " + message
+    }
+    return true
+}
+
+fn contains_value(container, item) {
+    let t = type_of(container)
+    if t == "string" {
+        return container.contains(str(item))
+    }
+    if t == "array" {
+        return container.contains(item)
+    }
+    if t == "dict" {
+        return container.has(str(item))
+    }
+    return false
+}
+
+fn make_matchers(actual, negated) {
+    return {
+        "toBe": __method(fn (self, expected) {
+            return assert_cond(
+                same_value(actual, expected),
+                negated,
+                str(actual) + " to be " + str(expected)
+            )
+        }),
+        "toEqual": __method(fn (self, expected) {
+            return assert_cond(
+                deep_equal(actual, expected),
+                negated,
+                str(actual) + " to equal " + str(expected)
+            )
+        }),
+        "toStrictEqual": __method(fn (self, expected) {
+            return assert_cond(
+                deep_equal(actual, expected),
+                negated,
+                str(actual) + " to strictly equal " + str(expected)
+            )
+        }),
+        "toBeTruthy": __method(fn (self) {
+            return assert_cond(
+                is_truthy(actual),
+                negated,
+                str(actual) + " to be truthy"
+            )
+        }),
+        "toBeFalsy": __method(fn (self) {
+            return assert_cond(
+                not is_truthy(actual),
+                negated,
+                str(actual) + " to be falsy"
+            )
+        }),
+        "toBeNull": __method(fn (self) {
+            return assert_cond(
+                actual == null,
+                negated,
+                str(actual) + " to be null"
+            )
+        }),
+        "toBeUndefined": __method(fn (self) {
+            return assert_cond(
+                actual == null,
+                negated,
+                str(actual) + " to be undefined"
+            )
+        }),
+        "toBeDefined": __method(fn (self) {
+            return assert_cond(
+                actual != null,
+                negated,
+                str(actual) + " to be defined"
+            )
+        }),
+        "toContain": __method(fn (self, item) {
+            return assert_cond(
+                contains_value(actual, item),
+                negated,
+                str(actual) + " to contain " + str(item)
+            )
+        }),
+        "toHaveLength": __method(fn (self, expected) {
+            let t = type_of(actual)
+            let ok = (t == "string" or t == "array" or t == "dict" or t == "bytes")
+                and len(actual) == expected
+            return assert_cond(
+                ok,
+                negated,
+                str(actual) + " to have length " + str(expected)
+            )
+        }),
+        "toBeGreaterThan": __method(fn (self, expected) {
+            let ok = is_number(actual) and is_number(expected) and actual > expected
+            return assert_cond(
+                ok,
+                negated,
+                str(actual) + " to be greater than " + str(expected)
+            )
+        }),
+        "toBeGreaterThanOrEqual": __method(fn (self, expected) {
+            let ok = is_number(actual) and is_number(expected) and actual >= expected
+            return assert_cond(
+                ok,
+                negated,
+                str(actual) + " to be greater than or equal to " + str(expected)
+            )
+        }),
+        "toBeLessThan": __method(fn (self, expected) {
+            let ok = is_number(actual) and is_number(expected) and actual < expected
+            return assert_cond(
+                ok,
+                negated,
+                str(actual) + " to be less than " + str(expected)
+            )
+        }),
+        "toBeLessThanOrEqual": __method(fn (self, expected) {
+            let ok = is_number(actual) and is_number(expected) and actual <= expected
+            return assert_cond(
+                ok,
+                negated,
+                str(actual) + " to be less than or equal to " + str(expected)
+            )
+        }),
+        "toThrow": __method(fn (self, *expected_args) {
+            var threw = false
+            var caught = null
+            try {
+                actual()
+            } catch err {
+                threw = true
+                caught = err
+            }
+            var matched = threw
+            if threw and len(expected_args) > 0 and expected_args[0] != null {
+                let needle = str(expected_args[0])
+                matched = str(caught).contains(needle)
+                return assert_cond(
+                    matched,
+                    negated,
+                    "function to throw matching " + needle
+                )
+            }
+            return assert_cond(
+                matched,
+                negated,
+                "function to throw"
+            )
+        }),
+    }
+}
+
+export fn expect(actual) {
+    let matchers = make_matchers(actual, false)
+    matchers["not"] = make_matchers(actual, true)
+    return matchers
+}
+
+export fn beforeEach(hook) {
+    __before_each_stack[len(__before_each_stack) - 1].push(hook)
+}
+
+export fn afterEach(hook) {
+    __after_each_stack[len(__after_each_stack) - 1].push(hook)
+}
+
+export fn beforeAll(hook) {
+    __before_all_stack[len(__before_all_stack) - 1].push(hook)
+}
+
+export fn afterAll(hook) {
+    __after_all_stack[len(__after_all_stack) - 1].push(hook)
+}
+
+fn flush_before_all() {
+    var i = 0
+    while i < len(__before_all_stack) {
+        let frame = __before_all_stack[i]
+        while len(frame) > 0 {
+            let hook = frame.shift()
+            hook()
+        }
+        i += 1
+    }
+}
+
+fn run_before_each() {
+    var i = 0
+    while i < len(__before_each_stack) {
+        let frame = __before_each_stack[i]
+        var j = 0
+        while j < len(frame) {
+            frame[j]()
+            j += 1
+        }
+        i += 1
+    }
+}
+
+fn run_after_each() {
+    var i = len(__after_each_stack) - 1
+    while i >= 0 {
+        let frame = __after_each_stack[i]
+        var j = len(frame) - 1
+        while j >= 0 {
+            frame[j]()
+            j -= 1
+        }
+        i -= 1
+    }
+}
+
+export fn describe(_name, body) {
+    __before_each_stack.push([])
+    __after_each_stack.push([])
+    __before_all_stack.push([])
+    __after_all_stack.push([])
+    try {
+        body()
+        flush_before_all()
+    } finally {
+        let pending_after = __after_all_stack.pop()
+        var j = len(pending_after) - 1
+        while j >= 0 {
+            pending_after[j]()
+            j -= 1
+        }
+        __before_all_stack.pop()
+        __after_each_stack.pop()
+        __before_each_stack.pop()
+    }
+}
+
+fn run_test(name, body) {
+    try {
+        flush_before_all()
+        run_before_each()
+        try {
+            body()
+        } finally {
+            run_after_each()
+        }
+        __passed += 1
+    } catch err {
+        __failed += 1
+        __errors.push({"name": name, "error": err})
+    }
+}
+
+export fn it(name, body) {
+    run_test(name, body)
+}
+
+export fn test(name, body) {
+    run_test(name, body)
+}
+
+export fn run_summary() {
+    return {
+        "passed": __passed,
+        "failed": __failed,
+        "total": __passed + __failed,
+        "errors": __errors,
+    }
+}
+
+fn call_with_args(f, args) {
+    let n = len(args)
+    if n == 0 { return f() }
+    if n == 1 { return f(args[0]) }
+    if n == 2 { return f(args[0], args[1]) }
+    if n == 3 { return f(args[0], args[1], args[2]) }
+    if n == 4 { return f(args[0], args[1], args[2], args[3]) }
+    if n == 5 { return f(args[0], args[1], args[2], args[3], args[4]) }
+    return f(args[0], args[1], args[2], args[3], args[4], args[5])
+}
+
+fn make_spy(*init_args) {
+    var handler = null
+    if len(init_args) > 0 {
+        handler = init_args[0]
+    }
+    let calls = []
+    return fn (*args) {
+        calls.push(args)
+        if handler != null {
+            return call_with_args(handler, args)
+        }
+        return null
+    }
+}
+
+export let vi = {
+    "fn": make_spy,
+    "fn_": make_spy,
+}
