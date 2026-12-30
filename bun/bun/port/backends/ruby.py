@@ -9,7 +9,7 @@ the display form of a value need a helper.
 from __future__ import annotations
 
 from ..ir import PortError
-from ..emit import Backend, apply_builtin, module_call, write_import, Writer, number, quote
+from ..emit import Backend, apply_builtin, import_aliases, module_call, write_import, Writer, number, quote
 
 PREC = {"or": 1, "and": 2, "==": 3, "!=": 3, "<": 4, "<=": 4, ">": 4, ">=": 4,
         "+": 5, "-": 5, "*": 6, "/": 6, "truediv": 6, "%": 6, "**": 7}
@@ -57,6 +57,7 @@ class RubyBackend(Backend):
 
     def emit(self, program, options=None):
         options = options or {}
+        self.aliases = import_aliases(program)
         writer = Writer("  ")
         if options.get("header", True):
             writer.line("# Ported to Ruby by `bun port`.")
@@ -207,7 +208,9 @@ class RubyBackend(Backend):
         if kind == "call":
             callee = node["callee"]
             if callee["k"] == "attr":
-                text = module_call(node, self.name, [self.expr(a) for a in node["args"]])
+                text = module_call(node, self.name,
+                                   [self.expr(a) for a in node["args"]],
+                                   self.aliases)
                 if text is not None:
                     return text
             if callee["k"] == "var" and callee["name"] in BUILTINS:

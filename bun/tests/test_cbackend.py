@@ -1816,3 +1816,60 @@ def test_the_backend_reports_a_task_that_is_not_a_handle(capfd):
     expected = _vm_failure(source, capfd)
     got = _c_failure(source, capfd)
     assert got == expected
+
+
+@needs_compiler
+def test_the_backend_hardening_and_014_parity(capfd):
+    source = (
+        'let d: dict = {"a": 1, "inc": __method(fn(self) { self["a"] = self["a"] + 1; return self["a"] })}\n'
+        'print(d.a, d.inc(), d.a)\n'
+        'print("ab" * 3, 2 * "xy")\n'
+        'print(split("a,b,c,d", ",", 2))\n'
+        'let bigs = "x" * 600\n'
+        'print(len(f"{bigs}"))\n'
+        'var res = "none"\n'
+        'match [1, 2] {\n'
+        '    [a, 9] => { res = str(a) }\n'
+        '    _ => { res = "miss" }\n'
+        '}\n'
+        'print(res)\n'
+        'let big = ~(-9223372036854775807 - 1)\n'
+        'print(big, -1 << 63)\n'
+        'try {\n'
+        '    print(abs(-9223372036854775807 - 1))\n'
+        '} catch e {\n'
+        '    print("overflow")\n'
+        '}\n'
+    )
+    assert _run_c(source, capfd=capfd) == _run_vm(source, capfd=capfd)
+
+
+@needs_compiler
+def test_the_backend_refuses_extras_and_quantum_builtins_at_compile_time():
+    from bun.cbackend import CBackendError, check_builtins
+    from bun.lexer import Lexer
+    from bun.parser import Parser
+
+    for name in ("uuid", "regex_match", "quantum_apply"):
+        src = "print(%s())\n" % name
+        program = Parser(Lexer(src).tokenize()).parse()
+        with pytest.raises(CBackendError, match=name):
+            check_builtins(program)
+
+
+@needs_compiler
+def test_the_backend_formats_floats_and_signed_ints_without_double_minus(capfd):
+    source = (
+        'print(f"{-3.14:.2f}")\n'
+        'print(f"{-3.14:.2e}")\n'
+        'print(f"{-3.14:.3g}")\n'
+        'print(f"{-42:*=6d}")\n'
+        'print(f"{-42:06d}")\n'
+    )
+    assert _run_c(source, capfd=capfd) == (
+        "-3.14\n"
+        "-3.14e+00\n"
+        "-3.14\n"
+        "-***42\n"
+        "-00042\n"
+    )

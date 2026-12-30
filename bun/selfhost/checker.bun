@@ -17,6 +17,8 @@ let TYPES = {
     "enum": true,
     "result": true,
     "option": true,
+    "bytes": true,
+    "error": true,
     "number": true,
     "text": true,
 }
@@ -42,6 +44,42 @@ let BUILTIN_SIGNATURES = {
     "html_unescape": [[["string"], "string"]],
     "split_lines": [[["string"], "list"]],
     "slugify": [[["string"], "string"]],
+    "has_builtin": [[["string"], "bool"]],
+    "quantum_apply": [[["list", "list", "int"], "list"]],
+    "quantum_controlled": [[["list", "list", "int", "int"], "list"]],
+    "quantum_probabilities": [[["list"], "list"]],
+    "quantum_norm": [[["list"], "float"]],
+    "quantum_sample": [[["list", "float"], "int"]],
+    "quantum_measure": [[["list", "int", "float"], "dict"]],
+    "quantum_expectation": [[["list", "list", "int"], "float"]],
+    "quantum_fidelity": [[["list", "list"], "float"]],
+    "quantum_flip_sign": [[["list", "int"], "list"]],
+    "quantum_swap": [[["list", "int", "int"], "list"]],
+    "sv_beej": [[["int"], "int"]],
+    "sv_sajha": [[["any"], "dict"], [["any", "string"], "dict"]],
+    "sv_padh": [[["dict"], "any"]],
+    "sv_likh": [[["dict", "any"], "null"]],
+    "sv_tal": [[[], "dict"]],
+    "sv_pakad": [[["dict"], "null"]],
+    "sv_chhod": [[["dict"], "null"]],
+    "sv_kanal": [[[], "dict"], [["int"], "dict"]],
+    "sv_bhej": [[["dict", "any"], "null"]],
+    "sv_le": [[["dict"], "any"]],
+    "sv_band": [[["dict"], "null"]],
+    "sv_kary": [[["fn"], "dict"], [["fn", "string"], "dict"], [["fn", "string", "list"], "dict"]],
+    "sv_mel": [[["dict"], "any"]],
+    "sv_chhodo": [[["dict"], "null"]],
+    "sv_ajna": [[[], "null"]],
+    "sv_trace": [[[], "dict"]],
+    "pl_abhi": [[[], "int"]],
+    "pl_sona": [[["int"], "int"]],
+    "pl_avadhi": [[["int"], "int"]],
+    "pl_jaanch": [[[], "int"]],
+    "pl_sankat": [[["float"], "float"], [["int"], "float"]],
+    "pl_jokhim": [[[], "bool"]],
+    "pl_chunav": [[["int"], "int"]],
+    "pl_note": [[["string"], "null"]],
+    "pl_report": [[[], "dict"]],
     "gcd": [[["int", "int"], "int"]],
     "lcm": [[["int", "int"], "int"]],
     "factorial": [[["int"], "int"]],
@@ -78,7 +116,7 @@ let BUILTIN_SIGNATURES = {
     "http_post_multipart": [[["string", "dict", "list", "any"], "dict"]],
     "write_bytes": [[["string", "list"], "int"]],
     "read_bytes": [[["string"], "list"]],
-    "bytes_slice": [[["any", "int", "int"], "list"]],
+    "bytes_slice": [[["bytes", "int", "int"], "bytes"], [["any", "int", "int"], "list"]],
     "bytes_append": [[["any", "any"], "int"]],
     "exec": [[["list"], "dict"], [["list", "int"], "dict"], [["list", "float"], "dict"]],
     "eval": [[["string"], "any"]],
@@ -276,8 +314,8 @@ let CONTAINER_METHODS = {
         "ends_with": [[1], "bool"],
         "replace": [[2], "string"],
         "repeat": [[1], "string"],
-        "slice": [[2], "string"],
-        "index_of": [[1], "int"],
+        "slice": [[1, 2], "string"],
+        "index_of": [[1, 2], "int"],
         "len": [[0], "int"],
     },
     "list": {
@@ -288,7 +326,7 @@ let CONTAINER_METHODS = {
         "join": [[1], "string"],
         "contains": [[1], "bool"],
         "reverse": [[0], "list"],
-        "slice": [[2], "list"],
+        "slice": [[1, 2], "list"],
         "sort": [[0, 1], "null"],
         "sort_by": [[1], "null"],
         "splice": [[2], "list"],
@@ -297,6 +335,7 @@ let CONTAINER_METHODS = {
         "filter": [[1], "list"],
         "reduce": [[2], "any"],
         "find": [[1], "any"],
+        "find_index": [[1], "int"],
         "any": [[1], "bool"],
         "all": [[1], "bool"],
         "each": [[1], "null"],
@@ -314,9 +353,10 @@ let CONTAINER_METHODS = {
     },
     "set": {
         "len": [[0], "int"],
-        "add": [[1], "null"],
+        "add": [[1], "set"],
         "remove": [[1], "null"],
         "contains": [[1], "bool"],
+        "has": [[1], "bool"],
         "values": [[0], "list"],
         "union": [[1], "set"],
         "intersection": [[1], "set"],
@@ -1549,10 +1589,16 @@ fn check_impl(state, node, scope) {
         state["name_stack"].push(names)
         state["return_stack"].push(method["return_type"])
         let saved = state["checking_method"]
+        let saved_loop_depth = state["loop_depth"]
+        let saved_loop_labels = state["loop_labels"]
         state["checking_method"] = [type_name, struct_decl]
+        state["loop_depth"] = 0
+        state["loop_labels"] = []
         state["function_depth"] = state["function_depth"] + 1
         check_statements(state, method["body"]["statements"], local)
         state["function_depth"] = state["function_depth"] - 1
+        state["loop_depth"] = saved_loop_depth
+        state["loop_labels"] = saved_loop_labels
         state["return_stack"].pop()
         state["name_stack"].pop()
         state["checking_method"] = saved
@@ -1993,24 +2039,11 @@ fn check_statement(state, node, scope) {
             }
         } else {
             if node["target"]["kind"] == "UnpackTarget" {
-                let leaves = plan_leaves(node["target"]["targets"])
-                var i = 0
-                while i < leaves.len() {
-                    let leaf = leaves[i]
-                    if leaf["kind"] == "Identifier" {
-                        let name = leaf["name"]
-                        if scope.has(name) {
-                            let binding = scope[name]
-                            if binding["type"] != "any" {
-                                check_assignable(state, value_type, binding["type"], node, "variable", name)
-                            }
-                            if !binding["mutable"] {
-                                fail("cannot assign to immutable variable '" + name + "'", node)
-                            }
-                        }
-                    }
-                    i = i + 1
+                var elem_type = element_type(value_type)
+                if elem_type == null {
+                    elem_type = "any"
                 }
+                check_unpack_assign(state, node["target"], elem_type, node, scope)
             } else {
                 if node["target"]["kind"] == "Attribute" {
                     let attr = node["target"]
@@ -2318,11 +2351,14 @@ fn check_function(state, decl, scope) {
     state["name_stack"].push(names)
     state["return_stack"].push(decl["return_type"])
     let saved_loop_depth = state["loop_depth"]
+    let saved_loop_labels = state["loop_labels"]
     state["loop_depth"] = 0
+    state["loop_labels"] = []
     state["function_depth"] = state["function_depth"] + 1
     check_statements(state, decl["body"]["statements"], local)
     state["function_depth"] = state["function_depth"] - 1
     state["loop_depth"] = saved_loop_depth
+    state["loop_labels"] = saved_loop_labels
     state["return_stack"].pop()
     state["name_stack"].pop()
 }
@@ -2366,7 +2402,7 @@ fn check_expr(state, node, scope) {
         if node["value"] != null {
             check_expr(state, node["value"], scope)
         }
-        return
+        return "any"
     }
     let kind = node["kind"]
     if kind == "Literal" {
@@ -2499,6 +2535,13 @@ fn check_expr(state, node, scope) {
         if obj_type == "any" or obj_type == "struct" {
             return "any"
         }
+        if base_type(obj_type) == "dict" {
+            let elem = element_type(obj_type)
+            if elem == null {
+                return "any"
+            }
+            return elem
+        }
         var struct_decl = null
         if state["structs"].has(obj_type) {
             struct_decl = state["structs"][obj_type]
@@ -2527,7 +2570,8 @@ fn check_unwrap(state, node, scope) {
         fail("the '?' operator is only allowed inside a function", node)
     }
     let source = check_expr(state, node["expr"], scope)
-    if source != "result" and source != "option" and source != "any" and source != "dict" {
+    let source_base = base_type(source)
+    if source_base != "result" and source_base != "option" and source_base != "any" and source_base != "dict" {
         fail("cannot use '?' on a value of type '" + source + "'", node)
     }
     let stack = state["return_stack"]
@@ -2536,8 +2580,9 @@ fn check_unwrap(state, node, scope) {
         if declared == null or declared == "any" {
             return "any"
         }
-        if source != "any" and source != "dict" and declared != source {
-            fail("the '?' operator needs a function that returns '" + source + "'", node)
+        let declared_base = base_type(declared)
+        if source_base != "any" and source_base != "dict" and declared_base != source_base {
+            fail("the '?' operator needs a function that returns '" + source_base + "'", node)
         }
     }
     return "any"
@@ -2983,6 +3028,48 @@ fn collect_unpack_names(target, names) {
         return
     }
     names.push(target["name"])
+}
+
+fn check_unpack_assign(state, target, expected_type, node, scope) {
+    let items = target["targets"]
+    var i = 0
+    while i < items.len() {
+        let item = items[i]
+        if item["kind"] == "UnpackTarget" {
+            if item["target_kind"] == "star" {
+                let name = item["name"]
+                if scope.has(name) {
+                    let binding = scope[name]
+                    if binding["type"] != "any" {
+                        check_assignable(state, "list", binding["type"], node, "variable", name)
+                    }
+                    if !binding["mutable"] {
+                        fail("cannot assign to immutable variable '" + name + "'", node)
+                    }
+                }
+            } else {
+                var nested = element_type(expected_type)
+                if nested == null {
+                    nested = "any"
+                }
+                check_unpack_assign(state, item, nested, node, scope)
+            }
+        } else {
+            if item["kind"] == "Identifier" {
+                let name = item["name"]
+                if scope.has(name) {
+                    let binding = scope[name]
+                    if binding["type"] != "any" {
+                        check_assignable(state, expected_type, binding["type"], node, "variable", name)
+                    }
+                    if !binding["mutable"] {
+                        fail("cannot assign to immutable variable '" + name + "'", node)
+                    }
+                }
+            }
+        }
+        i = i + 1
+    }
 }
 
 fn plan_leaves(targets) {

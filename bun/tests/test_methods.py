@@ -205,3 +205,11 @@ def test_insert_appends_when_index_past_end():
 def test_insert_requires_two_arguments():
     with pytest.raises(BunRuntimeError):
         eval_expr("[1, 2].insert(0)")
+
+
+def test_list_contains_uses_bun_value_equality():
+    assert eval_expr("[1].contains(true)") is False
+    assert eval_expr("[0].contains(false)") is False
+    assert eval_expr("[true].contains(1)") is False
+    assert eval_expr('[{"a": 1}].contains({"a": 1})') is True
+    assert eval_expr('[{"a": 1}].contains({"a": 2})') is False

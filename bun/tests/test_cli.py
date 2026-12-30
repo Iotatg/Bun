@@ -123,6 +123,21 @@ def test_api_json_lists_the_builtins(capsys):
     data = json.loads(capsys.readouterr().out)
     assert "print" in data["builtins"]
     assert data["builtins"]["print"] == [[["*"], "null"]]
+    assert "docs" in data
+    assert "print" in data["docs"]
+
+
+def test_check_cycles_json_composes(capsys, tmp_path):
+    import json
+
+    a = tmp_path / "a.bun"
+    b = tmp_path / "b.bun"
+    a.write_text('import { y } from "./b"\nexport let x = 1\n')
+    b.write_text('import { x } from "./a"\nexport let y = 2\n')
+    assert main(["check", "--cycles", "--json", str(a)]) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["ok"] is False
+    assert any(d["kind"] == "cycle" for d in data["diagnostics"])
 
 
 def test_api_human_output_lists_the_builtins(capsys):

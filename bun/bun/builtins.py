@@ -953,7 +953,7 @@ def _sha1(args):
 
 
 def _md5(args):
-    """Return the MD5 digest of bytes as a string of sixteen hex digits."""
+    """Return the MD5 digest of bytes as a string of thirty-two hex digits."""
     _one("md5", args)
     data = _as_bytes(args[0], "md5()")
     import hashlib
@@ -1863,7 +1863,10 @@ def _abs(args):
     value = args[0]
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise BunRuntimeError("abs() expects a number")
-    return abs(value)
+    result = abs(value)
+    if isinstance(result, int):
+        return _check_int(result)
+    return result
 
 
 def _sum(args):

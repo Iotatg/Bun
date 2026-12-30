@@ -371,20 +371,8 @@ class Checker:
                         "cannot assign to immutable variable '%s'"
                         % node.target.name, node.line, node.col)
             elif isinstance(node.target, ast.UnpackTarget):
-                for leaf in ops.plan_leaves(node.target.targets):
-                    if not isinstance(leaf, ast.Identifier):
-                        continue
-                    binding = scope.get(leaf.name)
-                    if binding is None:
-                        continue
-                    if binding.type != types.ANY:
-                        self._check_assignable(
-                            value_type, binding.type, node,
-                            self._assign_template(leaf.name))
-                    if not binding.mutable:
-                        raise BunTypeError(
-                            "cannot assign to immutable variable '%s'"
-                            % leaf.name, node.line, node.col)
+                elem_type = self._element_type(value_type) or types.ANY
+                self._check_unpack_assign(node.target, elem_type, node, scope)
             elif isinstance(node.target, ast.Attribute):
                 obj_type = self._expr(node.target.object, scope)
                 self._check_field_assign(node.target, obj_type, node, scope)
@@ -567,12 +555,15 @@ class Checker:
         self.name_stack.append(names)
         self.return_stack.append(fn.return_type)
         saved_loop_depth = self.loop_depth
+        saved_loop_labels = self.loop_labels
         self.loop_depth = 0
+        self.loop_labels = []
         self.function_depth += 1
         try:
             self._statements(fn.body.statements, local)
         finally:
             self.loop_depth = saved_loop_depth
+            self.loop_labels = saved_loop_labels
             self.function_depth -= 1
             self.return_stack.pop()
             self.name_stack.pop()
@@ -598,6 +589,37 @@ class Checker:
                 raise BunTypeError(
                     "decorator '%s' is not a function" % name,
                     decorator.line, decorator.col)
+
+    def _check_unpack_assign(self, target, expected_type, node, scope):
+        for item in target.targets:
+            if isinstance(item, ast.UnpackTarget):
+                if item.target_kind == "star":
+                    binding = scope.get(item.name)
+                    if binding is None:
+                        continue
+                    if binding.type != types.ANY:
+                        self._check_assignable(
+                            types.LIST, binding.type, node,
+                            self._assign_template(item.name))
+                    if not binding.mutable:
+                        raise BunTypeError(
+                            "cannot assign to immutable variable '%s'"
+                            % item.name, node.line, node.col)
+                else:
+                    nested = self._element_type(expected_type) or types.ANY
+                    self._check_unpack_assign(item, nested, node, scope)
+            elif isinstance(item, ast.Identifier):
+                binding = scope.get(item.name)
+                if binding is None:
+                    continue
+                if binding.type != types.ANY:
+                    self._check_assignable(
+                        expected_type, binding.type, node,
+                        self._assign_template(item.name))
+                if not binding.mutable:
+                    raise BunTypeError(
+                        "cannot assign to immutable variable '%s'"
+                        % item.name, node.line, node.col)
 
     def _unpack_names(self, targets):
         """Collect the names bound by an unpacking pattern."""
@@ -793,11 +815,17 @@ class Checker:
             self.name_stack.append(names)
             self.return_stack.append(method.return_type)
             saved = self._checking_method
+            saved_loop_depth = self.loop_depth
+            saved_loop_labels = self.loop_labels
             self._checking_method = (node.type_name, struct)
+            self.loop_depth = 0
+            self.loop_labels = []
             self.function_depth += 1
             try:
                 self._statements(method.body.statements, local)
             finally:
+                self.loop_depth = saved_loop_depth
+                self.loop_labels = saved_loop_labels
                 self.function_depth -= 1
                 self.return_stack.pop()
                 self.name_stack.pop()
@@ -807,7 +835,8 @@ class Checker:
         return self._assigns_self_field(method.body)
 
     def _assigns_self_field(self, node):
-        if isinstance(node, ast.AssignStmt):
+        if isinstance(node, (ast.AssignStmt, ast.OpAssignStmt,
+                             ast.IncDecStmt)):
             target = node.target
             if (isinstance(target, ast.Attribute)
                     and isinstance(target.object, ast.Identifier)
@@ -1055,6 +1084,8 @@ class Checker:
                 return types.ANY
             if obj_type == types.STRUCT:
                 return types.ANY
+            if types.base_type(obj_type) == types.DICT:
+                return self._element_type(obj_type) or types.ANY
             struct = self.structs.get(obj_type)
             if struct is None:
                 raise BunTypeError(
@@ -1091,7 +1122,9 @@ class Checker:
                 "the '?' operator is only allowed inside a function",
                 node.line, node.col)
         source = self._expr(node.expr, scope)
-        if source not in (types.RESULT, types.OPTION, types.ANY, types.DICT):
+        source_base = types.base_type(source)
+        if source_base not in (types.RESULT, types.OPTION, types.ANY,
+                               types.DICT):
             raise BunTypeError(
                 "cannot use '?' on a value of type '%s'" % source,
                 node.line, node.col)
@@ -1099,10 +1132,12 @@ class Checker:
             declared = self.return_stack[-1]
             if declared is None or declared == types.ANY:
                 return types.ANY
-            if source not in (types.ANY, types.DICT) and declared != source:
+            declared_base = types.base_type(declared)
+            if (source_base not in (types.ANY, types.DICT)
+                    and declared_base != source_base):
                 raise BunTypeError(
                     "the '?' operator needs a function that returns "
-                    "'%s'" % source, node.line, node.col)
+                    "'%s'" % source_base, node.line, node.col)
         return types.ANY
 
     def _comprehension(self, node, scope):

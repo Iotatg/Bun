@@ -142,7 +142,20 @@ def apply_builtin(template, args, name):
     return template.format(*args)
 
 
-def module_call(node, target, args):
+def import_aliases(program):
+    """Map local alias names to `bun:kit/<subpath>` module paths."""
+    aliases = {}
+    for node in program:
+        if not isinstance(node, dict) or node.get("k") != "import":
+            continue
+        path = node.get("path", "")
+        alias = node.get("alias")
+        if alias and path.startswith("bun:kit/"):
+            aliases[alias] = path[len("bun:kit/"):]
+    return aliases
+
+
+def module_call(node, target, args, aliases=None):
     """`json.string(x)` in the target, or a refusal naming the call."""
     from .ir import PortError
     from .mapping import module_call as lookup
@@ -150,12 +163,13 @@ def module_call(node, target, args):
     callee = node["callee"]
     if callee["k"] != "attr" or callee["obj"]["k"] != "var":
         return None
-    module = callee["obj"]["name"]
+    raw = callee["obj"]["name"]
+    module = aliases.get(raw, raw) if aliases else raw
     line = lookup(module, callee["name"], target, args)
     if line is not None:
         return line
     raise PortError("%s.%s has no %s equivalent in the port core"
-                    % (module, callee["name"], target),
+                    % (raw, callee["name"], target),
                     construct="module call")
 
 

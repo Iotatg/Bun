@@ -87,6 +87,7 @@ SUPPORTED_BUILTINS = frozenset([
     "sleep", "exit", "input", "args",
     "index_of", "starts_with", "ends_with", "trim", "lower",
     "upper", "replace", "split", "substring", "join",
+    "__method",
 ])
 
 # The builtins of the language.  The list is checked against the runtime
@@ -143,6 +144,24 @@ LANGUAGE_BUILTINS = frozenset([
     "timing_safe_equal", "title_case", "toml_parse", "truncate", "ulid", "unicode_normalize",
     "url_build", "url_parse", "uuid_v4", "word_wrap",
     # END GENERATED MATURITY WAVE 1
+])
+
+# Extra and native-fast-path builtins registered outside bun.builtins.
+# Kept separate from LANGUAGE_BUILTINS so the drift check against
+# bun.builtins continues to match, while check_builtins() still refuses
+# them by name instead of emitting broken calls.
+EXTRA_BUILTINS = frozenset([
+    # From bun/extras.py
+    "regex_match", "regex_search", "regex_findall", "regex_replace",
+    "regex_groups", "csv_parse", "csv_build", "html_escape",
+    "html_unescape", "split_lines", "slugify", "gcd", "lcm",
+    "factorial", "clamp", "sign", "now_ms", "uuid", "crc32",
+    "file_size", "rea_analyze", "rea_exports", "rea_decompile",
+    # From bun/quantumnative.py
+    "quantum_apply", "quantum_controlled", "quantum_probabilities",
+    "quantum_norm", "quantum_sample", "quantum_measure",
+    "quantum_expectation", "quantum_fidelity", "quantum_flip_sign",
+    "quantum_swap",
 ])
 
 
@@ -240,7 +259,7 @@ def check_builtins(program):
     for statement in program.statements:
         _refuse_namespace_imports(statement)
         _collect_names(statement, reads, defines)
-    for name in sorted(set(reads) & LANGUAGE_BUILTINS):
+    for name in sorted(set(reads) & (LANGUAGE_BUILTINS | EXTRA_BUILTINS)):
         if name in defines:
             continue
         if name in SUPPORTED_BUILTINS:
@@ -1324,7 +1343,7 @@ class CEmitter:
                         % (_c_string(consts[b]), a)]
             if not site.binding.mutable:
                 return ["    bun_throw(\"cannot assign to immutable variable "
-                        "'%s'\", %s);" % (consts[b], _c_string(consts[b]))]
+                        "'%%s'\", %s);" % _c_string(consts[b])]
             return ["    %s = bun_copy_value(regs[%d]);"
                     % (self.slot_ref(code, site.slot), a)]
         if op == regcode.DEFINE_NAME:
@@ -1714,10 +1733,12 @@ class CEmitter:
                 "        BunMatchList bindings = { NULL, 0, 0 };",
                 "        int matched = bun_match_plan(regs[%d], &%s, &bindings);"
                 % (a, name),
-                "        int index;",
-                "        for (index = 0; index < bindings.count; index++) {",
-                "            bun_env_define(env, bindings.items[index].name,",
-                "                             bindings.items[index].value, 1);",
+                "        if (matched) {",
+                "            int index;",
+                "            for (index = 0; index < bindings.count; index++) {",
+                "                bun_env_define(env, bindings.items[index].name,",
+                "                                 bindings.items[index].value, 1);",
+                "            }",
                 "        }",
                 "        regs[%d] = bun_bool_value(matched);" % a,
                 "    }",

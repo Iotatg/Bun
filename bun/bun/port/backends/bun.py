@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..emit import Backend, module_call, Writer, number, quote
+from ..emit import Backend, apply_builtin, Writer, number, quote
 from ..ir import PortError
 
 # Bun's words.  A source program is free to use any of them as a name, so
@@ -166,7 +166,7 @@ class BunBackend(Backend):
         for node in walk(program):
             if isinstance(node, dict) and node.get("k") == "call":
                 callee = node["callee"]
-                if callee.get("k") == "var" and callee["name"] in HELPERS:
+                if callee.get("k") == "var" and callee["name"] in ("floor", "ceil", "round"):
                     used.add(callee["name"])
             if (isinstance(node, dict) and node.get("k") == "index"
                     and node["idx"].get("k") in ("int", "float")):
@@ -200,10 +200,17 @@ class BunBackend(Backend):
             writer.line("%s %s = %s" % (keyword, name(node["name"]),
                                         self.expr(node["value"])))
         elif kind == "assign":
-            writer.line("%s = %s" % (self.expr(node["target"]), self.expr(node["value"])))
+            writer.line("%s = %s" % (self.target(node["target"]), self.expr(node["value"])))
         elif kind == "aug":
-            writer.line("%s %s= %s" % (self.expr(node["target"]), node["op"],
-                                       self.expr(node["value"])))
+            target = self.target(node["target"])
+            if node["op"] == "**":
+                rhs = self.binary({"k": "bin", "op": "**",
+                                   "l": node["target"],
+                                   "r": node["value"]}, 0)
+                writer.line("%s = %s" % (target, rhs))
+            else:
+                writer.line("%s %s= %s" % (target, node["op"],
+                                           self.expr(node["value"])))
         elif kind == "if":
             self.if_chain(writer, node)
         elif kind == "while":
@@ -319,11 +326,16 @@ class BunBackend(Backend):
             return "__method(%s)" % text
         return text
 
+    def target(self, node):
+        if node["k"] == "index":
+            return "%s[%s]" % (self.expr(node["obj"], 9), self.expr(node["idx"]))
+        return self.expr(node)
+
     def import_(self, writer, node):
         if node.get("alias"):
-            writer.line('import %s as %s' % (quote(node["path"]), node["alias"]))
+            writer.line('import %s as %s' % (quote(node["path"]), name(node["alias"])))
         elif node.get("names"):
-            writer.line('import { %s } from %s' % (", ".join(node["names"]),
+            writer.line('import { %s } from %s' % (", ".join(name(n) for n in node["names"]),
                                                    quote(node["path"])))
         else:
             # Bun's whole-module import always binds a name; a side-effect
@@ -475,10 +487,12 @@ class BunBackend(Backend):
         if kind == "bin":
             return self.binary(node, parent)
         if kind == "un":
-            operand = self.expr(node["e"], 7)
             if node["op"] == "not":
-                return "not " + operand
-            return "-" + operand
+                text = "not " + self.expr(node["e"], 3)
+                return "(" + text + ")" if 2 < parent else text
+            operand = self.expr(node["e"], 7)
+            text = "-(%s)" % operand if operand.startswith("-") else "-" + operand
+            return "(" + text + ")" if 7 < parent else text
         if kind == "index":
             if node["idx"].get("k") in ("int", "float"):
                 return "__bun_index(%s, %s)" % (self.expr(node["obj"], 9),
@@ -496,17 +510,14 @@ class BunBackend(Backend):
                                   ", ".join(self.expr(a) for a in node["args"]))
         if kind == "call":
             callee = node["callee"]
-            if callee["k"] == "attr":
-                text = module_call(node, self.name, [self.expr(a) for a in node["args"]])
-                if text is not None:
-                    return text
             if callee["k"] == "var" and callee["name"] in BUILTINS:
-                return BUILTINS[callee["name"]].format(
-                    *[self.expr(a) for a in node["args"]])
+                return apply_builtin(BUILTINS[callee["name"]],
+                                     [self.expr(a) for a in node["args"]],
+                                     callee["name"])
             return "%s(%s)" % (self.expr(node["callee"], 9),
                                ", ".join(self.expr(a) for a in node["args"]))
         if kind == "fstring":
-            return self.fstring(node)
+            return self.fstring(node, parent)
         if kind == "yield":
             if node.get("value") is None:
                 return "yield"
@@ -514,7 +525,8 @@ class BunBackend(Backend):
         if kind == "this":
             return "self"
         if kind == "lambda":
-            return self.lambda_(node)
+            text = self.lambda_(node)
+            return "(" + text + ")" if parent > 0 else text
         if kind == "cond":
             # The arms are parenthesised: an arm that starts with `{` would
             # otherwise be read as a block, not as a dictionary value.
@@ -532,8 +544,9 @@ class BunBackend(Backend):
     def binary(self, node, parent):
         op = node["op"]
         if op == "truediv":
-            return "float(%s) / float(%s)" % (self.expr(node["l"]),
+            text = "float(%s) / float(%s)" % (self.expr(node["l"]),
                                               self.expr(node["r"]))
+            return "(" + text + ")" if 6 < parent else text
         precedence = PREC[op]
         text = "%s %s %s" % (self.expr(node["l"], precedence),
                              op,
@@ -542,7 +555,7 @@ class BunBackend(Backend):
             return "(" + text + ")"
         return text
 
-    def fstring(self, node):
+    def fstring(self, node, parent=0):
         pieces = []
         for part in node["parts"]:
             if part.get("lit"):
@@ -551,7 +564,10 @@ class BunBackend(Backend):
                 pieces.append("str(%s)" % self.expr(part["expr"]))
         if not pieces:
             return '""'
-        return " + ".join(pieces)
+        text = " + ".join(pieces)
+        if len(pieces) > 1 and 5 < parent:
+            return "(" + text + ")"
+        return text
 
 
 BACKEND = BunBackend()

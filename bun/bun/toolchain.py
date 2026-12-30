@@ -509,8 +509,32 @@ def _imports_of(path):
         else:
             candidate = os.path.join(os.path.dirname(os.path.abspath(path)),
                                      item)
+            if (not candidate.endswith(".bun")
+                    and not os.path.exists(candidate)
+                    and os.path.exists(candidate + ".bun")):
+                candidate += ".bun"
         out.append(os.path.normpath(candidate))
     return out
+
+
+def find_import_cycles(path):
+    start = os.path.abspath(path)
+    cycles = []
+    visited = set()
+
+    def walk(current, stack):
+        if current in stack:
+            cycle = stack[stack.index(current):] + [current]
+            cycles.append([os.path.relpath(p, ROOT) for p in cycle])
+            return
+        if current in visited or not os.path.exists(current):
+            return
+        visited.add(current)
+        for nxt in _imports_of(current):
+            walk(nxt, stack + [current])
+
+    walk(start, [])
+    return cycles
 
 
 def cmd_check(args):
@@ -526,25 +550,9 @@ def cmd_check(args):
     if not paths:
         print("error: expects a file", file=sys.stderr)
         return 2
-    start = os.path.abspath(paths[0])
-    cycles = []
-    visited = set()
-
-    def walk(current, stack):
-        if current in stack:
-            cycle = stack[stack.index(current):] + [current]
-            cycles.append(cycle)
-            return
-        if current in visited or not os.path.exists(current):
-            return
-        visited.add(current)
-        for nxt in _imports_of(current):
-            walk(nxt, stack + [current])
-
-    walk(start, [])
-    names = [os.path.relpath(p, ROOT) for p in (cycles[0] if cycles else [])]
+    cycles = find_import_cycles(paths[0])
     if cycles:
-        print("cycle: %s" % " -> ".join(names))
+        print("cycle: %s" % " -> ".join(cycles[0]))
         print("check: %d import cycle(s) found" % len(cycles))
     else:
         print("check: no import cycles found from %s" % paths[0])
@@ -1399,7 +1407,6 @@ COMMANDS = {
 SPECIAL = {
     "doc": ("--html", "--exports"),
     "compile": ("--cache", "--target"),
-    "check": ("--cycles", "--raksha"),
 }
 
 

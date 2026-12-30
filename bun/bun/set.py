@@ -131,7 +131,7 @@ SET_METHODS = {
 # a method call before the program runs.
 SET_METHOD_INFO = {
     "len": ((0,), types.INT),
-    "add": ((1,), types.NULL),
+    "add": ((1,), types.SET),
     "remove": ((1,), types.NULL),
     "contains": ((1,), types.BOOL),
     "has": ((1,), types.BOOL),

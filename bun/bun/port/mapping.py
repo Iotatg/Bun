@@ -101,6 +101,9 @@ KIT_IMPORTS = {
         "go": "// no standard-library semver",
         "java": "// no standard-library semver",
     },
+    "core/guard": {
+        "python": "# bun:kit/core/guard helpers are defined in the prelude",
+    },
 }
 
 
@@ -161,6 +164,15 @@ MODULE_FUNCTIONS = {
         "ruby": "File.dirname({0})",
         "go": "filepath.Dir({0})",
     },
+    ("core/guard", "fail"): {"python": "_guard_fail({0})"},
+    ("core/guard", "need_string"): {"python": "_guard_need_string({0})"},
+    ("core/guard", "need_int"): {"python": "_guard_need_int({0})"},
+    ("core/guard", "need_number"): {"python": "_guard_need_number({0})"},
+    ("core/guard", "need_list"): {"python": "_guard_need_list({0})"},
+    ("core/guard", "need_dict"): {"python": "_guard_need_dict({0})"},
+    ("core/guard", "need_fn"): {"python": "_guard_need_fn({0})"},
+    ("core/guard", "need_index"): {"python": "_guard_need_index({0})"},
+    ("core/guard", "need_same_length"): {"python": "_guard_need_same_length({0})"},
 }
 
 
@@ -224,6 +236,8 @@ def local_import(path, names, alias, target):
 def module_call(module, name, target, args):
     """The call `module.name(args)` in `target`, or None when unmapped."""
     table = MODULE_FUNCTIONS.get((module, name))
+    if not table and "/" in module:
+        table = MODULE_FUNCTIONS.get((module.split("/")[0], name))
     if not table:
         return None
     template = table.get(target)
@@ -236,14 +250,17 @@ def mapped_import(path, target, alias):
     """The line for `import "bun:kit/x" as y`, or None when unmapped."""
     if not path.startswith("bun:kit/"):
         return None
-    module = path[len("bun:kit/"):].split("/")[0]
-    table = KIT_IMPORTS.get(module)
+    subpath = path[len("bun:kit/"):]
+    module = subpath.split("/")[0]
+    table = KIT_IMPORTS.get(subpath)
+    if table is None:
+        table = KIT_IMPORTS.get(module)
     if not table:
         return None
     line = table.get(target)
     if line is None:
         return None
-    return line.replace("{alias}", alias or module)
+    return line.replace("{alias}", alias or subpath.split("/")[-1])
 
 
 def known_modules():

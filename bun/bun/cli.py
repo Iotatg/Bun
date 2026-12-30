@@ -50,7 +50,7 @@ Usage:
   bun repl [--json]               a session; with --json it speaks JSON-RPC
   bun api [--json]                list the builtin signatures
   bun doc [<symbol>] [--json]     show the documentation
-  bun test [--json]               run the golden corpus
+  bun test [--json] [--engine <eng>] run the golden corpus
   bun test --doc [<symbol>]       run the documentation examples
   bun check [--json] <file.bun>   type check a file without running it
   bun compile [--profile] <file>  show the bytecode, or profile the run
@@ -574,13 +574,18 @@ def _repl_run_tree(interpreter, program, line):
 
 
 def api_data():
-    """Return the builtin signature table as plain data."""
+    """Return the builtin signature table and docs as plain data."""
     return {
         "builtins": {
             name: [[list(params), return_type]
                    for params, return_type in signatures]
             for name, signatures in types.BUILTIN_SIGNATURES.items()
-        }
+        },
+        "docs": {
+            name: dict(docs.DOCS[name])
+            for name in sorted(types.BUILTIN_SIGNATURES)
+            if name in docs.DOCS
+        },
     }
 
 
@@ -858,7 +863,7 @@ def _samanvay_diagnostics(program, path):
 
 
 def cmd_check(args, raksha=False):
-    """`bun check [--json] [--raksha|--samanvay|--palan] <file.bun>...`.
+    """`bun check [--json] [--cycles] [--raksha|--samanvay|--palan] <file.bun>...`.
 
     With a pass flag the type check is followed by that static pass; its
     nidan are appended to the same diagnostics list, so `--json` consumers
@@ -869,6 +874,7 @@ def cmd_check(args, raksha=False):
     diagnostics list.  Without it, nothing changes.
     """
     as_json = "--json" in args
+    cycles = "--cycles" in args
     raksha = raksha or "--raksha" in args
     palan = "--palan" in args
     samanvay = "--samanvay" in args
@@ -876,6 +882,9 @@ def cmd_check(args, raksha=False):
     if not paths:
         print("error: bun check expects at least one file", file=sys.stderr)
         return 2
+    if cycles and not (as_json or raksha or palan or samanvay):
+        from . import toolchain
+        return toolchain.cmd_check(paths)
     files = []
     for path in paths:
         files.extend(_check_targets(path))
@@ -940,6 +949,18 @@ def cmd_check(args, raksha=False):
                     "line": 0,
                     "col": 0,
                 })
+    if cycles:
+        from . import toolchain
+        found = toolchain.find_import_cycles(paths[0])
+        for cycle in found:
+            diagnostics.append({
+                "file": paths[0],
+                "severity": "error",
+                "kind": "cycle",
+                "message": "import cycle: %s" % " -> ".join(cycle),
+                "line": 0,
+                "col": 0,
+            })
     if as_json:
         print(canonical_dump({
             "ok": not diagnostics,

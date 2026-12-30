@@ -9,7 +9,7 @@ them apart and print what Bun prints.
 from __future__ import annotations
 
 from ..ir import PortError
-from ..emit import Backend, apply_builtin, module_call, write_import, Writer, number, quote
+from ..emit import Backend, apply_builtin, import_aliases, module_call, write_import, Writer, number, quote
 
 PREC = {"or": 1, "and": 2, "==": 3, "!=": 3, "<": 4, "<=": 4, ">": 4, ">=": 4,
         "+": 5, "-": 5, "*": 6, "/": 6, "truediv": 6, "%": 6, "**": 8}
@@ -317,6 +317,7 @@ class JavaBackend(Backend):
 
     def emit(self, program, options=None):
         options = options or {}
+        self.aliases = import_aliases(program)
         writer = Writer("    ")
         writer.line(PRELUDE.rstrip())
         writer.line()
@@ -451,7 +452,9 @@ class JavaBackend(Backend):
         if kind == "call":
             callee = node["callee"]
             if callee["k"] == "attr":
-                text = module_call(node, self.name, [self.expr(a) for a in node["args"]])
+                text = module_call(node, self.name,
+                                   [self.expr(a) for a in node["args"]],
+                                   self.aliases)
                 if text is not None:
                     return text
             if callee["k"] == "var" and callee["name"] in BUILTINS:

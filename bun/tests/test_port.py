@@ -680,6 +680,62 @@ def test_renamed_named_import_is_refused_instead_of_dropping_source_name():
     assert "renamed import" in str(caught.value)
 
 
+def test_python_backend_handles_guard_cond_and_keywords(tmp_path):
+    program = frontends.get("bun").read(
+        'import "bun:kit/core/guard" as g\n'
+        'fn pass(x) {\n'
+        '    g.need_int("demo", "x", x)\n'
+        '    return x * 2\n'
+        '}\n'
+        'print(pass(21))\n',
+        "guard_kw.bun",
+    )
+    py_file = tmp_path / "guard_kw.py"
+    py_file.write_text(backends.get("python").emit(program), encoding="utf-8")
+    result = run(["python3", str(py_file)])
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "42\n"
+    # Verify bool is rejected by _guard_need_int.
+    bad_file = tmp_path / "guard_bad.py"
+    bad_program = frontends.get("bun").read(
+        'import "bun:kit/core/guard" as g\n'
+        'g.need_int("demo", "x", true)\n',
+        "guard_bad.bun",
+    )
+    bad_file.write_text(backends.get("python").emit(bad_program), encoding="utf-8")
+    bad = run(["python3", str(bad_file)])
+    assert bad.returncode != 0
+    assert "ValueError" in bad.stderr
+    # Verify Bun round-trips guard calls without refusing.
+    rt = backends.get("bun").emit(program)
+    assert 'g.need_int("demo", "x", x)' in rt
+
+
+def test_ts_nullish_coalescing_and_type_specifiers(tmp_path):
+    files = emit_pair(tmp_path, {"nullish": (
+        'import { type Foo } from "./types"\n'
+        'var calls = 0\n'
+        'function once(v: any) { calls += 1; return v }\n'
+        'print(null ?? "fallback", 0 ?? "fallback", "" ?? "fallback")\n'
+        'print(once("ok") ?? "no", calls)\n'
+        'print(once(null) ?? "yes", calls)\n')})
+    assert bun_output(files["nullish"]) == (
+        "fallback 0 \n"
+        "ok 1\n"
+        "yes 2\n"
+    )
+
+
+def test_bun_backend_assigns_numeric_index_directly():
+    program = frontends.get("bun").read(
+        "var xs = [1, 2]\nxs[0] = 9\nxs[1] += 3\nprint(xs)\n",
+        "idx.bun",
+    )
+    text = backends.get("bun").emit(program)
+    assert "xs[0] = 9" in text
+    assert "__bun_index(xs, 0) =" not in text
+
+
 def test_python_backend_maps_common_bun_methods(tmp_path):
     bun_src = (
         'print("abcdef".index_of("cd"), "abcdef".index_of("cd", 3))\n'

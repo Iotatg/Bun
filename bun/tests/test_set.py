@@ -134,3 +134,11 @@ def test_a_value_that_is_not_in_a_set_cannot_be_removed(capsys):
     assert run_error(
         "let s = set([1])\n"
         "s.remove(9)\n", capsys) == "value not in set"
+
+
+def test_set_add_returns_the_set_for_chaining(capsys):
+    out = run_both(
+        "let s: set = set([1])\n"
+        "let s2: set = s.add(2).add(3)\n"
+        "print(s2.len(), s2.has(2), s2.has(9))\n", capsys)
+    assert out == "3 true false\n"

@@ -32,6 +32,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <time.h>
 
 /* ------------------------------------------------------------------ */
@@ -94,6 +95,7 @@ struct BunObj {
     const BunParam *params;
     int param_count;
     int needs_env;         /* the function makes an environment for its call */
+    int is_method;         /* the function receives its dict receiver first */
     size_t len;
     char *data;          /* the text of a string */
     size_t count;        /* the items of a list, the pairs of a dictionary */
@@ -418,6 +420,9 @@ static void bun_env_rehash(BunEnv *env, int size) {
     }
     size_t mask = (size_t)size - 1;
     for (int position = 0; position < env->count; position++) {
+        if (env->entries[position].deleted) {
+            continue;
+        }
         size_t slot = bun_hash_name(env->entries[position].name) & mask;
         while (table[slot] != -1) {
             slot = (slot + 1) & mask;
@@ -673,7 +678,12 @@ static int bun_struct_field(BunObj *object, const char *name) {
     return -1;
 }
 
+static BunValue bun_dict_get_c(BunObj *dict, const char *name);
+
 static BunValue bun_get_field(BunValue value, const char *name) {
+    if (value.tag == BUN_DICT) {
+        return bun_dict_get_c(value.as.obj, name);
+    }
     if (value.tag != BUN_STRUCT) {
         bun_throw("type '%s' has no field '%s'", bun_type_name(value), name);
     }
@@ -2086,17 +2096,25 @@ static int64_t bun_mod_int(int64_t a, int64_t b) {
 }
 
 static int64_t bun_shl_int(int64_t a, int64_t b) {
-    if (b >= 63) {
-        if (a == 0) {
-            return 0;
+    if (a == 0 || b == 0) {
+        return a;
+    }
+    if (b >= 64) {
+        return bun_int_overflow();
+    }
+    unsigned shift = (unsigned)b;
+    if (a > 0) {
+        if (b >= 63 || a > (BUN_INT_MAX >> shift)) {
+            return bun_int_overflow();
         }
+        return (int64_t)((uint64_t)a << shift);
+    }
+    uint64_t mag = (uint64_t)0 - (uint64_t)a;
+    uint64_t max_mag = UINT64_C(1) << (63U - shift);
+    if (mag > max_mag) {
         return bun_int_overflow();
     }
-    int64_t result = a << b;
-    if (a != 0 && (result >> b) != a) {
-        return bun_int_overflow();
-    }
-    return result;
+    return (int64_t)((uint64_t)a << shift);
 }
 
 static int64_t bun_shr_int(int64_t a, int64_t b) {
@@ -2179,7 +2197,27 @@ static inline BunValue bun_mul(BunValue left, BunValue right) {
     return bun_mul_slow(left, right);
 }
 
+static BunValue bun_str_repeat(BunValue text, int64_t number) {
+    if (number < 0) {
+        bun_throw("'repeat' expects a non-negative count");
+    }
+    if (number >= 100000) {
+        bun_throw("'repeat' count is too large");
+    }
+    BunValue result = bun_str_new("", 0);
+    for (int64_t index = 0; index < number; index++) {
+        result = bun_str_concat(result, text);
+    }
+    return result;
+}
+
 static BunValue bun_mul_slow(BunValue left, BunValue right) {
+    if (left.tag == BUN_STR && right.tag == BUN_INT) {
+        return bun_str_repeat(left, right.as.i);
+    }
+    if (left.tag == BUN_INT && right.tag == BUN_STR) {
+        return bun_str_repeat(right, left.as.i);
+    }
     if (!bun_is_number(left) || !bun_is_number(right)) {
         bun_throw("unsupported operands for '*'");
     }
@@ -2399,9 +2437,6 @@ static BunValue bun_negate_slow(BunValue value) {
 static BunValue bun_invert(BunValue value) {
     if (value.tag != BUN_INT) {
         bun_throw("unary '~' expects an integer");
-    }
-    if (value.as.i == BUN_INT_MIN) {
-        return bun_int_value(bun_int_overflow());
     }
     return bun_int_value(~value.as.i);
 }
@@ -3048,10 +3083,11 @@ static char *bun_format_value(BunValue value, const char *spec) {
     if (spec == NULL || spec[0] == '\0') {
         return bun_stringify(value);
     }
+    size_t spec_len = strlen(spec);
     char fill = ' ';
     char align = 0;
     size_t index = 0;
-    if (strlen(spec) >= 2 && strchr("<>=^", spec[1])) {
+    if (spec_len >= 2 && strchr("<>=^", spec[1])) {
         fill = spec[0];
         align = spec[1];
         index = 2;
@@ -3060,60 +3096,65 @@ static char *bun_format_value(BunValue value, const char *spec) {
         index = 1;
     }
     char sign = 0;
-    if (index < strlen(spec) && strchr("+- ", spec[index])) {
+    if (index < spec_len && strchr("+- ", spec[index])) {
         sign = spec[index];
         index++;
     }
-    if (index < strlen(spec) && spec[index] == '#') {
+    if (index < spec_len && spec[index] == '#') {
         index++;
     }
     int zero = 0;
-    if (index < strlen(spec) && spec[index] == '0') {
+    if (index < spec_len && spec[index] == '0') {
         zero = 1;
         index++;
     }
     int width = 0;
-    while (index < strlen(spec) && isdigit((unsigned char)spec[index])) {
+    while (index < spec_len && isdigit((unsigned char)spec[index])) {
         width = width * 10 + (spec[index] - '0');
         index++;
     }
     int grouping = 0;
-    if (index < strlen(spec) && spec[index] == ',') {
+    if (index < spec_len && spec[index] == ',') {
         grouping = 1;
         index++;
     }
     int precision = -1;
-    if (index < strlen(spec) && spec[index] == '.') {
+    if (index < spec_len && spec[index] == '.') {
         index++;
         precision = 0;
-        while (index < strlen(spec) && isdigit((unsigned char)spec[index])) {
+        while (index < spec_len && isdigit((unsigned char)spec[index])) {
             precision = precision * 10 + (spec[index] - '0');
             index++;
         }
     }
     char kind = 0;
-    if (index < strlen(spec)) {
+    if (index < spec_len) {
         kind = spec[index];
         index++;
     }
-    if (index != strlen(spec)) {
+    if (index != spec_len) {
         bun_throw("invalid format spec '%s'", spec);
     }
-    char buffer[512];
+    char *text = NULL;
     int negative = 0;
     if (value.tag == BUN_BOOL) {
-        snprintf(buffer, sizeof(buffer), "%s", value.as.b ? "true" : "false");
+        const char *label = value.as.b ? "true" : "false";
+        size_t label_len = strlen(label);
+        text = (char *)bun_alloc(label_len + 1);
+        memcpy(text, label, label_len + 1);
     } else if (value.tag == BUN_INT) {
+        char buffer[512];
         negative = value.as.i < 0;
-        int64_t number = negative ? -value.as.i : value.as.i;
+        uint64_t number = negative ? (uint64_t)0 - (uint64_t)value.as.i
+                                   : (uint64_t)value.as.i;
         if (kind == 0 || kind == 'd') {
-            snprintf(buffer, sizeof(buffer), "%lld", (long long)number);
+            snprintf(buffer, sizeof(buffer), "%llu", (unsigned long long)number);
         } else if (kind == 'x') {
-            snprintf(buffer, sizeof(buffer), "%llx", (long long)number);
+            snprintf(buffer, sizeof(buffer), "%llx", (unsigned long long)number);
         } else if (kind == 'X') {
-            snprintf(buffer, sizeof(buffer), "%llX", (long long)number);
+            snprintf(buffer, sizeof(buffer), "%llX", (unsigned long long)number);
         } else if (kind == 'o') {
-            snprintf(buffer, sizeof(buffer), "%llo", (long long)number);
+            snprintf(buffer, sizeof(buffer), "%llo", (unsigned long long)number);
         } else if (kind == 'b') {
             char bits[80];
             int at = 0;
@@ -3130,56 +3171,67 @@ static char *bun_format_value(BunValue value, const char *spec) {
             buffer[at] = '\0';
         } else if (kind == 'c') {
             snprintf(buffer, sizeof(buffer), "%c", (int)number);
-        } else if (kind == 'f' || kind == 'e' || kind == 'g' || kind == 'E' ||
-                   kind == 'G') {
-            snprintf(buffer, sizeof(buffer), "%.*%c",
-                     precision < 0 ? 6 : precision, kind, (double)value.as.i);
+        } else if (kind == 'f' || kind == 'F' || kind == 'e' || kind == 'E' ||
+                   kind == 'g' || kind == 'G') {
+            char fmt[16];
+            snprintf(fmt, sizeof(fmt), "%%.*%c", kind);
+            snprintf(buffer, sizeof(buffer), fmt,
+                     precision < 0 ? 6 : precision, fabs((double)value.as.i));
         } else {
-            snprintf(buffer, sizeof(buffer), "%lld", (long long)number);
+            snprintf(buffer, sizeof(buffer), "%llu", (unsigned long long)number);
         }
+        size_t text_len = strlen(buffer);
+        text = (char *)bun_alloc(text_len + 1);
+        memcpy(text, buffer, text_len + 1);
     } else if (value.tag == BUN_FLOAT) {
         negative = value.as.f < 0;
+        double magnitude = fabs(value.as.f);
         if (kind == 0 || kind == 'd') {
-            char *text = (char *)bun_alloc(64);
-            bun_format_float(text, 64, value.as.f);
-            snprintf(buffer, sizeof(buffer), "%s", text);
-        } else if (kind == 'f' || kind == 'F') {
-            snprintf(buffer, sizeof(buffer), "%.*f",
-                     precision < 0 ? 6 : precision, value.as.f);
-        } else if (kind == 'e' || kind == 'E') {
-            snprintf(buffer, sizeof(buffer), "%.*%c",
-                     precision < 0 ? 6 : precision, kind, value.as.f);
-        } else if (kind == 'g' || kind == 'G') {
-            snprintf(buffer, sizeof(buffer), "%.*%c",
-                     precision < 0 ? 6 : precision, kind, value.as.f);
+            char *formatted = (char *)bun_alloc(64);
+            bun_format_float(formatted, 64, magnitude);
+            text = formatted;
+        } else if (kind == 'f' || kind == 'F' || kind == 'e' || kind == 'E' ||
+                   kind == 'g' || kind == 'G') {
+            char buffer[512];
+            char fmt[16];
+            snprintf(fmt, sizeof(fmt), "%%.*%c", kind);
+            snprintf(buffer, sizeof(buffer), fmt,
+                     precision < 0 ? 6 : precision, magnitude);
+            size_t text_len = strlen(buffer);
+            text = (char *)bun_alloc(text_len + 1);
+            memcpy(text, buffer, text_len + 1);
         } else if (kind == '%') {
+            char buffer[512];
             snprintf(buffer, sizeof(buffer), "%.*f%%",
-                     precision < 0 ? 6 : precision, value.as.f * 100.0);
+                     precision < 0 ? 6 : precision, magnitude * 100.0);
+            size_t text_len = strlen(buffer);
+            text = (char *)bun_alloc(text_len + 1);
+            memcpy(text, buffer, text_len + 1);
         } else {
-            char *text = (char *)bun_alloc(64);
-            bun_format_float(text, 64, value.as.f);
-            snprintf(buffer, sizeof(buffer), "%s", text);
+            char *formatted = (char *)bun_alloc(64);
+            bun_format_float(formatted, 64, magnitude);
+            text = formatted;
         }
     } else if (value.tag == BUN_STR) {
-        snprintf(buffer, sizeof(buffer), "%s", value.as.obj->data);
-        if (precision >= 0 && (int)strlen(buffer) > precision) {
-            buffer[precision] = '\0';
+        size_t len = value.as.obj->len;
+        if (precision >= 0 && (size_t)precision < len) {
+            len = (size_t)precision;
         }
+        char *copy = (char *)bun_alloc(len + 1);
+        if (len > 0) {
+            memcpy(copy, value.as.obj->data, len);
+        }
+        copy[len] = '\0';
+        text = copy;
     } else {
-        snprintf(buffer, sizeof(buffer), "%s", bun_stringify(value));
+        text = bun_stringify(value);
     }
-    char *text = buffer;
-    if (negative) {
-        char signed_text[600];
-        snprintf(signed_text, sizeof(signed_text), "-%s", buffer);
-        text = signed_text;
-    } else if (sign == '+') {
-        char signed_text[600];
-        snprintf(signed_text, sizeof(signed_text), "+%s", buffer);
-        text = signed_text;
-    } else if (sign == ' ') {
-        char signed_text[600];
-        snprintf(signed_text, sizeof(signed_text), " %s", buffer);
+    if (negative || sign == '+' || sign == ' ') {
+        char prefix = negative ? '-' : sign;
+        size_t text_len = strlen(text);
+        char *signed_text = (char *)bun_alloc(text_len + 2);
+        signed_text[0] = prefix;
+        memcpy(signed_text + 1, text, text_len + 1);
         text = signed_text;
     }
     if (grouping) {
@@ -3188,6 +3240,7 @@ static char *bun_format_value(BunValue value, const char *spec) {
     if (!align) {
         if (zero) {
             align = '=';
+            fill = '0';
         } else if (kind && kind != 's' && kind != 'c') {
             align = '>';
         } else {
@@ -3200,8 +3253,8 @@ static char *bun_format_value(BunValue value, const char *spec) {
         if (len < width) {
             char *out = (char *)bun_alloc((size_t)width + 1);
             memcpy(out, text, (size_t)sign_len);
-            for (int index = sign_len; index < width; index++) {
-                out[index] = '0';
+            for (int index = sign_len; index < width - (len - sign_len); index++) {
+                out[index] = fill;
             }
             memcpy(out + width - (len - sign_len), text + sign_len,
                    (size_t)(len - sign_len));
@@ -3404,6 +3457,9 @@ static BunValue bun_builtin_abs(BunValue *args, int count) {
     }
     if (args[0].tag == BUN_INT) {
         int64_t number = args[0].as.i;
+        if (number == BUN_INT_MIN) {
+            return bun_int_value(bun_int_overflow());
+        }
         return bun_int_value(number < 0 ? -number : number);
     }
     if (args[0].tag == BUN_FLOAT) {
@@ -4019,18 +4075,7 @@ static BunValue bun_method_call(BunValue receiver, const char *method,
             if (strcmp(method, "repeat") == 0) {
                 bun_arity(method, count, 1);
                 bun_check_int(method, args[0]);
-                int64_t number = args[0].as.i;
-                if (number < 0) {
-                    bun_throw("'repeat' expects a non-negative count");
-                }
-                if (number >= 100000) {
-                    bun_throw("'repeat' count is too large");
-                }
-                BunValue result = bun_str_new("", 0);
-                for (int64_t index = 0; index < number; index++) {
-                    result = bun_str_concat(result, receiver);
-                }
-                return result;
+                return bun_str_repeat(receiver, args[0].as.i);
             }
             break;
         case 'i':
@@ -4401,6 +4446,18 @@ static BunValue bun_method_call(BunValue receiver, const char *method,
     }
     if (receiver.tag == BUN_DICT) {
         BunObj *dict = receiver.as.obj;
+        BunValue custom = bun_dict_get_c(dict, method);
+        if (custom.tag == BUN_FUNC || custom.tag == BUN_BUILTIN) {
+            if (custom.tag == BUN_FUNC && custom.as.obj->is_method) {
+                BunValue call_args[count + 1];
+                call_args[0] = receiver;
+                for (int index = 0; index < count; index++) {
+                    call_args[index + 1] = args[index];
+                }
+                return bun_call(custom, call_args, count + 1, bun_null_value());
+            }
+            return bun_call(custom, args, count, bun_null_value());
+        }
 
         switch (method[0]) {
         case 'l':
@@ -4812,9 +4869,9 @@ static int bun_iter_next(BunIter *iter, BunValue *out) {
 typedef struct BunTask {
     int id;
     pthread_t thread;
-    int started;
-    int done;
-    int cancelled;
+    _Atomic int started;
+    _Atomic int done;
+    _Atomic int cancelled;
     int has_error;
     BunValue error;
     BunValue result;
@@ -4966,10 +5023,12 @@ static BunValue bun_builtin_spawn(BunValue *args, int count) {
     if (!bun_task_register(task)) {
         bun_throw("too many tasks");
     }
+    task->started = 1;
     if (pthread_create(&task->thread, NULL, bun_task_thread, task) != 0) {
+        task->started = 0;
+        task->done = 1;
         bun_throw("cannot start a task");
     }
-    task->started = 1;
     {
         BunValue handle = bun_dict_new();
         bun_dict_set(handle.as.obj, bun_str_from_c("id"),
@@ -5148,10 +5207,54 @@ static BunValue bun_builtin_replace(BunValue *args, int count) {
 }
 
 static BunValue bun_builtin_split(BunValue *args, int count) {
-    if (count != 2) {
-        bun_throw("split() expects 2 arguments in the C backend");
+    if (count != 2 && count != 3) {
+        bun_throw("split() expects 2 or 3 arguments");
     }
-    return bun_method_call(args[0], "split", &args[1], 1);
+    if (count == 2) {
+        return bun_method_call(args[0], "split", &args[1], 1);
+    }
+    bun_check_str("split", args[0]);
+    bun_check_str("split", args[1]);
+    if (args[2].tag != BUN_INT) {
+        bun_throw("split() expects limit as int");
+    }
+    BunObj *text = args[0].as.obj;
+    BunObj *separator = args[1].as.obj;
+    int64_t limit = args[2].as.i;
+    if (separator->len == 0) {
+        bun_throw("'split' expects a non-empty separator");
+    }
+    BunValue result = bun_list_new();
+    if (limit <= 0) {
+        return result;
+    }
+    size_t start = 0;
+    int64_t splits = 0;
+    for (size_t index = 0;
+         splits < limit - 1 && index + separator->len <= text->len;
+         index++) {
+        if (memcmp(text->data + index, separator->data, separator->len) == 0) {
+            bun_list_push(result.as.obj,
+                          bun_str_new(text->data + start, index - start));
+            start = index + separator->len;
+            index += separator->len - 1;
+            splits++;
+        }
+    }
+    bun_list_push(result.as.obj,
+                  bun_str_new(text->data + start, text->len - start));
+    return result;
+}
+
+static BunValue bun_builtin___method(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("__method() expects 1 argument");
+    }
+    if (args[0].tag != BUN_FUNC) {
+        bun_throw("__method() expects a function");
+    }
+    args[0].as.obj->is_method = 1;
+    return args[0];
 }
 
 static BunValue bun_builtin_substring(BunValue *args, int count) {
@@ -5337,6 +5440,7 @@ int main(int argc, char **argv) {
     bun_define_builtin(globals, "upper", bun_builtin_upper);
     bun_define_builtin(globals, "replace", bun_builtin_replace);
     bun_define_builtin(globals, "split", bun_builtin_split);
+    bun_define_builtin(globals, "__method", bun_builtin___method);
     bun_define_builtin(globals, "substring", bun_builtin_substring);
     bun_define_builtin(globals, "join", bun_builtin_join);
     bun_arena_init_thread();

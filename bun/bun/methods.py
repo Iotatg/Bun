@@ -171,8 +171,9 @@ def l_join(recv, args):
 
 
 def l_contains(recv, args):
+    from .values import values_equal
     _arity("contains", args, 1)
-    return args[0] in recv
+    return any(values_equal(item, args[0]) for item in recv)
 
 
 def l_reverse(recv, args):

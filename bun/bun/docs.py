@@ -15,6 +15,114 @@ network or the filesystem.
 """
 
 DOCS = {
+    "__method": {
+        "signature": "__method(fn: fn) -> fn",
+        "summary": "Mark a function stored in a dictionary so it receives the dictionary as its first argument.",
+    },
+    "generator_result": {
+        "signature": "generator_result(gen: any) -> any",
+        "summary": "Return the final value returned by a finished generator, or null.",
+    },
+    "pl_abhi": {
+        "signature": "pl_abhi() -> int",
+        "summary": "Return the current virtual clock tick in Palan.",
+    },
+    "pl_avadhi": {
+        "signature": "pl_avadhi(ticks: int) -> int",
+        "summary": "Set a deadline budget in virtual ticks for the current Palan task.",
+    },
+    "pl_chunav": {
+        "signature": "pl_chunav(bound: int) -> int",
+        "summary": "Draw a deterministic seeded integer below bound in Palan.",
+    },
+    "pl_jaanch": {
+        "signature": "pl_jaanch() -> int",
+        "summary": "Check the current Palan task deadline and return remaining ticks.",
+    },
+    "pl_jokhim": {
+        "signature": "pl_jokhim() -> bool",
+        "summary": "Decide deterministically whether a declared Palan fault fires.",
+    },
+    "pl_note": {
+        "signature": "pl_note(text: string) -> null",
+        "summary": "Record a trace note in the Palan simulation report.",
+    },
+    "pl_report": {
+        "signature": "pl_report() -> dict",
+        "summary": "Return the Palan simulation report as a dictionary.",
+    },
+    "pl_sankat": {
+        "signature": "pl_sankat(probability: float) -> float",
+        "summary": "Set the fault-injection probability for the Palan simulator.",
+    },
+    "pl_sona": {
+        "signature": "pl_sona(ticks: int) -> int",
+        "summary": "Sleep on the Palan virtual clock for the given number of ticks.",
+    },
+    "sv_ajna": {
+        "signature": "sv_ajna() -> null",
+        "summary": "Yield control at a Samanvay scheduling checkpoint.",
+    },
+    "sv_band": {
+        "signature": "sv_band(channel: dict) -> null",
+        "summary": "Close a Samanvay channel.",
+    },
+    "sv_beej": {
+        "signature": "sv_beej(seed: int) -> int",
+        "summary": "Start the Samanvay deterministic scheduler with the given seed.",
+    },
+    "sv_bhej": {
+        "signature": "sv_bhej(channel: dict, value: any) -> null",
+        "summary": "Send a value on a Samanvay channel.",
+    },
+    "sv_chhod": {
+        "signature": "sv_chhod(lock: dict) -> null",
+        "summary": "Release a Samanvay lock.",
+    },
+    "sv_chhodo": {
+        "signature": "sv_chhodo(task: dict) -> null",
+        "summary": "Cancel a Samanvay task cooperatively.",
+    },
+    "sv_kanal": {
+        "signature": "sv_kanal(capacity: int = 0) -> dict",
+        "summary": "Create a Samanvay channel for task communication.",
+    },
+    "sv_kary": {
+        "signature": "sv_kary(fn: fn, name: string = '', args: list = []) -> dict",
+        "summary": "Spawn a task under the Samanvay deterministic scheduler.",
+    },
+    "sv_le": {
+        "signature": "sv_le(channel: dict) -> any",
+        "summary": "Receive a value from a Samanvay channel.",
+    },
+    "sv_likh": {
+        "signature": "sv_likh(cell: dict, value: any) -> null",
+        "summary": "Write to a Samanvay shared cell with happens-before tracking.",
+    },
+    "sv_mel": {
+        "signature": "sv_mel(task: dict) -> any",
+        "summary": "Join a Samanvay task and return its result.",
+    },
+    "sv_padh": {
+        "signature": "sv_padh(cell: dict) -> any",
+        "summary": "Read a Samanvay shared cell with happens-before tracking.",
+    },
+    "sv_pakad": {
+        "signature": "sv_pakad(lock: dict) -> null",
+        "summary": "Acquire a Samanvay lock with deadlock-cycle detection.",
+    },
+    "sv_sajha": {
+        "signature": "sv_sajha(initial: any, name: string = '') -> dict",
+        "summary": "Create a Samanvay shared cell tracked for data races.",
+    },
+    "sv_tal": {
+        "signature": "sv_tal() -> dict",
+        "summary": "Create a Samanvay lock.",
+    },
+    "sv_trace": {
+        "signature": "sv_trace() -> dict",
+        "summary": "Return the Samanvay scheduler trace and race report.",
+    },
     "append_file": {
         "signature": "append_file(path: string, data: string)",
         "summary": "Append text to a file, creating it when needed.",

@@ -231,3 +231,23 @@ def test_catch_param_is_any_typed():
 
 def test_throw_non_string_value_passes():
     check('try {\n    throw 42\n} catch {\n}')
+
+
+def test_typed_dict_dot_read_and_unpack_reassign_and_mutating_op():
+    check('let d: dict = {"a": 1}\nlet v = d.a\n')
+    check('var a: int = 0\nvar b: int = 0\n[a, b] = [1, 2]\n')
+    check('fn ok() -> result<int, string> {\n    let x: result<int, string> = Ok(1)\n    return Ok(x?)\n}\n')
+    with pytest.raises(BunError):
+        check(
+            'struct Counter { var n: int }\n'
+            'impl Counter { fn inc(self) { self.n += 1 } }\n'
+            'let c = Counter(0)\nc.inc()\n'
+        )
+    with pytest.raises(BunError):
+        check(
+            'for i in range(2) as outer {\n'
+            '    fn inner() {\n'
+            '        while true { break outer }\n'
+            '    }\n'
+            '}\n'
+        )

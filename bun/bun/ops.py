@@ -235,6 +235,8 @@ def binary_op(op, left, right):
             raise BunRuntimeError("unsupported operands for 'div'")
         if right == 0:
             raise BunRuntimeError("division by zero")
+        if isinstance(left, int) and isinstance(right, int):
+            return check_int(left // right)
         return left // right
     if op == "**":
         return power(left, right)
@@ -326,12 +328,9 @@ def index_value(obj, index):
             raise BunRuntimeError("index %d out of range" % index)
         return obj[index] if not isinstance(obj, BunBytes) else obj.data[index]
     if isinstance(obj, BunDict):
-        try:
-            return obj.get(index)
-        except KeyError:
-            # JavaScript object semantics: reading a missing key yields
-            # undefined (represented as null here), it does not throw.
-            return None
+        # JavaScript object semantics: reading a missing key yields
+        # undefined (represented as null here), it does not throw.
+        return obj.get(index)
     raise BunRuntimeError("value is not indexable")
 
 

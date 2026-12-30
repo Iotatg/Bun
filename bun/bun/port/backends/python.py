@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+import keyword
+
 from ..ir import PortError
-from ..emit import Backend, apply_builtin, module_call, Writer, number, quote
+from ..emit import Backend, apply_builtin, import_aliases, module_call, Writer, number, quote
+
+
+def _py_name(text):
+    return text + "_" if keyword.iskeyword(text) else text
 
 PREC = {"or": 1, "and": 2, "==": 3, "!=": 3, "<": 4, "<=": 4, ">": 4, ">=": 4,
         "+": 5, "-": 5, "*": 6, "/": 6, "truediv": 6, "%": 6, "**": 8}
@@ -37,6 +43,58 @@ def _div(left, right):
     return left / right
 '''
 
+GUARD_PRELUDE = '''def _guard_fail(module, message):
+    raise ValueError(f"{module}: {message}")
+
+
+def _guard_need_string(module, name, value):
+    if not isinstance(value, str):
+        _guard_fail(module, f"{name} must be a string, got {type(value).__name__}")
+    return value
+
+
+def _guard_need_int(module, name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        _guard_fail(module, f"{name} must be an int, got {type(value).__name__}")
+    return value
+
+
+def _guard_need_number(module, name, value):
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        _guard_fail(module, f"{name} must be a number, got {type(value).__name__}")
+    return value
+
+
+def _guard_need_list(module, name, value):
+    if not isinstance(value, list):
+        _guard_fail(module, f"{name} must be a list, got {type(value).__name__}")
+    return value
+
+
+def _guard_need_dict(module, name, value):
+    if not isinstance(value, dict):
+        _guard_fail(module, f"{name} must be a dictionary, got {type(value).__name__}")
+    return value
+
+
+def _guard_need_fn(module, name, value):
+    if not callable(value):
+        _guard_fail(module, f"{name} must be a function, got {type(value).__name__}")
+    return value
+
+
+def _guard_need_index(module, name, at, size):
+    if at < 0 or at >= size:
+        _guard_fail(module, f"{name} {at} is outside 0..{size - 1}")
+    return at
+
+
+def _guard_need_same_length(module, left, right):
+    if len(left) != len(right):
+        _guard_fail(module, f"expected lists of the same length, got {len(left)} and {len(right)}")
+    return left
+'''
+
 
 BUILTINS = {
     "len": "len({0})",
@@ -63,12 +121,18 @@ class PythonBackend(Backend):
         if options.get("header", True):
             writer.line("# Ported to Python by `bun port`.")
             writer.line()
+        self.aliases = import_aliases(program)
         features = self.features(program)
         if self.needs_math(program):
             writer.line("import math")
             writer.line()
-        if features & {"print", "text", "container"} or self.uses_div(program):
+        if (features & {"print", "text", "container"}
+                or self.uses_div(program)
+                or self.uses_str(program)):
             writer.line(PRELUDE.rstrip())
+            writer.line()
+        if self.uses_guard(program):
+            writer.line(GUARD_PRELUDE.rstrip())
             writer.line()
         for statement in program:
             self.stmt(writer, statement)
@@ -87,12 +151,35 @@ class PythonBackend(Backend):
         return any(isinstance(node, dict) and node.get("k") == "bin"
                    and node.get("op") == "/" for node in walk(program))
 
+    def uses_str(self, program):
+        from ..ir import walk
+
+        return any(isinstance(node, dict) and node.get("k") == "call"
+                   and node.get("callee", {}).get("k") == "var"
+                   and node["callee"].get("name") == "str"
+                   for node in walk(program))
+
+    def uses_guard(self, program):
+        from ..ir import walk
+
+        guard_aliases = {alias for alias, path in self.aliases.items()
+                         if path == "core/guard"}
+        if not guard_aliases:
+            return False
+        for node in walk(program):
+            if (isinstance(node, dict) and node.get("k") == "call"
+                    and node["callee"].get("k") == "attr"
+                    and node["callee"]["obj"].get("k") == "var"
+                    and node["callee"]["obj"]["name"] in guard_aliases):
+                return True
+        return False
+
     # ---- statements ---------------------------------------------------
 
     def stmt(self, writer, node):
         kind = node["k"]
         if kind == "let":
-            writer.line("%s = %s" % (node["name"], self.expr(node["value"])))
+            writer.line("%s = %s" % (_py_name(node["name"]), self.expr(node["value"])))
         elif kind == "assign":
             writer.line("%s = %s" % (self.expr(node["target"]), self.expr(node["value"])))
         elif kind == "aug":
@@ -101,12 +188,22 @@ class PythonBackend(Backend):
         elif kind == "if":
             self.if_chain(writer, node)
         elif kind == "while":
-            writer.block("while %s:" % self.expr(node["cond"]),
-                         lambda: [self.stmt(writer, s) for s in node["body"]], closer="")
+            writer.line("while %s:" % self.expr(node["cond"]))
+            writer.push()
+            if not node["body"]:
+                writer.line("pass")
+            for statement in node["body"]:
+                self.stmt(writer, statement)
+            writer.pop()
             writer.line()
         elif kind == "for":
-            writer.block("for %s in %s:" % (node["var"], self.expr(node["iter"])),
-                         lambda: [self.stmt(writer, s) for s in node["body"]], closer="")
+            writer.line("for %s in %s:" % (_py_name(node["var"]), self.expr(node["iter"])))
+            writer.push()
+            if not node["body"]:
+                writer.line("pass")
+            for statement in node["body"]:
+                self.stmt(writer, statement)
+            writer.pop()
             writer.line()
         elif kind == "fn":
             self.fn(writer, node)
@@ -129,6 +226,8 @@ class PythonBackend(Backend):
     def if_chain(self, writer, node):
         writer.line("if %s:" % self.expr(node["cond"]))
         writer.push()
+        if not node["then"]:
+            writer.line("pass")
         for statement in node["then"]:
             self.stmt(writer, statement)
         writer.pop()
@@ -138,6 +237,8 @@ class PythonBackend(Backend):
                 inner = branch[0]
                 writer.line("elif %s:" % self.expr(inner["cond"]))
                 writer.push()
+                if not inner["then"]:
+                    writer.line("pass")
                 for statement in inner["then"]:
                     self.stmt(writer, statement)
                 writer.pop()
@@ -145,6 +246,8 @@ class PythonBackend(Backend):
                 continue
             writer.line("else:")
             writer.push()
+            if not branch:
+                writer.line("pass")
             for statement in branch:
                 self.stmt(writer, statement)
             writer.pop()
@@ -154,11 +257,12 @@ class PythonBackend(Backend):
     def fn(self, writer, node):
         params = []
         for item in node["params"]:
+            pname = _py_name(item["name"])
             if item.get("default") is not None:
-                params.append("%s=%s" % (item["name"], self.expr(item["default"])))
+                params.append("%s=%s" % (pname, self.expr(item["default"])))
             else:
-                params.append(item["name"])
-        writer.line("def %s(%s):" % (node["name"], ", ".join(params)))
+                params.append(pname)
+        writer.line("def %s(%s):" % (_py_name(node["name"]), ", ".join(params)))
         writer.push()
         if not node["body"]:
             writer.line("pass")
@@ -187,7 +291,7 @@ class PythonBackend(Backend):
         if kind == "null":
             return "None"
         if kind == "var":
-            return node["name"]
+            return _py_name(node["name"])
         if kind == "list":
             return "[%s]" % ", ".join(self.expr(item) for item in node["items"])
         if kind == "dict":
@@ -197,8 +301,11 @@ class PythonBackend(Backend):
             return self.binary(node, parent)
         if kind == "un":
             if node["op"] == "not":
-                return "not " + self.expr(node["e"], 7)
-            return "-" + self.expr(node["e"], 7)
+                text = "not " + self.expr(node["e"], 3)
+                return "(" + text + ")" if 2 < parent else text
+            inner = self.expr(node["e"], 7)
+            text = "-(%s)" % inner if inner.startswith("-") else "-" + inner
+            return "(" + text + ")" if 7 < parent else text
         if kind == "index":
             return "%s[%s]" % (self.expr(node["obj"], 9), self.expr(node["idx"]))
         if kind == "attr":
@@ -208,7 +315,9 @@ class PythonBackend(Backend):
         if kind == "call":
             callee = node["callee"]
             if callee["k"] == "attr":
-                text = module_call(node, self.name, [self.expr(a) for a in node["args"]])
+                text = module_call(node, self.name,
+                                   [self.expr(a) for a in node["args"]],
+                                   self.aliases)
                 if text is not None:
                     return text
             if callee["k"] == "var" and callee["name"] in ("min", "max"):
@@ -223,7 +332,11 @@ class PythonBackend(Backend):
             return "%s(%s)" % (self.expr(node["callee"], 9),
                                ", ".join(self.expr(a) for a in node["args"]))
         if kind == "fstring":
-            return self.fstring(node)
+            return self.fstring(node, parent)
+        if kind == "cond":
+            return "(%s if %s else %s)" % (self.expr(node["a"], 1),
+                                          self.expr(node["cond"], 1),
+                                          self.expr(node["b"], 0))
         raise ValueError("the Python backend does not know %r" % kind)
 
     def binary(self, node, parent):
@@ -231,7 +344,8 @@ class PythonBackend(Backend):
         if op == "/":
             return "_div(%s, %s)" % (self.expr(node["l"]), self.expr(node["r"]))
         if op == "truediv":
-            return "%s / %s" % (self.expr(node["l"], 6), self.expr(node["r"], 7))
+            text = "%s / %s" % (self.expr(node["l"], 6), self.expr(node["r"], 7))
+            return "(" + text + ")" if 6 < parent else text
         precedence = PREC[op]
         text = "%s %s %s" % (self.expr(node["l"], precedence), op,
                              self.expr(node["r"], precedence + 1))
@@ -277,14 +391,19 @@ class PythonBackend(Backend):
         raise PortError("Python has no mapping for the method `%s`" % name,
                             construct="method call")
 
-    def fstring(self, node):
+    def fstring(self, node, parent=0):
         pieces = []
         for part in node["parts"]:
             if part.get("lit"):
                 pieces.append(quote(part["lit"]))
             else:
                 pieces.append("_to_str(%s)" % self.expr(part["expr"]))
-        return " + ".join(pieces) if pieces else '""'
+        if not pieces:
+            return '""'
+        text = " + ".join(pieces)
+        if len(pieces) > 1 and 5 < parent:
+            return "(" + text + ")"
+        return text
 
 
 BACKEND = PythonBackend()

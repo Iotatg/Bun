@@ -17,7 +17,7 @@ from . import javascript_front
 
 
 def read(source, filename="<ts>"):
-    return javascript_front.read(javascript_front.strip_types(source),
+    return javascript_front.read(javascript_front.strip_types(source, filename),
                                  filename.rsplit(".", 1)[0] + ".js")
 
 

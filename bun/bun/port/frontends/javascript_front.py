@@ -33,7 +33,7 @@ PUNCTUATORS = ["===", "!==", "**=", "...", "=>", "==", "!=", "<=", ">=", "&&",
                "*", "/", "%", "<", ">", "=", "!", "&", "|", "^", "~"]
 
 PRECEDENCE = {
-    "||": 1, "&&": 2,
+    "||": 1, "??": 1, "&&": 2,
     "==": 3, "!=": 3, "===": 3, "!==": 3,
     "<": 4, "<=": 4, ">": 4, ">=": 4,
     "+": 5, "-": 5,
@@ -195,7 +195,11 @@ class Lexer:
         if previous.kind in ("num", "str", "template"):
             return False
         if previous.kind == "ident":
-            return previous.value in ("return", "typeof", "case", "in", "of")
+            return previous.value in (
+                "return", "typeof", "case", "in", "of",
+                "throw", "else", "do", "yield", "await",
+                "void", "delete", "new", "export", "default",
+            )
         if previous.kind == "punct":
             return previous.value not in (")", "]", "}")
         return True
@@ -564,6 +568,19 @@ class Parser:
             self.next()
             names = []
             while not self.at_punct("}"):
+                if (self.at_word("type") and self.peek(1).kind == "ident"
+                        and self.peek(1).value != "as"):
+                    # `import { type X, Y }` names a type; only Y exists
+                    # at runtime.  `import { type } from "./m"` keeps `type`.
+                    self.next()
+                    self.next()
+                    if self.accept("as"):
+                        alias = self.next()
+                        if alias.kind != "ident":
+                            self.refuse(alias, "an imported name")
+                    if not self.accept(","):
+                        break
+                    continue
                 item = self.next()
                 if item.kind != "ident":
                     self.refuse(item, "a destructured import")
@@ -580,6 +597,8 @@ class Parser:
             self.expect("from")
             path = self.module_path(self.next().value, token)
             self.accept(";")
+            if not names:
+                return None
             self.top_names.update(names)
             return ir.import_(path, names=names)
         self.refuse(token, "a default import")
@@ -954,6 +973,8 @@ class Parser:
         if token.kind == "ident" and token.value in ("let", "const", "var"):
             self.next()
             name = self.next()
+            if name.kind != "ident":
+                self.refuse(name, "a destructuring pattern")
             value = ir.null()
             if self.accept("="):
                 value = self.expression()
@@ -995,7 +1016,7 @@ class Parser:
             self.accept(";")
             return ir.assign(expr, value)
         if self.at_punct("+=") or self.at_punct("-=") or self.at_punct("*=") \
-                or self.at_punct("/=") or self.at_punct("%="):
+                or self.at_punct("/=") or self.at_punct("%=") or self.at_punct("**="):
             op = self.next().value[:-1]
             value = self.expression()
             self.accept(";")
@@ -1027,12 +1048,27 @@ class Parser:
             self.expect(":")
             when_false = self.expression(0)
             return ir.cond(left, when_true, when_false)
-        if self.at_punct("??"):
-            self.refuse(self.peek(), "a nullish coalescing `??`")
         return left
+
+    def _nullish(self, left, right):
+        self.counter += 1
+        tmp = "__nullish_%d" % self.counter
+        return ir.call(
+            ir.lambda_(
+                [ir.param(tmp)],
+                [
+                    ir.if_(ir.bin_("!=", ir.var(tmp), ir.null()),
+                           [ir.ret(ir.var(tmp))]),
+                    ir.ret(right),
+                ],
+            ),
+            [left],
+        )
 
     def binary(self, token, left, right):
         op = token.value
+        if op == "??":
+            return self._nullish(left, right)
         if op == "/":
             return ir.bin_("truediv", left, right)
         if op in ("===", "=="):
@@ -1545,7 +1581,7 @@ def _fields_from_constructor(constructor, fields):
 
 def read(source, filename="<source>"):
     if filename.endswith((".ts", ".tsx")):
-        source = strip_types(source)
+        source = strip_types(source, filename)
     tokens = Lexer(source, filename).run()
     return Parser(tokens, filename).program()
 
@@ -1628,7 +1664,7 @@ def _mask_literals(source):
     return "".join(out), hidden
 
 
-def strip_types(source):
+def strip_types(source, filename="<typescript>"):
     """Drop the annotations TypeScript adds, keeping the program.
 
     `let x: number = 1` becomes `let x = 1`, `function f(a: string): void`
@@ -1648,6 +1684,8 @@ def strip_types(source):
     lines = []
     skip_depth = 0
     skipping = False
+    in_module_specifiers = False
+    specifier_depth = 0
     parens = 0
     braces = 0
     class_at = None
@@ -1660,19 +1698,34 @@ def strip_types(source):
                                                       "(", "<", "=>")):
                 skipping = False
                 skip_depth = 0
+            lines.append("")
+            continue
+        if in_module_specifiers:
+            specifier_depth += line.count("{") - line.count("}")
+            if specifier_depth <= 0:
+                in_module_specifiers = False
+                specifier_depth = 0
+            lines.append(line)
             continue
         if re.match(r"^(export\s+)?(declare\s+)?(interface|type)\s+\w+", stripped):
             skip_depth = line.count("{") - line.count("}")
             tail = stripped.rstrip()
             skipping = skip_depth > 0 or tail.endswith(("|", ",", "=", "&",
                                                         "(", "<", "=>"))
+            lines.append("")
             continue
         if re.match(r"^(export\s+)?(const\s+)?enum\s+\w+", stripped):
             raise PortError("an enum is not in the port core", construct="enum",
-                            source="<typescript>")
-        if re.match(r"^import\b", stripped) or (
-                re.match(r"^export\b", stripped) and " from " in line):
-            lines.append(_strip_import_types(line))
+                            source=filename)
+        if (re.match(r"^import\b", stripped)
+                or re.match(r"^export\s*\{", stripped)
+                or re.match(r"^export\s*\*", stripped)
+                or (re.match(r"^export\b", stripped) and " from " in line)):
+            depth = line.count("{") - line.count("}")
+            if depth > 0:
+                in_module_specifiers = True
+                specifier_depth = depth
+            lines.append(line)
             continue
         text = line
         declaration = DECLARATION.match(text) is not None
@@ -1699,75 +1752,115 @@ def strip_types(source):
     return result
 
 
+def _blank_lines(match):
+    return "\n" * match.group(0).count("\n")
+
+
 def _strip_type_imports(source):
-    """Remove the type-only imports and the `type` marks inside an import.
+    """Remove type-only imports while keeping line numbers aligned.
 
     `import type { A } from "x"` names nothing at runtime, so the whole
-    statement goes.  `import { type A, B } from "x"` keeps `B`: the mark is
-    on one name, not on the statement.  Both are done over the whole text
-    because an import list is often written one name per line.
+    statement becomes blank lines.  Value imports with inline `type`
+    specifiers (`import { type A, B } from "x"`) are handled in
+    `Parser.import_statement()` where the token structure is known.
     """
     source = re.sub(r"^[ \t]*import\s+type\b[^;]*?from\s*[\"'][^\"']*[\"']\s*;?",
-                    "", source, flags=re.MULTILINE)
+                    _blank_lines, source, flags=re.MULTILINE)
     source = re.sub(r"^[ \t]*import\s+type\s*\{[^}]*\}\s*;?",
-                    "", source, flags=re.MULTILINE)
-    def drop_types(match):
-        body = match.group(1)
-        parts = body.split(",")
-        kept = [part for part in parts
-                if not re.match(r"^\s*type\s+[A-Za-z_$]", part)]
-        return "{" + ",".join(kept) + "}"
-
-    source = re.sub(r"\{([^{}]*?)\}", drop_types, source)
+                    _blank_lines, source, flags=re.MULTILINE)
     return source
 
 
-def _strip_in_parens(line):
-    """Remove the annotations of a parameter list, and only those.
+def _strip_in_parens(source):
+    """Remove the annotations of parameter lists, and only those.
 
-    A colon is an annotation only at the top level of the parentheses:
-    inside `{ ... }` or `[ ... ]` it is an object entry or a computed
-    key.  The scanner walks the text once and skips a type from its
-    colon to the next top-level `,` or `=`, so `f({ a: T, b: U })` keeps
-    both entries while `(a: T, b: U)` keeps both names.
+    A colon is an annotation only at the top level of the parentheses and
+    outside a ternary expression: inside `{ ... }` or `[ ... ]` it is an
+    object entry or a computed key, and after `?` it closes a ternary.
+    Nested parentheses are stripped recursively so callback types and
+    inner calls stay clean.
     """
-    def fix(match):
-        inner = match.group(1)
-        out = []
-        at = 0
-        depth = 0
-        while at < len(inner):
-            char = inner[at]
-            if char in "{[(":
-                depth += 1
-                out.append(char)
-                at += 1
-                continue
-            if char in "}])":
-                depth = max(0, depth - 1)
-                out.append(char)
-                at += 1
-                continue
-            if char == ":" and depth == 0:
-                at += 1
-                skip = 0
-                while at < len(inner):
-                    current = inner[at]
-                    if current in "<([{":
-                        skip += 1
-                    elif current in ">)]}":
-                        if skip == 0:
-                            break
-                        skip -= 1
-                    elif current in ",=" and skip == 0:
-                        break
-                    at += 1
-                continue
+    out = []
+    at = 0
+    length = len(source)
+    while at < length:
+        char = source[at]
+        if char == "(":
+            inner, end = _strip_paren_body(source, at + 1)
+            out.append("(" + inner + ")")
+            at = end
+            continue
+        out.append(char)
+        at += 1
+    return "".join(out)
+
+
+def _strip_paren_body(source, at):
+    """Scan from right after `(` through the matching `)`."""
+    out = []
+    depth = 0
+    ternary = 0
+    length = len(source)
+    while at < length:
+        char = source[at]
+        if char == ")" and depth == 0:
+            return "".join(out), at + 1
+        if char == "(":
+            inner, end = _strip_paren_body(source, at + 1)
+            out.append("(" + inner + ")")
+            at = end
+            continue
+        if char in "{[":
+            depth += 1
             out.append(char)
             at += 1
-        return "(" + "".join(out) + ")"
-
-    return re.sub(r"\(([^()]*)\)", fix, line)
+            continue
+        if char in "}]":
+            depth = max(0, depth - 1)
+            out.append(char)
+            at += 1
+            continue
+        if char == "?" and depth == 0:
+            if source.startswith("?.", at) or source.startswith("??", at):
+                out.append(source[at:at + 2])
+                at += 2
+                continue
+            probe = at + 1
+            while probe < length and source[probe] in " \t":
+                probe += 1
+            if probe < length and source[probe] == ":":
+                at = probe
+                continue
+            ternary += 1
+            out.append(char)
+            at += 1
+            continue
+        if char == ":" and depth == 0:
+            if ternary > 0:
+                ternary -= 1
+                out.append(char)
+                at += 1
+                continue
+            at += 1
+            skip = 0
+            while at < length:
+                if source.startswith("=>", at):
+                    at += 2
+                    continue
+                current = source[at]
+                if current in "<([{":
+                    skip += 1
+                elif current in ">)]}":
+                    if skip == 0:
+                        break
+                    skip -= 1
+                elif current in ",=" and skip == 0:
+                    break
+                at += 1
+            continue
+        out.append(char)
+        at += 1
+    return "".join(out), at
 
 
 def _strip_import_types(line):
