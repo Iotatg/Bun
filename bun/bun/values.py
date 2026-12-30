@@ -419,24 +419,26 @@ def format_value(value, spec):
             text = format(abs(value), "X")
         elif kind == "c":
             text = chr(value)
-        elif kind in ("f", "e", "g", "%"):
-            text = format(abs(value), kind if kind != "%" else "%")
-            if kind == "%":
-                text = "%.0f" % value if precision is None else "%.*f" % (precision, value)
+        elif kind in ("f", "F", "e", "E", "g", "G"):
+            text = ("%.*" + kind) % (
+                6 if precision is None else precision, abs(value))
+            negative = value < 0
+        elif kind == "%":
+            text = "%.*f%%" % (
+                6 if precision is None else precision, abs(value) * 100)
             negative = value < 0
         elif kind == "s":
             text = str(value)
         else:
             raise BunRuntimeError("invalid format spec '%s'" % spec)
-        if kind not in ("f", "e", "g", "%") and value < 0:
+        if kind not in ("f", "F", "e", "E", "g", "G", "%") and value < 0:
             negative = True
     elif isinstance(value, float):
         if kind in ("", "f"):
             text = "%.*f" % (6 if precision is None else precision, value)
-        elif kind == "e":
-            text = "%.*e" % (6 if precision is None else precision, value)
-        elif kind == "g":
-            text = "%.*g" % (6 if precision is None else precision, value)
+        elif kind in ("F", "e", "E", "g", "G"):
+            text = ("%.*" + kind) % (
+                6 if precision is None else precision, value)
         elif kind == "%":
             text = "%.*f%%" % (2 if precision is None else precision, value * 100)
         elif kind == "s":
@@ -464,19 +466,16 @@ def format_value(value, spec):
     else:
         prefix = ""
 
-    if grouping and kind in ("", "d", "f", "e", "g"):
+    if grouping and kind in ("", "d", "f", "F", "e", "E", "g", "G"):
         text = _group_digits(text)
 
-    if align is None and zero and kind in ("", "d", "f", "e", "g"):
+    if align is None and zero and kind in ("", "d", "f", "F", "e", "E", "g", "G"):
         align = "="
         fill = "0"
 
     if align == "=":
+        sign_part = prefix
         body = text
-        sign_part = ""
-        if body[:1] in "+-":
-            sign_part = body[0]
-            body = body[1:]
         total = len(sign_part) + len(body)
         if total < width:
             body = fill * (width - total) + body

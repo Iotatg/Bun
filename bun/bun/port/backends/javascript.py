@@ -60,6 +60,42 @@ const __range = (a, b) => {
 '''
 
 
+GUARD_PRELUDE = '''const _guard_fail = (mod, message) => { throw new Error(`${mod}: ${message}`); };
+const _guard_need_string = (mod, name, value) => {
+  if (typeof value !== "string") _guard_fail(mod, `${name} must be a string, got ${typeof value}`);
+  return value;
+};
+const _guard_need_int = (mod, name, value) => {
+  if (typeof value !== "number" || !Number.isInteger(value)) _guard_fail(mod, `${name} must be an int, got ${typeof value}`);
+  return value;
+};
+const _guard_need_number = (mod, name, value) => {
+  if (typeof value !== "number" || Number.isNaN(value)) _guard_fail(mod, `${name} must be a number, got ${typeof value}`);
+  return value;
+};
+const _guard_need_list = (mod, name, value) => {
+  if (!Array.isArray(value)) _guard_fail(mod, `${name} must be a list, got ${typeof value}`);
+  return value;
+};
+const _guard_need_dict = (mod, name, value) => {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) _guard_fail(mod, `${name} must be a dictionary, got ${typeof value}`);
+  return value;
+};
+const _guard_need_fn = (mod, name, value) => {
+  if (typeof value !== "function") _guard_fail(mod, `${name} must be a function, got ${typeof value}`);
+  return value;
+};
+const _guard_need_index = (mod, name, at, size) => {
+  if (at < 0 || at >= size) _guard_fail(mod, `${name} ${at} is outside 0..${size - 1}`);
+  return at;
+};
+const _guard_need_same_length = (mod, left, right) => {
+  if (left.length !== right.length) _guard_fail(mod, `expected lists of the same length, got ${left.length} and ${right.length}`);
+  return left;
+};
+'''
+
+
 BUILTINS = {
     "len": "__len({0})",
     "str": "__toStr({0})",
@@ -91,9 +127,27 @@ class JavaScriptBackend(Backend):
         if self.features(program):
             writer.line(PRELUDE.rstrip())
             writer.line()
+        if self.uses_guard(program):
+            writer.line(GUARD_PRELUDE.rstrip())
+            writer.line()
         for statement in program:
             self.stmt(writer, statement)
         return writer.text()
+
+    def uses_guard(self, program):
+        from ..ir import walk
+
+        guard_aliases = {alias for alias, path in self.aliases.items()
+                         if path == "core/guard"}
+        if not guard_aliases:
+            return False
+        for node in walk(program):
+            if (isinstance(node, dict) and node.get("k") == "call"
+                    and node["callee"].get("k") == "attr"
+                    and node["callee"]["obj"].get("k") == "var"
+                    and node["callee"]["obj"]["name"] in guard_aliases):
+                return True
+        return False
 
     # ---- statements ---------------------------------------------------
 
@@ -217,7 +271,7 @@ class JavaScriptBackend(Backend):
         if kind == "bin":
             return self.binary(node, parent)
         if kind == "un":
-            if node["op"] == "not":
+            if node["op"] in ("not", "!"):
                 return "!__truthy(%s)" % self.expr(node["e"])
             return "-" + self.expr(node["e"], 8)
         if kind == "index":

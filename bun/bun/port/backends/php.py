@@ -75,6 +75,44 @@ function __push(&$list, $value) { $list[] = $value; return $list; }
 '''
 
 
+GUARD_PRELUDE = r'''function _guard_fail($module, $message) {
+    throw new \InvalidArgumentException($module . ": " . $message);
+}
+function _guard_need_string($module, $name, $value) {
+    if (!is_string($value)) _guard_fail($module, $name . " must be a string, got " . get_debug_type($value));
+    return $value;
+}
+function _guard_need_int($module, $name, $value) {
+    if (!is_int($value)) _guard_fail($module, $name . " must be an int, got " . get_debug_type($value));
+    return $value;
+}
+function _guard_need_number($module, $name, $value) {
+    if (!is_int($value) && !is_float($value)) _guard_fail($module, $name . " must be a number, got " . get_debug_type($value));
+    return $value;
+}
+function _guard_need_list($module, $name, $value) {
+    if (!is_array($value) || !array_is_list($value)) _guard_fail($module, $name . " must be a list, got " . get_debug_type($value));
+    return $value;
+}
+function _guard_need_dict($module, $name, $value) {
+    if (!is_array($value) || ($value !== [] && array_is_list($value))) _guard_fail($module, $name . " must be a dictionary, got " . get_debug_type($value));
+    return $value;
+}
+function _guard_need_fn($module, $name, $value) {
+    if (!is_callable($value)) _guard_fail($module, $name . " must be a function, got " . get_debug_type($value));
+    return $value;
+}
+function _guard_need_index($module, $name, $at, $size) {
+    if ($at < 0 || $at >= $size) _guard_fail($module, $name . " " . $at . " is outside 0.." . ($size - 1));
+    return $at;
+}
+function _guard_need_same_length($module, $left, $right) {
+    if (count($left) !== count($right)) _guard_fail($module, "expected lists of the same length, got " . count($left) . " and " . count($right));
+    return $left;
+}
+'''
+
+
 BUILTINS = {
     "len": "__len({0})",
     "str": "__to_str({0})",
@@ -105,9 +143,27 @@ class PhpBackend(Backend):
         if self.features(program):
             writer.line(PRELUDE.rstrip())
             writer.line()
+        if self.uses_guard(program):
+            writer.line(GUARD_PRELUDE.rstrip())
+            writer.line()
         for statement in program:
             self.stmt(writer, statement)
         return writer.text()
+
+    def uses_guard(self, program):
+        from ..ir import walk
+
+        guard_aliases = {alias for alias, path in self.aliases.items()
+                         if path == "core/guard"}
+        if not guard_aliases:
+            return False
+        for node in walk(program):
+            if (isinstance(node, dict) and node.get("k") == "call"
+                    and node["callee"].get("k") == "attr"
+                    and node["callee"]["obj"].get("k") == "var"
+                    and node["callee"]["obj"]["name"] in guard_aliases):
+                return True
+        return False
 
     def var_name(self, ident):
         return "$" + ident
@@ -220,7 +276,7 @@ class PhpBackend(Backend):
         if kind == "bin":
             return self.binary(node, parent)
         if kind == "un":
-            if node["op"] == "not":
+            if node["op"] in ("not", "!"):
                 return "!__truthy(%s)" % self.expr(node["e"])
             return "-" + self.expr(node["e"], 9)
         if kind == "index":

@@ -373,7 +373,7 @@ def _free(frame):
     """
     names = set()
     for site in frame.sites:
-        if site.binding is None:
+        if site.binding is None or site.kind == "delete":
             names.add(site.name)
     for child in frame.children:
         names |= child.free

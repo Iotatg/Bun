@@ -140,3 +140,82 @@ def test_cli_explain_json(capsys, tmp_path):
     data = json.loads(capsys.readouterr().out)
     assert data["ok"] is False
     assert data["diagnostics"][0]["kind"] == "type"
+
+
+def test_prabodh_v2_nested_schema_manifest_and_trace():
+    source = (
+        'import "bun:prabodh" as pb\n'
+        'let tool = pb.yantra(\n'
+        '    "create_user",\n'
+        '    "Create a user",\n'
+        '    {"user": {"name": "string", "age": {"type": "int", "optional": true}}, "tags": ["string"]},\n'
+        '    fn(args) { return args["user"]["name"] }\n'
+        ')\n'
+        'let m = pb.manifest([tool])\n'
+        'let ok = pb.chalao(tool, {"user": {"name": "Asha"}, "tags": ["admin"]})\n'
+        'let bad = pb.chalao(tool, {"user": {"name": "Asha"}, "tags": [123]})\n'
+        'let tr = pb.trace_new()\n'
+        'pb.trace_record(tr, "call", {"api_key": "secret", "user": "Asha"})\n'
+        'let line = pb.trace_jsonl(tr)\n'
+    )
+    env = run_source(source, filename="<pb2>", engine="vm")
+    assert env.get("ok").get("ok") == "Asha"
+    assert env.get("bad").get("err").get("code") == "bad_param_type"
+    assert env.get("m")[0].get("name") == "create_user"
+    assert "***" in env.get("line") and "secret" not in env.get("line")
+
+
+def test_bun_jwt_sign_verify_and_reject_tamper_and_alg_none():
+    source = (
+        'import "bun:jwt" as jwt\n'
+        'let tok = jwt.sign({"sub": "u1", "exp": 200}, "my-secret")\n'
+        'let ok = jwt.verify(tok, "my-secret", 100)\n'
+        'let bad_sig = jwt.verify(tok, "wrong-secret", 100)\n'
+        'let expired = jwt.verify(tok, "my-secret", 250)\n'
+        'let dec = jwt.decode(tok)\n'
+        'let alg_none = jwt.verify("eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1MSJ9.abc", "my-secret")\n'
+    )
+    env = run_source(source, filename="<jwt>", engine="vm")
+    assert env.get("ok").get("ok").get("sub") == "u1"
+    assert "invalid signature" in env.get("bad_sig").get("err")
+    assert "expired" in env.get("expired").get("err")
+    assert env.get("dec").get("ok").get("header").get("alg") == "HS256"
+    assert "HS256" in env.get("alg_none").get("err")
+
+
+def test_rpc_snapshot_restore_and_mcp_server(capsys):
+    from bun.mcp import MCPServer
+
+    session = Session()
+    answers = _rpc([
+        _req("eval", 1, source="let x = 42"),
+        _req("snapshot", 2),
+        _req("reset", 3),
+        _req("restore", 4, bindings={"x": 42}),
+        _req("eval", 5, source="x + 1"),
+    ], session=session)
+    assert answers[1]["result"]["bindings"] == {"x": 42}
+    assert answers[3]["result"]["ok"] is True
+    assert answers[4]["result"]["value"] == 43
+
+    out = io.StringIO()
+    srv = MCPServer(
+        input_stream=io.StringIO("\n".join([
+            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}),
+            json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+            json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                        "params": {"name": "bun_eval", "arguments": {"source": "20 + 22"}}}),
+        ]) + "\n"),
+        output_stream=out,
+    )
+    srv.serve()
+    res = [json.loads(line) for line in out.getvalue().splitlines() if line.strip()]
+    assert len(res[1]["result"]["tools"]) == 11
+    assert json.loads(res[2]["result"]["content"][0]["text"])["value"] == 42
+
+    assert main(["syntax"]) == 0
+    assert "Bun syntax quick reference" in capsys.readouterr().out
+    assert main(["oracle", "--json", EXAMPLE]) == 0
+    assert json.loads(capsys.readouterr().out)["ok"] is True
+    assert main(["verify", "--json", EXAMPLE]) == 0
+    assert json.loads(capsys.readouterr().out)["ok"] is True

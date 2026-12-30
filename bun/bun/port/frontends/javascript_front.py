@@ -171,6 +171,8 @@ class Lexer:
                                 construct="character", source=self.filename)
             for punct in PUNCTUATORS:
                 if text.startswith(punct, self.at):
+                    if punct == "?." and self.at + 2 < len(text) and text[self.at + 2].isdigit():
+                        continue
                     self.tokens.append(Token("punct", punct, self.line))
                     self.at += len(punct)
                     break
@@ -1132,48 +1134,92 @@ class Parser:
             return self.arrow() if self._arrow_ahead() else self.unary()
         return self.postfix(self.primary())
 
+    def _wrap_null_guard(self, base, body_expr, tmp):
+        return ir.call(
+            ir.lambda_(
+                [ir.param(tmp)],
+                [
+                    ir.if_(ir.bin_("==", ir.var(tmp), ir.null()),
+                           [ir.ret(ir.null())]),
+                    ir.ret(body_expr),
+                ],
+            ),
+            [base],
+        )
+
+    def _call_args(self):
+        self.expect("(")
+        args = []
+        while not self.at_punct(")"):
+            args.append(self.expression())
+            if not self.accept(","):
+                break
+        self.expect(")")
+        return args
+
+    def _postfix_step(self, expr):
+        if self.at_punct("("):
+            return ir.call(expr, self._call_args())
+        if self.at_punct("["):
+            self.next()
+            index = self.expression()
+            self.expect("]")
+            return ir.index(expr, index)
+        if self.at_punct("."):
+            self.next()
+            name = self.next()
+            if name.kind != "ident":
+                self.refuse(name, "a computed member name")
+            if name.value == "length":
+                return ir.method(expr, "len", [])
+            if self.at_punct("("):
+                return self.method(expr, name, self._call_args())
+            if expr.get("k") == "this":
+                return ir.attr(expr, name.value)
+            return ir.index(expr, ir.str_(name.value))
+        return None
+
+    def _optional_chain(self, base):
+        """Lower `base?.step...` with short-circuiting and single evaluation."""
+        self.next()  # consume `?.`
+        self.counter += 1
+        tmp = "__opt_%d" % self.counter
+        target = ir.var(tmp)
+        if self.at_punct("["):
+            self.next()
+            index = self.expression()
+            self.expect("]")
+            inner = ir.index(target, index)
+        elif self.at_punct("("):
+            inner = ir.call(target, self._call_args())
+        else:
+            name = self.next()
+            if name.kind != "ident":
+                self.refuse(name, "a computed member name")
+            if name.value == "length":
+                inner = ir.method(target, "len", [])
+            elif self.at_punct("("):
+                inner = self.method(target, name, self._call_args())
+            else:
+                inner = ir.index(target, ir.str_(name.value))
+        while True:
+            if self.at_punct("?."):
+                inner = self._optional_chain(inner)
+                break
+            nxt = self._postfix_step(inner)
+            if nxt is None:
+                break
+            inner = nxt
+        return self._wrap_null_guard(base, inner, tmp)
+
     def postfix(self, expr):
         while True:
             if self.at_punct("?."):
-                self.refuse(self.peek(), "optional chaining `?.`")
-            if self.at_punct("("):
-                self.next()
-                args = []
-                while not self.at_punct(")"):
-                    args.append(self.expression())
-                    if not self.accept(","):
-                        break
-                self.expect(")")
-                expr = ir.call(expr, args)
+                expr = self._optional_chain(expr)
                 continue
-            if self.at_punct("["):
-                self.next()
-                index = self.expression()
-                self.expect("]")
-                expr = ir.index(expr, index)
-                continue
-            if self.at_punct("."):
-                self.next()
-                name = self.next()
-                if name.kind != "ident":
-                    self.refuse(name, "a computed member name")
-                if name.value == "length":
-                    expr = ir.method(expr, "len", [])
-                    continue
-                if self.at_punct("("):
-                    self.next()
-                    args = []
-                    while not self.at_punct(")"):
-                        args.append(self.expression())
-                        if not self.accept(","):
-                            break
-                    self.expect(")")
-                    expr = self.method(expr, name, args)
-                    continue
-                if expr.get("k") == "this":
-                    expr = ir.attr(expr, name.value)
-                else:
-                    expr = ir.index(expr, ir.str_(name.value))
+            nxt = self._postfix_step(expr)
+            if nxt is not None:
+                expr = nxt
                 continue
             if self.at_punct("++") or self.at_punct("--"):
                 if self.allow_increment:
@@ -1821,7 +1867,9 @@ def _strip_paren_body(source, at):
             at += 1
             continue
         if char == "?" and depth == 0:
-            if source.startswith("?.", at) or source.startswith("??", at):
+            if ((source.startswith("?.", at)
+                 and not (at + 2 < length and source[at + 2].isdigit()))
+                    or source.startswith("??", at)):
                 out.append(source[at:at + 2])
                 at += 2
                 continue

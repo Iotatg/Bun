@@ -227,10 +227,10 @@ def test_v030_syntax_parity_across_front_ends_and_engines(tmp_path):
     assert all(out == expected for out in outputs), outputs
 
 
-def test_the_c_backend_refuses_div_by_name():
-    result = program('print(7 div 2)', "--engine", "c")
-    assert result.returncode != 0
-    assert "does not support the 'div' floor-division operator" in result.stderr
+def test_the_c_backend_runs_div_identically_to_vm():
+    result = program('print(7 div 2, -7 div 2)', "--engine", "c")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "3 -4\n"
 
 
 def test_floordiv_is_a_real_register_opcode():

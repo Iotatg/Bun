@@ -205,10 +205,18 @@ def binary_op(op, left, right):
             if isinstance(left, str) and type(right) is int:
                 if right < 0:
                     raise BunRuntimeError("string repeat count is negative")
+                if right >= 100000:
+                    raise BunRuntimeError("string repeat count is too large")
+                if left and len(left) * right > 10_000_000:
+                    raise BunRuntimeError("string repeat result is too large")
                 return left * right
             if isinstance(right, str) and type(left) is int:
                 if left < 0:
                     raise BunRuntimeError("string repeat count is negative")
+                if left >= 100000:
+                    raise BunRuntimeError("string repeat count is too large")
+                if right and len(right) * left > 10_000_000:
+                    raise BunRuntimeError("string repeat result is too large")
                 return right * left
         if not (is_number(left) and is_number(right)):
             raise BunRuntimeError("unsupported operands for '%s'" % op)

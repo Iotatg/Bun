@@ -96,6 +96,21 @@ def _guard_need_same_length(module, left, right):
 '''
 
 
+SET_HELPER = '''def _set(d, key, value):
+    d[key] = value
+    return d
+'''
+
+REMOVE_HELPER = '''def _remove(d, key):
+    del d[key]
+    return None
+'''
+
+EACH_HELPER = '''def _each(items, fn):
+    for item in items:
+        fn(item)
+'''
+
 BUILTINS = {
     "len": "len({0})",
     "str": "_to_str({0})",
@@ -123,8 +138,12 @@ class PythonBackend(Backend):
             writer.line()
         self.aliases = import_aliases(program)
         features = self.features(program)
+        methods = self.used_methods(program)
         if self.needs_math(program):
             writer.line("import math")
+            writer.line()
+        if "reduce" in methods:
+            writer.line("import functools")
             writer.line()
         if (features & {"print", "text", "container"}
                 or self.uses_div(program)
@@ -134,9 +153,20 @@ class PythonBackend(Backend):
         if self.uses_guard(program):
             writer.line(GUARD_PRELUDE.rstrip())
             writer.line()
+        for mname, helper in (("set", SET_HELPER), ("remove", REMOVE_HELPER),
+                              ("each", EACH_HELPER)):
+            if mname in methods:
+                writer.line(helper.rstrip())
+                writer.line()
         for statement in program:
             self.stmt(writer, statement)
         return writer.text()
+
+    def used_methods(self, program):
+        from ..ir import walk
+
+        return {node["name"] for node in walk(program)
+                if isinstance(node, dict) and node.get("k") == "method"}
 
     def needs_math(self, program):
         from ..ir import walk
@@ -300,7 +330,7 @@ class PythonBackend(Backend):
         if kind == "bin":
             return self.binary(node, parent)
         if kind == "un":
-            if node["op"] == "not":
+            if node["op"] in ("not", "!"):
                 text = "not " + self.expr(node["e"], 3)
                 return "(" + text + ")" if 2 < parent else text
             inner = self.expr(node["e"], 7)
@@ -324,6 +354,10 @@ class PythonBackend(Backend):
                 args = [self.expr(a) for a in node["args"]]
                 if len(args) >= 1:
                     return "%s(%s)" % (callee["name"], ", ".join(args))
+            if callee["k"] == "var" and callee["name"] == "int":
+                args = [self.expr(a) for a in node["args"]]
+                if len(args) in (1, 2):
+                    return "int(%s)" % ", ".join(args)
             if callee["k"] == "var" and callee["name"] in BUILTINS:
                 template = BUILTINS[callee["name"]]
                 return apply_builtin(template,
@@ -363,11 +397,35 @@ class PythonBackend(Backend):
             return "%s.append(%s)" % (obj, args[0])
         if name == "pop":
             return "%s.pop(%s)" % (obj, ", ".join(args))
+        if name == "shift" and not args:
+            return "%s.pop(0)" % obj
+        if name == "get" and len(args) in (1, 2):
+            return "%s.get(%s)" % (obj, ", ".join(args))
+        if name == "set" and len(args) == 2:
+            return "_set(%s, %s, %s)" % (obj, args[0], args[1])
+        if name == "remove" and len(args) == 1:
+            return "_remove(%s, %s)" % (obj, args[0])
         if name == "slice":
             return "%s[%s:%s]" % (obj, args[0] if args else "",
                                   args[1] if len(args) > 1 else "")
         if name == "index_of":
             return "%s.find(%s)" % (obj, ", ".join(args))
+        if name == "find_index" and len(args) == 1:
+            return "next((__i for __i, __x in enumerate(%s) if (%s)(__x)), -1)" % (obj, args[0])
+        if name == "any" and len(args) == 1:
+            return "any((%s)(__x) for __x in %s)" % (args[0], obj)
+        if name == "all" and len(args) == 1:
+            return "all((%s)(__x) for __x in %s)" % (args[0], obj)
+        if name == "map" and len(args) == 1:
+            return "[(%s)(__x) for __x in %s]" % (args[0], obj)
+        if name == "filter" and len(args) == 1:
+            return "[__x for __x in %s if (%s)(__x)]" % (obj, args[0])
+        if name == "reduce" and len(args) == 2:
+            return "functools.reduce(%s, %s, %s)" % (args[1], obj, args[0])
+        if name == "each" and len(args) == 1:
+            return "_each(%s, %s)" % (obj, args[0])
+        if name == "join":
+            return "%s.join(%s)" % (args[0] if args else '""', obj)
         if name == "starts_with":
             return "%s.startswith(%s)" % (obj, args[0])
         if name == "ends_with":
@@ -386,7 +444,7 @@ class PythonBackend(Backend):
             return "list(reversed(%s))" % obj
         if name in ("sort", "clear") and not args:
             return "%s.%s()" % (obj, name)
-        if name in ("upper", "lower", "split", "join", "replace"):
+        if name in ("upper", "lower", "split", "replace"):
             return "%s.%s(%s)" % (obj, name, ", ".join(args))
         raise PortError("Python has no mapping for the method `%s`" % name,
                             construct="method call")

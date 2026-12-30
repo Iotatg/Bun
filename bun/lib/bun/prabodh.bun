@@ -12,7 +12,9 @@
 //   baki(budget)                  remaining steps in a budget
 //   tulna(expected, actual)       recursive structural diff returning paths
 //   yantra(name, summary, params, handler)  typed tool declaration
-//   chalao(tool, args)            validate inputs & execute returning Ok/Err
+//   chalao(tool, args)            validate inputs (incl. nested schemas) & run
+//   manifest(tools)               export JSON-Schema/MCP tool definitions
+//   trace_new() / trace_record() / trace_jsonl()  deterministic replay log
 //   chhupa(value, keys)           recursively mask sensitive keys for logs
 
 let DEFAULT_SECRET_KEYS = [
@@ -207,8 +209,109 @@ export fn parichay(tool) {
     }
 }
 
-// Validate `args` against a tool's parameter schema and run its handler.
-// Always returns Ok(result) or Err(structured_error).
+fn schema_to_json(spec) {
+    let kind = type_of(spec)
+    if kind == "string" {
+        if spec == "int" { return {"type": "integer"} }
+        if spec == "float" or spec == "number" { return {"type": "number"} }
+        if spec == "bool" { return {"type": "boolean"} }
+        if spec == "list" or spec == "array" { return {"type": "array"} }
+        if spec == "dict" { return {"type": "object"} }
+        if spec == "string" { return {"type": "string"} }
+        return {}
+    }
+    if kind == "array" and len(spec) == 1 {
+        return {"type": "array", "items": schema_to_json(spec[0])}
+    }
+    if kind == "dict" {
+        if spec.has("type") and (len(spec) == 1 or (len(spec) == 2 and spec.has("optional"))) {
+            return schema_to_json(spec["type"])
+        }
+        let props = {}
+        var req = []
+        for k in spec {
+            let entry = spec[k]
+            props[k] = schema_to_json(entry)
+            let is_opt = (type_of(entry) == "dict" and entry.has("optional") and entry["optional"] == true)
+            if not is_opt { req.push(k) }
+        }
+        return {"type": "object", "properties": props, "required": req}
+    }
+    return {}
+}
+
+fn validate_value(value, spec, path) {
+    let sk = type_of(spec)
+    if sk == "string" {
+        if not type_matches(value, spec) {
+            return "parameter '" + path + "' expects " + spec + ", got " + type_of(value)
+        }
+        return null
+    }
+    if sk == "array" and len(spec) == 1 {
+        if type_of(value) != "array" {
+            return "parameter '" + path + "' expects list, got " + type_of(value)
+        }
+        var i = 0
+        while i < len(value) {
+            let err = validate_value(value[i], spec[0], path + "[" + str(i) + "]")
+            if err != null { return err }
+            i += 1
+        }
+        return null
+    }
+    if sk == "dict" {
+        if spec.has("type") and (len(spec) == 1 or (len(spec) == 2 and spec.has("optional"))) {
+            return validate_value(value, spec["type"], path)
+        }
+        if type_of(value) != "dict" {
+            return "parameter '" + path + "' expects dict, got " + type_of(value)
+        }
+        for key in spec {
+            let child_spec = spec[key]
+            let is_opt = (type_of(child_spec) == "dict" and child_spec.has("optional") and child_spec["optional"] == true)
+            if not has_key(value, key) {
+                if not is_opt {
+                    return "missing required parameter '" + path + "." + str(key) + "'"
+                }
+            } else {
+                let err = validate_value(value[key], child_spec, path + "." + str(key))
+                if err != null { return err }
+            }
+        }
+        return null
+    }
+    return null
+}
+
+// Export MCP / JSON-Schema tool definitions straight from yantra values.
+export fn manifest(tools) {
+    var out = []
+    for tool in tools {
+        let schema = tool["params"]
+        let props = {}
+        var req = []
+        for k in schema {
+            let entry = schema[k]
+            props[k] = schema_to_json(entry)
+            let is_opt = (type_of(entry) == "dict" and entry.has("optional") and entry["optional"] == true)
+            if not is_opt { req.push(k) }
+        }
+        out.push({
+            "name": tool["name"],
+            "description": tool["summary"],
+            "inputSchema": {
+                "type": "object",
+                "properties": props,
+                "required": req
+            }
+        })
+    }
+    return out
+}
+
+// Validate `args` against a tool's parameter schema (flat or nested) and run
+// its handler. Always returns Ok(result) or Err(structured_error).
 export fn chalao(tool, args) {
     if type_of(args) != "dict" {
         return Err(contract_error("invalid_args", tool["name"],
@@ -216,14 +319,18 @@ export fn chalao(tool, args) {
     }
     let schema = tool["params"]
     for key in schema {
+        let entry = schema[key]
+        let is_opt = (type_of(entry) == "dict" and entry.has("optional") and entry["optional"] == true)
         if not has_key(args, key) {
-            return Err(contract_error("missing_param", tool["name"],
-                                      "missing required parameter '" + str(key) + "'"))
-        }
-        let expected = schema[key]
-        if not type_matches(args[key], expected) {
-            return Err(contract_error("bad_param_type", tool["name"],
-                                      "parameter '" + str(key) + "' expects " + str(expected) + ", got " + type_of(args[key])))
+            if not is_opt {
+                return Err(contract_error("missing_param", tool["name"],
+                                          "missing required parameter '" + str(key) + "'"))
+            }
+        } else {
+            let err = validate_value(args[key], entry, str(key))
+            if err != null {
+                return Err(contract_error("bad_param_type", tool["name"], err))
+            }
         }
     }
     try {
@@ -232,6 +339,31 @@ export fn chalao(tool, args) {
     } catch error {
         return Err(contract_error("tool_failed", tool["name"], error))
     }
+}
+
+// ---------------------------------------------------------------- trace log
+
+// Create a deterministic in-memory trace log for agent replay.
+export fn trace_new() {
+    return {"seq": 0, "events": []}
+}
+
+// Record one structured event (redacted automatically via chhupa).
+export fn trace_record(trace, kind, data) {
+    let seq = trace["seq"]
+    trace["seq"] = seq + 1
+    let record = {"seq": seq, "kind": str(kind), "data": chhupa(data)}
+    trace["events"].push(record)
+    return record
+}
+
+// Serialize a trace log as deterministic JSON Lines (canonical dump).
+export fn trace_jsonl(trace) {
+    var lines = []
+    for ev in trace["events"] {
+        lines.push(dump(ev))
+    }
+    return lines.join("\n")
 }
 
 // ---------------------------------------------------------------- redaction

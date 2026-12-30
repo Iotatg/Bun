@@ -36,6 +36,44 @@ end
 '''
 
 
+GUARD_PRELUDE = '''def _guard_fail(mod, message)
+  raise ArgumentError, "#{mod}: #{message}"
+end
+def _guard_need_string(mod, name, value)
+  _guard_fail(mod, "#{name} must be a string, got #{value.class}") unless value.is_a?(String)
+  value
+end
+def _guard_need_int(mod, name, value)
+  _guard_fail(mod, "#{name} must be an int, got #{value.class}") unless value.is_a?(Integer)
+  value
+end
+def _guard_need_number(mod, name, value)
+  _guard_fail(mod, "#{name} must be a number, got #{value.class}") unless value.is_a?(Numeric)
+  value
+end
+def _guard_need_list(mod, name, value)
+  _guard_fail(mod, "#{name} must be a list, got #{value.class}") unless value.is_a?(Array)
+  value
+end
+def _guard_need_dict(mod, name, value)
+  _guard_fail(mod, "#{name} must be a dictionary, got #{value.class}") unless value.is_a?(Hash)
+  value
+end
+def _guard_need_fn(mod, name, value)
+  _guard_fail(mod, "#{name} must be a function, got #{value.class}") unless value.respond_to?(:call)
+  value
+end
+def _guard_need_index(mod, name, at, size)
+  _guard_fail(mod, "#{name} #{at} is outside 0..#{size - 1}") if at < 0 || at >= size
+  at
+end
+def _guard_need_same_length(mod, left, right)
+  _guard_fail(mod, "expected lists of the same length, got #{left.length} and #{right.length}") if left.length != right.length
+  left
+end
+'''
+
+
 BUILTINS = {
     "len": "{0}.length",
     "str": "__to_str({0})",
@@ -65,9 +103,27 @@ class RubyBackend(Backend):
         if self.features(program):
             writer.line(PRELUDE.rstrip())
             writer.line()
+        if self.uses_guard(program):
+            writer.line(GUARD_PRELUDE.rstrip())
+            writer.line()
         for statement in program:
             self.stmt(writer, statement)
         return writer.text()
+
+    def uses_guard(self, program):
+        from ..ir import walk
+
+        guard_aliases = {alias for alias, path in self.aliases.items()
+                         if path == "core/guard"}
+        if not guard_aliases:
+            return False
+        for node in walk(program):
+            if (isinstance(node, dict) and node.get("k") == "call"
+                    and node["callee"].get("k") == "attr"
+                    and node["callee"]["obj"].get("k") == "var"
+                    and node["callee"]["obj"]["name"] in guard_aliases):
+                return True
+        return False
 
     # ---- statements ---------------------------------------------------
 
@@ -196,7 +252,7 @@ class RubyBackend(Backend):
         if kind == "bin":
             return self.binary(node, parent)
         if kind == "un":
-            if node["op"] == "not":
+            if node["op"] in ("not", "!"):
                 return "!__truthy(%s)" % self.expr(node["e"])
             return "-" + self.expr(node["e"], 8)
         if kind == "index":

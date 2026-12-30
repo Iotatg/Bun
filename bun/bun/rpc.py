@@ -447,6 +447,35 @@ class Server:
         diffs = _diff_values(left, right)
         return {"equal": not diffs, "diffs": diffs}
 
+    def _method_snapshot(self, params):
+        """Checkpoint JSON-serializable session bindings and types."""
+        data = {}
+        skipped = []
+        for name in sorted(self.session.scope):
+            try:
+                value = self.session.vm.globals.get(name)
+            except KeyError:
+                continue
+            encoded = value_to_json(value)
+            if isinstance(encoded, dict) and encoded.get("kind") == "fn":
+                skipped.append(name)
+                continue
+            data[name] = encoded
+        return {"bindings": data, "skipped": skipped}
+
+    def _method_restore(self, params):
+        """Restore session bindings from a snapshot dictionary."""
+        bindings = params.get("bindings")
+        if not isinstance(bindings, dict):
+            raise ValueError("restore expects a 'bindings' object")
+        self.session.reset()
+        restored = []
+        for name, value in sorted(bindings.items()):
+            source = "var %s = %s\n" % (name, json.dumps(value))
+            self.session.eval(source)
+            restored.append(name)
+        return {"ok": True, "restored": restored}
+
     def _method_symbols(self, params):
         return self.session.symbols()
 

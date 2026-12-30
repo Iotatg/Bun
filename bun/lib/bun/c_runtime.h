@@ -34,6 +34,8 @@
 #include <pthread.h>
 #include <stdatomic.h>
 #include <time.h>
+#include <dirent.h>
+#include <sys/stat.h>
 
 /* ------------------------------------------------------------------ */
 /* The values                                                          */
@@ -2266,6 +2268,37 @@ static BunValue bun_div_slow(BunValue left, BunValue right) {
     return bun_float_value(bun_as_double(left) / bun_as_double(right));
 }
 
+static BunValue bun_floordiv_slow(BunValue left, BunValue right);
+
+static inline BunValue bun_floordiv(BunValue left, BunValue right) {
+    if (left.tag == BUN_INT && right.tag == BUN_INT) {
+        if (right.as.i == 0) {
+            bun_throw("division by zero");
+        }
+        if (left.as.i == BUN_INT_MIN && right.as.i == -1) {
+            return bun_int_value(bun_int_overflow());
+        }
+        return bun_int_value(bun_floor_div(left.as.i, right.as.i));
+    }
+    return bun_floordiv_slow(left, right);
+}
+
+static BunValue bun_floordiv_slow(BunValue left, BunValue right) {
+    if (!bun_is_number(left) || !bun_is_number(right)) {
+        bun_throw("unsupported operands for 'div'");
+    }
+    if (bun_as_double(right) == 0.0) {
+        bun_throw("division by zero");
+    }
+    if (left.tag == BUN_INT && right.tag == BUN_INT) {
+        if (left.as.i == BUN_INT_MIN && right.as.i == -1) {
+            return bun_int_value(bun_int_overflow());
+        }
+        return bun_int_value(bun_floor_div(left.as.i, right.as.i));
+    }
+    return bun_float_value(floor(bun_as_double(left) / bun_as_double(right)));
+}
+
 static BunValue bun_mod_slow(BunValue left, BunValue right);
 
 static inline BunValue bun_mod(BunValue left, BunValue right) {
@@ -2910,13 +2943,18 @@ static void bun_unpack(BunValue value, const char *plan, BunValue *out) {
     size_t count = strlen(plan);
     if (value.tag == BUN_STR) {
         BunObj *text = value.as.obj;
-        BunValue items[256];
-        size_t total = text->len;
-        if (total > 256) {
-            bun_throw("cannot unpack a string of %zu characters", total);
-        }
+        size_t total = bun_utf8_count(text->data, text->len);
+        BunValue *items =
+            (BunValue *)bun_alloc(sizeof(BunValue) * (total ? total : 1));
+        size_t byte = 0;
         for (size_t index = 0; index < total; index++) {
-            items[index] = bun_str_new(text->data + index, 1);
+            size_t end = byte + 1;
+            while (end < text->len &&
+                   ((unsigned char)text->data[end] & 0xC0) == 0x80) {
+                end++;
+            }
+            items[index] = bun_str_new(text->data + byte, end - byte);
+            byte = end;
         }
         size_t required = 0;
         for (size_t index = 0; index < count; index++) {
@@ -3846,6 +3884,174 @@ static BunValue bun_builtin_getenv(BunValue *args, int count) {
     return bun_str_from_c(value);
 }
 
+static BunValue bun_builtin_getenv_or(BunValue *args, int count) {
+    if (count != 2) {
+        bun_throw("getenv_or() expects 2 arguments, got %d", count);
+    }
+    if (args[0].tag != BUN_STR || args[1].tag != BUN_STR) {
+        bun_throw("getenv_or() expects two string arguments");
+    }
+    const char *value = getenv(args[0].as.obj->data);
+    if (value == NULL) {
+        return args[1];
+    }
+    return bun_str_from_c(value);
+}
+
+static BunValue bun_builtin_now(BunValue *args, int count) {
+    (void)args;
+    if (count != 0) {
+        bun_throw("now() expects no arguments");
+    }
+    struct timespec ts;
+    if (clock_gettime(CLOCK_REALTIME, &ts) != 0) {
+        bun_throw("now() failed: %s", strerror(errno));
+    }
+    return bun_float_value((double)ts.tv_sec + (double)ts.tv_nsec / 1e9);
+}
+
+static BunValue bun_builtin_list_dir(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("list_dir() expects 1 argument, got %d", count);
+    }
+    const char *path = bun_file_path("list_dir", args[0]);
+    DIR *dir = opendir(path);
+    if (dir == NULL) {
+        bun_throw("list_dir() failed: %s", strerror(errno));
+    }
+    BunValue list = bun_list_new();
+    struct dirent *entry;
+    while ((entry = readdir(dir)) != NULL) {
+        if (strcmp(entry->d_name, ".") == 0 ||
+            strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+        bun_list_push(list.as.obj, bun_str_from_c(entry->d_name));
+    }
+    closedir(dir);
+    return list;
+}
+
+static BunValue bun_builtin_make_dir(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("make_dir() expects 1 argument, got %d", count);
+    }
+    const char *path = bun_file_path("make_dir", args[0]);
+    size_t len = strlen(path);
+    if (len == 0) {
+        bun_throw("cannot create '': %s", strerror(ENOENT));
+    }
+    char *buf = (char *)bun_alloc(len + 1);
+    memcpy(buf, path, len + 1);
+    while (len > 1 && buf[len - 1] == '/') {
+        buf[--len] = '\0';
+    }
+    for (char *p = buf + 1; *p != '\0'; p++) {
+        if (*p == '/') {
+            *p = '\0';
+            if (mkdir(buf, 0777) != 0) {
+                if (errno != EEXIST) {
+                    bun_throw("cannot create '%s': %s", path, strerror(errno));
+                }
+                struct stat st;
+                if (stat(buf, &st) != 0 || !S_ISDIR(st.st_mode)) {
+                    bun_throw("cannot create '%s': %s", path, strerror(EEXIST));
+                }
+            }
+            *p = '/';
+        }
+    }
+    if (mkdir(buf, 0777) != 0) {
+        if (errno != EEXIST) {
+            bun_throw("cannot create '%s': %s", path, strerror(errno));
+        }
+        struct stat st;
+        if (stat(buf, &st) != 0 || !S_ISDIR(st.st_mode)) {
+            bun_throw("cannot create '%s': %s", path, strerror(EEXIST));
+        }
+    }
+    return bun_null_value();
+}
+
+static pthread_mutex_t bun_mutex_table_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t **bun_mutexes = NULL;
+static size_t bun_mutex_count = 0;
+static size_t bun_mutex_cap = 0;
+
+static BunValue bun_builtin_mutex(BunValue *args, int count) {
+    (void)args;
+    if (count != 0) {
+        bun_throw("mutex() expects no arguments");
+    }
+    pthread_mutex_t *mtx = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+    if (mtx == NULL || pthread_mutex_init(mtx, NULL) != 0) {
+        free(mtx);
+        bun_throw("mutex() failed to initialize mutex");
+    }
+    pthread_mutex_lock(&bun_mutex_table_lock);
+    if (bun_mutex_count == bun_mutex_cap) {
+        size_t next_cap = bun_mutex_cap ? bun_mutex_cap * 2 : 16;
+        pthread_mutex_t **next = (pthread_mutex_t **)realloc(
+            bun_mutexes, sizeof(pthread_mutex_t *) * next_cap);
+        if (next == NULL) {
+            pthread_mutex_unlock(&bun_mutex_table_lock);
+            pthread_mutex_destroy(mtx);
+            free(mtx);
+            bun_throw("mutex() is out of memory");
+        }
+        bun_mutexes = next;
+        bun_mutex_cap = next_cap;
+    }
+    size_t id = bun_mutex_count++;
+    bun_mutexes[id] = mtx;
+    pthread_mutex_unlock(&bun_mutex_table_lock);
+    BunValue handle = bun_dict_new();
+    bun_dict_set(handle.as.obj, bun_str_from_c("id"),
+                 bun_int_value((int64_t)id));
+    return handle;
+}
+
+static pthread_mutex_t *bun_get_mutex(BunValue *args, int count,
+                                       const char *name) {
+    if (count != 1) {
+        bun_throw("%s() expects 1 argument, got %d", name, count);
+    }
+    if (args[0].tag != BUN_DICT) {
+        bun_throw("%s() expects a mutex", name);
+    }
+    BunValue key = bun_str_from_c("id");
+    if (!bun_dict_has(args[0].as.obj, key)) {
+        bun_throw("%s() expects a mutex", name);
+    }
+    BunValue id_val = bun_dict_get_c(args[0].as.obj, "id");
+    if (id_val.tag != BUN_INT) {
+        bun_throw("%s() received an unknown mutex", name);
+    }
+    pthread_mutex_t *mtx = NULL;
+    pthread_mutex_lock(&bun_mutex_table_lock);
+    if (id_val.as.i >= 0 && (size_t)id_val.as.i < bun_mutex_count) {
+        mtx = bun_mutexes[id_val.as.i];
+    }
+    pthread_mutex_unlock(&bun_mutex_table_lock);
+    if (mtx == NULL) {
+        bun_throw("%s() received an unknown mutex", name);
+    }
+    return mtx;
+}
+
+static BunValue bun_builtin_lock(BunValue *args, int count) {
+    pthread_mutex_lock(bun_get_mutex(args, count, "lock"));
+    return bun_null_value();
+}
+
+static BunValue bun_builtin_unlock(BunValue *args, int count) {
+    int rc = pthread_mutex_unlock(bun_get_mutex(args, count, "unlock"));
+    if (rc != 0) {
+        bun_throw("unlock() failed: %s", strerror(rc));
+    }
+    return bun_null_value();
+}
+
 static BunValue bun_builtin_ord(BunValue *args, int count) {
     if (count != 1 || args[0].tag != BUN_STR) {
         bun_throw("ord() expects a string");
@@ -4048,14 +4254,21 @@ static BunValue bun_method_call(BunValue receiver, const char *method,
                 bun_check_str(method, args[0]);
                 bun_check_str(method, args[1]);
                 BunObj *needle = args[0].as.obj;
-                BunObj *replacement = args[1].as.obj;
                 BunValue result = bun_str_new("", 0);
                 size_t start = 0;
                 if (needle->len == 0) {
-                    for (size_t index = 0; index < text->len; index++) {
+                    result = bun_str_concat(result, args[1]);
+                    size_t byte = 0;
+                    while (byte < text->len) {
+                        size_t end = byte + 1;
+                        while (end < text->len &&
+                               ((unsigned char)text->data[end] & 0xC0) == 0x80) {
+                            end++;
+                        }
                         result = bun_str_concat(result,
-                            bun_str_new(text->data + index, 1));
+                            bun_str_new(text->data + byte, end - byte));
                         result = bun_str_concat(result, args[1]);
+                        byte = end;
                     }
                     return result;
                 }
@@ -4080,12 +4293,34 @@ static BunValue bun_method_call(BunValue receiver, const char *method,
             break;
         case 'i':
             if (strcmp(method, "index_of") == 0) {
-                bun_arity(method, count, 1);
+                if (count != 1 && count != 2) {
+                    bun_throw("'index_of' expects 1 or 2 argument(s), got %d",
+                              count);
+                }
                 bun_check_str(method, args[0]);
                 BunObj *needle = args[0].as.obj;
-                for (size_t index = 0; index + needle->len <= text->len; index++) {
-                    if (memcmp(text->data + index, needle->data, needle->len) == 0) {
-                        return bun_int_value((int64_t)index);
+                int64_t start_char = 0;
+                if (count == 2) {
+                    bun_check_int(method, args[1]);
+                    if (args[1].as.i > 0) {
+                        start_char = args[1].as.i;
+                    }
+                }
+                size_t text_chars = bun_utf8_count(text->data, text->len);
+                if ((size_t)start_char > text_chars) {
+                    return bun_int_value(-1);
+                }
+                size_t start_byte =
+                    bun_utf8_byte_at(text->data, text->len, start_char);
+                if (needle->len == 0) {
+                    return bun_int_value(start_char);
+                }
+                for (size_t index = start_byte;
+                     index + needle->len <= text->len; index++) {
+                    if (memcmp(text->data + index, needle->data,
+                               needle->len) == 0) {
+                        return bun_int_value(
+                            (int64_t)bun_utf8_count(text->data, index));
                     }
                 }
                 return bun_int_value(-1);
@@ -4848,11 +5083,19 @@ static int bun_iter_next(BunIter *iter, BunValue *out) {
         return 0;
     }
     if (iter->is_string) {
-        *out = bun_str_new(iter->text->data + iter->at, 1);
+        size_t start = iter->at;
+        size_t end = start + 1;
+        while (end < iter->count &&
+               ((unsigned char)iter->text->data[end] & 0xC0) == 0x80) {
+            end++;
+        }
+        *out = bun_str_new(iter->text->data + start, end - start);
+        iter->at = end;
+        return 1;
     } else {
         *out = iter->items[iter->at];
+        iter->at++;
     }
-    iter->at++;
     return 1;
 }
 
@@ -5309,19 +5552,15 @@ static int bun_program_argc = 0;
 static char **bun_program_argv = NULL;
 
 static BunValue bun_builtin_exit(BunValue *args, int count) {
-    int status = 0;
-    if (count > 1) {
-        bun_throw("exit() expects at most one argument");
+    if (count != 1) {
+        bun_throw("exit() expects 1 argument, got %d", count);
     }
-    if (count == 1) {
-        if (args[0].tag != BUN_INT) {
-            bun_throw("exit() expects an int status");
-        }
-        status = (int)args[0].as.i;
+    if (args[0].tag != BUN_INT) {
+        bun_throw("exit() expects an integer code");
     }
     fflush(stdout);
     fflush(stderr);
-    exit(status);
+    exit((int)args[0].as.i);
     return bun_null_value();
 }
 
@@ -5412,6 +5651,13 @@ int main(int argc, char **argv) {
     bun_define_builtin(globals, "append_file", bun_builtin_append_file);
     bun_define_builtin(globals, "file_exists", bun_builtin_file_exists);
     bun_define_builtin(globals, "getenv", bun_builtin_getenv);
+    bun_define_builtin(globals, "getenv_or", bun_builtin_getenv_or);
+    bun_define_builtin(globals, "now", bun_builtin_now);
+    bun_define_builtin(globals, "list_dir", bun_builtin_list_dir);
+    bun_define_builtin(globals, "make_dir", bun_builtin_make_dir);
+    bun_define_builtin(globals, "mutex", bun_builtin_mutex);
+    bun_define_builtin(globals, "lock", bun_builtin_lock);
+    bun_define_builtin(globals, "unlock", bun_builtin_unlock);
     bun_define_builtin(globals, "set", bun_builtin_set);
     bun_define_builtin(globals, "secret", bun_builtin_secret);
     bun_define_builtin(globals, "dump", bun_builtin_dump);

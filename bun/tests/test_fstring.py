@@ -178,3 +178,19 @@ def test_fstring_value_is_string(capsys):
         'let s = f"{n}"\n'
         'print(type_of(s))\n', capsys)
     assert out == "string\n"
+
+
+def test_fstring_format_specs_match_python_and_c(capsys):
+    out = run_both(
+        'print(f"{-42:*=6d}")\n'
+        'print(f"{-42:06d}")\n'
+        'print(f"{-3:.2f}")\n'
+        'print(f"{1234.5:.2E}")\n'
+        'print(f"{1234.5:.3G}")\n', capsys)
+    assert out == (
+        "-***42\n"
+        "-00042\n"
+        "-3.00\n"
+        "1.23E+03\n"
+        "1.23E+03\n"
+    )

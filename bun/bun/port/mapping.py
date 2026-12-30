@@ -103,6 +103,10 @@ KIT_IMPORTS = {
     },
     "core/guard": {
         "python": "# bun:kit/core/guard helpers are defined in the prelude",
+        "javascript": "// bun:kit/core/guard helpers are defined in the prelude",
+        "ruby": "# bun:kit/core/guard helpers are defined in the prelude",
+        "php": "// bun:kit/core/guard helpers are defined in the prelude",
+        "lua": "-- bun:kit/core/guard helpers are defined in the prelude",
     },
 }
 
@@ -164,15 +168,51 @@ MODULE_FUNCTIONS = {
         "ruby": "File.dirname({0})",
         "go": "filepath.Dir({0})",
     },
-    ("core/guard", "fail"): {"python": "_guard_fail({0})"},
-    ("core/guard", "need_string"): {"python": "_guard_need_string({0})"},
-    ("core/guard", "need_int"): {"python": "_guard_need_int({0})"},
-    ("core/guard", "need_number"): {"python": "_guard_need_number({0})"},
-    ("core/guard", "need_list"): {"python": "_guard_need_list({0})"},
-    ("core/guard", "need_dict"): {"python": "_guard_need_dict({0})"},
-    ("core/guard", "need_fn"): {"python": "_guard_need_fn({0})"},
-    ("core/guard", "need_index"): {"python": "_guard_need_index({0})"},
-    ("core/guard", "need_same_length"): {"python": "_guard_need_same_length({0})"},
+    ("core/guard", "fail"): {
+        "python": "_guard_fail({0})", "javascript": "_guard_fail({0})",
+        "ruby": "_guard_fail({0})", "php": "_guard_fail({0})",
+        "lua": "_guard_fail({0})",
+    },
+    ("core/guard", "need_string"): {
+        "python": "_guard_need_string({0})", "javascript": "_guard_need_string({0})",
+        "ruby": "_guard_need_string({0})", "php": "_guard_need_string({0})",
+        "lua": "_guard_need_string({0})",
+    },
+    ("core/guard", "need_int"): {
+        "python": "_guard_need_int({0})", "javascript": "_guard_need_int({0})",
+        "ruby": "_guard_need_int({0})", "php": "_guard_need_int({0})",
+        "lua": "_guard_need_int({0})",
+    },
+    ("core/guard", "need_number"): {
+        "python": "_guard_need_number({0})", "javascript": "_guard_need_number({0})",
+        "ruby": "_guard_need_number({0})", "php": "_guard_need_number({0})",
+        "lua": "_guard_need_number({0})",
+    },
+    ("core/guard", "need_list"): {
+        "python": "_guard_need_list({0})", "javascript": "_guard_need_list({0})",
+        "ruby": "_guard_need_list({0})", "php": "_guard_need_list({0})",
+        "lua": "_guard_need_list({0})",
+    },
+    ("core/guard", "need_dict"): {
+        "python": "_guard_need_dict({0})", "javascript": "_guard_need_dict({0})",
+        "ruby": "_guard_need_dict({0})", "php": "_guard_need_dict({0})",
+        "lua": "_guard_need_dict({0})",
+    },
+    ("core/guard", "need_fn"): {
+        "python": "_guard_need_fn({0})", "javascript": "_guard_need_fn({0})",
+        "ruby": "_guard_need_fn({0})", "php": "_guard_need_fn({0})",
+        "lua": "_guard_need_fn({0})",
+    },
+    ("core/guard", "need_index"): {
+        "python": "_guard_need_index({0})", "javascript": "_guard_need_index({0})",
+        "ruby": "_guard_need_index({0})", "php": "_guard_need_index({0})",
+        "lua": "_guard_need_index({0})",
+    },
+    ("core/guard", "need_same_length"): {
+        "python": "_guard_need_same_length({0})", "javascript": "_guard_need_same_length({0})",
+        "ruby": "_guard_need_same_length({0})", "php": "_guard_need_same_length({0})",
+        "lua": "_guard_need_same_length({0})",
+    },
 }
 
 

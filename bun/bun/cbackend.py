@@ -48,7 +48,8 @@ SCALAR_SLOTS = 16
 FAILING = frozenset([
     regcode.LOAD_NAME, regcode.STORE_NAME,
     regcode.LOAD_NAME2, regcode.LOAD_NAME_CONST, regcode.CONST_LOAD_NAME,
-    regcode.ADD, regcode.SUB, regcode.MUL, regcode.DIV, regcode.MOD,
+    regcode.ADD, regcode.SUB, regcode.MUL, regcode.DIV, regcode.FLOORDIV,
+    regcode.MOD,
     regcode.LT, regcode.LE, regcode.GT, regcode.GE,
     regcode.BAND, regcode.BOR, regcode.BXOR, regcode.SHL, regcode.SHR,
     regcode.NEG, regcode.INVERT,
@@ -80,6 +81,7 @@ SUPPORTED_BUILTINS = frozenset([
     "type_of", "abs", "min", "max", "bool", "sum", "any", "all",
     "zip", "enumerate", "sorted", "reversed",
     "read_file", "write_file", "append_file", "file_exists", "getenv",
+    "getenv_or", "now", "list_dir", "make_dir", "mutex", "lock", "unlock",
     "set", "secret", "dump",
     "Ok", "Err", "is_ok", "is_err",
     "some", "none", "is_some", "is_none",
@@ -274,7 +276,6 @@ def check_builtins(program):
 # of the refusal.
 REFUSED = {
     regcode.YIELD: "the yield statement",
-    regcode.FLOORDIV: "the 'div' floor-division operator",
 }
 
 # The kinds of a plan of a pattern, as the runtime knows them.
@@ -344,6 +345,7 @@ class CEmitter:
         self._module_of = {}        # the module of every code object
         self._module_of[id(code)] = 0
         self.static_globals = {}    # (module, name) -> the static variable
+        self.static_ready = {}      # (module, name) -> the ready flag
         self.defined_names = set()  # the names the program defines
         self.builtin_globals = set()  # the names that always hold a builtin
         self.static_builtins = {}  # the name of a builtin -> the static
@@ -470,7 +472,9 @@ class CEmitter:
             if place is None:
                 continue
             key = (number, name)
-            self.static_globals[key] = "bun_static_%d" % len(self.static_globals)
+            static_index = len(self.static_globals)
+            self.static_globals[key] = "bun_static_%d" % static_index
+            self.static_ready[key] = "bun_static_ready_%d" % static_index
             self.static_definitions[key] = place
             self.static_environments[key] = "bun_static_env_%d" % len(
                 self.static_environments)
@@ -770,6 +774,9 @@ class CEmitter:
         lines.append("")
         for name in sorted(self.static_globals.values()):
             lines.append("static BunValue %s;" % name)
+        lines.append("")
+        for name in sorted(self.static_ready.values()):
+            lines.append("static int %s = 0;" % name)
         lines.append("")
         for name in sorted(self.static_environments.values()):
             lines.append("static BunEnv *%s;" % name)
@@ -1332,7 +1339,13 @@ class CEmitter:
                         # after that, so the read needs no check.
                         return ["    regs[%d] = %s;" % (a, static)]
                 if static is not None:
-                    return ["    regs[%d] = %s;" % (a, static)]
+                    ready = self.static_ready[
+                        (self._module_of[self._index[id(code)]], consts[b])]
+                    return [
+                        "    if (!%s) { bun_throw(\"undefined variable "
+                        "'%%s'\", %s); }" % (ready, _c_string(consts[b])),
+                        "    regs[%d] = %s;" % (a, static),
+                    ]
                 return ["    regs[%d] = bun_env_get(env, %s);"
                         % (a, _c_string(consts[b]))]
             return ["    regs[%d] = %s;" % (a, self.slot_ref(code, site.slot))]
@@ -1365,6 +1378,7 @@ class CEmitter:
                                  % (self.static_globals[key], a))
                     lines.append("    %s = env;"
                                  % self.static_environments[key])
+                    lines.append("    %s = 1;" % self.static_ready[key])
                 return lines
             return ["    %s = bun_copy_value(regs[%d]);"
                     % (self.slot_ref(code, site.slot), a)]
@@ -1380,6 +1394,9 @@ class CEmitter:
             return ["    regs[%d] = bun_mul(regs[%d], regs[%d]);" % (a, b, c)]
         if op == regcode.DIV:
             return ["    regs[%d] = bun_div(regs[%d], regs[%d]);" % (a, b, c)]
+        if op == regcode.FLOORDIV:
+            return ["    regs[%d] = bun_floordiv(regs[%d], regs[%d]);"
+                    % (a, b, c)]
         if op == regcode.MOD:
             return ["    regs[%d] = bun_mod(regs[%d], regs[%d]);" % (a, b, c)]
         if op == regcode.POW:

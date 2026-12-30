@@ -54,6 +54,10 @@ Usage:
   bun test --doc [<symbol>]       run the documentation examples
   bun check [--json] <file.bun>   type check a file without running it
   bun explain [--json] [--raksha|--samanvay|--palan] <file.bun>  unified AI/human report
+  bun verify [--json] <file.bun>  run syntax, type, safety, concurrency & resilience checks
+  bun oracle [--json] <file.bun>  compare output across tree, vm, register, tier & c engines
+  bun syntax                      one-screen reference of Bun's own syntax
+  bun mcp                         run native MCP stdio server over JSON-RPC 2.0
   bun compile [--profile] <file>  show the bytecode, or profile the run
   bun version [--short]           print the semantic version
   bun fmt [--check] <file.bun>    format a file, or check its formatting
@@ -863,6 +867,109 @@ def _samanvay_diagnostics(program, path):
     return out
 
 
+SYNTAX_CARD = """Bun syntax quick reference (Bun's own voice, zero copied syntax):
+
+  Bindings     let x = 1   (immutable)     var y = 2   (mutable)
+  Types        int  float  string  bool  null  list  dict  set  bytes  error  fn
+               list of int   dict of string to int   fn(int) -> int
+  Functions    fn add(a: int, b: int = 1) -> int { return a + b }
+               fn(x) { return x * 2 }       // anonymous closure
+  Control      if cond { ... } else { ... }
+               while cond { ... }
+               for x in xs as outer { break outer }
+  Patterns     let label = match n { 1 => "one", _ => "many" }
+  Modules      import "./math.bun" as m     // Bun canonical form
+               export fn f() { ... }        export let PI = 3.14
+  Errors       Ok(v) / Err(e) / some(v) / none() / x?
+               try { ... } catch err { ... } finally { ... }
+  Resources    with owner as r { ... }      on leave { cleanup() }
+  Concurrency  scope { let t = spawn { ... } }
+  Arithmetic   / (floor int or float div)   div (floor)   %   **   ??
+  Comments     // line comment              # line comment
+  Human langs  #lang: hi                    (118 packs; see: bun langs)
+  AI surface   bun explain --json   bun verify --json   bun oracle   bun mcp
+"""
+
+
+def cmd_syntax():
+    print(SYNTAX_CARD.rstrip("\n"))
+    return 0
+
+
+def cmd_verify(args, lang=None):
+    """Run all static checks (syntax, type, Raksha, Samanvay, Palan) atomically."""
+    return cmd_explain(
+        ["--raksha", "--samanvay", "--palan"] + list(args),
+        lang=lang,
+    )
+
+
+def cmd_oracle(args):
+    """Run one Bun program across engines and report byte-level parity."""
+    import contextlib
+    import io
+
+    as_json = "--json" in args
+    include_c = "--c" in args
+    paths = [arg for arg in args if not arg.startswith("--")]
+    if len(paths) != 1:
+        print("error: bun oracle expects one file", file=sys.stderr)
+        return 2
+    path = paths[0]
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            source = handle.read()
+    except OSError as error:
+        print("error: cannot open file '%s': %s" % (path, error),
+              file=sys.stderr)
+        return 1
+    engines = [
+        ("tree", False),
+        ("vm", False),
+        ("register", False),
+        ("register", True),
+    ]
+    if include_c:
+        engines.append(("c", False))
+    results = []
+    reference = None
+    for eng, tier in engines:
+        label = "%s+tier" % eng if tier else eng
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                run_source(source, filename=path, engine=eng, tier=tier)
+            output = buf.getvalue()
+            if reference is None:
+                reference = output
+            results.append({
+                "engine": label,
+                "ok": True,
+                "matches": output == reference,
+                "output": output,
+            })
+        except Exception as error:                           # noqa: BLE001
+            results.append({
+                "engine": label,
+                "ok": False,
+                "matches": False,
+                "error": str(error),
+            })
+    all_match = all(item["ok"] and item["matches"] for item in results)
+    report = {"ok": all_match, "file": path, "engines": results}
+    if as_json:
+        print(canonical_dump(report))
+    else:
+        for item in results:
+            if item["ok"]:
+                tag = "match" if item["matches"] else "MISMATCH"
+                print("%-15s %s" % (item["engine"], tag))
+            else:
+                print("%-15s error: %s" % (item["engine"], item["error"]))
+        print("oracle: %s" % ("ALL MATCH" if all_match else "DIVERGENCE"))
+    return 0 if all_match else 1
+
+
 def cmd_explain(args, lang=None):
     """`bun explain [--json] [--raksha|--samanvay|--palan] <file.bun>`."""
     from .rpc import explain_source
@@ -1112,6 +1219,15 @@ def main(argv=None):
         return cmd_repl(args[1:])
     if args[0] == "explain":
         return cmd_explain(args[1:], lang=lang)
+    if args[0] == "verify":
+        return cmd_verify(args[1:], lang=lang)
+    if args[0] == "oracle":
+        return cmd_oracle(args[1:])
+    if args[0] == "syntax":
+        return cmd_syntax()
+    if args[0] == "mcp":
+        from . import mcp
+        return mcp.serve()
     if args[0] == "langs":
         return cmd_langs(args[1:])
     if args[0] == "reverse":

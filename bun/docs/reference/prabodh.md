@@ -31,20 +31,25 @@ directly into Bun with **zero new keywords** (R5, R7):
 | `pb.tulna(expected, actual, path)` | Recursive structural diff returning `[{"path", "kind", "expected", "actual"}]`. |
 | `pb.yantra(name, summary, params, handler)` | Declare a typed tool with parameter schema. |
 | `pb.parichay(tool)` | Return JSON-friendly tool metadata without the handler closure. |
-| `pb.chalao(tool, args)` | Validate `args` and execute `handler`, returning `Ok(value)` or `Err(structured_error)`. |
+| `pb.chalao(tool, args)` | Validate `args` (flat or nested dicts/lists/optional specs) and execute `handler`, returning `Ok(value)` or `Err(structured_error)`. |
+| `pb.manifest(tools)` | Export MCP / JSON-Schema tool definitions straight from `yantra` values. |
+| `pb.trace_new()` / `pb.trace_record(t, kind, data)` / `pb.trace_jsonl(t)` | Record redacted events and serialize deterministic JSON Lines for replay. |
 | `pb.chhupa(value, keys)` | Recursively mask sensitive dictionary keys with `"***"`. |
 
-## 3. `bun explain`
+## 3. CLI commands
 
 ```console
 $ bun explain --json app.bun
-$ bun explain --json --raksha --samanvay --palan app.bun
+$ bun verify --json app.bun              # syntax + type + Raksha + Samanvay + Palan
+$ bun oracle --json [--c] app.bun        # byte-level parity across engines
+$ bun syntax                             # one-screen Bun grammar card
+$ bun mcp                                # native MCP stdio JSON-RPC server
 $ bun --lang hi explain --json examples/identity_hi.bun
 ```
 
-Returns deterministic JSON with `ok`, `file`, `lang`, `imports`, `exports`,
-`diagnostics` (each with `file`, `severity`, `kind`, `message`, `line`,
-`col`, and optional `hint`/`code`).
+`bun explain` and `bun verify` return deterministic JSON with `ok`, `file`,
+`lang`, `imports`, `exports`, and `diagnostics` (each with `file`,
+`severity`, `kind`, `message`, `line`, `col`, and optional `hint`/`code`).
 
 ## 4. Extended `bun repl --json` methods
 
@@ -56,6 +61,8 @@ Returns deterministic JSON with `ok`, `file`, `lang`, `imports`, `exports`,
 | `explain` | `source`, optional `lang`, `raksha`, `samanvay`, `palan` | Unified diagnostics + imports/exports |
 | `identity` | *(none)* | `rules`, `families`, `forms`, `verdict` from `bun:identity` |
 | `diff` | `expected`, `actual` (values or `left`/`right` source) | Structural diff paths |
+| `snapshot` | *(none)* | JSON checkpoint of session bindings |
+| `restore` | `bindings` | Restores session state from a snapshot |
 
 `eval`, `check`, `compile`, `ast`, `tokens`, and `explain` all accept an
 optional `lang` parameter for any of Bun's 118 human-language packs.

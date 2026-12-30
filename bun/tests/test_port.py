@@ -736,6 +736,38 @@ def test_bun_backend_assigns_numeric_index_directly():
     assert "__bun_index(xs, 0) =" not in text
 
 
+def test_ts_optional_chaining_short_circuits_and_evaluates_once(tmp_path):
+    files = emit_pair(tmp_path, {"opt": (
+        "var hits = 0\n"
+        "function once(v: any) { hits += 1; return v }\n"
+        "function boom() { throw 'must not run' }\n"
+        "print(null?.x, ({x: 7})?.x, ({a: {b: [10, 20]}})?.a?.b?.[1])\n"
+        "print(null?.foo(boom()), once({k: 9})?.k, hits)\n"
+        "print(once(null)?.[boom()], hits)\n"
+        "print(false ? .5 : 2.0)\n")})
+    assert bun_output(files["opt"]) == (
+        "null 7 20\n"
+        "null 9 1\n"
+        "null 2\n"
+        "2.0\n"
+    )
+
+
+def test_python_backend_negation_join_and_guard(tmp_path):
+    bun_src = (
+        'print(!true, !false, ["a", "b", "c"].join(","))\n'
+    )
+    bun_file = tmp_path / "neg_join.bun"
+    bun_file.write_text(bun_src, encoding="utf-8")
+    expected = bun_output(str(bun_file))
+    program = frontends.get("bun").read(bun_src, "neg_join.bun")
+    py_file = tmp_path / "neg_join.py"
+    py_file.write_text(backends.get("python").emit(program), encoding="utf-8")
+    res = run(["python3", str(py_file)])
+    assert res.returncode == 0, res.stderr
+    assert res.stdout == expected
+
+
 def test_python_backend_maps_common_bun_methods(tmp_path):
     bun_src = (
         'print("abcdef".index_of("cd"), "abcdef".index_of("cd", 3))\n'

@@ -459,6 +459,37 @@ def _wasm_module(program, path):
     return wasm.compile_program(program, path)
 
 
+def _bytecode_cache_key(source):
+    """SHA-256 cache key covering the source text and the Bun version."""
+    return _sha(source + version_string())
+
+
+def _bytecode_cache_path(source):
+    return os.path.join(CACHE_DIR, _bytecode_cache_key(source) + ".bunbc")
+
+
+def save_cached_bytecode(path, source, code):
+    """Serialize compiled bytecode to the cache as safe JSON (no pickle)."""
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    cached = _bytecode_cache_path(source)
+    _write(cached, json.dumps(code, default=str, sort_keys=True) + "\n")
+    return cached
+
+
+def load_cached_bytecode(path, source):
+    """Load cached bytecode JSON for `source` if present and valid."""
+    cached = _bytecode_cache_path(source)
+    if not os.path.exists(cached):
+        return None
+    try:
+        data = json.loads(_read(cached))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("code"), list):
+        return None
+    return data
+
+
 def cmd_compile(args):
     paths = [a for a in args if not a.startswith("--") and a != "wasm"]
     if not paths:
@@ -471,14 +502,13 @@ def cmd_compile(args):
         print("error: compile failed: %s" % error, file=sys.stderr)
         return 1
     if "--cache" in args:
-        os.makedirs(CACHE_DIR, exist_ok=True)
-        key = _sha(source + version_string())
-        cached = os.path.join(CACHE_DIR, key + ".bunbc")
-        if os.path.exists(cached):
+        cached = _bytecode_cache_path(source)
+        reused = load_cached_bytecode(path, source)
+        if reused is not None:
             print("cached: %s (reused %d instructions)"
-                  % (cached, len(code["code"])))
+                  % (cached, len(reused["code"])))
         else:
-            _write(cached, json.dumps(code, default=str, sort_keys=True) + "\n")
+            save_cached_bytecode(path, source, code)
             print("cached: %s (wrote %d instructions)"
                   % (cached, len(code["code"])))
         return 0

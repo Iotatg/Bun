@@ -170,6 +170,44 @@ end
 '''
 
 
+GUARD_PRELUDE = '''local function _guard_fail(mod, message)
+  error(tostring(mod) .. ": " .. tostring(message))
+end
+local function _guard_need_string(mod, name, value)
+  if type(value) ~= "string" then _guard_fail(mod, tostring(name) .. " must be a string, got " .. type(value)) end
+  return value
+end
+local function _guard_need_int(mod, name, value)
+  if math.type(value) ~= "integer" then _guard_fail(mod, tostring(name) .. " must be an int, got " .. type(value)) end
+  return value
+end
+local function _guard_need_number(mod, name, value)
+  if type(value) ~= "number" then _guard_fail(mod, tostring(name) .. " must be a number, got " .. type(value)) end
+  return value
+end
+local function _guard_need_list(mod, name, value)
+  if type(value) ~= "table" or getmetatable(value) ~= List then _guard_fail(mod, tostring(name) .. " must be a list, got " .. type(value)) end
+  return value
+end
+local function _guard_need_dict(mod, name, value)
+  if type(value) ~= "table" or getmetatable(value) == List then _guard_fail(mod, tostring(name) .. " must be a dictionary, got " .. type(value)) end
+  return value
+end
+local function _guard_need_fn(mod, name, value)
+  if type(value) ~= "function" then _guard_fail(mod, tostring(name) .. " must be a function, got " .. type(value)) end
+  return value
+end
+local function _guard_need_index(mod, name, at, size)
+  if at < 0 or at >= size then _guard_fail(mod, tostring(name) .. " " .. tostring(at) .. " is outside 0.." .. tostring(size - 1)) end
+  return at
+end
+local function _guard_need_same_length(mod, left, right)
+  if #left ~= #right then _guard_fail(mod, "expected lists of the same length, got " .. tostring(#left) .. " and " .. tostring(#right)) end
+  return left
+end
+'''
+
+
 BUILTINS = {
     "len": "__len({0})",
     "str": "__to_str({0})",
@@ -196,12 +234,31 @@ class LuaBackend(Backend):
         if options.get("header", True):
             writer.line("-- Ported to Lua by `bun port`.")
             writer.line()
-        if self.features(program):
+        guard = self.uses_guard(program)
+        if self.features(program) or guard:
             writer.line(PRELUDE.rstrip())
+            writer.line()
+        if guard:
+            writer.line(GUARD_PRELUDE.rstrip())
             writer.line()
         for statement in program:
             self.stmt(writer, statement)
         return writer.text()
+
+    def uses_guard(self, program):
+        from ..ir import walk
+
+        guard_aliases = {alias for alias, path in self.aliases.items()
+                         if path == "core/guard"}
+        if not guard_aliases:
+            return False
+        for node in walk(program):
+            if (isinstance(node, dict) and node.get("k") == "call"
+                    and node["callee"].get("k") == "attr"
+                    and node["callee"]["obj"].get("k") == "var"
+                    and node["callee"]["obj"]["name"] in guard_aliases):
+                return True
+        return False
 
     # ---- statements ---------------------------------------------------
 
@@ -325,7 +382,7 @@ class LuaBackend(Backend):
         if kind == "bin":
             return self.binary(node, parent)
         if kind == "un":
-            if node["op"] == "not":
+            if node["op"] in ("not", "!"):
                 return "not __truthy(%s)" % self.expr(node["e"])
             return "-" + self.expr(node["e"], 9)
         if kind == "index":

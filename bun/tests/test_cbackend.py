@@ -1873,3 +1873,27 @@ def test_the_backend_formats_floats_and_signed_ints_without_double_minus(capfd):
         "-***42\n"
         "-00042\n"
     )
+
+
+@needs_compiler
+def test_the_backend_div_utf8_shadow_del_and_builtins(capfd):
+    source = (
+        'print(7 div 2, -7 div 2)\n'
+        'var chars = []\n'
+        'for ch in "नa" { chars.push(ch) }\n'
+        'print(chars)\n'
+        'print("नमस्ते".index_of("ते"), "ab".replace("", "-"))\n'
+        'let x = 1\n'
+        'fn inner() {\n'
+        '    let x = 2\n'
+        '    del x\n'
+        '    return x\n'
+        '}\n'
+        'print(inner())\n'
+        'print(getenv_or("__BUN_MISSING_ENV__", "fallback"))\n'
+        'let m = mutex()\n'
+        'lock(m)\n'
+        'unlock(m)\n'
+        'print("mutex ok")\n'
+    )
+    assert _run_c(source, capfd=capfd) == _run_vm(source, capfd=capfd)
