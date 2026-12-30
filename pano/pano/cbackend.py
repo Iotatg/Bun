@@ -754,10 +754,11 @@ class CEmitter:
         lines.append("    }")
         lines.append("    loading = 1;")
         lines.append("    cache = pano_module_new();")
+        lines.append("    PanoModule *prev_module = pano_current_module;")
         lines.append("    pano_current_module = cache;")
         lines.append("    %s(pano_env_new(pano_globals_env), NULL, 0, "
                      "pano_null_value());" % body)
-        lines.append("    pano_current_module = NULL;")
+        lines.append("    pano_current_module = prev_module;")
         lines.append("    loading = 0;")
         lines.append("    return cache;")
         lines.append("}")
