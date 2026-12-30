@@ -142,20 +142,141 @@ def cmd_changelog(args):
 # fmt
 # ---------------------------------------------------------------------------
 
+_FMT_OPS = (
+    "<<=", ">>=",
+    "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=",
+    "&=", "|=", "^=", "=>", "->", "??", "++", "--", "**",
+    "=",
+)
+
+
+def _format_code_line(line):
+    """Normalize operator and comma spacing on a single code line outside strings/comments."""
+    out = []
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        # Triple-quoted string: keep verbatim.
+        if ch in ('"', "'") and line[i:i + 3] == ch * 3:
+            end = line.find(ch * 3, i + 3)
+            if end < 0:
+                out.append(line[i:])
+                break
+            out.append(line[i:end + 3])
+            i = end + 3
+            continue
+        # Line comments: keep verbatim to end of line.
+        if ch == "#" or (ch == "/" and i + 1 < n and line[i + 1] == "/"):
+            if out and out[-1] not in (" ", "\t", ""):
+                out.append(" ")
+            out.append(line[i:].rstrip())
+            break
+        # Strings & f-strings: keep verbatim.
+        if ch in ('"', "'"):
+            quote = ch
+            j = i + 1
+            while j < n:
+                if line[j] == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if line[j] == quote:
+                    j += 1
+                    break
+                j += 1
+            out.append(line[i:j])
+            i = j
+            continue
+        # Comma: no space before, single space after (unless end of line or closer).
+        if ch == ",":
+            while out and out[-1] == " ":
+                out.pop()
+            out.append(",")
+            j = i + 1
+            while j < n and line[j] == " ":
+                j += 1
+            if j < n and line[j] not in (")", "]", "}"):
+                out.append(" ")
+            i = j
+            continue
+        # Multi-character and assignment operators.
+        matched = None
+        for op in _FMT_OPS:
+            if line.startswith(op, i):
+                # Do not rewrite `=` when part of a compound operator already matched.
+                matched = op
+                break
+        if matched is not None:
+            if matched in ("++", "--"):
+                out.append(matched)
+                i += len(matched)
+                continue
+            if matched == "**":
+                while out and out[-1] == " ":
+                    out.pop()
+                out.append(" ** ")
+                i += 2
+                while i < n and line[i] == " ":
+                    i += 1
+                continue
+            # Preserve tight unary or default? Single space around binary/assign ops.
+            while out and out[-1] == " ":
+                out.pop()
+            if out and out[-1] not in ("(", "[", "{"):
+                out.append(" ")
+            out.append(matched)
+            i += len(matched)
+            while i < n and line[i] == " ":
+                i += 1
+            if i < n and line[i] not in (")", "]", "}", ","):
+                out.append(" ")
+            continue
+        if ch in (" ", "\t"):
+            if out and out[-1] != " ":
+                out.append(" ")
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out).rstrip()
+
+
 def _normalize(source):
-    """A conservative, deterministic formatter: indentation + trailing space."""
+    """A token-aware, deterministic, idempotent Bun formatter."""
     lines = source.replace("\r\n", "\n").split("\n")
     out = []
     depth = 0
+    in_triple = None
+    blanks = 0
     for raw in lines:
+        if in_triple is not None:
+            out.append(raw)
+            if in_triple in raw:
+                in_triple = None
+            continue
         stripped = raw.strip()
         if not stripped:
-            out.append("")
+            blanks += 1
+            if blanks <= 2:
+                out.append("")
             continue
+        blanks = 0
+        # Preserve `#lang:` directives and standalone comments untouched in content.
+        if stripped.startswith("#") or stripped.startswith("//"):
+            closing = False
+            indent = max(0, depth)
+            out.append(" " * (4 * indent) + stripped)
+            continue
+        # Detect opening triple-quoted string that does not close on the same line.
         code = _strip_strings(stripped)
+        formatted = _format_code_line(stripped)
         closing = code.startswith("}") or code.startswith("]")
         indent = max(0, depth - (1 if closing else 0))
-        out.append(" " * (4 * indent) + stripped)
+        out.append(" " * (4 * indent) + formatted)
+        for q in ('"""', "'''"):
+            if stripped.count(q) % 2 == 1:
+                in_triple = q
+                break
         depth = max(0, depth + code.count("{") + code.count("[")
                     - code.count("}") - code.count("]"))
     return "\n".join(out).rstrip("\n") + "\n"

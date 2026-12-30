@@ -1,0 +1,109 @@
+// lib/bun/compat/node_path.bun — POSIX path compatibility layer for `node:path`.
+
+export let sep = "/"
+export let delimiter = ":"
+
+export fn isAbsolute(p) {
+    return str(p).starts_with("/")
+}
+
+export fn normalize(p) {
+    let text = str(p)
+    if text == "" { return "." }
+    let absolute = text.starts_with("/")
+    var stack = []
+    for part in text.split("/") {
+        if part == "" or part == "." {
+            continue
+        }
+        if part == ".." {
+            if len(stack) > 0 and stack[len(stack) - 1] != ".." {
+                stack.pop()
+            } else if not absolute {
+                stack.push("..")
+            }
+        } else {
+            stack.push(part)
+        }
+    }
+    let joined = stack.join("/")
+    if absolute { return "/" + joined }
+    if joined == "" { return "." }
+    return joined
+}
+
+export fn join(*parts) {
+    var non_empty = []
+    for p in parts {
+        let s = str(p)
+        if s != "" { non_empty.push(s) }
+    }
+    if len(non_empty) == 0 { return "." }
+    return normalize(non_empty.join("/"))
+}
+
+export fn resolve(*parts) {
+    var acc = ""
+    var i = len(parts) - 1
+    while i >= 0 {
+        let s = str(parts[i])
+        if s != "" {
+            if acc == "" { acc = s } else { acc = s + "/" + acc }
+            if s.starts_with("/") { break }
+        }
+        i -= 1
+    }
+    if not acc.starts_with("/") { acc = "/" + acc }
+    return normalize(acc)
+}
+
+export fn dirname(p) {
+    let text = str(p)
+    if text == "" { return "." }
+    var end = len(text)
+    while end > 1 and text[end - 1] == "/" {
+        end -= 1
+    }
+    let trimmed = text.slice(0, end)
+    var slash = -1
+    var i = 0
+    while i < len(trimmed) {
+        if trimmed[i] == "/" { slash = i }
+        i += 1
+    }
+    if slash < 0 { return "." }
+    if slash == 0 { return "/" }
+    return trimmed.slice(0, slash)
+}
+
+export fn basename(p, ext = "") {
+    let text = str(p)
+    var end = len(text)
+    while end > 1 and text[end - 1] == "/" {
+        end -= 1
+    }
+    let trimmed = text.slice(0, end)
+    var slash = -1
+    var i = 0
+    while i < len(trimmed) {
+        if trimmed[i] == "/" { slash = i }
+        i += 1
+    }
+    let base = match slash >= 0 { true => trimmed.slice(slash + 1, len(trimmed)), false => trimmed }
+    if ext != "" and base.ends_with(ext) and len(base) > len(ext) {
+        return base.slice(0, len(base) - len(ext))
+    }
+    return base
+}
+
+export fn extname(p) {
+    let base = basename(p)
+    var dot = -1
+    var i = 0
+    while i < len(base) {
+        if base[i] == "." { dot = i }
+        i += 1
+    }
+    if dot <= 0 { return "" }
+    return base.slice(dot, len(base))
+}

@@ -382,7 +382,7 @@ def slice_indices(length, start, stop, step):
 
 def slice_value(obj, start, stop, step):
     """Return `obj[start:stop:step]` with Python slicing semantics."""
-    if not isinstance(obj, (list, str)):
+    if not isinstance(obj, (list, str, BunBytes)):
         raise BunRuntimeError("value is not sliceable")
     for name, value in (("start", start), ("stop", stop), ("step", step)):
         if value is None:
@@ -391,6 +391,10 @@ def slice_value(obj, start, stop, step):
             raise BunRuntimeError("slice %s must be an integer" % name)
     if step is not None and step == 0:
         raise BunRuntimeError("slice step cannot be zero")
+    if isinstance(obj, BunBytes):
+        if step is None or step == 1:
+            return BunBytes(obj.data[start:stop:step])
+        return BunBytes(bytes(obj.data[start:stop:step]))
     first, last, stride = slice_indices(len(obj), start, stop, step)
     positions = list(range(first, last, stride))
     if isinstance(obj, str):

@@ -94,6 +94,11 @@ SUPPORTED_BUILTINS = frozenset([
     "bytes_slice", "bytes_append",
     "fail_with", "fail_with_message", "error_code", "error_message",
     "is_error",
+    "json_parse", "json_stringify",
+    "hex_encode", "hex_decode",
+    "base64_encode", "base64_decode",
+    "base64url_encode", "base64url_decode",
+    "timing_safe_equal", "url_encode", "url_decode",
     "__method",
 ])
 

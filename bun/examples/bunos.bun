@@ -1,0 +1,52 @@
+// examples/bunos.bun — Bootable BunOS userspace microkernel & shell demo.
+//
+// Uses named imports so it runs identically on tree, vm, register,
+// register+tier, AND compiles to a single native binary via `bun build`.
+
+import { os_new, shell_exec, idt_register, idt_raise, pipe_new, pipe_write, pipe_read } from "bun:os"
+import { elf64_header, elf64_parse, tar_pack, tar_unpack } from "bun:sys"
+
+let kernel = os_new(32)
+on leave {
+    print("BunOS halted cleanly.")
+}
+
+print("Booting " + kernel["name"] + " " + kernel["version"])
+print(shell_exec(kernel, "uname")["ok"])
+print(shell_exec(kernel, "cat /etc/motd")["ok"])
+
+// Interrupt table demo.
+idt_register(kernel["idt"], 14, fn(addr) {
+    return "page_fault@" + str(addr)
+})
+print("irq14: " + idt_raise(kernel["idt"], 14, 4096)["ok"])
+
+// Shell filesystem + process lifecycle.
+shell_exec(kernel, "mkdir /home/asha")
+shell_exec(kernel, "write /home/asha/hello.txt hello from BunOS")
+print("cat: " + shell_exec(kernel, "cat /home/asha/hello.txt")["ok"])
+print("stat: " + shell_exec(kernel, "stat /home/asha/hello.txt")["ok"])
+print("ls /home/asha: " + shell_exec(kernel, "ls /home/asha")["ok"])
+
+print(shell_exec(kernel, "spawn init 10 2")["ok"])
+print(shell_exec(kernel, "spawn worker 5 1")["ok"])
+print(shell_exec(kernel, "tick")["ok"])
+print(shell_exec(kernel, "tick")["ok"])
+print("mem: " + shell_exec(kernel, "mem")["ok"])
+print(shell_exec(kernel, "kill 2 SIGTERM")["ok"])
+print("mem after kill: " + shell_exec(kernel, "mem")["ok"])
+
+// IPC ring-buffer pipe.
+let pipe = pipe_new(4)
+pipe_write(pipe, "msg-1")
+pipe_write(pipe, "msg-2")
+print("pipe: " + pipe_read(pipe)["ok"] + "," + pipe_read(pipe)["ok"])
+
+// Binary ELF64 + TAR round-trip via bun:sys.
+let hdr = elf64_header(4198400)
+let elf = elf64_parse(hdr)["ok"]
+print("elf64: machine=" + str(elf["machine"]) + " entry=" + str(elf["entry"]))
+
+let tar = tar_pack([{"name": "motd.txt", "data": "BunOS"}])
+let unpacked = tar_unpack(tar)["ok"]
+print("tar: " + unpacked[0]["name"] + "=" + utf8_string(unpacked[0]["data"]))

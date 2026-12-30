@@ -51,9 +51,11 @@ def _len(args):
     value = args[0]
     if isinstance(value, (str, list)):
         return len(value)
+    if isinstance(value, BunBytes):
+        return len(value.data)
     if isinstance(value, BunDict):
         return len(value)
-    raise BunRuntimeError("len() expects a string, a list or a dict")
+    raise BunRuntimeError("len() expects a string, a list, bytes or a dict")
 
 
 def _range(args):
@@ -926,6 +928,8 @@ def _as_bytes(value, name):
         return value.encode("utf-8")
     if isinstance(value, (bytes, bytearray)):
         return bytes(value)
+    if isinstance(value, BunBytes):
+        return bytes(value.data)
     if isinstance(value, list):
         out = bytearray()
         for item in value:
@@ -935,7 +939,7 @@ def _as_bytes(value, name):
                 raise BunRuntimeError("%s expects byte values between 0 and 255" % name)
             out.append(item)
         return bytes(out)
-    raise BunRuntimeError("%s expects a string or a list of bytes" % name)
+    raise BunRuntimeError("%s expects a string, bytes or a list of bytes" % name)
 
 
 def _sha256(args):

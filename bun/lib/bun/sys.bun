@@ -1,0 +1,337 @@
+// lib/bun/sys.bun — Systems binary helpers, ELF64 headers, checksums & TAR.
+//
+// Pure Bun using byte lists (0..255) so every function runs identically on
+// tree, vm, register, register+tier, and native C (`bun build`).
+
+// ---------------------------------------------------------------- endianness
+
+fn byte_at(n, shift) {
+    var v = n
+    var i = 0
+    while i < shift {
+        v = v div 256
+        i += 1
+    }
+    return v % 256
+}
+
+export fn u16_le(n) {
+    return [byte_at(n, 0), byte_at(n, 1)]
+}
+
+export fn read_u16_le(bs, off = 0) {
+    return bs[off] + bs[off + 1] * 256
+}
+
+export fn u32_le(n) {
+    return [byte_at(n, 0), byte_at(n, 1), byte_at(n, 2), byte_at(n, 3)]
+}
+
+export fn read_u32_le(bs, off = 0) {
+    return bs[off] + bs[off + 1] * 256 + bs[off + 2] * 65536
+           + bs[off + 3] * 16777216
+}
+
+export fn u64_le(n) {
+    var out = []
+    var v = n
+    var i = 0
+    while i < 8 {
+        out.push(v % 256)
+        v = v div 256
+        i += 1
+    }
+    return out
+}
+
+export fn read_u64_le(bs, off = 0) {
+    var val = 0
+    var mult = 1
+    var i = 0
+    while i < 8 {
+        if i == 7 and bs[off + i] > 127 {
+            throw "read_u64_le: value exceeds signed 64-bit integer range"
+        }
+        val = val + bs[off + i] * mult
+        if i < 7 { mult = mult * 256 }
+        i += 1
+    }
+    return val
+}
+
+export fn u16_be(n) {
+    return [byte_at(n, 1), byte_at(n, 0)]
+}
+
+export fn read_u16_be(bs, off = 0) {
+    return bs[off] * 256 + bs[off + 1]
+}
+
+export fn u32_be(n) {
+    return [byte_at(n, 3), byte_at(n, 2), byte_at(n, 1), byte_at(n, 0)]
+}
+
+export fn read_u32_be(bs, off = 0) {
+    return bs[off] * 16777216 + bs[off + 1] * 65536
+           + bs[off + 2] * 256 + bs[off + 3]
+}
+
+// ---------------------------------------------------------------- buffers
+
+export fn pad_bytes(bs, size, fill = 0) {
+    var out = []
+    var i = 0
+    while i < len(bs) and i < size {
+        out.push(bs[i])
+        i += 1
+    }
+    while len(out) < size {
+        out.push(fill)
+    }
+    return out
+}
+
+export fn ascii_bytes_fixed(text, size) {
+    let raw = utf8_bytes(str(text))
+    return pad_bytes(raw, size, 0)
+}
+
+export fn read_cstr(bs, off = 0, max_len = 256) {
+    var out = []
+    var i = 0
+    while i < max_len and off + i < len(bs) {
+        let b = bs[off + i]
+        if b == 0 { break }
+        out.push(b)
+        i += 1
+    }
+    return utf8_string(out)
+}
+
+export fn bytes_eq(a, b) {
+    if len(a) != len(b) { return false }
+    var i = 0
+    while i < len(a) {
+        if a[i] != b[i] { return false }
+        i += 1
+    }
+    return true
+}
+
+fn push_all(dst, src) {
+    for b in src {
+        dst.push(b)
+    }
+}
+
+// ---------------------------------------------------------------- checksums
+
+// 16-bit one's complement checksum (RFC 1071 style).
+export fn checksum16(bs) {
+    var total = 0
+    var i = 0
+    while i < len(bs) {
+        var hi = bs[i]
+        var lo = 0
+        if i + 1 < len(bs) { lo = bs[i + 1] }
+        total = total + (hi * 256 + lo)
+        i += 2
+    }
+    while total >= 65536 {
+        total = (total % 65536) + (total div 65536)
+    }
+    return 65535 - total
+}
+
+// Fletcher-32 checksum over byte list.
+export fn fletcher32(bs) {
+    var s1 = 0
+    var s2 = 0
+    for b in bs {
+        s1 = (s1 + b) % 65535
+        s2 = (s2 + s1) % 65535
+    }
+    return s2 * 65536 + s1
+}
+
+export fn xor_fold(bs) {
+    var acc = 0
+    for b in bs {
+        acc = acc ^ b
+    }
+    return acc
+}
+
+// ---------------------------------------------------------------- ELF64
+
+// Build a minimal 64-byte x86-64 little-endian ELF64 header.
+export fn elf64_header(entry, phoff = 64, shoff = 0, machine = 62, etype = 2) {
+    var out = [127, 69, 76, 70, 2, 1, 1, 0]
+    push_all(out, pad_bytes([], 8, 0))         // e_ident padding
+    push_all(out, u16_le(etype))               // e_type (2 = ET_EXEC)
+    push_all(out, u16_le(machine))             // e_machine (62 = EM_X86_64)
+    push_all(out, u32_le(1))                   // e_version
+    push_all(out, u64_le(entry))               // e_entry
+    push_all(out, u64_le(phoff))               // e_phoff
+    push_all(out, u64_le(shoff))               // e_shoff
+    push_all(out, u32_le(0))                   // e_flags
+    push_all(out, u16_le(64))                  // e_ehsize
+    push_all(out, u16_le(56))                  // e_phentsize
+    push_all(out, u16_le(1))                   // e_phnum
+    push_all(out, u16_le(64))                  // e_shentsize
+    push_all(out, u16_le(0))                   // e_shnum
+    push_all(out, u16_le(0))                   // e_shstrndx
+    return out
+}
+
+// Parse and validate an ELF64 header.
+export fn elf64_parse(bs) {
+    if len(bs) < 64 {
+        return Err("elf64_parse: header shorter than 64 bytes")
+    }
+    if bs[0] != 127 or bs[1] != 69 or bs[2] != 76 or bs[3] != 70 {
+        return Err("elf64_parse: invalid ELF magic")
+    }
+    if bs[4] != 2 {
+        return Err("elf64_parse: only ELF64 (class 2) supported")
+    }
+    if bs[5] != 1 {
+        return Err("elf64_parse: only little-endian ELF64 supported")
+    }
+    return Ok({
+        "class": bs[4],
+        "endian": bs[5],
+        "type": read_u16_le(bs, 16),
+        "machine": read_u16_le(bs, 18),
+        "entry": read_u64_le(bs, 24),
+        "phoff": read_u64_le(bs, 32),
+        "shoff": read_u64_le(bs, 40),
+        "ehsize": read_u16_le(bs, 52)
+    })
+}
+
+// ---------------------------------------------------------------- TAR (USTAR)
+
+fn to_octal_fixed(n, width) {
+    var digits = []
+    var v = n
+    if v == 0 {
+        digits.push("0")
+    } else {
+        while v > 0 {
+            digits.push(str(v % 8))
+            v = v div 8
+        }
+        digits = digits.reverse()
+    }
+    var text = digits.join("")
+    while len(text) < width {
+        text = "0" + text
+    }
+    return text
+}
+
+fn parse_octal(text) {
+    let s = str(text).trim()
+    if s == "" { return 0 }
+    var val = 0
+    var i = 0
+    while i < len(s) {
+        let ch = s[i]
+        if ch < "0" or ch > "7" { break }
+        val = val * 8 + (ord(ch) - 48)
+        i += 1
+    }
+    return val
+}
+
+fn sum_bytes(bs) {
+    var total = 0
+    for b in bs {
+        total = total + b
+    }
+    return total
+}
+
+fn as_byte_list(data) {
+    if type_of(data) == "string" {
+        return utf8_bytes(data)
+    }
+    return data
+}
+
+// Pack [{"name": "...", "data": "..." | [bytes]}] into a USTAR TAR byte list.
+export fn tar_pack(entries) {
+    var archive = []
+    for entry in entries {
+        let name = str(entry["name"])
+        let payload = as_byte_list(entry["data"])
+        let size = len(payload)
+
+        var hdr = []
+        push_all(hdr, ascii_bytes_fixed(name, 100))         // 0..99 name
+        push_all(hdr, ascii_bytes_fixed("0000644", 8))      // 100..107 mode
+        push_all(hdr, ascii_bytes_fixed("0000000", 8))      // 108..115 uid
+        push_all(hdr, ascii_bytes_fixed("0000000", 8))      // 116..123 gid
+        push_all(hdr, ascii_bytes_fixed(to_octal_fixed(size, 11), 12)) // 124..135 size
+        push_all(hdr, ascii_bytes_fixed("00000000000", 12)) // 136..147 mtime
+        push_all(hdr, pad_bytes([], 8, 32))                 // 148..155 chksum spaces
+        hdr.push(48)                                        // 156 typeflag '0'
+        push_all(hdr, pad_bytes([], 100, 0))                // 157..256 linkname
+        push_all(hdr, ascii_bytes_fixed("ustar", 6))        // 257..262 magic
+        push_all(hdr, [48, 48])                             // 263..264 version '00'
+        hdr = pad_bytes(hdr, 512, 0)
+
+        let csum = sum_bytes(hdr)
+        let csum_bytes = ascii_bytes_fixed(to_octal_fixed(csum, 6), 7)
+        var ci = 0
+        while ci < 7 {
+            hdr[148 + ci] = csum_bytes[ci]
+            ci += 1
+        }
+        hdr[155] = 32
+
+        push_all(archive, hdr)
+        push_all(archive, payload)
+        let rem = size % 512
+        if rem != 0 {
+            push_all(archive, pad_bytes([], 512 - rem, 0))
+        }
+    }
+    push_all(archive, pad_bytes([], 1024, 0))
+    return archive
+}
+
+// Unpack a USTAR TAR byte list, verifying every header checksum.
+export fn tar_unpack(bs) {
+    var out = []
+    var off = 0
+    while off + 512 <= len(bs) {
+        let hdr = bytes_slice(bs, off, off + 512)
+        if sum_bytes(hdr) == 0 {
+            return Ok(out)
+        }
+        let stored = parse_octal(read_cstr(hdr, 148, 8))
+        var check = pad_bytes(hdr, 512, 0)
+        var ci = 0
+        while ci < 8 {
+            check[148 + ci] = 32
+            ci += 1
+        }
+        let computed = sum_bytes(check)
+        if stored != computed {
+            return Err("tar_unpack: bad header checksum at offset " + str(off))
+        }
+        let name = read_cstr(hdr, 0, 100)
+        let size = parse_octal(read_cstr(hdr, 124, 12))
+        let data_start = off + 512
+        if data_start + size > len(bs) {
+            return Err("tar_unpack: truncated payload for '" + name + "'")
+        }
+        let data = bytes_slice(bs, data_start, data_start + size)
+        out.push({"name": name, "size": size, "data": data})
+        let blocks = (size + 511) div 512
+        off = data_start + blocks * 512
+    }
+    return Ok(out)
+}

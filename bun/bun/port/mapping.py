@@ -119,6 +119,8 @@ COMPAT_PACKAGES = {
     "effect": "bun:compat/effect",
     "vitest": "bun:compat/test",
     "bun:test": "bun:compat/test",
+    "node:path": "bun:compat/node_path",
+    "path": "bun:compat/node_path",
 }
 
 

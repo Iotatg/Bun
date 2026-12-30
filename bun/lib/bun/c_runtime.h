@@ -6092,6 +6092,656 @@ static BunValue bun_builtin_is_error(BunValue *args, int count) {
     return bun_bool_value(args[0].tag == BUN_ERROR);
 }
 
+/* ---- hex / base64 / base64url / timing_safe_equal / url_encode/decode ---- */
+
+static int bun_hex_nibble(unsigned char ch) {
+    if (ch >= '0' && ch <= '9') return (int)(ch - '0');
+    if (ch >= 'a' && ch <= 'f') return (int)(ch - 'a' + 10);
+    if (ch >= 'A' && ch <= 'F') return (int)(ch - 'A' + 10);
+    return -1;
+}
+
+static unsigned char *bun_extract_raw_bytes(BunValue value, const char *name,
+                                            size_t *out_len) {
+    if (value.tag == BUN_STR) {
+        *out_len = value.as.obj->len;
+        return (unsigned char *)value.as.obj->data;
+    }
+    if (value.tag == BUN_BYTES) {
+        *out_len = value.as.obj->len;
+        return (unsigned char *)value.as.obj->data;
+    }
+    if (value.tag == BUN_LIST) {
+        BunObj *list = value.as.obj;
+        unsigned char *buf = (unsigned char *)bun_alloc(list->count ? list->count : 1);
+        for (size_t i = 0; i < list->count; i++) {
+            BunValue item = list->items[i];
+            if (item.tag != BUN_INT) {
+                bun_throw("%s expects a list of byte values", name);
+            }
+            if (item.as.i < 0 || item.as.i > 255) {
+                bun_throw("%s expects byte values between 0 and 255", name);
+            }
+            buf[i] = (unsigned char)item.as.i;
+        }
+        *out_len = list->count;
+        return buf;
+    }
+    bun_throw("%s expects a string, bytes or a list of bytes", name);
+    return NULL;
+}
+
+static BunValue bun_builtin_hex_encode(BunValue *args, int count) {
+    static const char HEX[] = "0123456789abcdef";
+    if (count != 1) {
+        bun_throw("hex_encode() expects 1 argument(s), got %d", count);
+    }
+    size_t len = 0;
+    unsigned char *raw = bun_extract_raw_bytes(args[0], "hex_encode", &len);
+    char *out = (char *)bun_alloc(len * 2 + 1);
+    for (size_t i = 0; i < len; i++) {
+        out[i * 2] = HEX[(raw[i] >> 4) & 0x0F];
+        out[i * 2 + 1] = HEX[raw[i] & 0x0F];
+    }
+    out[len * 2] = '\0';
+    return bun_str_new(out, len * 2);
+}
+
+static BunValue bun_builtin_hex_decode(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("hex_decode() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("hex_decode() expects a string");
+    }
+    const char *src = args[0].as.obj->data;
+    size_t len = args[0].as.obj->len;
+    BunValue list = bun_list_new();
+    int pending = -1;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char ch = (unsigned char)src[i];
+        if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n') continue;
+        int v = bun_hex_nibble(ch);
+        if (v < 0) {
+            bun_throw("hex_decode() failed: non-hexadecimal number found");
+        }
+        if (pending < 0) {
+            pending = v;
+        } else {
+            bun_list_push(list.as.obj, bun_int_value((pending << 4) | v));
+            pending = -1;
+        }
+    }
+    if (pending >= 0) {
+        bun_throw("hex_decode() failed: odd number of hexadecimal digits");
+    }
+    return list;
+}
+
+static BunValue bun_b64_encode_impl(const unsigned char *raw, size_t len,
+                                    const char *alpha, int pad) {
+    size_t cap = ((len + 2) / 3) * 4 + 1;
+    char *out = (char *)bun_alloc(cap);
+    size_t pos = 0;
+    size_t i = 0;
+    while (i < len) {
+        unsigned int a = raw[i++];
+        int has_b = i < len;
+        unsigned int b = has_b ? raw[i++] : 0;
+        int has_c = i < len;
+        unsigned int c = has_c ? raw[i++] : 0;
+        unsigned int triple = (a << 16) | (b << 8) | c;
+        out[pos++] = alpha[(triple >> 18) & 63];
+        out[pos++] = alpha[(triple >> 12) & 63];
+        if (has_b) {
+            out[pos++] = alpha[(triple >> 6) & 63];
+        } else if (pad) {
+            out[pos++] = '=';
+        }
+        if (has_c) {
+            out[pos++] = alpha[triple & 63];
+        } else if (pad) {
+            out[pos++] = '=';
+        }
+    }
+    out[pos] = '\0';
+    return bun_str_new(out, pos);
+}
+
+static int bun_b64_val(unsigned char ch, int urlsafe) {
+    if (ch >= 'A' && ch <= 'Z') return (int)(ch - 'A');
+    if (ch >= 'a' && ch <= 'z') return (int)(ch - 'a' + 26);
+    if (ch >= '0' && ch <= '9') return (int)(ch - '0' + 52);
+    if (urlsafe) {
+        if (ch == '-') return 62;
+        if (ch == '_') return 63;
+    } else {
+        if (ch == '+') return 62;
+        if (ch == '/') return 63;
+    }
+    return -1;
+}
+
+static BunValue bun_b64_decode_impl(const char *src, size_t len, int urlsafe,
+                                    const char *name) {
+    BunValue list = bun_list_new();
+    int vals[4];
+    int n = 0;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char ch = (unsigned char)src[i];
+        if (ch == '=' || ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n') {
+            continue;
+        }
+        int v = bun_b64_val(ch, urlsafe);
+        if (v < 0) {
+            bun_throw("%s() failed: invalid base64 character", name);
+        }
+        vals[n++] = v;
+        if (n == 4) {
+            bun_list_push(list.as.obj, bun_int_value((vals[0] << 2) | (vals[1] >> 4)));
+            bun_list_push(list.as.obj, bun_int_value(((vals[1] & 15) << 4) | (vals[2] >> 2)));
+            bun_list_push(list.as.obj, bun_int_value(((vals[2] & 3) << 6) | vals[3]));
+            n = 0;
+        }
+    }
+    if (n == 1) {
+        bun_throw("%s() failed: invalid base64 length", name);
+    } else if (n == 2) {
+        bun_list_push(list.as.obj, bun_int_value((vals[0] << 2) | (vals[1] >> 4)));
+    } else if (n == 3) {
+        bun_list_push(list.as.obj, bun_int_value((vals[0] << 2) | (vals[1] >> 4)));
+        bun_list_push(list.as.obj, bun_int_value(((vals[1] & 15) << 4) | (vals[2] >> 2)));
+    }
+    return list;
+}
+
+static BunValue bun_builtin_base64_encode(BunValue *args, int count) {
+    static const char ALPHA[] =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    if (count != 1) {
+        bun_throw("base64_encode() expects 1 argument, got %d", count);
+    }
+    size_t len = 0;
+    unsigned char *raw = bun_extract_raw_bytes(args[0], "base64_encode()", &len);
+    return bun_b64_encode_impl(raw, len, ALPHA, 1);
+}
+
+static BunValue bun_builtin_base64_decode(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("base64_decode() expects 1 argument, got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("base64_decode() expects a string");
+    }
+    return bun_b64_decode_impl(args[0].as.obj->data, args[0].as.obj->len,
+                               0, "base64_decode");
+}
+
+static BunValue bun_builtin_base64url_encode(BunValue *args, int count) {
+    static const char ALPHA[] =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    if (count != 1) {
+        bun_throw("base64url_encode() expects 1 argument(s), got %d", count);
+    }
+    size_t len = 0;
+    unsigned char *raw = bun_extract_raw_bytes(args[0], "base64url_encode", &len);
+    return bun_b64_encode_impl(raw, len, ALPHA, 0);
+}
+
+static BunValue bun_builtin_base64url_decode(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("base64url_decode() expects 1 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("base64url_decode() expects a string");
+    }
+    return bun_b64_decode_impl(args[0].as.obj->data, args[0].as.obj->len,
+                               1, "base64url_decode");
+}
+
+static BunValue bun_builtin_timing_safe_equal(BunValue *args, int count) {
+    if (count != 2) {
+        bun_throw("timing_safe_equal() expects 2 argument(s), got %d", count);
+    }
+    if (args[0].tag != BUN_STR || args[1].tag != BUN_STR) {
+        bun_throw("timing_safe_equal() expects strings");
+    }
+    const unsigned char *a = (const unsigned char *)args[0].as.obj->data;
+    const unsigned char *b = (const unsigned char *)args[1].as.obj->data;
+    size_t la = args[0].as.obj->len;
+    size_t lb = args[1].as.obj->len;
+    volatile unsigned char diff = (unsigned char)(la != lb ? 1 : 0);
+    size_t n = la < lb ? la : lb;
+    for (size_t i = 0; i < n; i++) {
+        diff |= (unsigned char)(a[i] ^ b[i]);
+    }
+    return bun_bool_value(diff == 0);
+}
+
+static BunValue bun_builtin_url_encode(BunValue *args, int count) {
+    static const char HEX[] = "0123456789ABCDEF";
+    if (count != 1) {
+        bun_throw("url_encode() expects 1 argument, got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("url_encode() expects a string");
+    }
+    const unsigned char *src = (const unsigned char *)args[0].as.obj->data;
+    size_t len = args[0].as.obj->len;
+    char *out = (char *)bun_alloc(len * 3 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char ch = src[i];
+        int unreserved = ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')
+                          || (ch >= '0' && ch <= '9')
+                          || ch == '-' || ch == '_' || ch == '.' || ch == '~');
+        if (unreserved) {
+            out[pos++] = (char)ch;
+        } else {
+            out[pos++] = '%';
+            out[pos++] = HEX[(ch >> 4) & 0x0F];
+            out[pos++] = HEX[ch & 0x0F];
+        }
+    }
+    out[pos] = '\0';
+    return bun_str_new(out, pos);
+}
+
+static BunValue bun_builtin_url_decode(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("url_decode() expects 1 argument, got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("url_decode() expects a string");
+    }
+    const unsigned char *src = (const unsigned char *)args[0].as.obj->data;
+    size_t len = args[0].as.obj->len;
+    char *out = (char *)bun_alloc(len + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i < len; i++) {
+        if (src[i] == '%' && i + 2 < len) {
+            int hi = bun_hex_nibble(src[i + 1]);
+            int lo = bun_hex_nibble(src[i + 2]);
+            if (hi >= 0 && lo >= 0) {
+                out[pos++] = (char)((hi << 4) | lo);
+                i += 2;
+                continue;
+            }
+        }
+        out[pos++] = (char)src[i];
+    }
+    out[pos] = '\0';
+    return bun_str_new(out, pos);
+}
+
+/* ---- json_parse / json_stringify ---- */
+
+typedef struct BunJsonReader {
+    const char *src;
+    size_t len;
+    size_t pos;
+} BunJsonReader;
+
+static void bun_json_ws(BunJsonReader *r) {
+    while (r->pos < r->len) {
+        char ch = r->src[r->pos];
+        if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n') {
+            r->pos++;
+        } else {
+            break;
+        }
+    }
+}
+
+static unsigned int bun_json_hex4(BunJsonReader *r) {
+    if (r->pos + 4 > r->len) {
+        bun_throw("json_parse() failed: truncated unicode escape");
+    }
+    unsigned int code = 0;
+    for (int i = 0; i < 4; i++) {
+        int v = bun_hex_nibble((unsigned char)r->src[r->pos++]);
+        if (v < 0) {
+            bun_throw("json_parse() failed: invalid unicode escape");
+        }
+        code = (code << 4) | (unsigned int)v;
+    }
+    return code;
+}
+
+typedef struct BunJsonBuf {
+    char *data;
+    size_t len;
+    size_t cap;
+} BunJsonBuf;
+
+static void bun_jbuf_write(BunJsonBuf *buf, const char *src, size_t n) {
+    if (buf->len + n + 1 > buf->cap) {
+        size_t next = buf->cap ? buf->cap * 2 : 64;
+        while (next < buf->len + n + 1) next *= 2;
+        char *fresh = (char *)bun_alloc(next);
+        if (buf->data && buf->len) memcpy(fresh, buf->data, buf->len);
+        buf->data = fresh;
+        buf->cap = next;
+    }
+    memcpy(buf->data + buf->len, src, n);
+    buf->len += n;
+    buf->data[buf->len] = '\0';
+}
+
+static void bun_buf_append_utf8(BunJsonBuf *buf, unsigned int cp) {
+    char tmp[4];
+    if (cp <= 0x7F) {
+        tmp[0] = (char)cp;
+        bun_jbuf_write(buf, tmp, 1);
+    } else if (cp <= 0x7FF) {
+        tmp[0] = (char)(0xC0 | (cp >> 6));
+        tmp[1] = (char)(0x80 | (cp & 0x3F));
+        bun_jbuf_write(buf, tmp, 2);
+    } else if (cp <= 0xFFFF) {
+        tmp[0] = (char)(0xE0 | (cp >> 12));
+        tmp[1] = (char)(0x80 | ((cp >> 6) & 0x3F));
+        tmp[2] = (char)(0x80 | (cp & 0x3F));
+        bun_jbuf_write(buf, tmp, 3);
+    } else if (cp <= 0x10FFFF) {
+        tmp[0] = (char)(0xF0 | (cp >> 18));
+        tmp[1] = (char)(0x80 | ((cp >> 12) & 0x3F));
+        tmp[2] = (char)(0x80 | ((cp >> 6) & 0x3F));
+        tmp[3] = (char)(0x80 | (cp & 0x3F));
+        bun_jbuf_write(buf, tmp, 4);
+    }
+}
+
+static BunValue bun_json_read_string(BunJsonReader *r) {
+    if (r->pos >= r->len || r->src[r->pos] != '"') {
+        bun_throw("json_parse() failed: expected string");
+    }
+    r->pos++;
+    BunJsonBuf buf = {NULL, 0, 0};
+    while (r->pos < r->len) {
+        unsigned char ch = (unsigned char)r->src[r->pos++];
+        if (ch == '"') {
+            BunValue out = bun_str_new(buf.data ? buf.data : "", buf.len);
+            return out;
+        }
+        if (ch < 0x20) {
+            bun_throw("json_parse() failed: invalid control character in string");
+        }
+        if (ch == '\\') {
+            if (r->pos >= r->len) {
+                bun_throw("json_parse() failed: unterminated escape");
+            }
+            char esc = r->src[r->pos++];
+            switch (esc) {
+            case '"':  bun_jbuf_write(&buf, "\"", 1); break;
+            case '\\': bun_jbuf_write(&buf, "\\", 1); break;
+            case '/':  bun_jbuf_write(&buf, "/", 1); break;
+            case 'b':  bun_jbuf_write(&buf, "\b", 1); break;
+            case 'f':  bun_jbuf_write(&buf, "\f", 1); break;
+            case 'n':  bun_jbuf_write(&buf, "\n", 1); break;
+            case 'r':  bun_jbuf_write(&buf, "\r", 1); break;
+            case 't':  bun_jbuf_write(&buf, "\t", 1); break;
+            case 'u': {
+                unsigned int cp = bun_json_hex4(r);
+                if (cp >= 0xD800 && cp <= 0xDBFF) {
+                    if (r->pos + 2 <= r->len && r->src[r->pos] == '\\'
+                            && r->src[r->pos + 1] == 'u') {
+                        r->pos += 2;
+                        unsigned int lo = bun_json_hex4(r);
+                        if (lo >= 0xDC00 && lo <= 0xDFFF) {
+                            cp = 0x10000 + (((cp - 0xD800) << 10) | (lo - 0xDC00));
+                        }
+                    }
+                }
+                bun_buf_append_utf8(&buf, cp);
+                break;
+            }
+            default:
+                bun_throw("json_parse() failed: invalid escape sequence");
+            }
+        } else {
+            bun_jbuf_write(&buf, (const char *)&ch, 1);
+        }
+    }
+    bun_throw("json_parse() failed: unterminated string");
+    return bun_null_value();
+}
+
+static BunValue bun_json_read_value(BunJsonReader *r, int depth) {
+    if (depth > 512) {
+        bun_throw("json_parse() failed: nesting too deep");
+    }
+    bun_json_ws(r);
+    if (r->pos >= r->len) {
+        bun_throw("json_parse() failed: unexpected end of JSON input");
+    }
+    char ch = r->src[r->pos];
+    if (ch == '"') {
+        return bun_json_read_string(r);
+    }
+    if (ch == '{') {
+        r->pos++;
+        BunValue dict = bun_dict_new();
+        bun_json_ws(r);
+        if (r->pos < r->len && r->src[r->pos] == '}') {
+            r->pos++;
+            return dict;
+        }
+        for (;;) {
+            bun_json_ws(r);
+            BunValue key = bun_json_read_string(r);
+            bun_json_ws(r);
+            if (r->pos >= r->len || r->src[r->pos] != ':') {
+                bun_throw("json_parse() failed: expected ':' in object");
+            }
+            r->pos++;
+            BunValue val = bun_json_read_value(r, depth + 1);
+            bun_dict_set(dict.as.obj, key, val);
+            bun_json_ws(r);
+            if (r->pos < r->len && r->src[r->pos] == ',') {
+                r->pos++;
+                continue;
+            }
+            if (r->pos < r->len && r->src[r->pos] == '}') {
+                r->pos++;
+                return dict;
+            }
+            bun_throw("json_parse() failed: expected ',' or '}' in object");
+        }
+    }
+    if (ch == '[') {
+        r->pos++;
+        BunValue list = bun_list_new();
+        bun_json_ws(r);
+        if (r->pos < r->len && r->src[r->pos] == ']') {
+            r->pos++;
+            return list;
+        }
+        for (;;) {
+            BunValue val = bun_json_read_value(r, depth + 1);
+            bun_list_push(list.as.obj, val);
+            bun_json_ws(r);
+            if (r->pos < r->len && r->src[r->pos] == ',') {
+                r->pos++;
+                continue;
+            }
+            if (r->pos < r->len && r->src[r->pos] == ']') {
+                r->pos++;
+                return list;
+            }
+            bun_throw("json_parse() failed: expected ',' or ']' in array");
+        }
+    }
+    if (ch == 't' && r->pos + 4 <= r->len && memcmp(r->src + r->pos, "true", 4) == 0) {
+        r->pos += 4;
+        return bun_bool_value(1);
+    }
+    if (ch == 'f' && r->pos + 5 <= r->len && memcmp(r->src + r->pos, "false", 5) == 0) {
+        r->pos += 5;
+        return bun_bool_value(0);
+    }
+    if (ch == 'n' && r->pos + 4 <= r->len && memcmp(r->src + r->pos, "null", 4) == 0) {
+        r->pos += 4;
+        return bun_null_value();
+    }
+    if (ch == '-' || (ch >= '0' && ch <= '9')) {
+        size_t start = r->pos;
+        if (ch == '-') r->pos++;
+        if (r->pos >= r->len || !(r->src[r->pos] >= '0' && r->src[r->pos] <= '9')) {
+            bun_throw("json_parse() failed: invalid number");
+        }
+        if (r->src[r->pos] == '0') {
+            r->pos++;
+        } else {
+            while (r->pos < r->len && r->src[r->pos] >= '0' && r->src[r->pos] <= '9') {
+                r->pos++;
+            }
+        }
+        int is_float = 0;
+        if (r->pos < r->len && r->src[r->pos] == '.') {
+            is_float = 1;
+            r->pos++;
+            if (r->pos >= r->len || !(r->src[r->pos] >= '0' && r->src[r->pos] <= '9')) {
+                bun_throw("json_parse() failed: invalid fraction");
+            }
+            while (r->pos < r->len && r->src[r->pos] >= '0' && r->src[r->pos] <= '9') {
+                r->pos++;
+            }
+        }
+        if (r->pos < r->len && (r->src[r->pos] == 'e' || r->src[r->pos] == 'E')) {
+            is_float = 1;
+            r->pos++;
+            if (r->pos < r->len && (r->src[r->pos] == '+' || r->src[r->pos] == '-')) {
+                r->pos++;
+            }
+            if (r->pos >= r->len || !(r->src[r->pos] >= '0' && r->src[r->pos] <= '9')) {
+                bun_throw("json_parse() failed: invalid exponent");
+            }
+            while (r->pos < r->len && r->src[r->pos] >= '0' && r->src[r->pos] <= '9') {
+                r->pos++;
+            }
+        }
+        size_t nlen = r->pos - start;
+        char *tmp = (char *)bun_alloc(nlen + 1);
+        memcpy(tmp, r->src + start, nlen);
+        tmp[nlen] = '\0';
+        if (is_float) {
+            return bun_float_value(strtod(tmp, NULL));
+        }
+        errno = 0;
+        char *end = NULL;
+        long long parsed = strtoll(tmp, &end, 10);
+        if (errno == ERANGE) {
+            return bun_float_value(strtod(tmp, NULL));
+        }
+        return bun_int_value((int64_t)parsed);
+    }
+    bun_throw("json_parse() failed: unexpected token");
+    return bun_null_value();
+}
+
+static BunValue bun_builtin_json_parse(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("json_parse() expects 1 argument, got %d", count);
+    }
+    if (args[0].tag != BUN_STR) {
+        bun_throw("json_parse() expects a string");
+    }
+    BunJsonReader r = {args[0].as.obj->data, args[0].as.obj->len, 0};
+    BunValue value = bun_json_read_value(&r, 0);
+    bun_json_ws(&r);
+    if (r.pos != r.len) {
+        bun_throw("json_parse() failed: extra data after JSON value");
+    }
+    return value;
+}
+
+static void bun_json_write_str(BunJsonBuf *buf, const char *data, size_t len) {
+    static const char HEX[] = "0123456789abcdef";
+    bun_jbuf_write(buf, "\"", 1);
+    for (size_t i = 0; i < len; i++) {
+        unsigned char ch = (unsigned char)data[i];
+        switch (ch) {
+        case '"':  bun_jbuf_write(buf, "\\\"", 2); break;
+        case '\\': bun_jbuf_write(buf, "\\\\", 2); break;
+        case '\b': bun_jbuf_write(buf, "\\b", 2); break;
+        case '\f': bun_jbuf_write(buf, "\\f", 2); break;
+        case '\n': bun_jbuf_write(buf, "\\n", 2); break;
+        case '\r': bun_jbuf_write(buf, "\\r", 2); break;
+        case '\t': bun_jbuf_write(buf, "\\t", 2); break;
+        default:
+            if (ch < 0x20) {
+                char esc[6] = {'\\', 'u', '0', '0', HEX[(ch >> 4) & 15], HEX[ch & 15]};
+                bun_jbuf_write(buf, esc, 6);
+            } else {
+                bun_jbuf_write(buf, (const char *)&ch, 1);
+            }
+        }
+    }
+    bun_jbuf_write(buf, "\"", 1);
+}
+
+static void bun_json_write_value(BunJsonBuf *buf, BunValue value) {
+    switch (value.tag) {
+    case BUN_NULL:
+        bun_jbuf_write(buf, "null", 4);
+        return;
+    case BUN_BOOL:
+        if (value.as.b) bun_jbuf_write(buf, "true", 4);
+        else bun_jbuf_write(buf, "false", 5);
+        return;
+    case BUN_INT: {
+        char tmp[32];
+        int n = snprintf(tmp, sizeof(tmp), "%lld", (long long)value.as.i);
+        bun_jbuf_write(buf, tmp, (size_t)n);
+        return;
+    }
+    case BUN_FLOAT: {
+        char tmp[64];
+        bun_format_float(tmp, sizeof(tmp), value.as.f);
+        bun_jbuf_write(buf, tmp, strlen(tmp));
+        return;
+    }
+    case BUN_STR:
+        bun_json_write_str(buf, value.as.obj->data, value.as.obj->len);
+        return;
+    case BUN_LIST: {
+        BunObj *list = value.as.obj;
+        bun_jbuf_write(buf, "[", 1);
+        for (size_t i = 0; i < list->count; i++) {
+            if (i > 0) bun_jbuf_write(buf, ", ", 2);
+            bun_json_write_value(buf, list->items[i]);
+        }
+        bun_jbuf_write(buf, "]", 1);
+        return;
+    }
+    case BUN_DICT: {
+        BunObj *dict = value.as.obj;
+        bun_jbuf_write(buf, "{", 1);
+        for (size_t i = 0; i < dict->count; i++) {
+            if (i > 0) bun_jbuf_write(buf, ", ", 2);
+            const char *k = bun_stringify(dict->keys[i]);
+            bun_json_write_str(buf, k, strlen(k));
+            bun_jbuf_write(buf, ": ", 2);
+            bun_json_write_value(buf, dict->values[i]);
+        }
+        bun_jbuf_write(buf, "}", 1);
+        return;
+    }
+    default:
+        bun_throw("json_stringify() failed: value of type '%s' is not JSON serializable",
+                  bun_type_name(value));
+    }
+}
+
+static BunValue bun_builtin_json_stringify(BunValue *args, int count) {
+    if (count != 1) {
+        bun_throw("json_stringify() expects 1 argument, got %d", count);
+    }
+    BunJsonBuf buf = {NULL, 0, 0};
+    bun_json_write_value(&buf, args[0]);
+    return bun_str_new(buf.data ? buf.data : "", buf.len);
+}
+
 int main(int argc, char **argv) {
     bun_program_argc = argc;
     bun_program_argv = argv;
@@ -6173,6 +6823,17 @@ int main(int argc, char **argv) {
     bun_define_builtin(globals, "error_code", bun_builtin_error_code);
     bun_define_builtin(globals, "error_message", bun_builtin_error_message);
     bun_define_builtin(globals, "is_error", bun_builtin_is_error);
+    bun_define_builtin(globals, "json_parse", bun_builtin_json_parse);
+    bun_define_builtin(globals, "json_stringify", bun_builtin_json_stringify);
+    bun_define_builtin(globals, "hex_encode", bun_builtin_hex_encode);
+    bun_define_builtin(globals, "hex_decode", bun_builtin_hex_decode);
+    bun_define_builtin(globals, "base64_encode", bun_builtin_base64_encode);
+    bun_define_builtin(globals, "base64_decode", bun_builtin_base64_decode);
+    bun_define_builtin(globals, "base64url_encode", bun_builtin_base64url_encode);
+    bun_define_builtin(globals, "base64url_decode", bun_builtin_base64url_decode);
+    bun_define_builtin(globals, "timing_safe_equal", bun_builtin_timing_safe_equal);
+    bun_define_builtin(globals, "url_encode", bun_builtin_url_encode);
+    bun_define_builtin(globals, "url_decode", bun_builtin_url_decode);
     bun_arena_init_thread();
     BunValue result = bun_module_code(globals);
     (void)result;

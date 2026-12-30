@@ -883,3 +883,160 @@ export fn proxy(router: any, prefix: string, target: string) {
         return proxy_request(target, req)
     })
 }
+
+// ---------------------------------------------------------------------------
+// The hardening helpers
+// ---------------------------------------------------------------------------
+
+// Recommended production server defaults.
+export fn server_defaults() -> any {
+    return {
+        "read_timeout_sec": 15,
+        "write_timeout_sec": 15,
+        "max_body_bytes": 1048576,
+        "max_header_bytes": 16384
+    }
+}
+
+// Default hardened HTTP response headers.
+export fn security_headers() -> any {
+    return {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "X-XSS-Protection": "0"
+    }
+}
+
+// Return a copy of a response with extra headers merged in without mutating
+// the original response or header dictionaries. Existing headers whose names
+// match case-insensitively are replaced by the entries in extra.
+export fn with_headers(resp: any, extra: any) -> any {
+    let out = {}
+    for key in resp.keys() {
+        if key != "headers" {
+            out[key] = resp.get(key)
+        }
+    }
+    let extra_lower = {}
+    if extra != null {
+        for key in extra.keys() {
+            extra_lower[key.lower()] = true
+        }
+    }
+    let merged = {}
+    let existing = resp.get("headers")
+    if existing != null {
+        for key in existing.keys() {
+            if !extra_lower.has(key.lower()) {
+                merged[key] = existing.get(key)
+            }
+        }
+    }
+    if extra != null {
+        for key in extra.keys() {
+            merged[key] = extra.get(key)
+        }
+    }
+    out["headers"] = merged
+    return out
+}
+
+// Normalize a header value that may be a string or a list of strings.
+fn join_header_value(value: any) -> string {
+    if type_of(value) == "list" {
+        return value.join(", ")
+    }
+    return str(value)
+}
+
+// Build explicit CORS response headers.
+export fn cors_headers(
+    origin: string,
+    methods: any = "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    headers: any = "Content-Type, Authorization"
+) -> any {
+    let out = {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": join_header_value(methods),
+        "Access-Control-Allow-Headers": join_header_value(headers)
+    }
+    if origin != "*" {
+        out["Vary"] = "Origin"
+    }
+    return out
+}
+
+// Create a fixed-window per-key rate limiter.
+export fn rate_limiter(max_requests: int, window_sec: any) -> any {
+    return {
+        "max_requests": max_requests,
+        "window_sec": window_sec,
+        "buckets": {}
+    }
+}
+
+// Check and record a single request against a fixed-window rate limiter.
+// Returns {"allowed", "remaining", "reset_at"}.
+export fn rate_allow(limiter: any, key: any, now_ts: any) -> any {
+    let buckets = limiter["buckets"]
+    let max_req = limiter["max_requests"]
+    let window = limiter["window_sec"]
+    let bucket_key = str(key)
+    var reset_at = now_ts + window
+    if !buckets.has(bucket_key) or now_ts >= buckets.get(bucket_key)["reset_at"] {
+        if max_req <= 0 {
+            buckets[bucket_key] = { "count": 0, "reset_at": reset_at }
+            return { "allowed": false, "remaining": 0, "reset_at": reset_at }
+        }
+        buckets[bucket_key] = { "count": 1, "reset_at": reset_at }
+        return { "allowed": true, "remaining": max_req - 1, "reset_at": reset_at }
+    }
+    let entry = buckets.get(bucket_key)
+    reset_at = entry["reset_at"]
+    let count = entry["count"]
+    if count < max_req {
+        let next_count = count + 1
+        entry["count"] = next_count
+        buckets[bucket_key] = entry
+        return { "allowed": true, "remaining": max_req - next_count, "reset_at": reset_at }
+    }
+    return { "allowed": false, "remaining": 0, "reset_at": reset_at }
+}
+
+// Format a Server-Sent Events (SSE) frame cleanly.
+// Strips CR/LF from event and id fields and prefixes every data line.
+export fn sse_event(data: any, event: any = null, id: any = null) -> string {
+    var out = ""
+    if event != null and str(event) != "" {
+        let clean_event = str(event).replace("\r", "").replace("\n", "")
+        out = out + "event: " + clean_event + "\n"
+    }
+    if id != null and str(id) != "" {
+        let clean_id = str(id).replace("\r", "").replace("\n", "")
+        out = out + "id: " + clean_id + "\n"
+    }
+    let normalized = str(data).replace("\r\n", "\n").replace("\r", "\n")
+    for line in normalized.split("\n") {
+        out = out + "data: " + line + "\n"
+    }
+    return out + "\n"
+}
+
+// Enforce a maximum request body size measured in UTF-8 bytes.
+export fn check_body_limit(body: string, max_bytes: int) -> any {
+    if utf8_bytes(body).len() > max_bytes {
+        return Err({ "status": 413, "message": "request body too large" })
+    }
+    return Ok(body)
+}
+
+// Build a structured HTTP access log entry.
+export fn access_log_entry(method: string, path: string, status: int, duration_ms: any) -> any {
+    return {
+        "method": method.upper(),
+        "path": path,
+        "status": status,
+        "duration_ms": duration_ms
+    }
+}

@@ -1,0 +1,719 @@
+// lib/bun/os.bun — BunOS: a deterministic userspace microkernel library
+// written purely in Bun.
+//
+// Zero new keywords; uses only core Bun builtins so every program built on
+// bun:os runs identically on tree, vm, register, register+tier, and native C
+// (`bun build`).
+//
+// Subsystems:
+//   mem_*    bitmap page-frame allocator (physical memory)
+//   vfs_*    inode-based virtual filesystem with dirs, modes, and owners
+//   proc_*   priority round-robin PCB scheduler with signals & exit cleanup
+//   pipe_*   bounded FIFO IPC ring-buffer pipes
+//   idt_*    interrupt descriptor / handler vector table
+//   os_new   boot a unified BunOS kernel dict with standard directories
+//   shell_exec  POSIX-like command dispatcher against the live kernel
+
+// ---------------------------------------------------------------- helpers
+
+fn has_key(d, k) {
+    for x in d {
+        if x == k { return true }
+    }
+    return false
+}
+
+fn norm_path(raw) {
+    let text = str(raw).trim()
+    if text == "" { return "/" }
+    let parts = text.split("/")
+    var stack = []
+    for part in parts {
+        if part == "" or part == "." {
+            continue
+        }
+        if part == ".." {
+            if len(stack) > 0 { stack.pop() }
+        } else {
+            stack.push(part)
+        }
+    }
+    if len(stack) == 0 { return "/" }
+    return "/" + stack.join("/")
+}
+
+fn resolve_path(cwd, raw) {
+    let text = str(raw).trim()
+    if text.starts_with("/") {
+        return norm_path(text)
+    }
+    if cwd == "/" {
+        return norm_path("/" + text)
+    }
+    return norm_path(cwd + "/" + text)
+}
+
+fn parent_path(path) {
+    let p = norm_path(path)
+    if p == "/" { return "/" }
+    let parts = p.split("/")
+    if len(parts) <= 2 { return "/" }
+    parts.pop()
+    let joined = parts.join("/")
+    if joined == "" { return "/" }
+    return joined
+}
+
+fn base_name(path) {
+    let p = norm_path(path)
+    if p == "/" { return "/" }
+    let parts = p.split("/")
+    return parts[len(parts) - 1]
+}
+
+fn sorted_keys(d) {
+    var out = []
+    for k in d {
+        out.push(str(k))
+    }
+    out.sort()
+    return out
+}
+
+// ---------------------------------------------------------------- memory
+
+// Initialize a physical page-frame allocator.
+export fn mem_init(total_pages = 64, page_size = 4096) {
+    if total_pages <= 0 or page_size <= 0 {
+        throw "mem_init: total_pages and page_size must be positive"
+    }
+    var bitmap = []
+    var i = 0
+    while i < total_pages {
+        bitmap.push(0)
+        i += 1
+    }
+    return {
+        "total_pages": total_pages,
+        "page_size": page_size,
+        "bitmap": bitmap,
+        "allocs": 0,
+        "frees": 0
+    }
+}
+
+// Allocate `count` contiguous page frames.
+export fn mem_alloc(mem, count = 1) {
+    if count <= 0 { return Err("mem_alloc: count must be positive") }
+    let total = mem["total_pages"]
+    let bitmap = mem["bitmap"]
+    var run = 0
+    var start = 0
+    var i = 0
+    while i < total {
+        if bitmap[i] == 0 {
+            if run == 0 { start = i }
+            run += 1
+            if run == count {
+                var j = start
+                while j < start + count {
+                    bitmap[j] = 1
+                    j += 1
+                }
+                mem["allocs"] = mem["allocs"] + 1
+                return Ok({
+                    "start_page": start,
+                    "addr": start * mem["page_size"],
+                    "pages": count,
+                    "bytes": count * mem["page_size"]
+                })
+            }
+        } else {
+            run = 0
+        }
+        i += 1
+    }
+    return Err("out_of_memory")
+}
+
+// Free `count` contiguous page frames starting at `start_page`.
+export fn mem_free(mem, start_page, count = 1) {
+    let total = mem["total_pages"]
+    let bitmap = mem["bitmap"]
+    if count <= 0 or start_page < 0 or start_page + count > total {
+        return Err("mem_free: invalid page range")
+    }
+    var i = start_page
+    while i < start_page + count {
+        if bitmap[i] == 0 {
+            return Err("mem_free: double free at page " + str(i))
+        }
+        i += 1
+    }
+    i = start_page
+    while i < start_page + count {
+        bitmap[i] = 0
+        i += 1
+    }
+    mem["frees"] = mem["frees"] + 1
+    return Ok(count)
+}
+
+// Report memory usage statistics.
+export fn mem_stats(mem) {
+    var used = 0
+    for bit in mem["bitmap"] {
+        if bit != 0 { used += 1 }
+    }
+    let total = mem["total_pages"]
+    let ps = mem["page_size"]
+    return {
+        "total_pages": total,
+        "used_pages": used,
+        "free_pages": total - used,
+        "page_size": ps,
+        "total_bytes": total * ps,
+        "used_bytes": used * ps,
+        "allocs": mem["allocs"],
+        "frees": mem["frees"]
+    }
+}
+
+// ---------------------------------------------------------------- vfs
+
+fn new_inode(id, kind, mode, owner, content) {
+    var children = {}
+    if kind == "dir" { children = {} }
+    return {
+        "id": id,
+        "type": kind,
+        "mode": mode,
+        "owner": owner,
+        "content": content,
+        "children": children
+    }
+}
+
+// Initialize an inode-based virtual filesystem rooted at "/".
+export fn vfs_init() {
+    var inodes = {}
+    inodes["/"] = new_inode(1, "dir", "rwxr-xr-x", "root", "")
+    return {"next_inode": 2, "inodes": inodes}
+}
+
+export fn vfs_exists(vfs, path) {
+    return has_key(vfs["inodes"], norm_path(path))
+}
+
+export fn vfs_mkdir(vfs, path, mode = "rwxr-xr-x", owner = "root") {
+    let p = norm_path(path)
+    let inodes = vfs["inodes"]
+    if has_key(inodes, p) {
+        return Err("mkdir: '" + p + "' already exists")
+    }
+    let parent = parent_path(p)
+    if not has_key(inodes, parent) {
+        return Err("mkdir: parent '" + parent + "' does not exist")
+    }
+    let pnode = inodes[parent]
+    if pnode["type"] != "dir" {
+        return Err("mkdir: parent '" + parent + "' is not a directory")
+    }
+    let id = vfs["next_inode"]
+    vfs["next_inode"] = id + 1
+    inodes[p] = new_inode(id, "dir", mode, owner, "")
+    pnode["children"][base_name(p)] = id
+    return Ok(id)
+}
+
+export fn vfs_write(vfs, path, content, owner = "root") {
+    let p = norm_path(path)
+    if p == "/" { return Err("write: cannot overwrite root directory") }
+    let inodes = vfs["inodes"]
+    let text = str(content)
+    if has_key(inodes, p) {
+        let existing = inodes[p]
+        if existing["type"] == "dir" {
+            return Err("write: '" + p + "' is a directory")
+        }
+        existing["content"] = text
+        return Ok(len(text))
+    }
+    let parent = parent_path(p)
+    if not has_key(inodes, parent) {
+        return Err("write: parent '" + parent + "' does not exist")
+    }
+    let pnode = inodes[parent]
+    if pnode["type"] != "dir" {
+        return Err("write: parent '" + parent + "' is not a directory")
+    }
+    let id = vfs["next_inode"]
+    vfs["next_inode"] = id + 1
+    inodes[p] = new_inode(id, "file", "rw-r--r--", owner, text)
+    pnode["children"][base_name(p)] = id
+    return Ok(len(text))
+}
+
+export fn vfs_read(vfs, path) {
+    let p = norm_path(path)
+    let inodes = vfs["inodes"]
+    if not has_key(inodes, p) {
+        return Err("read: '" + p + "' not found")
+    }
+    let node = inodes[p]
+    if node["type"] != "file" {
+        return Err("read: '" + p + "' is a directory")
+    }
+    return Ok(node["content"])
+}
+
+export fn vfs_ls(vfs, path = "/") {
+    let p = norm_path(path)
+    let inodes = vfs["inodes"]
+    if not has_key(inodes, p) {
+        return Err("ls: '" + p + "' not found")
+    }
+    let node = inodes[p]
+    if node["type"] != "dir" {
+        return Ok([base_name(p)])
+    }
+    return Ok(sorted_keys(node["children"]))
+}
+
+export fn vfs_rm(vfs, path) {
+    let p = norm_path(path)
+    if p == "/" { return Err("rm: cannot remove root directory") }
+    let inodes = vfs["inodes"]
+    if not has_key(inodes, p) {
+        return Err("rm: '" + p + "' not found")
+    }
+    let node = inodes[p]
+    if node["type"] == "dir" and len(node["children"]) > 0 {
+        return Err("rm: directory '" + p + "' is not empty")
+    }
+    let parent = parent_path(p)
+    let pnode = inodes[parent]
+    pnode["children"].remove(base_name(p))
+    inodes.remove(p)
+    return Ok(p)
+}
+
+export fn vfs_stat(vfs, path) {
+    let p = norm_path(path)
+    let inodes = vfs["inodes"]
+    if not has_key(inodes, p) {
+        return Err("stat: '" + p + "' not found")
+    }
+    let node = inodes[p]
+    var size = len(node["content"])
+    if node["type"] == "dir" {
+        size = len(node["children"])
+    }
+    return Ok({
+        "inode": node["id"],
+        "type": node["type"],
+        "size": size,
+        "mode": node["mode"],
+        "owner": node["owner"],
+        "path": p
+    })
+}
+
+export fn vfs_chmod(vfs, path, mode) {
+    let p = norm_path(path)
+    let inodes = vfs["inodes"]
+    if not has_key(inodes, p) {
+        return Err("chmod: '" + p + "' not found")
+    }
+    inodes[p]["mode"] = str(mode)
+    return Ok(str(mode))
+}
+
+// ---------------------------------------------------------------- scheduler
+
+export fn sched_init() {
+    return {
+        "next_pid": 1,
+        "tick": 0,
+        "procs": {},
+        "order": [],
+        "current": null,
+        "last_index": -1
+    }
+}
+
+export fn proc_spawn(sched, name, priority = 1, pages = 1, parent_pid = 0, mem = null) {
+    var start_page = -1
+    var alloc_pages = 0
+    if mem != null and pages > 0 {
+        let alloc = mem_alloc(mem, pages)
+        if is_err(alloc) { return alloc }
+        start_page = alloc["ok"]["start_page"]
+        alloc_pages = pages
+    }
+    let pid = sched["next_pid"]
+    sched["next_pid"] = pid + 1
+    let key = str(pid)
+    let pcb = {
+        "pid": pid,
+        "name": str(name),
+        "state": "ready",
+        "priority": priority,
+        "cpu_ticks": 0,
+        "start_page": start_page,
+        "pages": alloc_pages,
+        "parent_pid": parent_pid,
+        "exit_code": null,
+        "signals": []
+    }
+    sched["procs"][key] = pcb
+    sched["order"].push(pid)
+    return Ok(pid)
+}
+
+export fn proc_signal(sched, pid, sig) {
+    let key = str(pid)
+    if not has_key(sched["procs"], key) {
+        return Err("signal: unknown pid " + key)
+    }
+    let pcb = sched["procs"][key]
+    if pcb["state"] == "exited" {
+        return Err("signal: pid " + key + " already exited")
+    }
+    let s = str(sig).upper()
+    pcb["signals"].push(s)
+    if s == "SIGKILL" or s == "SIGTERM" {
+        pcb["state"] = "terminated"
+        if sched["current"] == pid { sched["current"] = null }
+    } else if s == "SIGSTOP" {
+        pcb["state"] = "stopped"
+        if sched["current"] == pid { sched["current"] = null }
+    } else if s == "SIGCONT" and pcb["state"] == "stopped" {
+        pcb["state"] = "ready"
+    }
+    return Ok(s)
+}
+
+export fn proc_exit(sched, pid, code = 0, mem = null) {
+    let key = str(pid)
+    if not has_key(sched["procs"], key) {
+        return Err("exit: unknown pid " + key)
+    }
+    let pcb = sched["procs"][key]
+    if pcb["state"] == "exited" {
+        return Err("exit: pid " + key + " already exited")
+    }
+    if mem != null and pcb["start_page"] >= 0 and pcb["pages"] > 0 {
+        mem_free(mem, pcb["start_page"], pcb["pages"])
+        pcb["start_page"] = -1
+        pcb["pages"] = 0
+    }
+    pcb["state"] = "exited"
+    pcb["exit_code"] = code
+    if sched["current"] == pid { sched["current"] = null }
+    return Ok(code)
+}
+
+// Advance one scheduling tick: pick highest-priority ready process with
+// round-robin tie-breaking.
+export fn proc_tick(sched) {
+    let order = sched["order"]
+    let total = len(order)
+    if total == 0 {
+        sched["tick"] = sched["tick"] + 1
+        return null
+    }
+    var best_priority = -999999
+    var found = false
+    for pid in order {
+        let pcb = sched["procs"][str(pid)]
+        if pcb["state"] == "ready" or pcb["state"] == "running" {
+            if not found or pcb["priority"] > best_priority {
+                best_priority = pcb["priority"]
+                found = true
+            }
+        }
+    }
+    if not found {
+        sched["current"] = null
+        sched["tick"] = sched["tick"] + 1
+        return null
+    }
+    let prev = sched["current"]
+    if prev != null and has_key(sched["procs"], str(prev)) {
+        let p = sched["procs"][str(prev)]
+        if p["state"] == "running" { p["state"] = "ready" }
+    }
+    let start = (sched["last_index"] + 1) % total
+    var offset = 0
+    var chosen = null
+    var chosen_idx = start
+    while offset < total {
+        let idx = (start + offset) % total
+        let pid = order[idx]
+        let pcb = sched["procs"][str(pid)]
+        if (pcb["state"] == "ready" or pcb["state"] == "running")
+                and pcb["priority"] == best_priority {
+            chosen = pcb
+            chosen_idx = idx
+            break
+        }
+        offset += 1
+    }
+    if chosen == null { return null }
+    chosen["state"] = "running"
+    chosen["cpu_ticks"] = chosen["cpu_ticks"] + 1
+    sched["current"] = chosen["pid"]
+    sched["last_index"] = chosen_idx
+    sched["tick"] = sched["tick"] + 1
+    return {
+        "tick": sched["tick"],
+        "pid": chosen["pid"],
+        "name": chosen["name"],
+        "cpu_ticks": chosen["cpu_ticks"]
+    }
+}
+
+export fn proc_list(sched) {
+    var out = []
+    for pid in sched["order"] {
+        let pcb = sched["procs"][str(pid)]
+        out.push({
+            "pid": pcb["pid"],
+            "name": pcb["name"],
+            "state": pcb["state"],
+            "priority": pcb["priority"],
+            "cpu_ticks": pcb["cpu_ticks"],
+            "pages": pcb["pages"],
+            "parent_pid": pcb["parent_pid"],
+            "exit_code": pcb["exit_code"]
+        })
+    }
+    return out
+}
+
+// ---------------------------------------------------------------- pipes
+
+export fn pipe_new(capacity = 64) {
+    if capacity <= 0 { throw "pipe_new: capacity must be positive" }
+    return {"capacity": capacity, "buf": [], "closed": false}
+}
+
+export fn pipe_write(pipe, item) {
+    if pipe["closed"] { return Err("pipe_closed") }
+    if len(pipe["buf"]) >= pipe["capacity"] { return Err("pipe_full") }
+    pipe["buf"].push(item)
+    return Ok(len(pipe["buf"]))
+}
+
+export fn pipe_read(pipe) {
+    if len(pipe["buf"]) == 0 { return Err("pipe_empty") }
+    return Ok(pipe["buf"].shift())
+}
+
+export fn pipe_close(pipe) {
+    pipe["closed"] = true
+    return Ok(true)
+}
+
+// ---------------------------------------------------------------- idt
+
+export fn idt_new() {
+    return {"handlers": {}, "counts": {}, "last": {}}
+}
+
+export fn idt_register(idt, irq, handler) {
+    let key = str(irq)
+    idt["handlers"][key] = handler
+    if not has_key(idt["counts"], key) {
+        idt["counts"][key] = 0
+    }
+    return Ok(key)
+}
+
+export fn idt_raise(idt, irq, payload = null) {
+    let key = str(irq)
+    if not has_key(idt["handlers"], key) {
+        return Err("idt: unhandled irq " + key)
+    }
+    let handler = idt["handlers"][key]
+    idt["counts"][key] = idt["counts"][key] + 1
+    idt["last"][key] = payload
+    return Ok(handler(payload))
+}
+
+// ---------------------------------------------------------------- kernel & shell
+
+export fn os_new(total_pages = 64) {
+    let mem = mem_init(total_pages, 4096)
+    let vfs = vfs_init()
+    let sched = sched_init()
+    let idt = idt_new()
+    for dir in ["/bin", "/etc", "/home", "/root", "/tmp", "/proc"] {
+        vfs_mkdir(vfs, dir, "rwxr-xr-x", "root")
+    }
+    vfs_write(vfs, "/etc/hostname", "bunos", "root")
+    vfs_write(vfs, "/etc/motd", "Welcome to BunOS 0.1.0 (pure Bun microkernel)", "root")
+    return {
+        "name": "BunOS",
+        "version": "0.1.0",
+        "mem": mem,
+        "vfs": vfs,
+        "sched": sched,
+        "idt": idt,
+        "cwd": "/",
+        "env": {"USER": "root", "HOME": "/root", "SHELL": "/bin/bunsh"},
+        "boot_ok": true
+    }
+}
+
+fn split_words(line) {
+    var out = []
+    for part in str(line).trim().split(" ") {
+        if part != "" { out.push(part) }
+    }
+    return out
+}
+
+fn rest_after_args(words, start) {
+    var parts = []
+    var i = start
+    while i < len(words) {
+        parts.push(words[i])
+        i += 1
+    }
+    return parts.join(" ")
+}
+
+export fn shell_exec(kernel, line) {
+    let words = split_words(line)
+    if len(words) == 0 { return Ok("") }
+    let cmd = words[0]
+    let vfs = kernel["vfs"]
+    let sched = kernel["sched"]
+    let mem = kernel["mem"]
+
+    if cmd == "uname" {
+        return Ok(kernel["name"] + " " + kernel["version"] + " bun-userspace")
+    }
+    if cmd == "pwd" {
+        return Ok(kernel["cwd"])
+    }
+    if cmd == "cd" {
+        var target = kernel["env"]["HOME"]
+        if len(words) >= 2 { target = resolve_path(kernel["cwd"], words[1]) }
+        let st = vfs_stat(vfs, target)
+        if is_err(st) { return st }
+        if st["ok"]["type"] != "dir" {
+            return Err("cd: '" + target + "' is not a directory")
+        }
+        kernel["cwd"] = target
+        return Ok(target)
+    }
+    if cmd == "ls" {
+        var target = kernel["cwd"]
+        if len(words) >= 2 { target = resolve_path(kernel["cwd"], words[1]) }
+        let res = vfs_ls(vfs, target)
+        if is_err(res) { return res }
+        return Ok(res["ok"].join("  "))
+    }
+    if cmd == "mkdir" {
+        if len(words) < 2 { return Err("mkdir: missing path") }
+        let target = resolve_path(kernel["cwd"], words[1])
+        let res = vfs_mkdir(vfs, target)
+        if is_err(res) { return res }
+        return Ok(target)
+    }
+    if cmd == "write" {
+        if len(words) < 3 { return Err("write: usage: write <path> <text>") }
+        let target = resolve_path(kernel["cwd"], words[1])
+        let text = rest_after_args(words, 2)
+        let res = vfs_write(vfs, target, text, kernel["env"]["USER"])
+        if is_err(res) { return res }
+        return Ok(str(res["ok"]) + " bytes")
+    }
+    if cmd == "cat" {
+        if len(words) < 2 { return Err("cat: missing path") }
+        return vfs_read(vfs, resolve_path(kernel["cwd"], words[1]))
+    }
+    if cmd == "rm" {
+        if len(words) < 2 { return Err("rm: missing path") }
+        return vfs_rm(vfs, resolve_path(kernel["cwd"], words[1]))
+    }
+    if cmd == "stat" {
+        if len(words) < 2 { return Err("stat: missing path") }
+        let res = vfs_stat(vfs, resolve_path(kernel["cwd"], words[1]))
+        if is_err(res) { return res }
+        let s = res["ok"]
+        return Ok(s["type"] + " " + s["mode"] + " " + s["owner"]
+                  + " inode=" + str(s["inode"]) + " size=" + str(s["size"]))
+    }
+    if cmd == "chmod" {
+        if len(words) < 3 { return Err("chmod: usage: chmod <mode> <path>") }
+        return vfs_chmod(vfs, resolve_path(kernel["cwd"], words[2]), words[1])
+    }
+    if cmd == "ps" {
+        var lines = []
+        for p in proc_list(sched) {
+            lines.push(str(p["pid"]) + " " + p["name"] + " " + p["state"]
+                       + " pri=" + str(p["priority"]) + " cpu=" + str(p["cpu_ticks"]))
+        }
+        return Ok(lines.join("\n"))
+    }
+    if cmd == "spawn" {
+        if len(words) < 2 { return Err("spawn: missing process name") }
+        var pri = 1
+        var pages = 1
+        if len(words) >= 3 { pri = int(words[2]) }
+        if len(words) >= 4 { pages = int(words[3]) }
+        let res = proc_spawn(sched, words[1], pri, pages, 0, mem)
+        if is_err(res) { return res }
+        return Ok("pid=" + str(res["ok"]))
+    }
+    if cmd == "tick" {
+        let res = proc_tick(sched)
+        if res == null { return Ok("idle") }
+        return Ok("tick=" + str(res["tick"]) + " pid=" + str(res["pid"]) + " " + res["name"])
+    }
+    if cmd == "kill" {
+        if len(words) < 2 { return Err("kill: missing pid") }
+        let pid = int(words[1])
+        let sig = match len(words) >= 3 { true => words[2], false => "SIGTERM" }
+        let res = proc_signal(sched, pid, sig)
+        if is_err(res) { return res }
+        if sig.upper() == "SIGKILL" or sig.upper() == "SIGTERM" {
+            proc_exit(sched, pid, 137, mem)
+        }
+        return Ok(res["ok"])
+    }
+    if cmd == "mem" {
+        let st = mem_stats(mem)
+        return Ok("pages " + str(st["used_pages"]) + "/" + str(st["total_pages"])
+                  + " (" + str(st["used_bytes"]) + "/" + str(st["total_bytes"]) + " bytes)")
+    }
+    if cmd == "env" {
+        var lines = []
+        for k in sorted_keys(kernel["env"]) {
+            lines.push(k + "=" + str(kernel["env"][k]))
+        }
+        return Ok(lines.join("\n"))
+    }
+    if cmd == "export" {
+        if len(words) < 2 or not words[1].contains("=") {
+            return Err("export: usage: export KEY=VALUE")
+        }
+        let raw = words[1]
+        let eq = raw.index_of("=")
+        let k = raw.slice(0, eq)
+        let v = raw.slice(eq + 1, len(raw))
+        kernel["env"][k] = v
+        return Ok(k + "=" + v)
+    }
+    if cmd == "echo" {
+        return Ok(rest_after_args(words, 1))
+    }
+    if cmd == "help" {
+        return Ok("commands: uname pwd cd ls mkdir write cat rm stat chmod ps spawn tick kill mem env export echo help")
+    }
+    return Err("unknown command: " + cmd)
+}

@@ -9,7 +9,7 @@ from __future__ import annotations
 import importlib
 
 NAMES = ["bun", "python", "javascript", "typescript", "ruby", "php", "lua",
-         "go", "java"]
+         "go", "java", "rust"]
 
 _LABELS = {
     "bun": "Bun",
@@ -21,6 +21,7 @@ _LABELS = {
     "lua": "Lua 5.3",
     "go": "Go",
     "java": "Java 17",
+    "rust": "Rust",
 }
 
 
@@ -34,6 +35,8 @@ def get(name):
         name = "python"
     if name in ("golang",):
         name = "go"
+    if name in ("rs",):
+        name = "rust"
     if name not in NAMES:
         raise KeyError(name)
     module = importlib.import_module(".%s" % name, __name__)

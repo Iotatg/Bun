@@ -469,7 +469,18 @@ class Parser:
         """`let a = 1, b = 2;` is two bindings, in the order written."""
         keyword = self.next()
         out = []
+        mutable = keyword.value != "const"
         while True:
+            if self.at_punct("{"):
+                out.extend(self._object_destructure(mutable))
+                if self.accept(","):
+                    continue
+                break
+            if self.at_punct("["):
+                out.extend(self._array_destructure(mutable))
+                if self.accept(","):
+                    continue
+                break
             name = self.next()
             if name.kind != "ident":
                 self.refuse(name, "a destructuring pattern")
@@ -479,12 +490,109 @@ class Parser:
             if self.accept("="):
                 value = self.expression()
             out.append(ir.let(name.value, value if value is not None else ir.null(),
-                              mutable=keyword.value != "const"))
+                              mutable=mutable))
             if self.accept(","):
                 continue
             break
         self.accept(";")
         return out if len(out) > 1 else out[0]
+
+    def _with_default(self, expr, default):
+        if default is None:
+            return expr
+        self.counter += 1
+        tmp = "__defv_%d" % self.counter
+        return ir.call(
+            ir.lambda_(
+                [ir.param(tmp)],
+                [
+                    ir.if_(ir.bin_("!=", ir.var(tmp), ir.null()),
+                           [ir.ret(ir.var(tmp))]),
+                    ir.ret(default),
+                ],
+            ),
+            [expr],
+        )
+
+    def _object_destructure(self, mutable):
+        brace = self.next()
+        bindings = []
+        while not self.at_punct("}"):
+            if self.at_punct("..."):
+                self.refuse(self.peek(), "a rest destructuring pattern")
+            key = self.next()
+            if key.kind != "ident":
+                self.refuse(key, "a destructuring pattern")
+            target = key.value
+            if self.accept(":"):
+                alias = self.next()
+                if alias.kind != "ident":
+                    self.refuse(alias, "a nested destructuring pattern")
+                target = alias.value
+            default = None
+            if self.accept("="):
+                default = self.expression()
+            bindings.append((key.value, target, default))
+            if not self.accept(","):
+                break
+        self.expect("}")
+        if not self.accept("="):
+            self.refuse(brace, "a destructuring declaration without an initializer")
+        init = self.expression()
+        self.counter += 1
+        tmp = "__destr_%d" % self.counter
+        stmts = [ir.let(tmp, init, mutable=False)]
+        for prop, local, default in bindings:
+            read = ir.index(ir.var(tmp), ir.str_(prop))
+            stmts.append(ir.let(local, self._with_default(read, default), mutable=mutable))
+            self.top_names.add(local)
+        return stmts
+
+    def _array_destructure(self, mutable):
+        bracket = self.next()
+        bindings = []
+        index = 0
+        while not self.at_punct("]"):
+            if self.accept(","):
+                index += 1
+                continue
+            if self.at_punct("..."):
+                self.refuse(self.peek(), "a rest destructuring pattern")
+            item = self.next()
+            if item.kind != "ident":
+                self.refuse(item, "a destructuring pattern")
+            default = None
+            if self.accept("="):
+                default = self.expression()
+            bindings.append((index, item.value, default))
+            index += 1
+            if not self.accept(","):
+                break
+        self.expect("]")
+        if not self.accept("="):
+            self.refuse(bracket, "a destructuring declaration without an initializer")
+        init = self.expression()
+        self.counter += 1
+        tmp = "__destr_%d" % self.counter
+        stmts = [ir.let(tmp, init, mutable=False)]
+        for idx, local, default in bindings:
+            read = ir.index(ir.var(tmp), ir.int_(idx))
+            if default is not None:
+                # Guard out-of-bounds cleanly when a default is provided.
+                read = ir.call(
+                    ir.lambda_(
+                        [],
+                        [
+                            ir.if_(ir.bin_("<", ir.int_(idx), ir.method(ir.var(tmp), "len", [])),
+                                   [ir.ret(self._with_default(read, default))]),
+                            ir.ret(default),
+                        ],
+                    ),
+                    [],
+                )
+            stmts.append(ir.let(local, read, mutable=mutable))
+            self.top_names.add(local)
+        return stmts
 
     def function(self):
         self.next()

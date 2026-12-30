@@ -969,6 +969,30 @@ def cmd_oracle(args):
     reference = None
     for eng, tier in engines:
         label = "%s+tier" % eng if tier else eng
+        if eng == "c":
+            import subprocess
+            proc = subprocess.run(
+                [sys.executable, "-m", "bun", "--engine", "c", path],
+                capture_output=True, text=True,
+            )
+            if proc.returncode != 0:
+                results.append({
+                    "engine": label,
+                    "ok": False,
+                    "matches": False,
+                    "error": (proc.stderr or proc.stdout).strip(),
+                })
+                continue
+            output = proc.stdout
+            if reference is None:
+                reference = output
+            results.append({
+                "engine": label,
+                "ok": True,
+                "matches": output == reference,
+                "output": output,
+            })
+            continue
         buf = io.StringIO()
         try:
             with contextlib.redirect_stdout(buf):
