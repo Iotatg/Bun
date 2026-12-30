@@ -347,3 +347,20 @@ def test_bun_checker_runs_unchecked_program(capsys, tmp_path):
     program.write_text('let x: int = "s"\nprint("ran")\n')
     assert main(["--front-end", "bun", "--no-check", str(program)]) == 0
     assert capsys.readouterr().out == "ran\n"
+
+
+def test_bun_frontend_supports_014_compat_features(capsys, tmp_path):
+    program = tmp_path / "compat.bun"
+    program.write_text(
+        'let d: dict = {"n": 0, "inc": __method(fn(self) { self["n"] = self["n"] + 1; return self["n"] })}\n'
+        'print(d.inc(), d["n"])\n'
+        'let plain: dict = {"f": fn(x) { return x + 1 }}\n'
+        'print(plain.f(41))\n'
+        'fn g() { yield 1; return 42 }\n'
+        'let it = g()\n'
+        'print(next(it))\n'
+        'try { next(it) } catch e { print("done") }\n'
+        'print(generator_result(it))\n'
+    )
+    assert main(["--front-end", "bun", str(program)]) == 0
+    assert capsys.readouterr().out == "1 1\n42\n1\ndone\n42\n"

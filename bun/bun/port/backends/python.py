@@ -211,6 +211,10 @@ class PythonBackend(Backend):
                 text = module_call(node, self.name, [self.expr(a) for a in node["args"]])
                 if text is not None:
                     return text
+            if callee["k"] == "var" and callee["name"] in ("min", "max"):
+                args = [self.expr(a) for a in node["args"]]
+                if len(args) >= 1:
+                    return "%s(%s)" % (callee["name"], ", ".join(args))
             if callee["k"] == "var" and callee["name"] in BUILTINS:
                 template = BUILTINS[callee["name"]]
                 return apply_builtin(template,
@@ -244,22 +248,30 @@ class PythonBackend(Backend):
         if name == "push":
             return "%s.append(%s)" % (obj, args[0])
         if name == "pop":
-            return "%s.pop()" % obj
+            return "%s.pop(%s)" % (obj, ", ".join(args))
         if name == "slice":
             return "%s[%s:%s]" % (obj, args[0] if args else "",
                                   args[1] if len(args) > 1 else "")
+        if name == "index_of":
+            return "%s.find(%s)" % (obj, ", ".join(args))
         if name == "starts_with":
             return "%s.startswith(%s)" % (obj, args[0])
         if name == "ends_with":
             return "%s.endswith(%s)" % (obj, args[0])
         if name == "trim":
             return "%s.strip()" % obj
-        if name == "contains":
+        if name in ("contains", "has"):
             return "(%s in %s)" % (args[0], obj)
         if name == "keys":
             return "list(%s.keys())" % obj
         if name == "values":
             return "list(%s.values())" % obj
+        if name == "items":
+            return "[[k, v] for k, v in %s.items()]" % obj
+        if name == "reverse" and not args:
+            return "list(reversed(%s))" % obj
+        if name in ("sort", "clear") and not args:
+            return "%s.%s()" % (obj, name)
         if name in ("upper", "lower", "split", "join", "replace"):
             return "%s.%s(%s)" % (obj, name, ", ".join(args))
         raise PortError("Python has no mapping for the method `%s`" % name,

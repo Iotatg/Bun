@@ -13,7 +13,6 @@ from __future__ import annotations
 KIT_IMPORTS = {
     "json": {
         "python": "import json as {alias}",
-        "php": "// JSON is built in: json_decode / json_encode",
         "javascript": "// JSON is built in: JSON.parse / JSON.stringify",
         "ruby": "require \"json\"",
         "php": "// JSON is built in: json_decode / json_encode",

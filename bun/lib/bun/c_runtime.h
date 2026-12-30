@@ -18,6 +18,10 @@
 #ifndef BUN_C_RUNTIME_H
 #define BUN_C_RUNTIME_H
 
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -248,7 +252,7 @@ typedef struct BunHint {
 } BunHint;
 
 extern const char *const bun_source_file;
-extern const char *const *bun_source_lines[];
+extern const char *const bun_source_lines[];
 extern const int bun_source_line_count;
 extern const BunHint bun_hints[];
 

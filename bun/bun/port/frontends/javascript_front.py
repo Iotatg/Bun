@@ -568,7 +568,11 @@ class Parser:
                 if item.kind != "ident":
                     self.refuse(item, "a destructured import")
                 if self.accept("as"):
-                    item = self.next()
+                    alias = self.next()
+                    if alias.kind != "ident":
+                        self.refuse(alias, "an imported name")
+                    if alias.value != item.value:
+                        self.refuse(item, "a renamed import")
                 names.append(item.value)
                 if not self.accept(","):
                     break

@@ -799,7 +799,7 @@ class CEmitter:
         lines.append("/* The picture of a failure. */")
         lines.append("const char *const bun_source_file = %s;"
                      % _c_string(self.filename))
-        lines.append("const char *const *bun_source_lines[] = {")
+        lines.append("const char *const bun_source_lines[] = {")
         for line in self.source_lines:
             lines.append("    %s," % _c_string(line))
         lines.append("    NULL")

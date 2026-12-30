@@ -640,3 +640,107 @@ def test_a_number_gets_grouped_digits_for_the_locale(tmp_path):
         "const n = 1048576\n"
         "print(n.toLocaleString('en-US'))\n")})
     assert bun_output(files["size"]) == "1,048,576\n"
+
+
+def test_number_helpers_handle_large_floats_signs_and_decimals(tmp_path):
+    files = emit_pair(tmp_path, {"nums": (
+        "const big = 1e308 * 2\n"
+        "const nan = big - big\n"
+        "print(Number.isFinite(1e16), Number.isFinite(big), Number.isFinite(nan))\n"
+        "print(Number.isInteger(1e30), Number.isInteger(1.5), Number.isInteger(big), Number.isInteger(nan))\n"
+        "print((-100).toLocaleString(), (-1234567).toLocaleString(), (1234.56).toLocaleString())\n")})
+    assert bun_output(files["nums"]) == (
+        "true false false\n"
+        "true false false false\n"
+        "-100 -1,234,567 1,234.56\n"
+    )
+    # Also verify INT64_MAX does not overflow in __bun_is_finite.
+    source = tmp_path / "int64.bun"
+    source.write_text(
+        backends.get("bun").emit([
+            ir.print_([ir.call(ir.var("__bun_is_finite"), [ir.int_(9223372036854775807)])])
+        ])
+    )
+    assert bun_output(str(source)) == "true\n"
+
+
+def test_reserved_names_are_escaped_in_for_and_catch():
+    program = [
+        ir.for_("from", ir.list_([ir.int_(1)]), [ir.print_([ir.var("from")])]),
+        ir.try_([ir.throw(ir.str_("x"))], "from", [ir.print_([ir.var("from")])]),
+    ]
+    text = backends.get("bun").emit(program)
+    assert "for from_ in" in text
+    assert "} catch from_ {" in text
+
+
+def test_renamed_named_import_is_refused_instead_of_dropping_source_name():
+    with pytest.raises(PortError) as caught:
+        frontends.get("typescript").read('import { foo as bar } from "./m"\n', "a.ts")
+    assert "renamed import" in str(caught.value)
+
+
+def test_python_backend_maps_common_bun_methods(tmp_path):
+    bun_src = (
+        'print("abcdef".index_of("cd"), "abcdef".index_of("cd", 3))\n'
+        'let d = {"a": 1, "b": 2}\n'
+        'print(d.has("a"), d.has("z"), d.items())\n'
+        'var xs = [3, 1, 2]\n'
+        'xs.sort()\n'
+        'print(xs)\n'
+        'print(xs.reverse(), xs, min(xs), max(xs))\n'
+    )
+    bun_file = tmp_path / "methods.bun"
+    bun_file.write_text(bun_src, encoding="utf-8")
+    expected = bun_output(str(bun_file))
+    program = frontends.get("bun").read(bun_src, "methods.bun")
+    py_file = tmp_path / "methods.py"
+    py_file.write_text(backends.get("python").emit(program), encoding="utf-8")
+    result = run(["python3", str(py_file)])
+    assert result.returncode == 0, result.stderr[-1000:]
+    assert result.stdout == expected
+
+
+def test_effect_compat_runtime_collections_and_defects(tmp_path):
+    prog = tmp_path / "effect_more.bun"
+    prog.write_text(
+        'import { Effect, Schema, Queue, PubSub, Chunk, HashMap, Array, Stream } from "bun:compat/effect"\n'
+        'print("all_list:", Effect.runSync(Effect.all([Effect.succeed(1), Effect.succeed(2)])))\n'
+        'print("all_dict:", Effect.runSync(Effect.all({"a": Effect.succeed(10), "b": Effect.succeed(20)})))\n'
+        'print("forEach:", Effect.runSync(Effect.forEach([1, 2, 3], fn(x) { return Effect.succeed(x * 10) })))\n'
+        'print("defect:", Effect.runSync(Effect.catchAllDefect(Effect.die("boom"), fn(d) { return Effect.succeed("caught:" + str(d)) })))\n'
+        'print("non_defect:", Effect.runSync(Effect.catchAll(Effect.catchAllDefect(Effect.fail("err"), fn(d) { return Effect.succeed("wrong") }), fn(e) { return Effect.succeed("ok:" + e) })))\n'
+        'let Arr = Schema.Array(Schema.Number)\n'
+        'print("schema_arr:", Schema.decodeUnknownSync(Arr)([1, 2, 3]))\n'
+        'let U = Schema.Union([Schema.String, Schema.Number])\n'
+        'print("schema_union:", Schema.decodeUnknownSync(U)("hi"))\n'
+        'let q = Effect.runSync(Queue.unbounded())\n'
+        'Effect.runSync(Queue.offer(q, "x"))\n'
+        'Effect.runSync(Queue.offerAll(q, ["y", "z"]))\n'
+        'print("queue:", Effect.runSync(Queue.take(q)), Effect.runSync(Queue.takeAll(q)))\n'
+        'let ps = Effect.runSync(PubSub.unbounded())\n'
+        'let sub = Effect.runSync(PubSub.subscribe(ps))\n'
+        'Effect.runSync(PubSub.publish(ps, 99))\n'
+        'print("pubsub:", sub)\n'
+        'print("chunk:", Chunk.map(Chunk.filter([1, 2, 3, 4], fn(x) { return x % 2 == 0 }), fn(x) { return x * 5 }))\n'
+        'print("array:", Array.append(Array.flatten([[1, 2], [3]]), 4))\n'
+        'let hm = HashMap.make([["k", 1], ["m", 2]])\n'
+        'print("hashmap:", HashMap.has(hm, "k"), HashMap.size(HashMap.remove(hm, "k")))\n'
+        'print("stream:", Effect.runSync(Stream.runCollect(Stream.map(Stream.filter(Stream.fromArray([1, 2, 3, 4]), fn(x) { return x % 2 == 1 }), fn(x) { return x * 10 }))))\n',
+        encoding="utf-8",
+    )
+    assert bun_output(str(prog)) == (
+        "all_list: [1, 2]\n"
+        "all_dict: {a: 10, b: 20}\n"
+        "forEach: [10, 20, 30]\n"
+        "defect: caught:boom\n"
+        "non_defect: ok:err\n"
+        "schema_arr: [1, 2, 3]\n"
+        "schema_union: hi\n"
+        "queue: x [y, z]\n"
+        "pubsub: [99]\n"
+        "chunk: [10, 20]\n"
+        "array: [1, 2, 3, 4]\n"
+        "hashmap: true 1\n"
+        "stream: [10, 30]\n"
+    )

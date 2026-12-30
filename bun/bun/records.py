@@ -39,8 +39,16 @@ def record(cls):
     written. A field with a default may be left out; a field with a
     `field(...)` default gets a fresh value for every instance.
     """
+    annotations = cls.__dict__.get("__annotations__")
+    if annotations is None:
+        if "__annotate_func__" in cls.__dict__ or "__annotate__" in cls.__dict__:
+            import annotationlib
+            annotations = annotationlib.get_annotations(
+                cls, format=annotationlib.Format.FORWARDREF)
+        else:
+            annotations = {}
     fields = []
-    for name in cls.__dict__.get("__annotations__", {}):
+    for name in annotations:
         if name.startswith("_"):
             continue
         fields.append((name, cls.__dict__.get(name, _MISSING)))

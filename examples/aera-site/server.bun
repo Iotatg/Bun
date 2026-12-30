@@ -71,10 +71,10 @@ fn valid_email(value) {
     if type_of(value) != "string" { return false }
     let email = value.trim().lower()
     let at = email.index_of("@")
-    if at <= 0 { return false }
+    if at <= 0 or email.index_of("@", at + 1) >= 0 { return false }
     let dot = email.index_of(".", at)
-    if dot < at + 2 { return false }
-    if email.contains(" ") or email.contains("\n") { return false }
+    if dot < at + 2 or email.ends_with(".") { return false }
+    if email.contains(" ") or email.contains("\n") or email.contains("\r") or email.contains("\t") { return false }
     if len(email) > 200 { return false }
     return true
 }

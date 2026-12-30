@@ -159,6 +159,8 @@ let BUILTIN_SIGNATURES = {
     "set": [[[], "set"], [["list"], "set"]],
     "next": [[["any"], "any"], [["any", "any"], "any"]],
     "send": [[["any", "any"], "any"]],
+    "__method": [[["any"], "any"]],
+    "generator_result": [[["any"], "any"]],
     "run_code": [[["any"], "null"]],
     "type_error": [[["string", "int", "int"], "null"]],
     "module_path": [[["string", "string"], "string"]],
@@ -327,6 +329,11 @@ let CONTAINER_METHODS = {
 fn container_method_call(node, recv_type, arg_types) {
     let table = CONTAINER_METHODS[recv_type]
     if !table.has(node["method"]) {
+        if recv_type == "dict" {
+            // A dictionary can carry its own methods: `headers.set` or
+            // `stream.on` is a key holding a function.
+            return "any"
+        }
         fail("unknown method '" + node["method"] + "' on " + recv_type, node)
     }
     let entry = table[node["method"]]

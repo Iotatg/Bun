@@ -48,21 +48,38 @@ HELPERS = {
               "    return __bun_floor(x + 0.5)",
               "}"],
     "to_locale_string": ["fn __bun_to_locale_string(n) {",
-                         "    let s = str(n)",
+                         "    let raw = str(n)",
+                         "    var sign = \"\"",
+                         "    var rest = raw",
+                         "    if raw.starts_with(\"-\") {",
+                         "        sign = \"-\"",
+                         "        rest = raw.slice(1, raw.len())",
+                         "    }",
+                         "    let dot = rest.index_of(\".\")",
+                         "    var whole = rest",
+                         "    var frac = \"\"",
+                         "    if dot >= 0 {",
+                         "        whole = rest.slice(0, dot)",
+                         "        frac = rest.slice(dot, rest.len())",
+                         "    }",
                          "    var out = \"\"",
                          "    var i = 0",
-                         "    while i < s.len() {",
-                         "        if i > 0 and (s.len() - i) % 3 == 0 {",
+                         "    while i < whole.len() {",
+                         "        if i > 0 and (whole.len() - i) % 3 == 0 {",
                          "            out += \",\"",
                          "        }",
-                         "        out += s.slice(i, i + 1)",
+                         "        out += whole.slice(i, i + 1)",
                          "        i += 1",
                          "    }",
-                         "    return out",
+                         "    return sign + out + frac",
                          "}"],
     "is_integer": ["fn __bun_is_integer(x) {",
                    "    if type_of(x) == \"int\" { return true }",
-                   "    if type_of(x) == \"float\" { return int(x) == x }",
+                   "    if type_of(x) == \"float\" {",
+                   "        if not (x == x and x - x == 0.0) { return false }",
+                   "        if x >= 4503599627370496.0 or x <= -4503599627370496.0 { return true }",
+                   "        return int(x) == x",
+                   "    }",
                    "    return false",
                    "}"],
     "is_safe_integer": ["fn __bun_is_safe_integer(x) {",
@@ -71,7 +88,7 @@ HELPERS = {
                         "}"],
     "is_finite": ["fn __bun_is_finite(x) {",
                   "    if type_of(x) != \"int\" and type_of(x) != \"float\" { return false }",
-                  "    return x == x and x + 1 != x",
+                  "    return x == x and x - x == 0",
                   "}"],
     "is_nan": ["fn __bun_is_nan(x) {",
                "    if type_of(x) != \"float\" { return false }",
@@ -193,7 +210,7 @@ class BunBackend(Backend):
             writer.block("while %s {" % self.expr(node["cond"]),
                          lambda: [self.stmt(writer, s) for s in node["body"]])
         elif kind == "for":
-            writer.block("for %s in %s {" % (node["var"], self.expr(node["iter"])),
+            writer.block("for %s in %s {" % (name(node["var"]), self.expr(node["iter"])),
                          lambda: [self.stmt(writer, s) for s in node["body"]])
         elif kind == "fn":
             self.fn(writer, node)
@@ -417,7 +434,7 @@ class BunBackend(Backend):
             self.stmt(writer, statement)
         writer.pop()
         if node.get("name"):
-            writer.line("} catch %s {" % node["name"])
+            writer.line("} catch %s {" % name(node["name"]))
         else:
             writer.line("} catch {")
         writer.push()

@@ -82,7 +82,14 @@ fn run(effect, context) {
         }
     }
     if tag == "catchAllDefect" {
-        return run(effect["effect"], context)
+        try {
+            return run(effect["effect"], context)
+        } catch error {
+            if not is_failure(error) {
+                return run(effect["f"](error), context)
+            }
+            throw error
+        }
     }
     if tag == "catchTag" {
         try {
@@ -126,9 +133,17 @@ fn run(effect, context) {
         }
     }
     if tag == "all" {
+        let items = effect["effects"]
+        if type_of(items) == "dict" {
+            let out = {}
+            for key in items {
+                out[key] = run(items[key], context)
+            }
+            return out
+        }
         let out = []
-        for item in effect["effects"] {
-            out.append(run(item, context))
+        for item in items {
+            out.push(run(item, context))
         }
         return out
     }
@@ -169,7 +184,7 @@ fn run(effect, context) {
     if tag == "forEach" {
         let out = []
         for item in effect["items"] {
-            out.append(run(effect["f"](item), context))
+            out.push(run(effect["f"](item), context))
         }
         return out
     }
@@ -420,14 +435,7 @@ export fn flip(effect) {
 }
 
 export fn all(effects) {
-    if type_of(effects) == "list" {
-        return make("all", {"effects": effects})
-    }
-    let list = []
-    for key in effects {
-        list.append(effects[key])
-    }
-    return make("all", {"effects": list})
+    return make("all", {"effects": effects})
 }
 
 export fn forEach(items, f) {
@@ -873,7 +881,7 @@ fn decode_value(value, input) {
         if input == null { return input }
         let out = []
         for item in input {
-            out.append(decode_value(value["item"], item))
+            out.push(decode_value(value["item"], item))
         }
         return out
     }
@@ -947,7 +955,7 @@ export fn SchemaNonEmptyArray(item) {
 
 export fn SchemaUnion(*args) {
     var members = args
-    if len(args) == 1 and type_of(args[0]) == "list" {
+    if len(args) == 1 and type_of(args[0]) == "array" {
         members = args[0]
     }
     return schema("Union", {"members": members})
@@ -1080,7 +1088,7 @@ export fn SchemaRecord(*args) {
 }
 
 export fn SchemaTuple(*items) {
-    if len(items) == 1 and type_of(items[0]) == "list" {
+    if len(items) == 1 and type_of(items[0]) == "array" {
         items = items[0]
     }
     return schema("Tuple", {"items": items})
@@ -1386,11 +1394,11 @@ export let Queue = {
     "unbounded": fn () { return sync(fn () { return {"items": []} }) },
     "bounded": fn (_n) { return sync(fn () { return {"items": []} }) },
     "offer": fn (queue, value) {
-        return sync(fn () { queue["items"].append(value); return true })
+        return sync(fn () { queue["items"].push(value); return true })
     },
     "offerAll": fn (queue, values) {
         return sync(fn () {
-            for item in values { queue["items"].append(item) }
+            for item in values { queue["items"].push(item) }
             return true
         })
     },
@@ -1415,14 +1423,14 @@ export let PubSub = {
     "bounded": fn (_n) { return sync(fn () { return {"subscribers": []} }) },
     "publish": fn (pubsub, value) {
         return sync(fn () {
-            for item in pubsub["subscribers"] { item.append(value) }
+            for item in pubsub["subscribers"] { item.push(value) }
             return true
         })
     },
     "subscribe": fn (pubsub) {
         return sync(fn () {
             let queue = []
-            pubsub["subscribers"].append(queue)
+            pubsub["subscribers"].push(queue)
             return queue
         })
     }
@@ -1435,12 +1443,12 @@ export let Chunk = {
     "toArray": fn (chunk) { return chunk },
     "map": fn (chunk, f) {
         let out = []
-        for item in chunk { out.append(f(item)) }
+        for item in chunk { out.push(f(item)) }
         return out
     },
     "filter": fn (chunk, f) {
         let out = []
-        for item in chunk { if f(item) { out.append(item) } }
+        for item in chunk { if f(item) { out.push(item) } }
         return out
     },
     "size": fn (chunk) { return len(chunk) }
@@ -1706,14 +1714,14 @@ export let Stream = {
     "map": fn (stream, f) {
         return map(stream, fn (items) {
             let out = []
-            for item in items { out.append(f(item)) }
+            for item in items { out.push(f(item)) }
             return out
         })
     },
     "filter": fn (stream, f) {
         return map(stream, fn (items) {
             let out = []
-            for item in items { if f(item) { out.append(item) } }
+            for item in items { if f(item) { out.push(item) } }
             return out
         })
     },
@@ -1736,8 +1744,8 @@ fn zipWith(left, right, f) {
 }
 
 export let Array = {
-    "map": fn (items, f) { let out = []; for item in items { out.append(f(item)) }; return out },
-    "filter": fn (items, f) { let out = []; for item in items { if f(item) { out.append(item) } }; return out },
+    "map": fn (items, f) { let out = []; for item in items { out.push(f(item)) }; return out },
+    "filter": fn (items, f) { let out = []; for item in items { if f(item) { out.push(item) } }; return out },
     "get": fn (items, index) {
         if index >= 0 and index < len(items) { return some(items[index]) }
         return none()
@@ -1746,9 +1754,9 @@ export let Array = {
         if len(items) == 0 { return none() }
         return some(items[0])
     },
-    "append": fn (items, value) { let out = []; for item in items { out.append(item) }; out.append(value); return out },
+    "append": fn (items, value) { let out = []; for item in items { out.push(item) }; out.push(value); return out },
     "empty": [],
-    "flatten": fn (items) { let out = []; for item in items { for x in item { out.append(x) } }; return out }
+    "flatten": fn (items) { let out = []; for item in items { for x in item { out.push(x) } }; return out }
 }
 
 export let Struct = {
